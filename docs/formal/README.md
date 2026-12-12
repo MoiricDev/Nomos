@@ -19,6 +19,7 @@ A result about a document here answers one of three questions, kept apart in the
 | [cell-commands.md](cell-commands.md) | The `nomos-cell` binary: `traits`, `trace`, `enforce`, `import`, and `events`, its state directory, the Plan it enforces, what it prints, and its exit status |
 | [core-purity.md](core-purity.md) | The purity contract of `crates/core/`: what a core function may depend on, what enforces each clause, and what nothing enforces |
 | [verification-strategy.md](verification-strategy.md) | The twelve-layer ladder, what each layer establishes and does not, the policies on counterexamples, metamorphic, differential, and mutation testing, and what is not a pass |
+| [complexity-evidence.md](complexity-evidence.md) | The cost model, what a change declares about time and space, which evidence counts, the hot paths, and the known gaps between documented and implemented bounds |
 | [verification-matrix.md](verification-matrix.md) | Which property is checked by which layer, with what result and which record; filled from receipts and result records only |
 
 ## Status
