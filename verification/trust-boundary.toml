@@ -12,7 +12,13 @@
 # none of them is neutral.
 
 [protected.specification]
-paths = ["docs/PROJECT-SPEC.md", "docs/formal/", "formal/", "docs/adr/"]
+paths = [
+    "docs/PROJECT-SPEC.md",
+    "docs/formal/",
+    "formal/",
+    "docs/adr/",
+    "docs/architecture/capabilities.toml",
+]
 
 [protected.verifier]
 paths = [
@@ -22,6 +28,12 @@ paths = [
     "verification/",
     "crates/core/PURITY.toml",
     ".github/workflows/",
+    # The change templates, review routing, and importable rulesets define
+    # what a change must declare and who approves it (ADR 0022 §4).
+    ".github/CODEOWNERS",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/ISSUE_TEMPLATE/",
+    ".github/rulesets/",
     ".cargo/",
     "Cargo.toml",
     "rust-toolchain.toml",
