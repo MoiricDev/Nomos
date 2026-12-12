@@ -1,0 +1,70 @@
+name: Slice
+description: Plan one capability through the hexagon layers it needs (ADR 0022).
+title: "slice: "
+labels: ["slice"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A slice carries one capability through core, port, app, adapter, and bin, touching only the layers it needs. Fill this before writing code; the answers become the slice card under `docs/plans/slices/`.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: The capability this slice delivers, and the observable behavior that shows it works.
+    validations:
+      required: true
+  - type: checkboxes
+    id: layers
+    attributes:
+      label: Layers touched
+      description: Tick each layer this slice changes. Every unticked layer is untouched.
+      options:
+        - label: Core (`crates/core/`), pure, `no_std`
+        - label: Port (`crates/ports/`), domain types only, no serde, no I/O types
+        - label: App (`crates/app/`), a use case on the shared driver
+        - label: Adapter (`crates/adapters/`), one port, one I/O operation per port method
+        - label: Bin (`crates/bin/`), composition and CLI only
+  - type: textarea
+    id: layer-detail
+    attributes:
+      label: Change per layer
+      description: For each ticked layer, the module path and the types, functions, or trait methods added or changed.
+    validations:
+      required: true
+  - type: textarea
+    id: capabilities
+    attributes:
+      label: Capabilities reused and owned
+      description: Existing owners this slice consumes or extends, and any new capability with the module that will own it. Search before adding; never copy.
+    validations:
+      required: true
+  - type: textarea
+    id: oracle
+    attributes:
+      label: Oracle
+      description: The invariant, truth table, metamorphic relation, semantic mutant, or proof obligation that will judge the slice, and where it lives.
+    validations:
+      required: true
+  - type: textarea
+    id: complexity
+    attributes:
+      label: Expected complexity
+      description: For each new or changed algorithm, the intended time and auxiliary-space bound in named size variables, and whether it is a hot path (docs/formal/complexity-evidence.md).
+    validations:
+      required: true
+  - type: textarea
+    id: trust-boundary
+    attributes:
+      label: ADRs and Trust-Boundary commits
+      description: ADRs to write or amend, and which commits will be specification, verifier, or escape-hatch.
+  - type: textarea
+    id: deletes
+    attributes:
+      label: Code retired
+      description: What this slice deletes or supersedes, with an estimate of lines removed.
+  - type: textarea
+    id: depends
+    attributes:
+      label: Depends on
+      description: Slices or issues that must land first.

@@ -1,0 +1,38 @@
+name: Defect
+description: Nomos did something the specification says it must not, or failed to do something it must.
+title: "defect: "
+labels: ["defect"]
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed
+      description: What happened, with the command, its output, and the commit or release.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What should have happened, and the clause that says so (an invariant N1–N13, a section of docs/PROJECT-SPEC.md or docs/formal/, or an ADR).
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Layer where you think the fault is
+      options:
+        - Core
+        - Port
+        - App
+        - Adapter
+        - Bin
+        - Verifier or tooling
+        - Unknown
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: The smallest input that shows it. It becomes a committed fixture with its provenance when the defect is fixed.
