@@ -1,6 +1,6 @@
 # Contributing to Nomos
 
-Thanks for being here. Nomos is at its first alpha, so the most valuable contributions are careful ones: sharper semantics, cleaner boundaries, and tests that pin invariants down.
+Thanks for being here. Nomos is alpha software, so the most valuable contributions are careful ones: sharper semantics, cleaner boundaries, and tests that pin invariants down.
 
 ## Before You Start
 
@@ -11,12 +11,13 @@ Read these, in order:
 3. [Architecture](docs/architecture/): how the code is organized.
 4. [Architecture decision record (ADR) 0000](docs/adr/0000-foundations.md): the hexagonal layout, the dependency rule, and the pinned toolchain.
 5. [Research](docs/research/): what has been questioned, what was corrected, and which experiments come next.
+6. [ADR 0022](docs/adr/0022-hexagon-slices-and-complexity-evidence.md) and [complexity-evidence.md](docs/formal/complexity-evidence.md): how work is scoped into slices, and what a change states about its cost.
 
-For anything bigger than a small fix, open an issue first. Agreeing on the design is cheaper than rewriting the code.
+For anything bigger than a small fix, open a **Slice** issue first. The form asks which layers the work touches, what it reuses, what will judge it, and what it should cost. Agreeing on those is cheaper than rewriting the code.
 
 ## Toolchain
 
-Rust is pinned to **1.100.0** in `rust-toolchain.toml`. With rustup installed, the right toolchain is selected automatically.
+Rust is pinned in `rust-toolchain.toml`. With rustup installed, the right toolchain is selected automatically.
 
 Run these before opening a pull request. CI runs the same checks.
 
@@ -28,7 +29,7 @@ cargo test   --workspace --locked
 cargo xtask  check-layers
 cargo xtask  check-core-purity
 cargo xtask  research verify-all docs/research
-cargo xtask  check-trust-boundary --base origin/main
+cargo xtask  check-trust-boundary --base origin/<target branch>
 cargo xtask  receipts validate
 cargo xtask  mutants semantic
 ```
@@ -52,6 +53,19 @@ flowchart LR
 - **Dependencies point inward.** `core/` depends on nothing. `app/` never depends on `adapters/`. Only `bin/` wires adapters to ports.
 - **One port per adapter.** A new technology, such as a storage engine, a secrets backend, or a transport, is a new adapter crate named `nomos-<port>-<technology>`. It never adds a dependency to the core.
 - **ADRs for structure.** Any new crate, new port, or change to the dependency rule needs an ADR.
+- **Ports carry domain types.** A port signature names `nomos-core` types, never a serde derive, an HTTP type, or a socket. Wire formats belong to the adapter that speaks them.
+- **A port method is one I/O operation.** Retries, backoff, and polling are pure policy in core, driven by the use case in `app/`. An adapter that loops inside a port method hides its cost and cannot be tested deterministically.
+
+## Slices and Complexity
+
+Work arrives as slices ([ADR 0022](docs/adr/0022-hexagon-slices-and-complexity-evidence.md)). A slice carries one capability through the layers it needs and leaves the others alone. Its card under [docs/plans/slices/](docs/plans/slices/) says what changes in core, port, app, adapter, and bin, or that nothing does; what it reuses; what judges it; and what it deletes. Its commits land from the inside out, one layer per commit.
+
+Two rules follow from it:
+
+- **One owner per capability.** Before adding a clock, a lease, a retry loop, a driver loop, a request ID, or a budget calculation, find the module that already owns it and extend that module. A second copy is a defect even when it passes its tests. The registry at `docs/architecture/capabilities.toml` arrives with slice S01.
+- **Declare what it costs.** Each function you add or change in core, app, or an adapter, and each port method, gets a time and auxiliary-space bound in named size variables, such as $O(\lvert V \rvert + \lvert E \rvert)$ rather than $O(n)$, with an argument. Hot paths also need a deterministic scaling record: allocation or instruction counts at doubling sizes, not wall time. [complexity-evidence.md](docs/formal/complexity-evidence.md) has the cost model and lists the hot paths. A change that touches no algorithm says so in one line.
+
+The pull-request template asks for each of these. Fill every section; *untouched*, *exempt*, and *not run* are answers, a blank is not.
 
 ## Design Rules
 
@@ -68,11 +82,11 @@ flowchart LR
 
 Most code here is written by language models and reviewed by people, and the rules assume it ([ADR 0015](docs/adr/0015-generator-verifier-development-model.md)). The short version, for a human contributor:
 
-- **Oracle changes are declared.** `docs/PROJECT-SPEC.md`, `docs/formal/`, `formal/`, and `docs/adr/` are the specification; `crates/bin/nomos-xtask/`, `tests/`, `crates/*/*/tests/` (the integration tests of every crate), `verification/`, `crates/core/PURITY.toml`, `.github/workflows/`, `.cargo/`, the root `Cargo.toml`, and `rust-toolchain.toml` are the verifier. A commit that changes one carries `Trust-Boundary: specification` or `Trust-Boundary: verifier` in its body and changes no implementation crate. One that adds an ignored test, a skipped mutant, an allowed panic lint, or an assumption carries `Trust-Boundary: escape-hatch`. CI fails otherwise. The line asks for review; it is not a pass.
+- **Oracle changes are declared.** `docs/PROJECT-SPEC.md`, `docs/formal/`, `formal/`, and `docs/adr/` are the specification; `crates/bin/nomos-xtask/`, `tests/`, `crates/*/*/tests/` (the integration tests of every crate), `verification/`, `crates/core/PURITY.toml`, `.github/workflows/`, the change templates, `.github/CODEOWNERS`, `.github/rulesets/`, `.cargo/`, the root `Cargo.toml`, and `rust-toolchain.toml` are the verifier. A commit that changes one carries `Trust-Boundary: specification` or `Trust-Boundary: verifier` in its body and changes no implementation crate. One that adds an ignored test, a skipped mutant, an allowed panic lint, or an assumption carries `Trust-Boundary: escape-hatch`. CI fails otherwise. The line asks for review; it is not a pass.
 - **A test is evidence for a property when its oracle comes from outside the code:** an invariant in `docs/formal/`, an exhaustive truth table, an independently written reference, a metamorphic relation, or a proof obligation. A test written alongside the code it tests is a regression test, which is useful and different.
 - **Records, not claims.** A check counts when a receipt under `verification/receipts/` says it ran, written by `cargo xtask receipts record`. The [verification matrix](docs/formal/verification-matrix.md) is filled from receipts and result records only; a row without one says *not run*.
 - **Mutation testing has no score.** `cargo mutants` runs on a schedule; every survivor is classified by a person. The [semantic-mutant corpus](tests/semantic-mutants/README.md) names the wrong behaviors each kernel must reject before it lands.
-- **Merge with merge commits**, so declarations survive across single and stacked `jj` pull requests.
+- **Rebase merges only, never squash.** The ruleset keeps history linear and lands each commit with its own message, so every `Trust-Boundary:` declaration survives across single and stacked `jj` pull requests. A squash would fold an oracle commit and an implementation commit into one.
 
 ## Documentation
 
@@ -100,8 +114,9 @@ CI runs the prose linter as an advisory check that never blocks a merge. Running
 
 - Keep each pull request to one change. Refactors and behavior changes go separately, and oracle changes go in their own commits with their `Trust-Boundary:` line.
 - Write commit subjects in the imperative ("Add Warp cycle detection") and explain *why* in the body.
-- Milestone work lives on `milestone/<nn>-<name>`, named from the [grounding plan](docs/research/2026-09-28-typed-core/grounding-plan.md), or on a stacked Jujutsu (`jj`) bookmark named `stack/<release>/<nn>-<name>`; a milestone is referred to by that name, never by a pull-request number.
-- Write collaborator `@kennmosoti-maker` pushes stacked `jj` pull-request branches targeting `main`, and `.github/CODEOWNERS` routes reviews through `@kmosoti`.
+- Slice work lives on a stacked Jujutsu (`jj`) bookmark named `stack/<release>/<nn>-<name>`; older milestone work used `milestone/<nn>-<name>` from the [grounding plan](docs/research/2026-09-28-typed-core/grounding-plan.md). A slice or milestone is referred to by that name, never by a pull-request number.
+- `develop` is the integration trunk; `main` is the release pointer, moved by the owner to a tagged commit whose checks passed. Until `develop` exists, stacks target `main`.
+- Write collaborator `@kennmosoti-maker` opens the pull requests, and `.github/CODEOWNERS` routes every path's review through `@kmosoti`.
 - Update docs and ADRs in the same pull request as the change they describe.
 - CI is green before review.
 
