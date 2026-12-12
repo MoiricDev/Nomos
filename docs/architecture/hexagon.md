@@ -48,8 +48,8 @@ flowchart TB
     ahs & awg -.-> pmesh
     aquic -.-> pproto
     agcp -.-> pcloud
-    cell --> alinux & astorfs & aage & awg & aquic
-    loom --> aage & awg & aquic & agcp
+    cell --> alinux & astorfs & avault & ahs
+    loom --> astorfs & avault & aage & ahs & awg & aquic & agcp
 ```
 
 Solid arrows are Cargo dependencies. Dotted arrows mean "implements". Every arrow points toward the domain.
