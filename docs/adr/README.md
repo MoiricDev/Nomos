@@ -24,6 +24,7 @@
 | [0019](0019-wireguard-mesh-and-quic-protocol.md) | WireGuard Mesh and QUIC Control Protocol adapters | Accepted |
 | [0020](0020-reusable-nixos-modules.md) | Reusable parameterized NixOS modules | Accepted |
 | [0021](0021-cloud-substrate-port-and-gcp-adapter.md) | Cloud substrate port, GCP adapter, predictive governor, and headless Loom | Accepted |
+| [0022](0022-hexagon-slices-and-complexity-evidence.md) | Hexagon slices, a capability registry, and complexity evidence | Accepted |
 
 A new ADR takes the next number and uses the same layout: Status, Date, Context, Decision, Consequences.
 
