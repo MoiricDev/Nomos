@@ -500,30 +500,48 @@ mod tests {
     fn the_rulesets_require_the_jobs_ci_defines() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
         let ci = fs::read_to_string(root.join(".github/workflows/ci.yml")).unwrap();
-        let ruleset: serde_json::Value = serde_json::from_str(
-            &fs::read_to_string(root.join(".github/rulesets/main.json")).unwrap(),
-        )
-        .unwrap();
-        let rules = ruleset["rules"].as_array().unwrap();
-        let checks = rules
-            .iter()
-            .find(|r| r["type"] == "required_status_checks")
-            .expect("main requires status checks")["parameters"]["required_status_checks"]
-            .as_array()
+        for name in ["main", "develop"] {
+            let ruleset: serde_json::Value = serde_json::from_str(
+                &fs::read_to_string(root.join(format!(".github/rulesets/{name}.json"))).unwrap(),
+            )
             .unwrap();
-        assert!(checks.len() >= 5);
-        for check in checks {
-            let context = check["context"].as_str().unwrap();
-            let job = context.split(" (").next().unwrap();
+            let rules = ruleset["rules"].as_array().unwrap();
+            let checks = rules
+                .iter()
+                .find(|r| r["type"] == "required_status_checks")
+                .unwrap_or_else(|| panic!("{name} requires status checks"))["parameters"]
+                ["required_status_checks"]
+                .as_array()
+                .unwrap();
+            assert!(checks.len() >= 5, "{name} checks count");
+            for check in checks {
+                let context = check["context"].as_str().unwrap();
+                let job = context.split(" (").next().unwrap();
+                assert!(
+                    ci.contains(&format!("\n  {job}:\n")),
+                    "the {name} ruleset requires {context}, and ci.yml defines no job {job}"
+                );
+            }
             assert!(
-                ci.contains(&format!("\n  {job}:\n")),
-                "the ruleset requires {context}, and ci.yml defines no job {job}"
+                rules.iter().any(|r| r["type"] == "non_fast_forward"),
+                "{name} refuses force pushes"
+            );
+            assert!(
+                rules.iter().any(|r| r["type"] == "deletion"),
+                "{name} refuses deletion"
+            );
+            let pr = rules
+                .iter()
+                .find(|r| r["type"] == "pull_request")
+                .unwrap_or_else(|| panic!("{name} requires pull requests"));
+            assert_eq!(
+                pr["parameters"]["allowed_merge_methods"]
+                    .as_array()
+                    .unwrap(),
+                &[serde_json::json!("rebase")],
+                "{name} accepts rebase merges only"
             );
         }
-        assert!(
-            rules.iter().any(|r| r["type"] == "non_fast_forward"),
-            "main refuses force pushes"
-        );
         let tags: serde_json::Value = serde_json::from_str(
             &fs::read_to_string(root.join(".github/rulesets/release-tags.json")).unwrap(),
         )

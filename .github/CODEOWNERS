@@ -1,3 +1,38 @@
-# Every path requires review from the repository owner so protected oracle and
-# implementation changes pass through explicit approval before reaching main.
-* @kmosoti
+# Review routing. GitHub requires an approving review from the owner of every
+# path a pull request touches (the main ruleset sets require_code_owner_review).
+#
+# The sections mirror verification/trust-boundary.toml, so the routing reads as
+# the trust boundary does: the specification and the verifier are oracles, and
+# a change to one is declared in its commit and approved by the owner. One
+# owner holds every section today. When a second reviewer joins, the oracle
+# sections stay with the owner and the implementation section widens.
+#
+# Order matters: the last matching pattern wins, so the catch-all comes first.
+
+# Everything, including implementation crates and docs.
+*                                   @kmosoti
+
+# Specification (Trust-Boundary: specification).
+/docs/PROJECT-SPEC.md               @kmosoti
+/docs/formal/                       @kmosoti
+/formal/                            @kmosoti
+/docs/adr/                          @kmosoti
+
+# Verifier (Trust-Boundary: verifier).
+/crates/bin/nomos-xtask/            @kmosoti
+/tests/                             @kmosoti
+/crates/*/*/tests/                  @kmosoti
+/verification/                      @kmosoti
+/crates/core/PURITY.toml            @kmosoti
+/.github/workflows/                 @kmosoti
+/.github/CODEOWNERS                 @kmosoti
+/.github/PULL_REQUEST_TEMPLATE.md   @kmosoti
+/.github/ISSUE_TEMPLATE/            @kmosoti
+/.github/rulesets/                  @kmosoti
+/.cargo/                            @kmosoti
+/Cargo.toml                         @kmosoti
+/rust-toolchain.toml                @kmosoti
+
+# Agent and contributor rules: they steer every generator.
+/AGENTS.md                          @kmosoti
+/CONTRIBUTING.md                    @kmosoti
