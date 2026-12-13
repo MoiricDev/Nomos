@@ -24,4 +24,5 @@ pub mod driver;
 pub mod fleet;
 pub mod journal;
 pub mod kernel;
+pub mod offload;
 pub mod trace;
