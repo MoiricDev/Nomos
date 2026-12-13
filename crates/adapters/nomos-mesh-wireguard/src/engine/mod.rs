@@ -1,4 +1,9 @@
 //! Deterministic, zero-allocation Sans-I/O WireGuard tunnel engine.
+//!
+//! **Deprecation notice:** This legacy custom BLAKE3-Noise `engine` module is
+//! superseded by [ADR 0029](../../../../docs/adr/0029-kernel-wireguard-ipv6-mesh.md)
+//! (in-kernel Linux `wireguard` via [`crate::control::KernelWireGuardControl`])
+//! and is scheduled for deletion once `nomos-loom` migrates in Slice 17.
 
 mod framing;
 pub mod handshake;
