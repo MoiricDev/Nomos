@@ -54,25 +54,25 @@ flowchart LR
     Assess --> Plan["Variance or Obligation<br/>Warp → Plan"] --> Apply --> Verify --> Observe
 ```
 
-## Deployment Topology (v0)
+## Deployment Topology
 
-One Loom, many Cells. Cells connect **outward** to Loom over the Mesh (Headscale, [ADR 0001](../adr/0001-headscale-mesh-adapter.md)). Secrets resolve at the point of use through the Cipher port (Vault, [ADR 0002](../adr/0002-vault-cipher-adapter.md)).
+One Loom, many Cells. Cells connect **outward** to Loom over the IPv6 Unique Local Address (ULA) WireGuard Mesh. Secrets resolve at the point of use through the Cipher port (`age` + Virtual Trusted Platform Module (vTPM) 2.0).
 
 ```mermaid
 flowchart LR
     subgraph Control["control plane"]
-        Loom["nomos-loom<br/>Cells connect outbound over the tailnet"]
-        HS["Headscale<br/>Cells enroll"]
-        Vault["Vault<br/>Cipher resolved at use"]
+        Loom["nomos-loom<br/>Cells connect outbound over the mesh"]
+        WG["WireGuard ULA Mesh<br/>fd4e:6f6d:6f73::/48"]
+        Cipher["Cipher<br/>age + vTPM 2.0"]
     end
-    subgraph Hosts["Debian hosts"]
+    subgraph Hosts["Linux hosts"]
         C1["nomos-cell"]
         C2["nomos-cell"]
         C3["nomos-cell"]
     end
-    C1 & C2 & C3 --> HS
+    C1 & C2 & C3 --> WG
     C1 & C2 & C3 --> Loom
-    C1 & C2 & C3 --> Vault
+    C1 & C2 & C3 --> Cipher
     Loom -.-> F["FabricO11y<br/>receives Nomos Events"]
 ```
 

@@ -1,12 +1,13 @@
 # Hexagon: Ports and Adapters
 
-Nomos is a hexagonal Rust workspace. The domain sits at the center and knows nothing about Linux, Vault, Headscale, storage engines, or transports. It just knows what a Canon is and what convergence means.
+Nomos is a hexagonal Rust workspace. The domain sits at the center and knows nothing about Linux, storage engines, cloud APIs, or network transports. It defines what a Canon is and what convergence means.
 
 ```mermaid
 flowchart TB
     subgraph bin["bin/ · driving adapters &amp; composition roots"]
         cell["nomos-cell"]
         loom["nomos-loom"]
+        ctl["nomos-ctl"]
         xtask["nomos-xtask<br/>tooling, no workspace edges"]
     end
     subgraph app["app/ · use cases"]
@@ -29,27 +30,27 @@ flowchart TB
         alinux["nomos-substrate-linux"]
         amock["nomos-substrate-mock"]
         astorfs["nomos-store-fs"]
-        avault["nomos-cipher-vault"]
+        astorsq["nomos-store-sqlite"]
         aage["nomos-cipher-age-vtpm"]
-        ahs["nomos-mesh-headscale"]
         awg["nomos-mesh-wireguard"]
         aquic["nomos-protocol-quic"]
         agcp["nomos-cloud-gcp"]
     end
 
-    cell & loom --> napp
+    cell & loom & ctl --> napp
     napp --> core
     napp --> ports
     ports --> ncore
     canon & warp --> ncore
     alinux & amock -.-> psub
-    astorfs -.-> pstore
-    avault & aage -.-> pcip
-    ahs & awg -.-> pmesh
+    astorfs & astorsq -.-> pstore
+    aage -.-> pcip
+    awg -.-> pmesh
     aquic -.-> pproto
     agcp -.-> pcloud
-    cell --> alinux & astorfs & avault & ahs
-    loom --> astorfs & avault & aage & ahs & awg & aquic & agcp
+    cell --> alinux & astorfs
+    loom --> astorfs & aage & awg & aquic & agcp
+    ctl --> alinux & astorsq & agcp
 ```
 
 Solid arrows are Cargo dependencies. Dotted arrows mean "implements". Every arrow points toward the domain.
@@ -61,8 +62,8 @@ Solid arrows are Cargo dependencies. Dotted arrows mean "implements". Every arro
 | Domain | `crates/core/` | `nomos-core`, `nomos-canon`, `nomos-warp` |
 | Driven ports | `crates/ports/` | `nomos-substrate`, `nomos-store`, `nomos-cipher`, `nomos-mesh`, `nomos-protocol`, `nomos-cloud` |
 | Application | `crates/app/` | `nomos-app` |
-| Driven adapters | `crates/adapters/` | `nomos-substrate-linux`, `nomos-substrate-mock`, `nomos-store-fs`, `nomos-cipher-vault`, `nomos-cipher-age-vtpm`, `nomos-mesh-headscale`, `nomos-mesh-wireguard`, `nomos-protocol-quic`, `nomos-cloud-gcp` |
-| Driving adapters and composition roots | `crates/bin/` | `nomos-cell`, `nomos-loom`, and the tooling crate `nomos-xtask` ([ADR 0003](../adr/0003-xtask-tooling-crate.md)) |
+| Driven adapters | `crates/adapters/` | `nomos-substrate-linux`, `nomos-substrate-mock`, `nomos-store-fs`, `nomos-store-sqlite`, `nomos-cipher-age-vtpm`, `nomos-mesh-wireguard`, `nomos-protocol-quic`, `nomos-cloud-gcp` |
+| Driving adapters and composition roots | `crates/bin/` | `nomos-cell`, `nomos-loom`, `nomos-ctl`, and the tooling crate `nomos-xtask` ([ADR 0003](../adr/0003-xtask-tooling-crate.md)) |
 
 ## Dependency Rule
 
@@ -98,9 +99,9 @@ The kernel is one function, $\mathrm{step}(\mathit{KernelSnapshot}, \mathit{Inpu
 | Port | Concept | Adapters |
 | --- | --- | --- |
 | `nomos-substrate` | Operating-system evidence and effects: `observe` and `apply` | `linux` (Debian reference), `mock` (deterministic, first-class) |
-| `nomos-cipher` | Secret-reference resolution, data-driven policy, and virtual Trusted Platform Module (vTPM) posture | `age-vtpm` (`age` X25519 + vTPM 2.0), `vault` (HashiCorp Vault) |
-| `nomos-mesh` | Pure-IPv6 control-network enrollment, identity, and reachability | `wireguard` (pure-IPv6 zero-alloc Sans-I/O tunnel), `headscale` |
-| `nomos-store` | Event Log and materialized state | `fs` (local content store and append-only journal) |
+| `nomos-cipher` | Secret-reference resolution, data-driven policy, and virtual Trusted Platform Module (vTPM) posture | `age-vtpm` (`age` X25519 + vTPM 2.0) |
+| `nomos-mesh` | Pure-IPv6 Unique Local Address (ULA) control-network enrollment, identity, and reachability | `wireguard` (kernel WireGuard over netlink) |
+| `nomos-store` | Event Log, leases, offload ledger, and materialized state | `fs` (local content store and append-only journal), `sqlite` (Write-Ahead Log (WAL) with `synchronous=FULL`) |
 | `nomos-protocol` | Loom ↔ Cell control protocol | `quic` (`quinn` Ed25519 SHA-256 pinned remote procedure call (RPC) and datagrams) |
 | `nomos-cloud` | Config-driven cloud topology, auth posture, and Spot Batch orchestration | `gcp` (pure-IPv6 Google Cloud Platform (GCP) HTTP JSON and long-running operation (LRO) driver) |
 
