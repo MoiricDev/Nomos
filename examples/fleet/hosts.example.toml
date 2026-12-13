@@ -1,0 +1,43 @@
+# Synthetic 3-node fleet topology template.
+# Copy into a private fleet repository and replace endpoints, keys, buckets,
+# and cipher:// URIs before deployment.
+
+[mesh]
+ula_prefix = "fd4e:6f6d:6f73::/48"
+interface = "wg-nomos"
+hub_host = "hub-01"
+hub_machine = "e2-micro"
+hub_zone = "us-central1-a"
+hub_ula = "fd4e:6f6d:6f73::1/48"
+hub_endpoint_ipv6 = "[2001:db8:100::1]:51820"
+hub_public_key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+hub_ipv4_bridge = "leased-on-demand"
+
+[[hosts]]
+name = "edge-node-01"
+role = "workstation-controller"
+os = "linux"
+mesh_role = "spoke"
+mesh_ula = "fd4e:6f6d:6f73::2/48"
+wg_public_key = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="
+ciphers = [
+  "cipher://example-vault/keys/edge-node-01-wg.key.age",
+  "cipher://example-vault/keys/edge-node-01-nix-signing.key.age",
+]
+
+[[hosts]]
+name = "gpu-01"
+role = "edge-accelerator"
+os = "nixos"
+mesh_role = "spoke"
+mesh_ula = "fd4e:6f6d:6f73::3/48"
+wg_public_key = "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC="
+nix_substituters = [
+  "http://[::1]:7441",
+]
+nix_trusted_public_keys = [
+  "example-cache-1:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD=",
+]
+ciphers = [
+  "cipher://example-vault/keys/gpu-01-wg.key.age",
+]

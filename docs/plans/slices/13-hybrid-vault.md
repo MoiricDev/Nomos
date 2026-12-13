@@ -1,12 +1,12 @@
-# Slice 13: Estate Zone and Content-Addressed Hybrid Age Vault
+# Slice 13: External Fleet Isolation and Content-Addressed Hybrid Age Vault
 
-- **Status.** In progress
+- **Status.** Verified
 - **Bookmark.** `stack/v0.3.0-alpha.1/13-hybrid-vault`
 - **Issue.** none
 
 ## Goal
 
-Define the `estate/` subtree isolation boundary and deliver content-addressed ciphertext storage via `CipherBlobStore` in `nomos-cipher` and `LocalAgeVault` in `nomos-cipher-age-vtpm::vault`.
+Define the public-vs-private fleet repository isolation boundary and deliver content-addressed ciphertext storage via `CipherBlobStore` in `nomos-cipher` and `LocalAgeVault` in `nomos-cipher-age-vtpm::vault`.
 `LocalAgeVault` stores `age` ciphertext blobs keyed by lowercase BLAKE3 hex digest under `0700` directories with `0600` atomic write-then-rename files, verifies digests on both `put_ciphertext` and `get_ciphertext`, handles identical duplicate puts idempotently, and lists stored digests in deterministic sorted order.
 
 ## Layers
@@ -69,4 +69,4 @@ Let $B$ be the ciphertext byte length of one blob, $N$ be the number of stored b
 
 ## Unchecked
 
-- Google Cloud Storage (GCS) mirror adapter implementation and `estate/` subtree imports (`examples/fleet/` reference templates; private fleet trees remain external) are deferred to subsequent slices.
+- Private fleet configurations remain in external repositories or encrypted vault archives, while `examples/fleet/` supplies synthetic reference templates.

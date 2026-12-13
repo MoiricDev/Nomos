@@ -3,7 +3,7 @@
 let
   cfg = config.services.nomos.mesh;
   derivedMtu = cfg.outerPmtu - 80;
-  ulaPrefixHead = "fd4e:6f6d:6f73:";
+  ulaPrefixHead = (lib.removeSuffix "::/48" cfg.ulaPrefix) + ":";
   peerSubmodule = lib.types.submodule {
     options = {
       publicKey = lib.mkOption {
@@ -119,12 +119,16 @@ in
         message = "services.nomos.mesh.outerPmtu must yield MTU >= 1200 (outerPmtu >= 1280).";
       }
       {
+        assertion = lib.hasPrefix "fd" cfg.ulaPrefix && lib.hasSuffix "::/48" cfg.ulaPrefix;
+        message = "services.nomos.mesh.ulaPrefix must be an RFC 4193 /48 ULA prefix ending in ::/48.";
+      }
+      {
         assertion = lib.all (addr: lib.hasPrefix ulaPrefixHead addr) cfg.addresses;
-        message = "services.nomos.mesh.addresses must lie inside fd4e:6f6d:6f73::/48.";
+        message = "services.nomos.mesh.addresses must lie inside ${cfg.ulaPrefix}.";
       }
       {
         assertion = lib.all (p: lib.all (cidr: lib.hasPrefix ulaPrefixHead cidr) p.allowedIPs) cfg.peers;
-        message = "services.nomos.mesh.peers[*].allowedIPs must lie inside fd4e:6f6d:6f73::/48.";
+        message = "services.nomos.mesh.peers[*].allowedIPs must lie inside ${cfg.ulaPrefix}.";
       }
     ];
 
