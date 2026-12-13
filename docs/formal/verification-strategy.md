@@ -24,10 +24,10 @@ Twelve layers. Each lists what a pass establishes, what it does not, and where i
 | 2 | Compile: `cargo check --locked` | Types line up under the locked resolution; a `no_std` core cannot name `std` | That the types mean what their names say. A type gate is not evidence of truth: `Succeeded` built only from a `Verification` shows verification ran, not that it was right | Required |
 | 3 | Lint: `cargo clippy -D warnings`, the panic lints | No `unsafe`, no panic path in core outside tests, no lint the workspace denies | Absence of logic errors | Required |
 | 4 | Unit tests and exhaustive truth tables | Each finite decision rule handles every listed case as the table says | Cases the table omits; that the table is the specification's intent | Required |
-| 5 | Structural and policy gates: `check-layers`, `check-core-purity`, `research verify-all`, `research frozen`, `check-trust-boundary`, `receipts validate` | The workspace obeys the dependency rule and the purity policy; research evidence is intact and unchanged; oracle changes are declared; records are well formed | Any semantics. A gate that passes because its input was weakened proves nothing (rule 11) | Required |
-| 6 | Property tests | An algebraic law holds on the generated inputs, with the seed recorded | Inputs the generator cannot produce; the law's own correctness | Required, from the seed bank in each crate's `tests/laws.rs` |
+| 5 | Structural, hygiene, and policy gates: `check-layers`, `check-core-purity`, `capabilities check`, `check-test-hygiene`, `check-change-template`, `research verify-all`, `research frozen`, `check-trust-boundary`, `receipts validate` | The workspace obeys the dependency rule, purity policy, single-owner capability registry (with active `SM-*` anchors), trust-set completeness, and evidence-test assertion hygiene; research evidence is intact; oracle changes and pull-request declarations are present | Any domain semantics beyond structural invariants. A gate that passes because its input was weakened proves nothing (rule 11) | Required |
+| 6 | Property tests and in-tree hostile-byte / state-machine fuzzing (`cargo xtask fuzz`) | Algebraic laws, parser totality, round-trip canonicality, linear counting-allocator budgets, and non-vacuous `cover` milestones hold across seed corpora and deterministic mutations | Inputs outside the mutation budget or generator state space; the law's own correctness | Required (`cargo xtask fuzz` on pinned stable Rust, plus crate `tests/laws.rs`) |
 | 7 | Metamorphic and differential tests | Related inputs yield related outputs; two independent formulations agree on generated inputs | An output both formulations get wrong; anything outside the generators' coverage, which the record states | Required; the first relations run in `03-assessment-kernel` |
-| 8 | Semantic mutants and mutation calibration | A named wrong behavior is caught by a named test; syntactic mutants are classified by a person | Correctness. Mutation testing does not prove semantics; it measures whether the tests would notice a wrong implementation, and only the mutants it generated | Semantic mutants required; `cargo-mutants` scheduled |
+| 8 | Semantic mutants, diff-scoped mutants, and mutation calibration | Every active `SM-*` wrong behavior (including each registered capability's anchor) is caught by its named test; changed implementation lines have zero unexcused boundary/logic survivors (`mutants diff`); weekly full syntactic survivors are classified by a person | Complete correctness. Mutation testing measures whether the suite notices injected faults, not absence of unmodeled faults | `mutants semantic` and PR `mutants diff` required; full `cargo-mutants` scheduled |
 | 9 | Deterministic simulation | Under scripted delays, crashes, duplicates, and supersession, the kernel's decisions satisfy the stated properties | Real timing, real crashes | Adopted in `05-transition-kernel`: `crates/bin/nomos-cell/tests/`, required, with the generated interleavings seeded |
 | 10 | Executable formal models: TLA+ with the TLC model checker | The modeled transitions cannot reach a violating state within the bounds | Anything outside the bounds; that the model matches the Rust, which trace replay checks; anything about Linux | Adopted in `05-transition-kernel`: TLC run by hand and recorded under check `tlc`, not in CI; the traces are fixtures, and their replay is required |
 | 11 | Bounded verifiers: Kani harnesses with cover checks | The harnessed predicate holds for every input within the harness's bounds, and the harness is not vacuous | Predicates not harnessed; assumptions the harness states; anything about the callers | Adopted in `03-assessment-kernel` (ADR 0015 note); run by hand and recorded, not yet in CI |
@@ -45,6 +45,8 @@ A result is recorded as `not-run`, `inconclusive`, or `failed` when any of these
 - A test the generator wrote is offered as evidence for a property. It is a regression test (ADR 0015 §5).
 - A receipt's `passed` has no evidence of a zero exit, or its command is not the registered one (`receipts validate`).
 - A mutation score is offered instead of a survivor classification (ADR 0015 §8).
+- A fuzz or property target passes with an unreached `cover` milestone, or an evidence test discards a transition decision (`let _ = step_*(...)`) or asserts only `is_ok()` / `is_err()` without checking the concrete outcome ([ADR 0033](../adr/0033-anti-gaming-verification-and-frozen-proof.md)).
+- A registered active capability in `docs/architecture/capabilities.toml` has no active `SM-*` anchor in `tests/semantic-mutants/corpus.toml`.
 - A finite-model check is called a proof, or a model result is offered as a result about the implementation or the host.
 
 ## Policies
@@ -93,7 +95,16 @@ The `generator-variance` harness asks the same kernel property of several indepe
 | `survived` | A test should have failed and none did | A test to write, in its own verifier commit |
 | `inconclusive` | Timeout or an operational failure | Rerun once; then recorded as inconclusive |
 
-No score is a target. The [semantic-mutant corpus](../../tests/semantic-mutants/README.md) is the other half: wrong behaviors chosen from the invariants, each with the test that must catch it.
+No score is a target. The [semantic-mutant corpus](../../tests/semantic-mutants/README.md) is the specification-first half: wrong behaviors chosen from the invariants, each with the test that must catch it, anchoring every active capability in `docs/architecture/capabilities.toml`. On pull requests, `cargo xtask mutants diff --base <ref>` also mutates changed executable lines in `[implementation]` crates and rejects any viable survivor not classified as `equivalent` or `excluded` in `verification/equivalent-mutants.toml` ([ADR 0033](../adr/0033-anti-gaming-verification-and-frozen-proof.md)).
+
+### Fuzzing, Non-Vacuity, and Frozen-Proof Ordering
+
+`cargo xtask fuzz` pairs committed hostile-byte and structured trace corpora under `verification/fuzz/` with deterministic mutations on the pinned stable toolchain ([ADR 0033](../adr/0033-anti-gaming-verification-and-frozen-proof.md)). Every fuzz target enforces two anti-gaming guards:
+
+1. **Non-vacuity `cover` milestones.** Each target registers domain milestones for both valid transitions and invalid-input rejections; zero hits on any milestone fails with `[fuzz-cover-unreached]`.
+2. **Counting-allocator ceilings.** Each target bounds per-input heap allocations by $c_1 \cdot b + c_0$ under `stats_alloc`, failing with `[fuzz-alloc-budget-exceeded]` on super-linear growth.
+
+Behavior-changing slices follow the two-room frozen-proof sequence in `.agents/skills/frozen-proof/SKILL.md`: freeze black-box tests, `SM-*` anchors, and `fuzz` `cover` obligations in a `Trust-Boundary: verifier` commit from the specification before committing `[implementation]` code, then verify the stack with `cargo xtask verify-slice --base <ref>`.
 
 ## Test Taxonomy
 
