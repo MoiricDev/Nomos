@@ -294,3 +294,95 @@ pub struct BatchJobHandle {
     /// Provider status state string (for example `QUEUED`, `RUNNING`, `SUCCEEDED`).
     pub state: String,
 }
+
+/// Pure-IPv6 ephemeral Spot VM specification for single-RPC creation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SpotWorkerSpec {
+    /// Target GCP project identifier.
+    pub project_id: String,
+    /// Compute zone (for example `us-central1-a`).
+    pub zone: String,
+    /// Instance resource name.
+    pub instance_name: String,
+    /// Machine type (for example `c3d-highmem-8-lssd`).
+    pub machine_type: String,
+    /// Subnetwork URI or relative path (`projects/.../regions/.../subnetworks/...`).
+    pub subnetwork_uri: String,
+    /// Boot disk source image URI or family path.
+    pub source_image: String,
+    /// Maximum runtime in seconds before GCP deletes the Spot VM (`maxRunDuration`).
+    pub max_run_secs: u64,
+    /// Boot disk type (for example `pd-balanced` or `hyperdisk-balanced`).
+    pub disk_type: String,
+    /// Optional boot disk size in GiB (`None` uses image default).
+    pub disk_size_gb: Option<u32>,
+    /// Network tags applied to the instance.
+    pub tags: Vec<String>,
+    /// Key-value labels attached to the instance for ownership and cleanup.
+    pub labels: Vec<(String, String)>,
+    /// When `true`, attaches `ipv6AccessConfigs` with `STANDARD` network tier and `DIRECT_IPV6`.
+    pub enable_standard_ipv6_access: bool,
+}
+
+impl SpotWorkerSpec {
+    /// Validates project, zone, instance name, machine type, subnetwork, image, runtime, and tags.
+    ///
+    /// Time: $O(\lvert T \rvert + \lvert L \rvert)$ where $\lvert T \rvert$ is tag count and
+    /// $\lvert L \rvert$ is label count. Auxiliary space: $O(1)$.
+    pub fn validate(&self) -> CloudResult<()> {
+        validate_gcp_project_id(&self.project_id)?;
+        validate_gcp_resource_name("zone", &self.zone)?;
+        validate_gcp_resource_name("instance_name", &self.instance_name)?;
+        validate_gcp_resource_name("machine_type", &self.machine_type)?;
+        validate_gcp_path_or_uri("subnetwork_uri", &self.subnetwork_uri)?;
+        validate_gcp_path_or_uri("source_image", &self.source_image)?;
+        if self.max_run_secs == 0 {
+            return Err(CloudError::InvalidSpec(
+                "max_run_secs must be greater than zero".into(),
+            ));
+        }
+        if !self.disk_type.is_empty() {
+            validate_gcp_resource_name("disk_type", &self.disk_type)?;
+        }
+        for tag in &self.tags {
+            validate_gcp_resource_name("tag", tag)?;
+        }
+        for (k, v) in &self.labels {
+            validate_gcp_resource_name("label.key", k)?;
+            if v.is_empty() || v.len() > 63 {
+                return Err(CloudError::InvalidSpec(format!(
+                    "invalid GCP label.value `{v}`"
+                )));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Single-RPC handle and status for a cloud long-running operation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CloudOperation {
+    /// Operation name reported by the provider.
+    pub name: String,
+    /// Relative or origin-pinned operation link for [`crate::CloudSubstrate::poll_operation_once`].
+    pub self_link: String,
+    /// Provider status string (for example `PENDING`, `RUNNING`, or `DONE`).
+    pub status: String,
+    /// True when the operation has reached a terminal `DONE` state without error.
+    pub done: bool,
+}
+
+/// Cloud resource metadata returned by [`crate::CloudSubstrate::list_scoped_resources`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ScopedCloudResource {
+    /// Resource kind.
+    pub kind: CloudDriftKind,
+    /// Resource name inside the project/zone.
+    pub name: String,
+    /// Zone or region hosting the resource.
+    pub location: String,
+    /// Provider lifecycle status (for example `RUNNING` or `STAGING`).
+    pub status: String,
+    /// Resource labels attached by the caller for ownership and cleanup filtering.
+    pub labels: Vec<(String, String)>,
+}
