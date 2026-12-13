@@ -1,6 +1,6 @@
 [package]
 name = "nomos-mesh-wireguard"
-description = "Mesh adapter implementing a pure-IPv6 zero-alloc Sans-I/O WireGuard tunnel with Noise_IKpsk2, adaptive AEAD, and quinn-udp GSO/GRO."
+description = "Kernel-WireGuard MeshControlPlane adapter computing deterministic peer diffs over a pluggable netlink transport."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,18 +12,5 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-arc-swap.workspace = true
-blake3.workspace = true
 nomos-core.workspace = true
 nomos-mesh.workspace = true
-quinn-proto.workspace = true
-quinn-udp.workspace = true
-rayon.workspace = true
-ring.workspace = true
-socket2.workspace = true
-tokio.workspace = true
-x25519-dalek.workspace = true
-zeroize.workspace = true
-
-[dev-dependencies]
-stats_alloc.workspace = true
