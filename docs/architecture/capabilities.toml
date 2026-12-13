@@ -1,0 +1,48 @@
+# Single-owner capability registry (ADR 0022 §2).
+#
+# Each entry maps a shared capability to one owning crate, layer, and symbol.
+# `cargo xtask capabilities check` validates that active owners exist in their
+# owning crate, verifies layer dependency rules for consumers, and scans
+# non-owner crates under `crates/` for `forbid_redefinition` patterns.
+
+[capabilities.machine-driver]
+owner = "nomos-core::machine::Machine"
+layer = "core"
+status = "planned"
+consumers = ["nomos-app", "nomos-cell", "nomos-loom"]
+forbid_redefinition = ["pub trait Machine", "pub struct MachineDriver"]
+
+[capabilities.clock-stamp]
+owner = "nomos-core::time::ClockStamp"
+layer = "core"
+status = "planned"
+consumers = ["nomos-app", "nomos-cell", "nomos-loom"]
+forbid_redefinition = ["struct ClockStamp", "enum ClockStamp"]
+
+[capabilities.lease-staleness]
+owner = "nomos-core::lease::Lease"
+layer = "core"
+status = "planned"
+consumers = ["nomos-app", "nomos-loom"]
+forbid_redefinition = ["struct Lease {", "fn is_lease_stale"]
+
+[capabilities.budget-admission]
+owner = "nomos-core::offload::budget"
+layer = "core"
+status = "planned"
+consumers = ["nomos-app", "nomos-cloud-gcp"]
+forbid_redefinition = ["struct OffloadBudget", "fn admit_offload"]
+
+[capabilities.retry-policy]
+owner = "nomos-core::retry::Policy"
+layer = "core"
+status = "planned"
+consumers = ["nomos-app", "nomos-cloud-gcp"]
+forbid_redefinition = ["struct RetryPolicy", "enum RetryDecision"]
+
+[capabilities.request-id]
+owner = "nomos-core::id::request_id"
+layer = "core"
+status = "planned"
+consumers = ["nomos-app", "nomos-protocol", "nomos-loom"]
+forbid_redefinition = ["pub fn request_id", "struct RequestId"]
