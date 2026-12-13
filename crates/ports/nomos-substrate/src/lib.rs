@@ -17,6 +17,7 @@
 use nomos_core::effect::{Apply, Receipt};
 use nomos_core::observation::Observation;
 use nomos_core::resource::{Digest, ResourceKey};
+use nomos_core::time::ClockStamp;
 
 /// The observe capability: evidence about resources, never a verdict.
 pub trait Observe {
@@ -40,6 +41,18 @@ pub trait Mutate {
     /// Returns the adapter's current clock instant when observable (`None` relies on kernel clock).
     fn current_instant(&self) -> Option<nomos_core::observation::Instant> {
         None
+    }
+
+    /// Returns the adapter's current clock stamp (`boot_id_hash`, `boottime_ns`,
+    /// and `wall_epoch_secs`).
+    ///
+    /// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+    fn clock_stamp(&self) -> ClockStamp {
+        ClockStamp {
+            boot_id_hash: Digest::from_bytes([0; 32]),
+            boottime_ns: self.current_instant().map_or(0, |instant| instant.0),
+            wall_epoch_secs: 0,
+        }
     }
 }
 
