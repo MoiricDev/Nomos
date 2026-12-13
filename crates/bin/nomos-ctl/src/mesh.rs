@@ -116,10 +116,7 @@ fn parse_peer_spec(raw: &str) -> Result<MeshNodeSpec, CliError> {
         .ok_or_else(|| CliError::Usage(format!("invalid --peer `{raw}`: missing pubkey_hex")))?;
     let pubkey_digest = Digest::from_hex(pubkey_hex)
         .map_err(|_| CliError::Usage(format!("invalid --peer `{raw}`: bad 64-hex pubkey")))?;
-    let endpoint = parts
-        .next()
-        .filter(|s| !s.is_empty())
-        .map(str::to_owned);
+    let endpoint = parts.next().filter(|s| !s.is_empty()).map(str::to_owned);
     Ok(MeshNodeSpec {
         node_id: node_id.to_owned(),
         site_id,
@@ -182,8 +179,7 @@ fn parse_enroll_args(args: &[String]) -> Result<MeshCommand, CliError> {
     }
     Ok(MeshCommand::Enroll {
         node_id: node_id.ok_or_else(|| CliError::Usage("mesh enroll requires --node".into()))?,
-        site_id: site_id
-            .ok_or_else(|| CliError::Usage("mesh enroll requires --site-id".into()))?,
+        site_id: site_id.ok_or_else(|| CliError::Usage("mesh enroll requires --site-id".into()))?,
         role: role.ok_or_else(|| CliError::Usage("mesh enroll requires --role".into()))?,
         pubkey_hex: pubkey_hex
             .ok_or_else(|| CliError::Usage("mesh enroll requires --pubkey-hex".into()))?,
@@ -392,10 +388,8 @@ pub fn execute_mesh(cmd: &MeshCommand) -> Result<Value, CliError> {
             access_config_name,
             ttl_secs,
         } => {
-            validate_gcp_project_id(project_id)
-                .map_err(|e| CliError::Usage(e.to_string()))?;
-            validate_gcp_resource_name("zone", zone)
-                .map_err(|e| CliError::Usage(e.to_string()))?;
+            validate_gcp_project_id(project_id).map_err(|e| CliError::Usage(e.to_string()))?;
+            validate_gcp_resource_name("zone", zone).map_err(|e| CliError::Usage(e.to_string()))?;
             validate_gcp_resource_name("instance_name", instance_name)
                 .map_err(|e| CliError::Usage(e.to_string()))?;
             validate_gcp_resource_name("network_interface", network_interface)
@@ -485,7 +479,12 @@ mod tests {
         .expect("parse enroll");
         let out = execute_mesh(&cmd).expect("exec enroll");
         assert_eq!(out["node_id"], "edge-node-01");
-        assert!(out["ula_ipv6"].as_str().expect("ip").starts_with("fd4e:6f6d:6f73:"));
+        assert!(
+            out["ula_ipv6"]
+                .as_str()
+                .expect("ip")
+                .starts_with("fd4e:6f6d:6f73:")
+        );
 
         let peer1 = format!("hub-gcp:1:hub:{hex1}:[2001:db8::1]:51820");
         let peer2 = format!("edge-node-01:2:edge:{hex2}");
