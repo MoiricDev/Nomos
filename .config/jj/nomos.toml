@@ -1,0 +1,14 @@
+# Shared Jujutsu configuration for Nomos repositories.
+# Install into `.jj/repo/config.toml` via `cargo xtask jj-setup`.
+
+[revset-aliases]
+"stack()" = "ancestors(@, 20) & mutable()"
+"ready()" = "mutable() & ~empty() & ~description(glob:'wip:*')"
+"oracle()" = "mutable() & description(glob:'*Trust-Boundary:*')"
+
+[fix.tools.rustfmt]
+command = ["rustfmt", "--edition", "2024"]
+patterns = ["glob:'**/*.rs'"]
+
+[git]
+private-commits = 'description(glob:"wip:*")'
