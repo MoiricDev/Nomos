@@ -10,6 +10,9 @@
 
 #![forbid(unsafe_code)]
 
+pub mod nar;
+pub mod sign;
+
 use std::fmt;
 use std::fs::{self, OpenOptions, Permissions};
 use std::future::Future;

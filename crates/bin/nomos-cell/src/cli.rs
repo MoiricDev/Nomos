@@ -8,15 +8,20 @@
 use std::collections::{BTreeMap, VecDeque};
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::Duration;
 
 use nomos_app::driver::JournaledCell;
 use nomos_app::kernel::{
     ActionRecord, Canon, Input, KernelSnapshot, Plan, Policy, RunOutcome, step,
 };
+use nomos_app::offload::CacheProxyService;
 use nomos_canon::artifact::{Profile, Reader, decode};
+use nomos_cloud::CloudAuthConfig;
+use nomos_cloud_gcp::{GcpTokenProvider, GcsObjectStore};
 use nomos_core::assessment::Report;
 use nomos_core::effect::EffectRequest;
+use nomos_core::offload::nar::MAX_PROXY_OBJECT_BYTES;
 use nomos_core::plan::{Generation, PlanId};
 use nomos_core::resource::ResourceKey;
 use nomos_store::EventLog;
@@ -39,10 +44,11 @@ pub const TIMEOUT: u64 = 300_000_000_000;
 
 const USAGE: &str = "usage: nomos-cell [--state <dir>] <command>
   traits
-  trace   --canon <artifact.cbor>
-  enforce --canon <artifact.cbor> [--bundle <dir>]
-  import  --bundle <dir>
+  trace       --canon <artifact.cbor>
+  enforce     --canon <artifact.cbor> [--bundle <dir>]
+  import      --bundle <dir>
   events
+  cache-proxy --bucket <name> [--prefix <pfx>] [--listen <[::1]:7441>] [--max-bytes <u64>]
 ";
 
 /// The parsed command line.
@@ -56,6 +62,14 @@ pub struct Args {
     pub canon: Option<PathBuf>,
     /// `--bundle`.
     pub bundle: Option<PathBuf>,
+    /// `--bucket` (for `cache-proxy`).
+    pub bucket: Option<String>,
+    /// `--prefix` (for `cache-proxy`).
+    pub prefix: String,
+    /// `--listen` (for `cache-proxy`, defaults to `[::1]:7441`).
+    pub listen: String,
+    /// `--max-bytes` (for `cache-proxy`, defaults to `MAX_PROXY_OBJECT_BYTES`).
+    pub max_bytes: u64,
 }
 
 /// Parses the arguments after the program's name.
@@ -65,18 +79,31 @@ pub fn parse(args: &[String]) -> Result<Args, String> {
         state: PathBuf::from(STATE),
         canon: None,
         bundle: None,
+        bucket: None,
+        prefix: String::new(),
+        listen: crate::cache_proxy::DEFAULT_CACHE_PROXY_LISTEN.to_owned(),
+        max_bytes: MAX_PROXY_OBJECT_BYTES,
     };
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut value = |name: &str| {
             it.next()
-                .map(PathBuf::from)
+                .cloned()
                 .ok_or_else(|| format!("{name} needs a value"))
         };
         match a.as_str() {
-            "--state" => out.state = value("--state")?,
-            "--canon" => out.canon = Some(value("--canon")?),
-            "--bundle" => out.bundle = Some(value("--bundle")?),
+            "--state" => out.state = PathBuf::from(value("--state")?),
+            "--canon" => out.canon = Some(PathBuf::from(value("--canon")?)),
+            "--bundle" => out.bundle = Some(PathBuf::from(value("--bundle")?)),
+            "--bucket" => out.bucket = Some(value("--bucket")?),
+            "--prefix" => out.prefix = value("--prefix")?,
+            "--listen" => out.listen = value("--listen")?,
+            "--max-bytes" => {
+                let raw = value("--max-bytes")?;
+                out.max_bytes = raw
+                    .parse::<u64>()
+                    .map_err(|_| format!("invalid --max-bytes `{raw}`"))?;
+            }
             "-h" | "--help" => return Err(String::new()),
             other if other.starts_with('-') => return Err(format!("unknown option {other}")),
             other if out.command.is_empty() => out.command = other.to_string(),
@@ -94,6 +121,11 @@ pub fn parse(args: &[String]) -> Result<Args, String> {
         "traits" | "events" => {}
         "trace" | "enforce" => needs(&out.canon, "--canon")?,
         "import" => needs(&out.bundle, "--bundle")?,
+        "cache-proxy" => {
+            if out.bucket.is_none() {
+                return Err("cache-proxy needs --bucket".to_owned());
+            }
+        }
         "" => return Err(String::new()),
         other => return Err(format!("unknown command {other}")),
     }
@@ -118,6 +150,7 @@ pub fn run(args: &[String], out: &mut impl Write, err: &mut impl Write) -> i32 {
         "enforce" => enforce(&args, out, err),
         "import" => import(&args, out),
         "events" => events(&args, out, err),
+        "cache-proxy" => run_cache_proxy(&args, out),
         _ => Err("unreachable".into()),
     };
     match result {
@@ -410,6 +443,38 @@ fn events(args: &Args, out: &mut impl Write, err: &mut impl Write) -> Result<i32
         let _ = writeln!(out, "{} {}", i + 1, render::event(e));
     }
     Ok(0)
+}
+
+fn run_cache_proxy(args: &Args, out: &mut impl Write) -> Result<i32, String> {
+    let bucket = args
+        .bucket
+        .as_deref()
+        .ok_or_else(|| "cache-proxy needs --bucket".to_owned())?;
+    let addr = crate::cache_proxy::parse_listen_addr(&args.listen)?;
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| format!("tokio runtime init failed: {e}"))?;
+    rt.block_on(async move {
+        let auth = GcpTokenProvider::from_config(CloudAuthConfig::default());
+        let gcs = GcsObjectStore::new(auth).map_err(|e| e.to_string())?;
+        let service = Arc::new(
+            CacheProxyService::with_max_bytes(gcs, bucket, &args.prefix, args.max_bytes)
+                .map_err(|e| e.to_string())?,
+        );
+        let listener = tokio::net::TcpListener::bind(addr)
+            .await
+            .map_err(|e| format!("bind `{addr}` failed: {e}"))?;
+        let _ = writeln!(
+            out,
+            "nomos-cell cache-proxy listening on http://{addr} bucket={bucket} prefix={}",
+            args.prefix
+        );
+        crate::cache_proxy::serve_cache_proxy(listener, service)
+            .await
+            .map_err(|e| format!("cache-proxy serve error: {e}"))?;
+        Ok(0)
+    })
 }
 
 #[cfg(test)]

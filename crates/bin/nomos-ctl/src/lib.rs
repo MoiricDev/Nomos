@@ -9,6 +9,7 @@ use std::fmt;
 use std::path::PathBuf;
 
 use nomos_app::offload::{LaunchPlanError, LaunchPlanRequest, plan_and_admit_launch};
+use nomos_core::nix::store_path::StorePathBasename;
 use nomos_core::offload::budget::{BudgetDecision, DAILY_CAP, HARD_CAP, SOFT_CAP};
 use nomos_core::offload::fsm::OffloadEffect;
 use nomos_core::offload::profiles::PROFILES;
@@ -33,6 +34,23 @@ pub enum Command {
     },
     /// Plan and atomically admit an offload burst launch.
     BurstPlan {
+        /// Spot machine profile name.
+        profile: String,
+        /// Requested runtime cap in minutes.
+        mins: u32,
+        /// Unique job identifier (`<job>` in `offload-<job>`).
+        job_id: String,
+        /// Path to the SQLite ledger database.
+        db: PathBuf,
+        /// Optional billing month override (`YYYY-MM`).
+        month: Option<String>,
+        /// Optional billing day override (`YYYY-MM-DD`).
+        day: Option<String>,
+    },
+    /// Validate a derivation store basename, admit Spot budget, and emit a closure staging plan.
+    BurstBuildClosure {
+        /// Derivation store basename (`<32-char-nixbase32>-<name>.drv`).
+        drv: String,
         /// Spot machine profile name.
         profile: String,
         /// Requested runtime cap in minutes.
@@ -124,14 +142,13 @@ where
             }
         }
         "budget" => parse_budget_args(&items[1..]),
-        "burst" => {
-            if items.get(1).map(String::as_str) != Some("plan") {
-                return Err(CliError::Usage(
-                    "usage: nomos-ctl burst plan --profile <name> --mins <u32> --job-id <id> --db <path>".to_owned(),
-                ));
-            }
-            parse_burst_plan_args(&items[2..])
-        }
+        "burst" => match items.get(1).map(String::as_str) {
+            Some("plan") => parse_burst_plan_args(&items[2..]),
+            Some("build-closure") => parse_burst_build_closure_args(&items[2..]),
+            _ => Err(CliError::Usage(
+                "usage: nomos-ctl burst <plan|build-closure> ...".to_owned(),
+            )),
+        },
         "audit" => parse_audit_args(&items[1..]),
         "mesh" => Ok(Command::Mesh(mesh::parse_mesh_args(&items[1..])?)),
         other => Err(CliError::Usage(format!("unknown subcommand `{other}`"))),
@@ -236,6 +253,67 @@ fn parse_burst_plan_args(args: &[String]) -> Result<Command, CliError> {
         job_id: job_id
             .ok_or_else(|| CliError::Usage("burst plan requires --job-id <id>".to_owned()))?,
         db: db.ok_or_else(|| CliError::Usage("burst plan requires --db <path>".to_owned()))?,
+        month,
+        day,
+    })
+}
+
+fn parse_burst_build_closure_args(args: &[String]) -> Result<Command, CliError> {
+    let mut drv = None;
+    let mut profile = None;
+    let mut mins = None;
+    let mut job_id = None;
+    let mut db = None;
+    let mut month = None;
+    let mut day = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--drv" => drv = Some(take_flag_value(args, &mut i, "--drv")?),
+            "--profile" => profile = Some(take_flag_value(args, &mut i, "--profile")?),
+            "--mins" => {
+                let raw = take_flag_value(args, &mut i, "--mins")?;
+                let parsed = raw
+                    .parse::<u32>()
+                    .map_err(|_| CliError::Usage(format!("invalid --mins `{raw}`")))?;
+                mins = Some(parsed);
+            }
+            "--job-id" => job_id = Some(take_flag_value(args, &mut i, "--job-id")?),
+            "--db" => db = Some(PathBuf::from(take_flag_value(args, &mut i, "--db")?)),
+            "--month" => month = Some(take_flag_value(args, &mut i, "--month")?),
+            "--day" => day = Some(take_flag_value(args, &mut i, "--day")?),
+            other => {
+                return Err(CliError::Usage(format!(
+                    "unknown flag `{other}` for burst build-closure"
+                )));
+            }
+        }
+        i += 1;
+    }
+    let drv = drv.ok_or_else(|| {
+        CliError::Usage("burst build-closure requires --drv <store-basename>".to_owned())
+    })?;
+    let parsed_drv = StorePathBasename::new(&drv)
+        .map_err(|err| CliError::Usage(format!("invalid --drv `{drv}`: {err}")))?;
+    if !parsed_drv.name().ends_with(".drv") {
+        return Err(CliError::Usage(format!(
+            "invalid --drv `{drv}`: basename must end with `.drv`"
+        )));
+    }
+    Ok(Command::BurstBuildClosure {
+        drv: parsed_drv.as_str().to_owned(),
+        profile: profile.ok_or_else(|| {
+            CliError::Usage("burst build-closure requires --profile <name>".to_owned())
+        })?,
+        mins: mins.ok_or_else(|| {
+            CliError::Usage("burst build-closure requires --mins <u32>".to_owned())
+        })?,
+        job_id: job_id.ok_or_else(|| {
+            CliError::Usage("burst build-closure requires --job-id <id>".to_owned())
+        })?,
+        db: db.ok_or_else(|| {
+            CliError::Usage("burst build-closure requires --db <path>".to_owned())
+        })?,
         month,
         day,
     })
@@ -390,6 +468,71 @@ pub fn execute(cmd: &Command) -> Result<Value, CliError> {
                 "state": outcome.next_state.map(|s| format!("{:?}", s.state)),
                 "zone": outcome.next_state.map(|s| s.zone()),
                 "effects": effects,
+            }))
+        }
+        Command::BurstBuildClosure {
+            drv,
+            profile,
+            mins,
+            job_id,
+            db,
+            month,
+            day,
+        } => {
+            let parsed_drv = StorePathBasename::new(drv)
+                .map_err(|err| CliError::Usage(format!("invalid --drv `{drv}`: {err}")))?;
+            if !parsed_drv.name().ends_with(".drv") {
+                return Err(CliError::Usage(format!(
+                    "invalid --drv `{drv}`: basename must end with `.drv`"
+                )));
+            }
+            let now = current_clock_stamp(0);
+            let (month_key, day_key, day_of_month) =
+                resolve_billing_keys(now.wall_epoch_secs, month.as_deref(), day.as_deref())?;
+            let mut store = SqliteStore::open(db)?;
+            let req = LaunchPlanRequest {
+                job_id: job_id.clone(),
+                profile_name: profile.clone(),
+                mins: *mins,
+                month: month_key,
+                day: day_key,
+                day_of_month,
+                now,
+            };
+            let outcome = plan_and_admit_launch(&mut store, &req)?;
+            let effects: Vec<String> = outcome.effects.iter().copied().map(effect_label).collect();
+            let (decision_str, worst_case, projected, remaining, reject_reason) =
+                match outcome.decision {
+                    BudgetDecision::Admit {
+                        worst_case_uusd,
+                        projected_month_end_uusd,
+                        remaining_soft_headroom_uusd,
+                    } => (
+                        "admit",
+                        Some(worst_case_uusd),
+                        Some(projected_month_end_uusd),
+                        Some(remaining_soft_headroom_uusd),
+                        None,
+                    ),
+                    BudgetDecision::Reject(reason) => {
+                        ("reject", None, None, None, Some(reason.as_str()))
+                    }
+                };
+            Ok(json!({
+                "drv": parsed_drv.as_str(),
+                "drv_store_path": parsed_drv.canonical_path(),
+                "job_id": outcome.job_id,
+                "profile": outcome.profile.machine_type,
+                "mins": mins,
+                "decision": decision_str,
+                "worst_case_uusd": worst_case,
+                "projected_month_end_uusd": projected,
+                "remaining_soft_headroom_uusd": remaining,
+                "reject_reason": reject_reason,
+                "state": outcome.next_state.map(|s| format!("{:?}", s.state)),
+                "zone": outcome.next_state.map(|s| s.zone()),
+                "effects": effects,
+                "staging_upload_order": ["nar/<file>", "nix-cache-info", "<hash>.narinfo"],
             }))
         }
         Command::Audit {
