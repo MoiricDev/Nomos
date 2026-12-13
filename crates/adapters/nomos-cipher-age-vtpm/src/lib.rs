@@ -29,4 +29,4 @@ pub use sync_plan::{
     render_entry_payload_with_sealer,
 };
 pub use transport::{MemoryTargetTransport, probe_local_vtpm};
-pub use vault::AgeVtpmVault;
+pub use vault::{AgeVtpmVault, LocalAgeVault};
