@@ -434,12 +434,26 @@ mod tests {
         }
         // And the adapter starts no other program: a new place that runs one
         // must be added to the inventory, and to this count.
+        //
+        // Count breakdown (3 total):
+        //   1. `packages.rs` (`/usr/bin/apt-get`, Debian `apt`)
+        //   2. `users.rs` (`/usr/sbin/useradd`, Debian `passwd`)
+        //   3. `nix.rs` (`<toplevel>/bin/switch-to-configuration`): NixOS-only
+        //      generation activation binary inside the target NixOS `/nix/store`
+        //      generation closure, so it is store-resident on NixOS hosts and
+        //      adds no Debian `.deb` `DEPENDS` package.
+        assert!(
+            sources
+                .iter()
+                .any(|(name, s)| name == "nix.rs" && s.contains("switch-to-configuration")),
+            "nix.rs no longer runs switch-to-configuration: revisit the count"
+        );
         let starts: usize = sources
             .iter()
             .map(|(_, s)| s.matches("Command::new(").count())
             .sum();
         assert_eq!(
-            starts, 2,
+            starts, 3,
             "a new place runs a program: account for it in RUNTIME and DEPENDS"
         );
         // The service manager is reached over D-Bus, through zbus.
