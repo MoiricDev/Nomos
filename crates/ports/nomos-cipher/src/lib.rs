@@ -141,3 +141,15 @@ pub trait CipherPort: CipherVault {
         target: Option<&NodeTarget>,
     ) -> CipherResult<SecretsPosture>;
 }
+
+/// Port contract for content-addressed encrypted ciphertext blob storage.
+pub trait CipherBlobStore {
+    /// Stores `ciphertext` under its expected 32-byte content `digest`.
+    fn put_ciphertext(&self, digest: &Digest, ciphertext: &[u8]) -> CipherResult<()>;
+
+    /// Retrieves and verifies the ciphertext blob identified by `digest`.
+    fn get_ciphertext(&self, digest: &Digest) -> CipherResult<Vec<u8>>;
+
+    /// Lists all stored ciphertext digests in deterministic sorted order.
+    fn list_digests(&self) -> CipherResult<Vec<Digest>>;
+}
