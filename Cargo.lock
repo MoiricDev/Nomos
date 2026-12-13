@@ -2664,6 +2664,8 @@ dependencies = [
  "nomos-core",
  "nomos-substrate",
  "rustix",
+ "serde",
+ "serde_json",
  "zbus",
 ]
 
