@@ -800,6 +800,7 @@ fn measurements() {
         }
         let enc = start.elapsed().as_nanos() / (rounds * corpus.len()) as u128;
         let encoded: Vec<Vec<u8>> = corpus.iter().map(|c| encode(c, profile)).collect();
+        assert_eq!(encoded.len(), corpus.len());
         let start = Instant::now();
         for _ in 0..rounds {
             for b in &encoded {
