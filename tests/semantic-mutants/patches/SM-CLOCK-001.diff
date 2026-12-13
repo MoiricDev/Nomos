@@ -1,0 +1,13 @@
+diff --git a/crates/core/nomos-core/src/time.rs b/crates/core/nomos-core/src/time.rs
+--- a/crates/core/nomos-core/src/time.rs
++++ b/crates/core/nomos-core/src/time.rs
+@@ -46,8 +46,7 @@ impl ClockStamp {
+     /// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+     #[must_use]
+     pub fn is_expired_at(&self, now: ClockStamp) -> bool {
+-        now.boot_id_hash != self.boot_id_hash
+-            || now.boottime_ns >= self.boottime_ns
++        now.boottime_ns >= self.boottime_ns
+             || now.wall_epoch_secs >= self.wall_epoch_secs
+     }
+ }

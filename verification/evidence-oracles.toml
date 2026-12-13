@@ -62,14 +62,29 @@ file = "crates/core/nomos-warp/src/graph.rs"
 sha256 = "31c5d5a927ffc11c55b6eb405a5fadaaa3a9cc1ad83317003c13c220b4f4c96f"
 
 [[oracle]]
+test = "id::tests::request_id_is_never_all_zeros_and_sets_rfc4122_bits"
+file = "crates/core/nomos-core/src/id.rs"
+sha256 = "59578a714314c27d811a3d5448bfc514b26f2ebd9a82e20d8ddbb56e3608fff4"
+
+[[oracle]]
 test = "kernel::tests::a_unit_refreshes_exactly_when_its_source_acts"
 file = "crates/app/nomos-app/src/kernel/tests.rs"
 sha256 = "7ed005f698d7e865d6207cef540f8890e305370883c2b0ecd3858e66f3e555b9"
 
 [[oracle]]
+test = "lease::tests::boottime_expiry_marks_lease_stale_across_suspend"
+file = "crates/core/nomos-core/src/lease.rs"
+sha256 = "7d7ab354a5b4c3a77bfa4d2bac1d5180d2ee5fbb319e21ea78c6d3395a9710b0"
+
+[[oracle]]
 test = "log::tests::a_corrupted_record_fails_the_open"
 file = "crates/adapters/nomos-store-fs/src/log.rs"
 sha256 = "fa594c70a6d51793534b68a7d61ee6c4b8f8572fa1763b757875cd5ccc969635"
+
+[[oracle]]
+test = "machine::tests::deterministic_transition_produces_identical_decisions"
+file = "crates/core/nomos-core/src/machine.rs"
+sha256 = "5fc69c4bdab1291584086b114f58c70f06d79c2ca891598b4206caf4871d092f"
 
 [[oracle]]
 test = "packages::tests::the_status_database_reads_as_the_table_says"
@@ -85,6 +100,11 @@ sha256 = "8fb3d9b22ce9909b1812c6c34b8a8393434bb2d728376f0450b8f222f6d84f40"
 test = "render::tests::each_outcome_exits_with_the_status_the_table_names"
 file = "crates/bin/nomos-cell/src/render.rs"
 sha256 = "8b0f20ffde74afc77d9205226c576de04912f98390b283baf16d97c794e04d33"
+
+[[oracle]]
+test = "retry::tests::exponential_growth_caps_at_max_and_stops_at_max_attempts"
+file = "crates/core/nomos-core/src/retry.rs"
+sha256 = "4ebce8da42c30cdf71e8ff56584c20e4bd7d7fbfb63571203dde0828577d07a5"
 
 [[oracle]]
 test = "select::tests::reserved_disruption_counts_against_the_budget"

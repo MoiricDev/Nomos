@@ -1,0 +1,12 @@
+diff --git a/crates/adapters/nomos-store-sqlite/src/lib.rs b/crates/adapters/nomos-store-sqlite/src/lib.rs
+--- a/crates/adapters/nomos-store-sqlite/src/lib.rs
++++ b/crates/adapters/nomos-store-sqlite/src/lib.rs
+@@ -125,7 +125,7 @@ impl SqliteStore {
+         let conn = Connection::open(path).map_err(map_sqlite_err)?;
+         conn.execute_batch(
+             "PRAGMA journal_mode = WAL;
+-             PRAGMA synchronous = FULL;
++             PRAGMA synchronous = NORMAL;
+              PRAGMA busy_timeout = 5000;
+              PRAGMA foreign_keys = ON;",
+         )

@@ -201,9 +201,30 @@ fn reservation_math_applies_jitter_floor_volatility_and_overflow_safety() {
     assert_eq!(buffered_rate_uusd_per_sec(100), 115);
     assert_eq!(buffered_rate_uusd_per_sec(1), 2);
     assert_eq!(worst_case_reservation_uusd(100, 1), 90 * 115);
-    // Overflow safety with u64::MAX must never panic.
-    let _ = buffered_rate_uusd_per_sec(u64::MAX);
-    let _ = worst_case_reservation_uusd(u64::MAX, u32::MAX);
+    assert_eq!(buffered_rate_uusd_per_sec(u64::MAX), u64::MAX);
+    assert_eq!(worst_case_reservation_uusd(u64::MAX, u32::MAX), u64::MAX);
+}
+
+#[test]
+fn suspect_unreaped_and_cap_thresholds_fail_closed() {
+    let mut snap = BudgetSnapshot {
+        fixed_overhead_uusd: 9_000_000,
+        month_spot_spent_uusd: 0,
+        month_reserved_uusd: 0,
+        today_spent_uusd: 0,
+        today_reserved_uusd: 0,
+        suspect_unreaped_count: 1,
+        active_lease_count: 0,
+    };
+    assert_eq!(
+        evaluate_admission(&snap, 10_000, 15),
+        BudgetDecision::Reject(BudgetRejectReason::SuspectUnreaped)
+    );
+    snap.suspect_unreaped_count = 0;
+    assert_eq!(
+        evaluate_admission(&snap, DAILY_CAP + 1, 15),
+        BudgetDecision::Reject(BudgetRejectReason::DailyCapExceeded)
+    );
 }
 
 #[derive(Debug, Clone)]

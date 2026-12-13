@@ -1,0 +1,12 @@
+diff --git a/crates/core/nomos-core/src/mesh/topology.rs b/crates/core/nomos-core/src/mesh/topology.rs
+--- a/crates/core/nomos-core/src/mesh/topology.rs
++++ b/crates/core/nomos-core/src/mesh/topology.rs
+@@ -192,7 +192,7 @@ pub fn compile_peer_set(
+     let ula_cidr = format_ula_cidr(ula_prefix);
+     let mut peers = Vec::new();
+     for remote in canon.nodes() {
+-        if remote.revoked || remote.node_id == local.node_id {
++        if remote.node_id == local.node_id {
+             continue;
+         }
+         match (local.role, remote.role) {

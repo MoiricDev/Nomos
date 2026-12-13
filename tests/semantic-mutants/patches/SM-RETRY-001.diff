@@ -1,0 +1,11 @@
+diff --git a/crates/core/nomos-core/src/retry.rs b/crates/core/nomos-core/src/retry.rs
+--- a/crates/core/nomos-core/src/retry.rs
++++ b/crates/core/nomos-core/src/retry.rs
+@@ -75,6 +75,6 @@ impl RetryPolicy {
+             let pct = mixed % (cap_pct + 1);
+             exp.saturating_mul(pct) / 100
+         };
+-        Some(exp.saturating_add(extra).min(self.max_delay_ms))
++        Some(exp.saturating_add(extra))
+     }
+ }
