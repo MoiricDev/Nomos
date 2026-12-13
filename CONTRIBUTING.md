@@ -11,7 +11,7 @@ Read these, in order:
 3. [Architecture](docs/architecture/): how the code is organized.
 4. [Architecture decision record (ADR) 0000](docs/adr/0000-foundations.md): the hexagonal layout, the dependency rule, and the pinned toolchain.
 5. [Research](docs/research/): what has been questioned, what was corrected, and which experiments come next.
-6. [ADR 0022](docs/adr/0022-hexagon-slices-and-complexity-evidence.md) and [complexity-evidence.md](docs/formal/complexity-evidence.md): how work is scoped into slices, and what a change states about its cost.
+6. [ADR 0022](docs/adr/0022-hexagon-slices-and-complexity-evidence.md), [ADR 0033](docs/adr/0033-anti-gaming-verification-and-frozen-proof.md), and [complexity-evidence.md](docs/formal/complexity-evidence.md): how work is scoped into two-room frozen-proof slices, how anti-gaming gates judge it, and what a change states about its cost.
 
 For anything bigger than a small fix, open a **Slice** issue first. The form asks which layers the work touches, what it reuses, what will judge it, and what it should cost. Agreeing on those is cheaper than rewriting the code.
 
@@ -28,11 +28,19 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test   --workspace --locked
 cargo xtask  check-layers
 cargo xtask  check-core-purity
+cargo xtask  capabilities check
+cargo xtask  check-evidence-tests
+cargo xtask  check-test-hygiene
+cargo xtask  fuzz
 cargo xtask  research verify-all docs/research
 cargo xtask  check-trust-boundary --base origin/<target branch>
+cargo xtask  check-change-template --file <pr-body.md>
 cargo xtask  receipts validate
 cargo xtask  mutants semantic
+cargo xtask  mutants diff --base origin/<target branch>
 ```
+
+`nix develop` (from `flake.nix`) enters a reproducible shell carrying `rust-analyzer`, `nixd` (configured by `.nixd.json` against pinned `nixos-26.11` options), `jujutsu`, `cargo-mutants`, and `vale`. Automated agents and contributors can also query exact locked crate signatures and pinned `nixos-26.11` options via `cargo xtask lookup` or the stdio MCP server in `.mcp.json` (`cargo xtask mcp`).
 
 `check-layers` is the dependency rule as a check, over the declared and resolved graphs ([ADR 0000](docs/adr/0000-foundations.md)); dev and build dependencies get no exemption, and nothing depends on a `bin/` crate. `check-core-purity` holds the core crates to `crates/core/PURITY.toml` ([ADR 0016](docs/adr/0016-core-purity.md)). `check-trust-boundary` checks that every commit on your branch declares its specification and verifier changes (below). `check-evidence-tests` checks that the tests the semantic-mutant corpus names cannot be edited as if they were implementation, and `check-workflow-pins` that every workflow action is pinned to a full commit SHA. `receipts validate` and `mutants semantic` check the records and the semantic-mutant corpus. Each gate is tested against fixtures under `tests/fixtures/`, one case per failure code, and each failure prints its code.
 
@@ -62,7 +70,7 @@ Work arrives as slices ([ADR 0022](docs/adr/0022-hexagon-slices-and-complexity-e
 
 Two rules follow from it:
 
-- **One owner per capability.** Before adding a clock, a lease, a retry loop, a driver loop, a request ID, or a budget calculation, find the module that already owns it and extend that module. A second copy is a defect even when it passes its tests. The registry at `docs/architecture/capabilities.toml` arrives with slice S01.
+- **One owner per capability.** Before adding a clock, a lease, a retry loop, a driver loop, a request ID, or a budget calculation, find the module that already owns it in `docs/architecture/capabilities.toml` and extend that module. Every active capability also names at least one active `SM-*` semantic mutant in `tests/semantic-mutants/corpus.toml`. A second copy is a defect even when it passes its tests.
 - **Declare what it costs.** Each function you add or change in core, app, or an adapter, and each port method, gets a time and auxiliary-space bound in named size variables, such as $O(\lvert V \rvert + \lvert E \rvert)$ rather than $O(n)$, with an argument. Hot paths also need a deterministic scaling record: allocation or instruction counts at doubling sizes, not wall time. [complexity-evidence.md](docs/formal/complexity-evidence.md) has the cost model and lists the hot paths. A change that touches no algorithm says so in one line.
 
 The pull-request template asks for each of these. Fill every section; *untouched*, *exempt*, and *not run* are answers, a blank is not.
@@ -82,7 +90,9 @@ The pull-request template asks for each of these. Fill every section; *untouched
 
 Most code here is written by language models and reviewed by people, and the rules assume it ([ADR 0015](docs/adr/0015-generator-verifier-development-model.md)). The short version, for a human contributor:
 
-- **Oracle changes are declared.** `docs/PROJECT-SPEC.md`, `docs/formal/`, `formal/`, and `docs/adr/` are the specification; `crates/bin/nomos-xtask/`, `tests/`, `crates/*/*/tests/` (the integration tests of every crate), `verification/`, `crates/core/PURITY.toml`, `.github/workflows/`, the change templates, `.github/CODEOWNERS`, `.github/rulesets/`, `.cargo/`, the root `Cargo.toml`, and `rust-toolchain.toml` are the verifier. A commit that changes one carries `Trust-Boundary: specification` or `Trust-Boundary: verifier` in its body and changes no implementation crate. One that adds an ignored test, a skipped mutant, an allowed panic lint, or an assumption carries `Trust-Boundary: escape-hatch`. CI fails otherwise. The line asks for review; it is not a pass.
+- **Oracle changes are declared.** `docs/PROJECT-SPEC.md`, `docs/formal/`, `formal/`, `docs/adr/`, and `docs/architecture/capabilities.toml` are the specification; `crates/bin/nomos-xtask/`, `tests/`, `crates/*/*/tests/` (the integration tests of every crate), `verification/`, `crates/core/PURITY.toml`, `.github/workflows/`, the change templates, `.github/CODEOWNERS`, `.github/rulesets/`, `.agents/`, `.claude/`, `.mcp.json`, `.cargo/`, the root `Cargo.toml`, and `rust-toolchain.toml` are the verifier. A commit that changes one carries `Trust-Boundary: specification` or `Trust-Boundary: verifier` in its body and changes no implementation crate. One that adds an ignored test, a skipped mutant, an allowed panic lint, or an assumption carries `Trust-Boundary: escape-hatch`. CI fails otherwise, and validates pull-request bodies with `cargo xtask check-change-template`. The line asks for review; it is not a pass.
+- **Two-room frozen-proof slices.** Behavior changes follow `.agents/skills/frozen-proof/SKILL.md` ([ADR 0033](docs/adr/0033-anti-gaming-verification-and-frozen-proof.md)): freeze black-box tests, `SM-*` anchors, and `fuzz` `cover` milestones in a `Trust-Boundary: verifier` commit from the specification before committing implementation changes, then run `cargo xtask verify-slice --base origin/develop`.
+- **Anti-gaming hygiene, fuzzing, and diff mutants.** `check-test-hygiene` rejects unclassified workspace paths, discarded kernel decisions (`let _ = step_*(...)`), and `.is_ok()`-only assertions. `cargo xtask fuzz` enforces non-zero `cover` milestone hits and linear `stats_alloc` allocation ceilings across codecs and state machines. `cargo xtask mutants diff` mutates changed implementation lines on pull requests and requires every viable mutant to be caught or classified in `verification/equivalent-mutants.toml`. No coverage or mutation percentage is ever a target.
 - **A test is evidence for a property when its oracle comes from outside the code:** an invariant in `docs/formal/`, an exhaustive truth table, an independently written reference, a metamorphic relation, or a proof obligation. A test written alongside the code it tests is a regression test, which is useful and different.
 - **Records, not claims.** A check counts when a receipt under `verification/receipts/` says it ran, written by `cargo xtask receipts record`. The [verification matrix](docs/formal/verification-matrix.md) is filled from receipts and result records only; a row without one says *not run*.
 - **Mutation testing has no score.** `cargo mutants` runs on a schedule; every survivor is classified by a person. The [semantic-mutant corpus](tests/semantic-mutants/README.md) names the wrong behaviors each kernel must reject before it lands.
