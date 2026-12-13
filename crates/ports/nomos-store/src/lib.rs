@@ -37,10 +37,26 @@ impl std::error::Error for Full {}
 /// delete: an Event appended stays at its position.
 pub trait EventLog<E> {
     /// Appends `batch` atomically: every Event of it, or none (ADR 0012 §1).
+    ///
+    /// Complexity: adapter-defined; at least $O(\lvert \text{batch} \rvert)$ time
+    /// and $O(1)$–$O(\lvert \text{batch} \rvert)$ auxiliary space.
     fn append(&mut self, batch: &[E]) -> Result<(), Full>;
 
+    /// Every Event, in append order, as a borrowed slice.
+    ///
+    /// Complexity: $O(1)$ time, $O(1)$ auxiliary heap space.
+    fn events_slice(&self) -> &[E];
+
     /// Every Event, in append order.
-    fn events(&self) -> Vec<E>;
+    ///
+    /// Complexity: $O(\lvert E \rvert)$ time and auxiliary heap space.
+    /// Prefer [`EventLog::events_slice`] to avoid allocation.
+    fn events(&self) -> Vec<E>
+    where
+        E: Clone,
+    {
+        self.events_slice().to_vec()
+    }
 }
 
 /// Why the content store could not do what was asked. Nothing was stored.
