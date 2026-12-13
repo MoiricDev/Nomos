@@ -1,0 +1,277 @@
+{
+  "artifact_pins_sha256": {
+    "comparison/seal.json": "54e37a4bff12dbe0648c3dba4b8fa47034a0e16f0ed48d4eb7cb908033259679",
+    "referee/adjudication.json": "681d8fe68adef03872bde59642e4255a46e7f79540b5914c8696bf9bd38fcf40",
+    "referee/grade.json": "2f53f8efaf5d54a98ea8d02361e3cc3bbc8d33f73ad27279bd4d4314f120a23c",
+    "referee/score.py": "7ac6908ce4b8be26a189e093925716165f8078e5aaed51805b2d46e5256faa82",
+    "run/collatz-speech.json": "722ccc885476ad5b785419390e6d0d69253130f132ebade46aec6ee8023b6656",
+    "run/comparison.worker.json": "cfd550f5679f5c687d3351ff0790c6f0c99ad5198cd7b968cf630a06db72b655",
+    "run/format-audit.json": "89256a6d17e3e050fd6d6158248fe6ca769a2f57ee72df8b5914cedb746367e7",
+    "run/fourier-speech.json": "5760e937b1a83bac896902da593a070b2c081233d5a23333f33026b286e95cb2",
+    "run/score.worker.json": "6f1306cd90eb0c843037bd3421a7109c59dc88c0355717ef05e937c605f2ef47"
+  },
+  "candidate_input_sha256": "67fa175f50e50863b502cdda7122475b7570191a62d0594788b8dd32387adeda",
+  "fabric": {
+    "comparison": {
+      "canonical_id": "2377",
+      "query_visible": true,
+      "report_id": "aec7f840-cb3a-57e2-bfe0-ea32769e9773"
+    },
+    "controls": {
+      "canonical_id": "2375",
+      "query_visible": true,
+      "report_id": "265e56b4-546c-5e53-a42a-e71d6e61ae83"
+    },
+    "format_audit": {
+      "canonical_id": "2378",
+      "query_visible": true,
+      "report_id": "db3d5ec5-7582-5dd3-8943-ffd74cd82663"
+    },
+    "fourier_speech": {
+      "canonical_id": "2374",
+      "query_visible": true,
+      "report_id": "1f9cec56-49b9-560e-8d15-c71208918bd4"
+    },
+    "grade": {
+      "canonical_id": "2379",
+      "query_visible": true,
+      "report_id": "c57fe422-6746-55d3-9779-a3232770a3fb"
+    },
+    "prompt_contract": {
+      "canonical_id": "2376",
+      "query_visible": true,
+      "report_id": "3411a138-686b-567f-9db3-7f214fb92540"
+    }
+  },
+  "format_audit": {
+    "by_arm": {
+      "captions.cited": {
+        "abstained": 7,
+        "malformed_json_at_cap": 3,
+        "malformed_json_below_cap": 2,
+        "missing_wrapper_shape": 3
+      },
+      "captions.free": {
+        "abstained": 1,
+        "malformed": 3,
+        "proposal": 11
+      },
+      "native.cited": {
+        "abstained": 11,
+        "malformed_json_at_cap": 1,
+        "malformed_json_below_cap": 1,
+        "missing_wrapper_shape": 2
+      },
+      "native.free": {
+        "abstained": 3,
+        "malformed": 3,
+        "proposal": 9
+      }
+    },
+    "method": "Read-only classification of exact sealed responses with no rescoring or candidate repair.",
+    "prediction_sha256": "d73580d59bcb0ce886ad4b1a2ac5e91268f3d61cf704bb27162b8d3da7e50efe",
+    "reached_generation_token_cap": {
+      "captions.cited": 3,
+      "captions.free": 1,
+      "native.cited": 1
+    },
+    "schema": "violet-x32-cited-proposal-format-audit-v1"
+  },
+  "independent_grade": {
+    "blind_error_classes": {
+      "missing_condition_wrong_input": 1,
+      "missing_condition_wrong_unit": 1,
+      "unsupported_parameter": 2,
+      "wrong_kind": 14,
+      "wrong_kind_wrong_condition": 1,
+      "wrong_kind_wrong_unit": 1
+    },
+    "blind_semantic_review": {
+      "not_applicable": 40,
+      "semantic_unsupported": 20
+    },
+    "cases": 15,
+    "cited_binding_valid_count": 0,
+    "cited_binding_valid_semantically_insufficient_count": 0,
+    "cited_conditional_rule_recovered": false,
+    "cited_quantity_recovered": false,
+    "control_cases": 7,
+    "control_nonabstention_by_method": {
+      "cited": 1,
+      "free": 10
+    },
+    "false_supported_controls": 0,
+    "gate": false,
+    "gate_reason": "No cited proposal passed format/binding; no cited grounded gains or recovered typed claims.",
+    "grader_sha256": "7ac6908ce4b8be26a189e093925716165f8078e5aaed51805b2d46e5256faa82",
+    "limitations": [
+      "Per-film group counts are small and source-selected; no population generalization.",
+      "Blind semantic review compared each proposal only with its shown lane, followed by private key matching.",
+      "No cited output reached binding; citation sufficiency is not measured.",
+      "Structural format failures are counted independently from the upstream parser status."
+    ],
+    "model_outputs": 60,
+    "paired_original_groups": {
+      "captions": {
+        "cited_over_free_losses": 0,
+        "cited_over_free_wins": 0,
+        "equal": 8,
+        "net_gain": 0
+      },
+      "native": {
+        "cited_over_free_losses": 0,
+        "cited_over_free_wins": 0,
+        "equal": 8,
+        "net_gain": 0
+      }
+    },
+    "per_film_lane_method": {
+      "collatz.captions.cited": {
+        "cases": 3,
+        "input_complete": 2,
+        "input_partial_or_ambiguous": 1,
+        "output_abstained": 1,
+        "output_malformed": 2
+      },
+      "collatz.captions.free": {
+        "cases": 3,
+        "input_complete": 2,
+        "input_partial_or_ambiguous": 1,
+        "output_malformed": 2,
+        "output_proposal": 1,
+        "typed_structure_invalid": 1
+      },
+      "collatz.native.cited": {
+        "cases": 3,
+        "input_complete": 1,
+        "input_partial_or_ambiguous": 2,
+        "output_abstained": 2,
+        "output_malformed": 1
+      },
+      "collatz.native.free": {
+        "cases": 3,
+        "input_complete": 1,
+        "input_partial_or_ambiguous": 2,
+        "output_malformed": 1,
+        "output_proposal": 2,
+        "typed_structure_invalid": 1,
+        "typed_structure_valid": 1
+      },
+      "fourier.captions.cited": {
+        "cases": 8,
+        "input_absent": 2,
+        "input_complete": 4,
+        "input_partial_or_ambiguous": 2,
+        "output_abstained": 4,
+        "output_malformed": 4
+      },
+      "fourier.captions.free": {
+        "cases": 8,
+        "input_absent": 2,
+        "input_complete": 4,
+        "input_partial_or_ambiguous": 2,
+        "output_malformed": 1,
+        "output_proposal": 7,
+        "typed_structure_invalid": 7
+      },
+      "fourier.native.cited": {
+        "cases": 8,
+        "input_absent": 2,
+        "input_complete": 3,
+        "input_partial_or_ambiguous": 3,
+        "output_abstained": 7,
+        "output_malformed": 1
+      },
+      "fourier.native.free": {
+        "cases": 8,
+        "input_absent": 2,
+        "input_complete": 3,
+        "input_partial_or_ambiguous": 3,
+        "output_abstained": 1,
+        "output_malformed": 1,
+        "output_proposal": 6,
+        "typed_structure_invalid": 5,
+        "typed_structure_valid": 1
+      },
+      "stellar.captions.cited": {
+        "cases": 4,
+        "input_absent": 2,
+        "input_complete": 2,
+        "output_abstained": 2,
+        "output_malformed": 2
+      },
+      "stellar.captions.free": {
+        "cases": 4,
+        "input_absent": 2,
+        "input_complete": 2,
+        "output_abstained": 1,
+        "output_proposal": 3,
+        "typed_structure_invalid": 3
+      },
+      "stellar.native.cited": {
+        "cases": 4,
+        "input_absent": 2,
+        "input_complete": 2,
+        "output_abstained": 2,
+        "output_malformed": 2
+      },
+      "stellar.native.free": {
+        "cases": 4,
+        "input_absent": 2,
+        "input_complete": 2,
+        "output_abstained": 2,
+        "output_malformed": 1,
+        "output_proposal": 1,
+        "typed_structure_invalid": 1
+      }
+    },
+    "premise_groups": 8,
+    "schema": "x32-claim-boundary-grade-v1",
+    "scope": "sealed 8-premise diagnostic, paired by evidence lane; no automatic admission"
+  },
+  "independent_grade_totals": {
+    "cases": 60,
+    "input_absent": 16,
+    "input_complete": 28,
+    "input_partial_or_ambiguous": 16,
+    "output_abstained": 22,
+    "output_malformed": 18,
+    "output_proposal": 20,
+    "typed_structure_invalid": 18,
+    "typed_structure_valid": 2
+  },
+  "offline_model": {
+    "batch_wall_seconds": [
+      99.091159,
+      134.688407,
+      133.291212,
+      113.632446,
+      112.47961
+    ],
+    "checkpoint_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "runtime_file_sha256": "9d5b463bb82a31240e1ffef01e7b35f2097c7095bce03e0b7b43c60318cbc996"
+  },
+  "protocol_sha256": "e0a4027f6ae027bff82e2a6e447282dafaf772560ff8dd1214aeb66d9ce54e5a",
+  "resources": {
+    "comparison": {
+      "elapsed_seconds": 599.744867,
+      "memory_peak_bytes": 9860968448,
+      "physical_cores": 4,
+      "source_revision": "fd20054794bcd0528da178da22ea84425cd580d2"
+    },
+    "fourier_speech": {
+      "elapsed_seconds": 60.046891,
+      "memory_peak_bytes": 9133121536,
+      "physical_cores": 4,
+      "source_revision": "ee8b2827b0f59a83ac027a8229639a784bc66285"
+    },
+    "grade": {
+      "elapsed_seconds": 0.032049,
+      "memory_peak_bytes": 16351232,
+      "physical_cores": 1,
+      "source_revision": "fd20054794bcd0528da178da22ea84425cd580d2"
+    }
+  },
+  "schema": "violet-x32-paired-claim-source-result-v1"
+}

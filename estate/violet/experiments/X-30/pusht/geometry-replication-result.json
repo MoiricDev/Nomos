@@ -1,0 +1,187 @@
+{
+  "archived_replay": {
+    "byte_identical": true,
+    "predictions_sha256": "7afffd76c54c2d3fc79ba482ea977e8758859f2b983a8dab1f0631071093e5d5",
+    "rows": 64
+  },
+  "artifact_pins_sha256": {
+    "candidate/projection.json": "7055bf736b9fc9e2290d380f59776ec7bc3b47567f8b8593473e134fa67690be",
+    "key/grade.json": "17d42cae61994d3ec237723aa1bf6790c8115d98874c91faf0dabc276c161e9d",
+    "key/manifest.json": "f772972be39293ee4c45a897248421ebe6e85063ed83db6ae29f925a66555551",
+    "referee/grade.py": "7671077a587332d4272a5cc851847e9f156cac45f51201b3a202ab61c01bbb0f",
+    "referee/stage.py": "81b10ac738afa7e8dbe637d0a10ba53ed549d92dda94f6dff8d50a15422c7fd1",
+    "run/candidate.sh": "1828b1375af9725533a384b3e4afa44b9592bab12f5ee64976ed85da93124d04",
+    "run/coefficients.tsv": "c65611b279697995b8656ef792cfc4637eddeac60f6fe98e4f78417d458b921c",
+    "run/held.sha256": "743cd1e8b703a6804deb1030c71fe4c4229b7d6dd14bd602506db2fd32567c2c",
+    "run/parity.digest": "0fe6748331d387b2a8d50104f8727ef8c265fe233c9694a0c5154e3149c05908",
+    "run/parity.log": "89b6bcb25ccce89ca1ac25c98dedfc514350bbe5dec3ad9d46f0a259a1717851",
+    "run/projection.sha256": "5b5dc11bb16598bab8ffba01ea5e8744f25e0167db4668ef411a193a6a742270"
+  },
+  "candidate_inputs_sha256": {
+    "candidate.jsonl": "37a24508e967bfec7deef49b0218a222558b031f56a2b8dfbcc1aa53f72d5849",
+    "pixel.tsv": "aaa1489d1556a1bc8d388ba203e3f5ec78dd9cdb6b6afb10892b791585951ace"
+  },
+  "candidate_revision": "3897a4413acaffd8736cc292e09afa7ec280d67d",
+  "coefficient_artifact_bytes": 249,
+  "enrollment": {
+    "cold_repeats_per_stratum": 2,
+    "fresh_unique_payloads": 128,
+    "heading_offsets_pi": [
+      "1/20",
+      "3/20",
+      "7/20",
+      "9/20"
+    ],
+    "median_iou_gaps": [
+      0.21273477855452846,
+      0.1701962760613106,
+      0.17578957269356116,
+      0.21117937590967134
+    ],
+    "minimum_contact_movers": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "pixel_regeneration_seconds": {
+      "mean": 0.030227663711684727,
+      "p95_nearest_rank": 0.03387056599603966,
+      "scope": "per case decode last history and goal PNG, extract geometry, denormalize actions, score four branches; excludes simulator and process startup"
+    },
+    "prior_inputs_sha256": {
+      "/data/violet/pusht-goal-readout-v1/development-candidate/calibration/candidate.jsonl": "a04a9b1851ca603bcb8e554fa59b0fbd9d1606ebe073498940c34d2a7282ade6",
+      "/data/violet/pusht-goal-readout-v1/development-candidate/fit/candidate.jsonl": "f6407e2f1bbb7f22fcbe4199ccd1a7d3b3933a9df0ffbf31095113936af6fd1b",
+      "/data/violet/pusht-goal-readout-v1/held-candidate/candidate.jsonl": "9e28f868eced82aeee76c8bc2c3ae0a87e8634404c9e20b09878e5dd2404e568",
+      "/data/violet/pusht-pair-readout-v1/candidate/candidate.jsonl": "f0a08de87f290b1d101305e08cd9312125d2199f36a21314d383ea54b5654dac"
+    },
+    "prior_payloads": 224,
+    "strata": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "yaw_offsets_pi": [
+      "1/32",
+      "3/32",
+      "5/32",
+      "7/32"
+    ]
+  },
+  "fabric": {
+    "archived_parity": "2368",
+    "enrollment": "2367",
+    "grade": "2370",
+    "held": "2369"
+  },
+  "held_stage_wall_seconds": {
+    "compile": 1.92,
+    "geometry": 2.32,
+    "rank": 0.0
+  },
+  "independent_grade": {
+    "bootstrap_samples": 10000,
+    "bootstrap_sampling": "independent whole-root resampling within each 32-root stratum",
+    "bootstrap_seed": 30544,
+    "exact_minus_pixel_headroom": 0.013667460348214755,
+    "grader_sha256": "7671077a587332d4272a5cc851847e9f156cac45f51201b3a202ab61c01bbb0f",
+    "losses": 21,
+    "manifest_sha256": "f772972be39293ee4c45a897248421ebe6e85063ed83db6ae29f925a66555551",
+    "max_polygon_iou_error": 0.0,
+    "mean_delta": 0.005657121038342536,
+    "means": {
+      "exact": 0.2815812169698851,
+      "geometry_model": 0.27357087766001287,
+      "pixel": 0.26791375662167033
+    },
+    "opposite_order": {
+      "geometry_model": {
+        "correct": 121,
+        "credit": 121.0,
+        "incorrect": 7,
+        "prediction_ties": 0
+      },
+      "pixel": {
+        "correct": 115,
+        "credit": 115.0,
+        "incorrect": 13,
+        "prediction_ties": 0
+      }
+    },
+    "opposite_order_physical_ties": 0,
+    "overrides": {
+      "count": 38,
+      "equal": 0,
+      "improved": 17,
+      "mean_delta": 0.019055565602838016,
+      "mean_delta_if_worsened": -0.027081295998599948,
+      "mean_gain_if_improved": 0.07604815934579079,
+      "worsened": 21
+    },
+    "paired_95_percentile": [
+      -0.0015197374248927219,
+      0.014775055997382044
+    ],
+    "physical_gate": false,
+    "roots": 128,
+    "scope": "prospective geometry-only replication, four fixed strata",
+    "seal_sha256": "743cd1e8b703a6804deb1030c71fe4c4229b7d6dd14bd602506db2fd32567c2c",
+    "stratum_deltas": [
+      0.009028504983519925,
+      0.0019861745178862715,
+      0.00337238850431756,
+      0.008241416147646386
+    ],
+    "stratum_model_means": [
+      0.27191109258217044,
+      0.27233621569826605,
+      0.27531721903075623,
+      0.27471898332885875
+    ],
+    "stratum_pixel_means": [
+      0.2628825875986505,
+      0.27035004118037975,
+      0.2719448305264387,
+      0.26647756718121235
+    ],
+    "stratum_roots": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "ties": 90,
+    "wins": 17
+  },
+  "prior_pair_model_sha256": "32cfc5642892eff8c9edcd92f36eb7e5965856d3f2012432fa7b12dc5a2bc035",
+  "protocol_sha256": "2713308d3fdedcee3062a356d6f20eb27455ed65b68111fb859d7879dcddfd76",
+  "runtime": {
+    "enrollment": {
+      "elapsed_seconds": 25.479303,
+      "memory_peak_bytes": 107905024,
+      "physical_cores": 4,
+      "status": "passed"
+    },
+    "grade": {
+      "elapsed_seconds": 0.316199,
+      "memory_peak_bytes": 34217984,
+      "physical_cores": 1,
+      "status": "passed"
+    },
+    "held": {
+      "elapsed_seconds": 4.321143,
+      "memory_peak_bytes": 73687040,
+      "physical_cores": 1,
+      "status": "passed"
+    },
+    "parity": {
+      "elapsed_seconds": 2.20192,
+      "memory_peak_bytes": 81649664,
+      "physical_cores": 1,
+      "status": "passed"
+    }
+  },
+  "schema": "violet-pusht-geometry-replication-v1",
+  "scope": "Fixed PushT open-loop action menu, 128 fresh starts across four 32-root strata."
+}

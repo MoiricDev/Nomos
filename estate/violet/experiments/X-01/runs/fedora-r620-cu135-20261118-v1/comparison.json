@@ -1,0 +1,508 @@
+{
+  "against_cpu_reference": {
+    "burn-cubecl-cuda": {
+      "cold": {
+        "forward": {
+          "max_absolute_error": 0.0,
+          "mean_absolute_error": 0.0,
+          "passed": true
+        },
+        "gradient": {
+          "max_absolute_error": 0.0,
+          "mean_absolute_error": 0.0,
+          "passed": true
+        },
+        "loss": {
+          "max_absolute_error": 0.0,
+          "mean_absolute_error": 0.0,
+          "passed": true
+        },
+        "sgd_weights": {
+          "max_absolute_error": 0.0,
+          "mean_absolute_error": 0.0,
+          "passed": true
+        }
+      },
+      "cold_passed": true,
+      "warmed": [
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        }
+      ],
+      "warmed_passed": true
+    },
+    "candle-cuda": {
+      "cold": {
+        "forward": {
+          "max_absolute_error": 0.0,
+          "mean_absolute_error": 0.0,
+          "passed": true
+        },
+        "gradient": {
+          "max_absolute_error": 0.0,
+          "mean_absolute_error": 0.0,
+          "passed": true
+        },
+        "loss": {
+          "max_absolute_error": 0.0,
+          "mean_absolute_error": 0.0,
+          "passed": true
+        },
+        "sgd_weights": {
+          "max_absolute_error": 0.0,
+          "mean_absolute_error": 0.0,
+          "passed": true
+        }
+      },
+      "cold_passed": true,
+      "warmed": [
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "forward": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "gradient": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "loss": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          },
+          "sgd_weights": {
+            "max_absolute_error": 0.0,
+            "mean_absolute_error": 0.0,
+            "passed": true
+          }
+        }
+      ],
+      "warmed_passed": true
+    }
+  },
+  "fixture": "affine-fp32-v1",
+  "passed": true,
+  "protocol": "x01-parity-v2",
+  "tolerance": {
+    "absolute": 0.00001,
+    "relative": 0.0001
+  },
+  "toolkit": "13.5"
+}

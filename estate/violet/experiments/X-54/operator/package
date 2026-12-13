@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Stage only files explicitly named in a SHA-256 manifest, relative to its directory.
+set -euo pipefail
+umask 077
+[[ $# == 3 ]] || { echo 'usage: package STUB_ELF STAGE/SHA256SUMS OUTPUT_ELF' >&2; exit 2; }
+stub=$(realpath "$1")
+list=$(realpath "$2")
+out=$(realpath -m "$3")
+[[ ! -e "$out" ]]
+cd "$(dirname "$list")"
+tmp=$(mktemp -d "$(dirname "$out")/.pack-XXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+while read -r sha filename; do
+    [[ $sha =~ ^[a-f0-9]{64}$ && $filename =~ ^[a-zA-Z0-9._/-]+$ ]]
+    [[ $filename != /* && ! $filename =~ (^|/)\.\.(/|$) && -f $filename && ! -L $filename ]]
+    [[ $(realpath "$filename") == "$PWD/$filename" ]]
+    printf '%s\n' "$filename"
+done < "$list" > "$tmp/files"
+grep -Fxq run.sh "$tmp/files"
+sha256sum --check --strict "$list" >&2
+tar --verbatim-files-from --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf "$tmp/train.tar.gz" -T "$tmp/files"
+cat "$stub" "$tmp/train.tar.gz" > "$tmp/bundle"
+printf '%016x' "$(stat -c %s "$tmp/train.tar.gz")" >> "$tmp/bundle"
+chmod 500 "$tmp/bundle"
+ln "$tmp/bundle" "$out"
+sha256sum "$out"

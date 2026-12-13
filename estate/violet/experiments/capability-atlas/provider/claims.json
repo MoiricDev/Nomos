@@ -1,0 +1,12 @@
+[
+  {
+    "module": "luna-low-xsum",
+    "capability": "single-sentence reference overlap on the same fresh XSum prefixes as NCM",
+    "site": "experiments/composite/providers/src/transport.rs",
+    "tensors": [],
+    "evidence_kind": "task_performance",
+    "observation": "Luna Low returned eight nonempty summaries. On eight fresh XSum articles it scored 28.93 macro stemmed ROUGE-L F1 points versus 13.69 for the identical-prefix lead (6 wins, 0 ties, 2 losses) and 38.44 for native NCM (2 wins, 0 ties, 6 losses). The hosted block took 7.337 seconds and reported 71,576 input and 347 output tokens.",
+    "limitation": "Eight public development articles with unknown training exposure. ROUGE measures reference overlap. Backend compute, learned parameters, billing and hidden retries are unobserved.",
+    "result": "experiments/capability-atlas/provider/result.md"
+  }
+]

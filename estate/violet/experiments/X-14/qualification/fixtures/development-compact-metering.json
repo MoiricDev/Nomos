@@ -1,0 +1,132 @@
+{
+  "dictionary_over_budget": 3,
+  "dictionary_remaining_768_or_more": 1,
+  "manifest_sha256": "a1229ee9785603a26724d1f4ceb7aa92d99493f2679cabbe8349b86499a8703f",
+  "maximum_tokens_removed": 284,
+  "measurements": [
+    {
+      "after": 2081,
+      "arm": "bm25",
+      "before": 2365,
+      "change": -284,
+      "id": "X-00-dev",
+      "unchanged_records": 8
+    },
+    {
+      "after": 2081,
+      "arm": "typed",
+      "before": 2365,
+      "change": -284,
+      "id": "X-00-dev",
+      "unchanged_records": 8
+    },
+    {
+      "after": 1071,
+      "arm": "bm25",
+      "before": 1231,
+      "change": -160,
+      "id": "X-08-dev",
+      "unchanged_records": 8
+    },
+    {
+      "after": 998,
+      "arm": "typed",
+      "before": 1172,
+      "change": -174,
+      "id": "X-08-dev",
+      "unchanged_records": 8
+    },
+    {
+      "after": 1203,
+      "arm": "bm25",
+      "before": 1380,
+      "change": -177,
+      "id": "X-10-dev",
+      "unchanged_records": 8
+    },
+    {
+      "after": 1203,
+      "arm": "typed",
+      "before": 1380,
+      "change": -177,
+      "id": "X-10-dev",
+      "unchanged_records": 8
+    },
+    {
+      "after": 913,
+      "arm": "bm25",
+      "before": 1047,
+      "change": -134,
+      "id": "X-15-dev",
+      "unchanged_records": 8
+    },
+    {
+      "after": 709,
+      "arm": "typed",
+      "before": 875,
+      "change": -166,
+      "id": "X-15-dev",
+      "unchanged_records": 8
+    },
+    {
+      "after": 1196,
+      "arm": "bm25",
+      "before": 1347,
+      "change": -151,
+      "id": "X-18-dev",
+      "unchanged_records": 8
+    },
+    {
+      "after": 1196,
+      "arm": "typed",
+      "before": 1347,
+      "change": -151,
+      "id": "X-18-dev",
+      "unchanged_records": 8
+    },
+    {
+      "after": 1578,
+      "arm": "bm25",
+      "before": 1808,
+      "change": -230,
+      "id": "X-22-dev",
+      "unchanged_records": 8
+    },
+    {
+      "after": 1031,
+      "arm": "bm25",
+      "before": 1183,
+      "change": -152,
+      "id": "X-25-dev",
+      "unchanged_records": 8
+    },
+    {
+      "after": 1031,
+      "arm": "typed",
+      "before": 1183,
+      "change": -152,
+      "id": "X-25-dev",
+      "unchanged_records": 8
+    },
+    {
+      "after": 1266,
+      "arm": "bm25",
+      "before": 1413,
+      "change": -147,
+      "id": "X-31-dev",
+      "unchanged_records": 8
+    },
+    {
+      "after": 1266,
+      "arm": "typed",
+      "before": 1413,
+      "change": -147,
+      "id": "X-31-dev",
+      "unchanged_records": 8
+    }
+  ],
+  "median_tokens_removed": 160,
+  "nonempty_packs": 15,
+  "original_over_budget": 3,
+  "parser_empty_packs": 1
+}

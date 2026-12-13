@@ -1,0 +1,35 @@
+{
+  "acquisition": {
+    "tool": "yt-dlp 2026.10.26",
+    "tool_sha256": "e51e69e89489f199530f13d32a4342da3ddb2cf34842f364603a066db05afbf3",
+    "route": "creator public watch page, signed out",
+    "video_selection": "bv*[height<=360]+ba/b[height<=360]",
+    "captions": "creator English WebVTT"
+  },
+  "films": {
+    "094y1Z2wpJg": {
+      "title": "The Simplest Math Problem No One Can Solve - Collatz Conjecture",
+      "source_url": "https://www.youtube.com/watch?v=094y1Z2wpJg",
+      "format_id": "396+251",
+      "duration_ms": 1328521,
+      "media_sha256": "6ba8d66ae54725eb9e4a1cc31b8672c26974ef7afd5e94a34fd1dcfeb0e96b8a",
+      "captions_sha256": "5fa55a2d1f7d9f22d7614e05e3fc09d8307668907242ce66d867f1cd0f509605"
+    },
+    "v3y8AIEX_dU": {
+      "title": "How to Move the Sun: Stellar Engines",
+      "source_url": "https://www.youtube.com/watch?v=v3y8AIEX_dU",
+      "format_id": "396+251",
+      "duration_ms": 518081,
+      "media_sha256": "5f6e3cbe695d22232c8ad7d89d4c5119fe901ca2dcd7de28cfbbaeec3a1231e4",
+      "captions_sha256": "cc373ebcee586c017acc39c460fad2472f8224139347fb8788b9c41365b5017a"
+    },
+    "spUNpyF58BY": {
+      "title": "But what is the Fourier Transform? A visual introduction.",
+      "source_url": "https://www.youtube.com/watch?v=spUNpyF58BY",
+      "format_id": "396+251-4",
+      "duration_ms": 1181101,
+      "media_sha256": "0a14bc3a32c908d70fc4ea7f8b3cc952599f4b20bec711977eb269c9987aef64",
+      "captions_sha256": "14bc3706f5e018b8f7119d5508e53390cabc0397fabcb5945e3a80cfdc952a3b"
+    }
+  }
+}

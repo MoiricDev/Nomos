@@ -1,0 +1,59 @@
+{
+  "artifact_bytes": {
+    "lexical": 14888,
+    "pretrained": 14888,
+    "reset": 14888
+  },
+  "artifacts_sha256": {
+    "config": "b1e58593cd31852f7da5c2fc31ddf6135b9c066c0fd9177a4bbe95717083adff",
+    "evaluate": "7ecc2738dcd4fa413da834717a4959117943db00ae638a40179b845ccd7b8830",
+    "lexical": "4c5dc9fc354ba8ebc6ffeb83d9ab4ff2fde9d4dad3a8ec96a97b0de3075613ec",
+    "pretrained": "e605aab0790db1704100289ab578cf674be5a7dbabe1d9c7b9297e12fa54c288",
+    "proposals": "ea2c6e5e106f4dc496f129d6af8422bb3224f01cbd7883379ce57c3f6cdc5ca6",
+    "reset": "a2cd90276a3b9390cbf1ee2f1c269f91ede835002e646dcb7ba938fddf38e3eb",
+    "source": "cca205a5f776af1752d25d88738370fe74b30fbe9a047d944034bb62dc723756",
+    "tokenizer": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "tokenizer_config": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4",
+    "train": "40239160bed20592ebe0e020780b8b04e30b1f815f60e4a5d0961d85e7a2ffa2",
+    "weights": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44"
+  },
+  "checkpoint": "Qwen/Qwen2.5-Coder-0.5B-Instruct@ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+  "evaluation_rows": 13,
+  "formulas": 13,
+  "initial_failure": "Reset path inherited BF16 from the reused config. Explicit float32 reset and float32 features corrected the head input dtype mismatch.",
+  "rank": 4,
+  "repeat_identical": true,
+  "runs": [
+    {
+      "elapsed_seconds": 74.062871,
+      "fabric": "2338",
+      "memory_peak_bytes": 2296520704,
+      "physical_cores": 1,
+      "source_revision": "f3899f86f1083389e109e6277175992a06feed9b",
+      "status": "failed",
+      "worker_exit": 1
+    },
+    {
+      "elapsed_seconds": 15.012902,
+      "fabric": "2339",
+      "memory_peak_bytes": 2812559360,
+      "physical_cores": 4,
+      "source_revision": "f3899f86f1083389e109e6277175992a06feed9b",
+      "status": "passed",
+      "worker_exit": 0
+    },
+    {
+      "elapsed_seconds": 16.227322,
+      "fabric": "2340",
+      "memory_peak_bytes": 2816811008,
+      "physical_cores": 4,
+      "source_revision": "f1591f916f5806b280702cf6be4f4c8f4e8232a7",
+      "status": "passed",
+      "worker_exit": 0
+    }
+  ],
+  "runtime_warning_scope": "The runtime emits a generic sliding-window warning. The pinned config disables sliding-window attention, the adapter selects eager attention, and the input bound is 128 tokens.",
+  "schema": "violet-weight-space-reuse-smoke-v1",
+  "scope": "Development-only execution and repeatability. No observations of held-source accuracy.",
+  "train_rows": 39
+}

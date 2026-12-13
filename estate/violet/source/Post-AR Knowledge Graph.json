@@ -1,0 +1,4198 @@
+{
+  "schema": {
+    "title": "Post-AR Five-Domain Research Property Graph",
+    "version": "0.1.0-research",
+    "date": "2026-11-17",
+    "scope": "Research only; no model implementation or production repo changes.",
+    "hardware_target": {
+      "host": "Fedora Blade RTX 3060 Laptop (pending local verification)",
+      "gpu_backend": "CUDA required for model trials; CPU oracle",
+      "gpu_vram_hard_limit_bytes": 4294967296,
+      "enforcement_status": "Not verified: X-00 prereq"
+    },
+    "epistemic_policy": "Distinguish user requirements, verified repository facts, literature, hypotheses and proposals.",
+    "model_boundary": "Tesseract is the post-AR model, including training, inference, developmental memory and revision. Metron is the bounded agent/harness.",
+    "node_types": [
+      "ArchitectureFamily",
+      "Claim",
+      "Decision",
+      "Experiment",
+      "HardwareConstraint",
+      "Hypothesis",
+      "Interface",
+      "Mechanism",
+      "Project",
+      "Requirement",
+      "ResearchLab",
+      "Risk",
+      "Source",
+      "WorkPackage"
+    ],
+    "edge_predicates": [
+      "concerns",
+      "constrained_by",
+      "contains_or_explores",
+      "corrects_or_constrains",
+      "depends_on",
+      "evaluates",
+      "evidence_for_assessment",
+      "may_be_consumed_by",
+      "may_emit",
+      "may_evaluate",
+      "must_challenge",
+      "must_satisfy",
+      "requires",
+      "studies",
+      "supports",
+      "tests"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "LAB",
+      "type": "ResearchLab",
+      "title": "Post-AR Five-Domain Experiment Monorepo",
+      "domain": "Research Lab",
+      "epistemic": "user_requested",
+      "summary": "Research-only property graph, protocols, data contracts and preregistered experiments. No production code or implementations.",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P0",
+      "status": "planning"
+    },
+    {
+      "id": "P-TES",
+      "type": "Project",
+      "title": "Tesseract",
+      "domain": "Tesseract",
+      "epistemic": "verified_repo",
+      "summary": "Trainable post-autoregressive architecture, representation, memory and inference system",
+      "source_ids": "S-R01",
+      "priority": "P0",
+      "status": "active_external"
+    },
+    {
+      "id": "P-MET",
+      "type": "Project",
+      "title": "Metron",
+      "domain": "Metron",
+      "epistemic": "verified_repo",
+      "summary": "Bounded Rust agent/harness authority and interaction provider",
+      "source_ids": "S-R02",
+      "priority": "P0",
+      "status": "active_external"
+    },
+    {
+      "id": "P-CEG",
+      "type": "Project",
+      "title": "CEGAR",
+      "domain": "CEGAR",
+      "epistemic": "verified_repo",
+      "summary": "Proof/refutation and counterexample-based refinement (initial scaffold)",
+      "source_ids": "S-R04",
+      "priority": "P0",
+      "status": "active_external"
+    },
+    {
+      "id": "P-FAB",
+      "type": "Project",
+      "title": "FabricO11y",
+      "domain": "FabricO11y",
+      "epistemic": "verified_repo",
+      "summary": "Evidence/causal telemetry with explicit epistemic scope",
+      "source_ids": "S-R03",
+      "priority": "P0",
+      "status": "active_external"
+    },
+    {
+      "id": "P-NOM",
+      "type": "Project",
+      "title": "Nomos",
+      "domain": "Nomos",
+      "epistemic": "verified_repo",
+      "summary": "Declarative safe host-state convergence and reconciliation",
+      "source_ids": "S-R05",
+      "priority": "P0",
+      "status": "active_external"
+    },
+    {
+      "id": "R-NO-CODE",
+      "type": "Requirement",
+      "title": "No implementation",
+      "domain": "Research Lab",
+      "epistemic": "user_requested",
+      "summary": "Only create research KB, graph, protocol and plan; no new repository or codebase in this step.",
+      "source_ids": "S-U01;S-R01;S-R02",
+      "priority": "P0",
+      "status": "fixed"
+    },
+    {
+      "id": "R-MONOREPO",
+      "type": "Requirement",
+      "title": "One new experimental monorepo",
+      "domain": "Research Lab",
+      "epistemic": "user_requested",
+      "summary": "Single new research workspace proposed; independent production repositories remain unchanged.",
+      "source_ids": "S-U01;S-R01;S-R02",
+      "priority": "P0",
+      "status": "fixed"
+    },
+    {
+      "id": "R-GPU-PRIMARY",
+      "type": "Requirement",
+      "title": "GPU is required in proposed experiments",
+      "domain": "Research Lab",
+      "epistemic": "user_requested",
+      "summary": "RTX 3060 Laptop GPU should be a first-class training and inference backend.",
+      "source_ids": "S-U01;S-R01;S-R02",
+      "priority": "P0",
+      "status": "fixed"
+    },
+    {
+      "id": "R-4GIB",
+      "type": "Requirement",
+      "title": "4 GiB hard usage ceiling",
+      "domain": "Research Lab",
+      "epistemic": "user_requested",
+      "summary": "Treat 4,294,967,296 bytes as a hard target including context, allocator, kernels, activations and training state.",
+      "source_ids": "S-U01;S-R01;S-R02",
+      "priority": "P0",
+      "status": "fixed"
+    },
+    {
+      "id": "R-RUST",
+      "type": "Requirement",
+      "title": "Rust 1.100.x",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Rust Edition 2024, pinned Rust 1.100.x, preferably native Rust model/training stack; no Python runtime dependency in proposed system.",
+      "source_ids": "S-U01;S-R01;S-R02",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "R-CPU-REF",
+      "type": "Requirement",
+      "title": "CPU oracle/reference",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "CPU backend must remain a reference for differential testing, not the primary performance target.",
+      "source_ids": "S-U01;S-R01;S-R02",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "R-REPRO",
+      "type": "Requirement",
+      "title": "Reproducible research",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Seeded datasets, fixed splits, toolchain lock, metadata, source hashes, change provenance and replication.",
+      "source_ids": "S-U01;S-R01;S-R02",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "R-NO-HOST-CHANGES",
+      "type": "Requirement",
+      "title": "No live host mutations in lab",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Keep all initial action simulations in reversible test worlds; never deploy a proposed plan.",
+      "source_ids": "S-U01;S-R01;S-R02",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "R-INTEGRATION-OPTIONAL",
+      "type": "Requirement",
+      "title": "Standalone before integration",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "No pairwise integration until independent component experimental gate passes.",
+      "source_ids": "S-U01;S-R01;S-R02",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "R-HUMAN-GATE",
+      "type": "Requirement",
+      "title": "Human review of promotion",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Human authorization required before any production release or deployment outside simulated world.",
+      "source_ids": "S-U01;S-R01;S-R02",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "HW-CPU",
+      "type": "HardwareConstraint",
+      "title": "Intel i7-10750H",
+      "domain": "Hardware",
+      "epistemic": "profile_observed",
+      "summary": "6 cores/12 threads laptop CPU (profile to verify). Benchmark compilation, data and CPU reference",
+      "source_ids": "S-U01",
+      "priority": "P0",
+      "status": "needs_local_qualification"
+    },
+    {
+      "id": "HW-RAM",
+      "type": "HardwareConstraint",
+      "title": "32 GiB RAM",
+      "domain": "Hardware",
+      "epistemic": "profile_observed",
+      "summary": "System physical RAM assumption from prior hardware profile. Monitor peak RSS and swap; 4GiB VRAM separate",
+      "source_ids": "S-U01",
+      "priority": "P0",
+      "status": "needs_local_qualification"
+    },
+    {
+      "id": "HW-GPU",
+      "type": "HardwareConstraint",
+      "title": "NVIDIA RTX 3060 Laptop",
+      "domain": "Hardware",
+      "epistemic": "profile_observed",
+      "summary": "6 GiB physical VRAM assumed; imposed usage ceiling 4 GiB. CUDA-supported Rust backend, local training and inference",
+      "source_ids": "S-U01",
+      "priority": "P0",
+      "status": "needs_local_qualification"
+    },
+    {
+      "id": "HW-BUDGET",
+      "type": "HardwareConstraint",
+      "title": "GPU total allocation budget",
+      "domain": "Hardware",
+      "epistemic": "required",
+      "summary": "4096 MiB maximum total process/device memory target. Reserve conservative headroom until measured; fit weights+optimizer+gradients+activations+CUDA overhead",
+      "source_ids": "S-T03;S-T04",
+      "priority": "P0",
+      "status": "needs_local_qualification"
+    },
+    {
+      "id": "HW-ENFORCE",
+      "type": "HardwareConstraint",
+      "title": "Hard limit enforcement options",
+      "domain": "Hardware",
+      "epistemic": "conditional",
+      "summary": "MPS v3 dmem / misc if available, else evaluated MPS per-client limit. Check backend support, apply limit to intended cgroup, force >limit allocation and verify OOM",
+      "source_ids": "S-T03;S-T04",
+      "priority": "P0",
+      "status": "needs_local_qualification"
+    },
+    {
+      "id": "HW-GRAD",
+      "type": "HardwareConstraint",
+      "title": "Model optimizer footprint",
+      "domain": "Hardware",
+      "epistemic": "hypothesis",
+      "summary": "FP32 Adam-style state often 12-16 bytes/parameter plus activations; precision-specific. Estimate 2M-10M trainable parameters for first pilot, adjust after actual measurement",
+      "source_ids": "S-T01",
+      "priority": "P0",
+      "status": "needs_local_qualification"
+    },
+    {
+      "id": "HW-BACKEND",
+      "type": "HardwareConstraint",
+      "title": "Candidate Rust tensor backends",
+      "domain": "Hardware",
+      "epistemic": "candidate",
+      "summary": "Burn/CubeCL CUDA primary spike vs Candle CUDA challenger. Same kernels, loss, batch and seeds on target device",
+      "source_ids": "S-T01;S-T02",
+      "priority": "P0",
+      "status": "needs_local_qualification"
+    },
+    {
+      "id": "HW-DEVICE-Q",
+      "type": "HardwareConstraint",
+      "title": "Host qualification unknowns",
+      "domain": "Hardware",
+      "epistemic": "open_question",
+      "summary": "NVIDIA driver version, CUDA 13.4 compatibility, MPS support, systemd cgroup controller, GPU CC and free memory. Qualification block before all GPU experiments",
+      "source_ids": "S-T03;S-T04",
+      "priority": "P0",
+      "status": "needs_local_qualification"
+    },
+    {
+      "id": "A-AR",
+      "type": "ArchitectureFamily",
+      "title": "Autoregressive control",
+      "domain": "Tesseract",
+      "epistemic": "literature_supported",
+      "summary": "Tiny left-to-right token model; reference baseline, not preferred novel architecture",
+      "source_ids": "S-P01",
+      "priority": "P1",
+      "status": "candidate"
+    },
+    {
+      "id": "A-CLASSICAL",
+      "type": "ArchitectureFamily",
+      "title": "Exact/classical baseline",
+      "domain": "Tesseract",
+      "epistemic": "hypothesis",
+      "summary": "Table, finite-state transitions, rules and a small recurrent/MLP model",
+      "source_ids": "S-R01",
+      "priority": "P1",
+      "status": "candidate"
+    },
+    {
+      "id": "A-JEPA",
+      "type": "ArchitectureFamily",
+      "title": "Action-conditioned JEPA",
+      "domain": "Tesseract",
+      "epistemic": "literature_supported",
+      "summary": "Represent state and predict action-conditioned future embedding; requires collapse prevention and evaluation at long horizons",
+      "source_ids": "S-P02;S-P05;S-P11",
+      "priority": "P1",
+      "status": "candidate"
+    },
+    {
+      "id": "A-MASK",
+      "type": "ArchitectureFamily",
+      "title": "Masked discrete denoiser",
+      "domain": "Tesseract",
+      "epistemic": "literature_supported",
+      "summary": "Parallel masked token/IR slot reconstruction, iterative refinement and full-context conditioning",
+      "source_ids": "S-P06;S-P07",
+      "priority": "P1",
+      "status": "candidate"
+    },
+    {
+      "id": "A-DFM",
+      "type": "ArchitectureFamily",
+      "title": "Discrete flow matching",
+      "domain": "Tesseract",
+      "epistemic": "literature_supported",
+      "summary": "Non-autoregressive probability paths for discrete actions or structure",
+      "source_ids": "S-P07",
+      "priority": "P1",
+      "status": "candidate"
+    },
+    {
+      "id": "A-EBM",
+      "type": "ArchitectureFamily",
+      "title": "Global energy-based model",
+      "domain": "Tesseract",
+      "epistemic": "hypothesis",
+      "summary": "Learn compatibility/energy for candidate transitions and use discrete constrained search",
+      "source_ids": "S-U01",
+      "priority": "P1",
+      "status": "candidate"
+    },
+    {
+      "id": "A-SSM",
+      "type": "ArchitectureFamily",
+      "title": "Recurrent/state-space dynamics",
+      "domain": "Tesseract",
+      "epistemic": "hypothesis",
+      "summary": "Compact recurrent or state-space latent transition model as efficiency challenger",
+      "source_ids": "S-U02",
+      "priority": "P1",
+      "status": "candidate"
+    },
+    {
+      "id": "A-GRAPH",
+      "type": "ArchitectureFamily",
+      "title": "Grammar/AST typed editor",
+      "domain": "Tesseract",
+      "epistemic": "hypothesis",
+      "summary": "Generate or repair typed abstract program transformations using explicit grammar constraints",
+      "source_ids": "S-P08",
+      "priority": "P1",
+      "status": "candidate"
+    },
+    {
+      "id": "A-HYBRID",
+      "type": "ArchitectureFamily",
+      "title": "JEPA + masked typed decoder",
+      "domain": "Tesseract",
+      "epistemic": "hypothesis",
+      "summary": "Action-conditioned latent predictive core with structural masked refinement; speculative late candidate",
+      "source_ids": "S-P02;S-P06",
+      "priority": "P1",
+      "status": "candidate"
+    },
+    {
+      "id": "A-REPLAY",
+      "type": "ArchitectureFamily",
+      "title": "Developmental memory mechanism",
+      "domain": "Tesseract",
+      "epistemic": "hypothesis",
+      "summary": "Episode-level replay with model revision, retention and rollback; separate from ephemeral context",
+      "source_ids": "S-R01;S-P04",
+      "priority": "P1",
+      "status": "candidate"
+    },
+    {
+      "id": "M-ENC",
+      "type": "Mechanism",
+      "title": "State encoder",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Maps observed state, program and memory context to bounded representation",
+      "source_ids": "S-P02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "M-PRED",
+      "type": "Mechanism",
+      "title": "Action-conditioned predictor",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Maps (z_t, action) to predicted z_{t+1}; evaluate long rollouts",
+      "source_ids": "S-P05;S-P11",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "M-SIG",
+      "type": "Mechanism",
+      "title": "Anti-collapse regularization",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "SIGReg, covariance/variance objectives or alternatives; must be ablated",
+      "source_ids": "S-P02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "M-MASK",
+      "type": "Mechanism",
+      "title": "Masked refinement schedule",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Corruption, parallel denoising, re-masking and variable-length edits",
+      "source_ids": "S-P06;S-P07",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "M-EVIDENCE",
+      "type": "Mechanism",
+      "title": "Evidence-linked replay",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Replay samples tied to observation IDs, revision IDs, source and held-out split",
+      "source_ids": "S-P04;S-R01",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "M-EXACT",
+      "type": "Mechanism",
+      "title": "Exact semantic checker",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Compiler/step-interpreter/SMT holds exact properties outside neural latents",
+      "source_ids": "S-P08;S-P09",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "M-COUNTER",
+      "type": "Mechanism",
+      "title": "Counterexample localizer",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Return feasible witness or spurious abstract trace and precise scope",
+      "source_ids": "S-P08;S-P09",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "M-STREAM",
+      "type": "Mechanism",
+      "title": "Completeness frontier",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Scoped source frontier, retractions and unknown conclusion handling",
+      "source_ids": "S-P10",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "M-RECON",
+      "type": "Mechanism",
+      "title": "Deterministic reconciliation",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Nomos derives actions from known Variance; Indeterminate must not mutate",
+      "source_ids": "S-R05",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "M-AUTH",
+      "type": "Mechanism",
+      "title": "Effect-admission boundary",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Metron harness owns tool permissions and durable effect receipts",
+      "source_ids": "S-R02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "M-SYNTH",
+      "type": "Mechanism",
+      "title": "Typed task contract",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Separate user requirements, assumptions, invariants and acceptance proofs",
+      "source_ids": "S-R02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "M-DEC",
+      "type": "Mechanism",
+      "title": "Typed surface decoder",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Maps candidate symbols/latents to exact tokens or action ASTs; not proof of semantics",
+      "source_ids": "S-U01",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "C-001",
+      "type": "Claim",
+      "title": "CWM proves execution traces can train a model without autoregression.",
+      "domain": "Research",
+      "epistemic": "contradicted",
+      "summary": "Meta calls CWM a dense decoder-only language model; execution traces enrich its training but not its factorization.",
+      "source_ids": "S-P01",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-002",
+      "type": "Claim",
+      "title": "Lower JEPA one-step prediction error guarantees better multi-step planning.",
+      "domain": "Research",
+      "epistemic": "contradicted",
+      "summary": "Controlled experiments show large one-step gains with flat or negative planning gains.",
+      "source_ids": "S-P05",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-003",
+      "type": "Claim",
+      "title": "SIGReg prevents collapse in every symbolic/code representation.",
+      "domain": "Research",
+      "epistemic": "unsupported_generalization",
+      "summary": "LeJEPA motivates regularization; code-specific invariance and retained slow features must still be measured.",
+      "source_ids": "S-P02",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-004",
+      "type": "Claim",
+      "title": "Masked diffusion permits parallel refinement with constraint feedback.",
+      "domain": "Research",
+      "epistemic": "supported_primary",
+      "summary": "CDC constructs code using iterative partially masked states and inserts constraint-aware feedback.",
+      "source_ids": "S-P06",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-005",
+      "type": "Claim",
+      "title": "Reported H100/H20 diffusion tok/s predicts RTX 3060 Laptop throughput.",
+      "domain": "Research",
+      "epistemic": "unsupported_transfer",
+      "summary": "Different GPU, batch, prompt, model and decoding schedules; cannot transfer absolute rates.",
+      "source_ids": "S-P06;S-P07",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-006",
+      "type": "Claim",
+      "title": "Formal verification can label every proposed code trajectory fully safe.",
+      "domain": "Research",
+      "epistemic": "contradicted_as_general_rule",
+      "summary": "Soundness is relative to specified properties, abstraction, bounds and trusted checker.",
+      "source_ids": "S-P08;S-P09",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-007",
+      "type": "Claim",
+      "title": "A closed stream watermark proves all relevant real-world evidence was collected.",
+      "domain": "Research",
+      "epistemic": "unsupported_generalization",
+      "summary": "Source-local completeness does not imply real-world exhaustiveness or causal identification.",
+      "source_ids": "S-P10",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-008",
+      "type": "Claim",
+      "title": "Every FabricO11y divergence should update model weights immediately.",
+      "domain": "Research",
+      "epistemic": "unsupported_architecture",
+      "summary": "Unvetted anomalies can reflect gaps, instrumentation bias or distribution shift; online update can cause regressions.",
+      "source_ids": "S-R03;S-P04",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-009",
+      "type": "Claim",
+      "title": "Tesseract should be merely a coding-orchestration workspace.",
+      "domain": "Research",
+      "epistemic": "conflicts_with_user_direction",
+      "summary": "User has explicitly designated Tesseract as the trainable model and surrounding system.",
+      "source_ids": "S-U01;S-R01",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-010",
+      "type": "Claim",
+      "title": "Nomos is optional guardrail rather than a separate control system.",
+      "domain": "Research",
+      "epistemic": "conflicts_with_repo",
+      "summary": "Nomos has first-class Canon/Cell/Loom/Warp/Substrate and event/invariant semantics.",
+      "source_ids": "S-R05",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-011",
+      "type": "Claim",
+      "title": "A generic Rust CUDA library guarantees strict 4 GiB VRAM.",
+      "domain": "Research",
+      "epistemic": "unsupported",
+      "summary": "Driver/runtime allocations and caching mean library-level estimates and NVML polling alone cannot enforce an allocation ceiling.",
+      "source_ids": "S-T03;S-T04;S-T05",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-012",
+      "type": "Claim",
+      "title": "MPS memory limits or MPS v3 cgroups can potentially enforce CUDA device allocations.",
+      "domain": "Research",
+      "epistemic": "supported_conditional",
+      "summary": "NVIDIA documents these controls but hardware/driver/kernel/permission compatibility must be established locally.",
+      "source_ids": "S-T03;S-T04",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-013",
+      "type": "Claim",
+      "title": "Tesseract v0.1 proves general learning from arbitrary data.",
+      "domain": "Research",
+      "epistemic": "contradicted",
+      "summary": "Current workshop supports bounded persistent transition learning and macros, not open-ended ontology invention.",
+      "source_ids": "S-R01",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-014",
+      "type": "Claim",
+      "title": "Nomos Indeterminate permits safe host mutation.",
+      "domain": "Research",
+      "epistemic": "contradicted",
+      "summary": "Current project specification states unknown evidence does not imply noncompliance and Indeterminate contributes no Plan actions.",
+      "source_ids": "S-R05",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-015",
+      "type": "Claim",
+      "title": "Causal trace correlations are sufficient to establish causation.",
+      "domain": "Research",
+      "epistemic": "unsupported",
+      "summary": "Graph proximity and ordering aid attribution but causal conclusions need interventions or defensible assumptions.",
+      "source_ids": "S-R03;S-P10",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "C-016",
+      "type": "Claim",
+      "title": "CUDA training in Rust is ready to assume without a backend spike.",
+      "domain": "Research",
+      "epistemic": "unsupported",
+      "summary": "Rust GPU backends exist, but ABI/toolchain, numerical parity, memory and performance are target-dependent.",
+      "source_ids": "S-T01;S-T02",
+      "priority": "P1",
+      "status": "assessed"
+    },
+    {
+      "id": "H-001",
+      "type": "Hypothesis",
+      "title": "Latent world model plans beyond one-step fit",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "A small action-conditioned predictive representation improves held-out multi-step goal success over matched recurrent and tabular baselines at equal compute.",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "unvalidated"
+    },
+    {
+      "id": "H-002",
+      "type": "Hypothesis",
+      "title": "Typed masked refinement avoids AR dependency",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "A compact masked editor increases semantic-valid edit fraction at equal latency or compute versus an AR control when exact constraints are available.",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "unvalidated"
+    },
+    {
+      "id": "H-003",
+      "type": "Hypothesis",
+      "title": "Hybrid adds value over constituents",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "Adding masked typed decoding to JEPA yields more valid unseen-state trajectories than either independently at matched total compute.",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "unvalidated"
+    },
+    {
+      "id": "H-004",
+      "type": "Hypothesis",
+      "title": "Learned energy critic improves search",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "A learned energy model improves ranking of executable action proposals beyond cheap deterministic features with cost budget held fixed.",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "unvalidated"
+    },
+    {
+      "id": "H-005",
+      "type": "Hypothesis",
+      "title": "Developmental memory retains competence",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "Evidence-linked replay and revision gates improve post-shift retention without contaminating held-out evaluation.",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "unvalidated"
+    },
+    {
+      "id": "H-006",
+      "type": "Hypothesis",
+      "title": "Incomplete evidence degrades safety unless marked Unknown",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "Completeness-aware evidence routing decreases false negative and false positive root-cause conclusions under injected drops.",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "unvalidated"
+    },
+    {
+      "id": "H-007",
+      "type": "Hypothesis",
+      "title": "Explicit assurance improves agent change acceptance",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "Typed verification reports plus counterexamples reduce accepted defective patches without materially increasing blocked valid changes.",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "unvalidated"
+    },
+    {
+      "id": "H-008",
+      "type": "Hypothesis",
+      "title": "Constraint-guided Nomos plan verification helps convergence",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "Independent plan-property checks reduce unsafe transition attempts under fault injection while preserving eventual convergence.",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "unvalidated"
+    },
+    {
+      "id": "H-009",
+      "type": "Hypothesis",
+      "title": "Reasoning scalability beats parameter growth",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "World-model/action abstraction improves task success per joule/byte above a parameter-matched blind scaling baseline.",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "unvalidated"
+    },
+    {
+      "id": "H-010",
+      "type": "Hypothesis",
+      "title": "MPS-capable Fedora environment can honor 4 GiB",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "A target-host hard allocation test shows a 4096MiB GPU limit within an isolated cgroup, including CUDA internal allocations.",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "unvalidated"
+    },
+    {
+      "id": "K-001",
+      "type": "Risk",
+      "title": "Latent semantic aliasing",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "Distinct execution states collapse onto similar latent features, hiding discrete invariant violations.",
+      "source_ids": "S-P05",
+      "priority": "P1",
+      "status": "open"
+    },
+    {
+      "id": "K-002",
+      "type": "Risk",
+      "title": "Model exploitation",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "Planner learns trajectories that succeed in surrogate but are infeasible in exact simulator.",
+      "source_ids": "S-P05",
+      "priority": "P1",
+      "status": "open"
+    },
+    {
+      "id": "K-003",
+      "type": "Risk",
+      "title": "Masking speed illusion",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "Parallel tokens still need repeated global passes; low-end GPU may perform worse than AR.",
+      "source_ids": "S-P06;S-P07",
+      "priority": "P1",
+      "status": "open"
+    },
+    {
+      "id": "K-004",
+      "type": "Risk",
+      "title": "Data leakage",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "Synthetic templates or held-out states overlap training; apparent transfer is memorization.",
+      "source_ids": "S-R01",
+      "priority": "P1",
+      "status": "open"
+    },
+    {
+      "id": "K-005",
+      "type": "Risk",
+      "title": "GPU allocation overrun",
+      "domain": "Research Lab",
+      "epistemic": "evidence_supported",
+      "summary": "CUDA context, kernels, optimizers and allocations exceed cap; NVML read races.",
+      "source_ids": "S-T04;S-T05",
+      "priority": "P1",
+      "status": "open"
+    },
+    {
+      "id": "K-006",
+      "type": "Risk",
+      "title": "Unsound verifier claims",
+      "domain": "Research Lab",
+      "epistemic": "evidence_supported",
+      "summary": "Tests or bounded checks are incorrectly presented as proof; assumption weakening.",
+      "source_ids": "S-P08;S-P09",
+      "priority": "P1",
+      "status": "open"
+    },
+    {
+      "id": "K-007",
+      "type": "Risk",
+      "title": "False telemetry closure",
+      "domain": "Research Lab",
+      "epistemic": "evidence_supported",
+      "summary": "Watermark incorrectly marks missing causally relevant sources complete.",
+      "source_ids": "S-P10",
+      "priority": "P1",
+      "status": "open"
+    },
+    {
+      "id": "K-008",
+      "type": "Risk",
+      "title": "Authority bleed",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "Model/verifier telemetry improperly grants tool or infrastructure mutation rights.",
+      "source_ids": "S-R02;S-R05",
+      "priority": "P1",
+      "status": "open"
+    },
+    {
+      "id": "K-009",
+      "type": "Risk",
+      "title": "Continual learning regression",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "Online model updates forget earlier competence or absorb poisoned observations.",
+      "source_ids": "S-P04",
+      "priority": "P1",
+      "status": "open"
+    },
+    {
+      "id": "K-010",
+      "type": "Risk",
+      "title": "Benchmark mismatch",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "Comparing 7B H100 throughput to tiny 4GiB laptop results leads to false conclusions.",
+      "source_ids": "S-P06",
+      "priority": "P1",
+      "status": "open"
+    },
+    {
+      "id": "K-011",
+      "type": "Risk",
+      "title": "Dependency coupling",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "New monorepo directly links live project internals and destroys independent ownership.",
+      "source_ids": "S-R01;S-R02;S-R05",
+      "priority": "P1",
+      "status": "open"
+    },
+    {
+      "id": "K-012",
+      "type": "Risk",
+      "title": "Overengineering before causal evidence",
+      "domain": "Research Lab",
+      "epistemic": "hypothesis",
+      "summary": "Large hybrid architecture conceals which component produces any gain.",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "open"
+    },
+    {
+      "id": "I-TASK",
+      "type": "Interface",
+      "title": "ResearchTaskContract",
+      "domain": "Cross-project",
+      "epistemic": "proposed",
+      "summary": "Versioned objective, provenance, explicit requirements/assumptions, acceptance and allowed simulation scope",
+      "source_ids": "S-R01;S-R02;S-R03;S-R05",
+      "priority": "P1",
+      "status": "draft"
+    },
+    {
+      "id": "I-CAND",
+      "type": "Interface",
+      "title": "CandidateTrajectory",
+      "domain": "Cross-project",
+      "epistemic": "proposed",
+      "summary": "Typed representation/patch, source state hash, proposed action sequence, prediction and uncertainty",
+      "source_ids": "S-R01;S-R02;S-R03;S-R05",
+      "priority": "P1",
+      "status": "draft"
+    },
+    {
+      "id": "I-ASSR",
+      "type": "Interface",
+      "title": "AssuranceReport",
+      "domain": "Cross-project",
+      "epistemic": "proposed",
+      "summary": "Property-specific verdict Proved|Refuted|Tested|Unknown, assumptions, witness and checker digest",
+      "source_ids": "S-R01;S-R02;S-R03;S-R05",
+      "priority": "P1",
+      "status": "draft"
+    },
+    {
+      "id": "I-EVID",
+      "type": "Interface",
+      "title": "EvidenceEnvelope",
+      "domain": "Cross-project",
+      "epistemic": "proposed",
+      "summary": "Observation source, time, sequence, completeness scope, correction, provenance and hash",
+      "source_ids": "S-R01;S-R02;S-R03;S-R05",
+      "priority": "P1",
+      "status": "draft"
+    },
+    {
+      "id": "I-RECON",
+      "type": "Interface",
+      "title": "ReconcileSimulation",
+      "domain": "Cross-project",
+      "epistemic": "proposed",
+      "summary": "Canon hash, assessment, immutable plan, effect receipt, postcondition and Unknown reason",
+      "source_ids": "S-R01;S-R02;S-R03;S-R05",
+      "priority": "P1",
+      "status": "draft"
+    },
+    {
+      "id": "I-EXPR",
+      "type": "Interface",
+      "title": "ExperimentReceipt",
+      "domain": "Cross-project",
+      "epistemic": "proposed",
+      "summary": "Dataset and split hashes, seed, backend, GPU peak, checks, metrics and failure classification",
+      "source_ids": "S-R01;S-R02;S-R03;S-R05",
+      "priority": "P1",
+      "status": "draft"
+    },
+    {
+      "id": "I-LEARN",
+      "type": "Interface",
+      "title": "LearningTrial",
+      "domain": "Cross-project",
+      "epistemic": "proposed",
+      "summary": "Training data selection, parent checkpoint, frozen validation, delta, retention checks and rollback",
+      "source_ids": "S-R01;S-R02;S-R03;S-R05",
+      "priority": "P1",
+      "status": "draft"
+    },
+    {
+      "id": "X-00",
+      "type": "Experiment",
+      "title": "Can an isolated CUDA worker be hard-limited to 4096 MiB on the target Fedora laptop?",
+      "domain": "Hardware",
+      "epistemic": "hypothesis",
+      "summary": "Can an isolated CUDA worker be hard-limited to 4096 MiB on the target Fedora laptop?",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "X-01",
+      "type": "Experiment",
+      "title": "Which Rust training backend is numerically correct and usable under the cap?",
+      "domain": "Hardware",
+      "epistemic": "hypothesis",
+      "summary": "Which Rust training backend is numerically correct and usable under the cap?",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "X-02",
+      "type": "Experiment",
+      "title": "Can we generate nonleaky, exact transition traces with graded difficulty?",
+      "domain": "Data",
+      "epistemic": "hypothesis",
+      "summary": "Can we generate nonleaky, exact transition traces with graded difficulty?",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "X-03",
+      "type": "Experiment",
+      "title": "Does action-conditioned JEPA improve multi-step transfer versus classical dynamics?",
+      "domain": "Tesseract",
+      "epistemic": "hypothesis",
+      "summary": "Does action-conditioned JEPA improve multi-step transfer versus classical dynamics?",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "X-04",
+      "type": "Experiment",
+      "title": "Does masked typed denoising beat equivalent autoregressive editing?",
+      "domain": "Tesseract",
+      "epistemic": "hypothesis",
+      "summary": "Does masked typed denoising beat equivalent autoregressive editing?",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "X-05",
+      "type": "Experiment",
+      "title": "Does discrete flow matching improve convergence at equal budget?",
+      "domain": "Tesseract",
+      "epistemic": "hypothesis",
+      "summary": "Does discrete flow matching improve convergence at equal budget?",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P2",
+      "status": "planned"
+    },
+    {
+      "id": "X-06",
+      "type": "Experiment",
+      "title": "Does an EBM ranking head provide real counterexample-resilient planning value?",
+      "domain": "Tesseract",
+      "epistemic": "hypothesis",
+      "summary": "Does an EBM ranking head provide real counterexample-resilient planning value?",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P2",
+      "status": "planned"
+    },
+    {
+      "id": "X-07",
+      "type": "Experiment",
+      "title": "Does the JEPA+masked hybrid outperform both independent constituents?",
+      "domain": "Tesseract",
+      "epistemic": "hypothesis",
+      "summary": "Does the JEPA+masked hybrid outperform both independent constituents?",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P2",
+      "status": "planned"
+    },
+    {
+      "id": "X-08",
+      "type": "Experiment",
+      "title": "Can developmental replay improve retention without test leakage?",
+      "domain": "Tesseract",
+      "epistemic": "hypothesis",
+      "summary": "Can developmental replay improve retention without test leakage?",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "X-09",
+      "type": "Experiment",
+      "title": "Can a Rust verification report distinguish proofs from tests, unknown and refutation?",
+      "domain": "CEGAR",
+      "epistemic": "hypothesis",
+      "summary": "Can a Rust verification report distinguish proofs from tests, unknown and refutation?",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "X-10",
+      "type": "Experiment",
+      "title": "Does scoped completeness reduce false causal conclusions under telemetry loss?",
+      "domain": "FabricO11y",
+      "epistemic": "hypothesis",
+      "summary": "Does scoped completeness reduce false causal conclusions under telemetry loss?",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "X-11",
+      "type": "Experiment",
+      "title": "Can simulated Canon convergence remain safe under partial observations?",
+      "domain": "Nomos",
+      "epistemic": "hypothesis",
+      "summary": "Can simulated Canon convergence remain safe under partial observations?",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "X-12",
+      "type": "Experiment",
+      "title": "Can typed intent/admission raise coding acceptance without granting extra authority?",
+      "domain": "Metron",
+      "epistemic": "hypothesis",
+      "summary": "Can typed intent/admission raise coding acceptance without granting extra authority?",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "X-13",
+      "type": "Experiment",
+      "title": "Does pairwise integration help beyond standalone systems?",
+      "domain": "CrossProject",
+      "epistemic": "hypothesis",
+      "summary": "Does pairwise integration help beyond standalone systems?",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P2",
+      "status": "planned"
+    },
+    {
+      "id": "W-00",
+      "type": "WorkPackage",
+      "title": "Scope and epistemic freeze",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Approve exact research questions, non-implementation boundary, hardware cap, graph schema and falsification rules",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "W-01",
+      "type": "WorkPackage",
+      "title": "Host qualification protocol",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Hardware profile template, GPU hard-cap/driver/MPS candidate test specification",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "W-02",
+      "type": "WorkPackage",
+      "title": "Reproducible test-world specification",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Typed state/action grammar, exact transition oracle, dataset license and split freeze",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "W-03",
+      "type": "WorkPackage",
+      "title": "Compiler and architecture decision record",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Burn/Candle benchmark plan, CPU parity, exact memory accounting and numerical tolerance",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "W-04",
+      "type": "WorkPackage",
+      "title": "Baseline matrix",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Matched classical, AR, recurrent and exact symbolic baselines with audit protocol",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "W-05",
+      "type": "WorkPackage",
+      "title": "Independent post-AR trials",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "JEPA, masked editing, flow/EBM challengers as separately attributable experiments",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "W-06",
+      "type": "WorkPackage",
+      "title": "Formal/evidence/control simulations",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "CEGAR verifier, Fabric incompleteness and Nomos convergence experimental designs",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "W-07",
+      "type": "WorkPackage",
+      "title": "Memory, transfer and hybrid ablations",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Replay/retention and paired JEPA+masked hypothesis tests",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P2",
+      "status": "planned"
+    },
+    {
+      "id": "W-08",
+      "type": "WorkPackage",
+      "title": "Metron typed-task and assurance trials",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Untrusted-intent extraction contract and authority-sensitive acceptance protocol",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "W-09",
+      "type": "WorkPackage",
+      "title": "Optional interface qualification",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Pairwise adapter schemas, contract compatibility and authority proof obligations",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P2",
+      "status": "planned"
+    },
+    {
+      "id": "W-10",
+      "type": "WorkPackage",
+      "title": "Architecture evidence review",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Decision report with negative results, confidence intervals, Pareto frontier and pivot triggers",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "D-001",
+      "type": "Decision",
+      "title": "Object of development",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "One research-only monorepo plan; leave production repos unchanged; pivot: Only revisit if proven integration cannot use stable schemas",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "accepted"
+    },
+    {
+      "id": "D-002",
+      "type": "Decision",
+      "title": "Tesseract identity",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Trainable model + runtime/memory architecture; pivot: If data proves only symbolic approaches work, retain model research but change representation",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "accepted"
+    },
+    {
+      "id": "D-003",
+      "type": "Decision",
+      "title": "Model architectural favorite",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "No irreversible choice; JEPA, masked and classical baselines first; pivot: Promote only if X-03 and X-04 each pass, then X-07",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "provisional"
+    },
+    {
+      "id": "D-004",
+      "type": "Decision",
+      "title": "GPU execution policy",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "GPU first-class and strictly <=4096 MiB; CPU oracle; pivot: If device cannot enforce hard ceiling, no strict-budget GPU experiment until alternative qualification",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "accepted"
+    },
+    {
+      "id": "D-005",
+      "type": "Decision",
+      "title": "Training stack",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Rust 1.100, Burn/Candle qualification gate; pivot: Reject failing backend under X-01",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "provisional"
+    },
+    {
+      "id": "D-006",
+      "type": "Decision",
+      "title": "Benchmark selection",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Tiny exact transition worlds -> OOD loops/structures -> code repair; pivot: Advance only after exact-world metrics and resource gates pass",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "provisional"
+    },
+    {
+      "id": "D-007",
+      "type": "Decision",
+      "title": "Assurance semantics",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Proved/Refuted/Tested/Unknown, property scope and evidence; pivot: Upgrade classifications only after independently reproduced proof soundness",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "accepted"
+    },
+    {
+      "id": "D-008",
+      "type": "Decision",
+      "title": "Telemetry epistemics",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Scoped completeness + Unknown with correction path; pivot: Allow global claim only with closed-world assumptions",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "accepted"
+    },
+    {
+      "id": "D-009",
+      "type": "Decision",
+      "title": "Model updates from telemetry",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Quarantine->curate->train->validate->promote; pivot: Consider online updates only after X-08 passes repeated shifts",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "provisional"
+    },
+    {
+      "id": "D-010",
+      "type": "Decision",
+      "title": "Monorepo external interface",
+      "domain": "Research Lab",
+      "epistemic": "proposed",
+      "summary": "Versioned data contracts and simulated adapters; pivot: Promote actual integration only after X-13 and independent approvals",
+      "source_ids": "S-U01;S-U02",
+      "priority": "P1",
+      "status": "accepted"
+    },
+    {
+      "id": "S-U01",
+      "type": "Source",
+      "title": "User-supplied Gemini Carbon synthesis",
+      "domain": "Sources",
+      "epistemic": "context",
+      "summary": "Research hypotheses, cited paper claims and four-project architecture; User-provided text is not independent validation; contains markup corruption and gaps.",
+      "source_ids": null,
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-U02",
+      "type": "Source",
+      "title": "World Model Coding Architecture Synthesis",
+      "domain": "Sources",
+      "epistemic": "context",
+      "summary": "Earlier research draft; Do not treat proposed contracts or benchmark transfers as proven.",
+      "source_ids": "https://docs.google.com/document/d/1w-kqF1CLBZMTs9U8a57ZoMgNOOBQxmdy7ZddDIn1xsE/edit",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-R01",
+      "type": "Source",
+      "title": "Tesseract develop branch README and findings",
+      "domain": "Sources",
+      "epistemic": "context",
+      "summary": "Existing experimental architecture and validation; Research baseline; not the eventual post-AR model.",
+      "source_ids": "https://github.com/kmosoti/Tesseract/tree/develop",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-R02",
+      "type": "Source",
+      "title": "Metron develop branch architecture",
+      "domain": "Sources",
+      "epistemic": "context",
+      "summary": "Agent/harness separation, authority and bounded effects; Do not redefine Metron as a model training architecture.",
+      "source_ids": "https://github.com/kmosoti/Metron/tree/develop",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-R03",
+      "type": "Source",
+      "title": "FabricO11y develop branch architecture",
+      "domain": "Sources",
+      "epistemic": "context",
+      "summary": "Linux sensory plane and causal evidence; Treat documented crate behavior separately from experimental completeness ideas.",
+      "source_ids": "https://github.com/kmosoti/FabricO11y/tree/develop",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-R04",
+      "type": "Source",
+      "title": "CEGAR current repository",
+      "domain": "Sources",
+      "epistemic": "context",
+      "summary": "Verification scaffold; Minimal implementation; most proposed algorithms are not built.",
+      "source_ids": "https://github.com/kmosoti/CEGAR",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-R05",
+      "type": "Source",
+      "title": "Nomos main project specification",
+      "domain": "Sources",
+      "epistemic": "context",
+      "summary": "Canon, Conditions, Cell/Loom/Warp, safety and convergence; Do not conflate Nomos host authority with Metron tool authority.",
+      "source_ids": "https://github.com/kmosoti/Nomos/blob/main/docs/PROJECT-SPEC.md",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-P01",
+      "type": "Source",
+      "title": "CWM: An Open-Weights LLM for Research on Code Generation with World Models",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "Execution-grounded model trajectories; CWM remains dense decoder-only autoregressive; benchmark needs matched protocol.",
+      "source_ids": "https://arxiv.org/abs/2510.02387",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-P02",
+      "type": "Source",
+      "title": "LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "Representation regularization via SIGReg; No general guarantee of discrete code semantic preservation.",
+      "source_ids": "https://arxiv.org/abs/2511.08544",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-P03",
+      "type": "Source",
+      "title": "LLM-JEPA",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "Paired-view latent prediction in LLMs; Experiments do not establish non-AR decoding.",
+      "source_ids": "https://arxiv.org/abs/2509.14252",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-P04",
+      "type": "Source",
+      "title": "ER-JEPA",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "Experience replay for JEPA alignment; External data regime; avoid asserting lifelong-learning capability.",
+      "source_ids": "https://arxiv.org/abs/2609.36952",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-P05",
+      "type": "Source",
+      "title": "One-Step Prediction Fidelity Is a Poor Proxy for Planning Performance in JEPA World Models",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "Fidelity-planning mismatch; Study evaluates particular world models and environments.",
+      "source_ids": "https://arxiv.org/abs/2610.19375",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-P06",
+      "type": "Source",
+      "title": "Constrained Code Generation with Discrete Diffusion",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "Constraint-aware non-causal denoising; In-paper speed and quality are not laptop throughput guarantees.",
+      "source_ids": "https://arxiv.org/abs/2605.16829",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-P07",
+      "type": "Source",
+      "title": "Discrete Flow Matching",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "Discrete distribution paths and parallel generative learning; Comparative coding capabilities vary with scale and benchmark.",
+      "source_ids": "https://arxiv.org/abs/2407.15595",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-P08",
+      "type": "Source",
+      "title": "KVerus",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "Dependency-aware Rust proof retrieval and repair; Proof success requires exact toolchain and benchmark matching.",
+      "source_ids": "https://arxiv.org/abs/2605.03822",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-P09",
+      "type": "Source",
+      "title": "ConVer",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "Compositional verification and CEGAR/CEGIS; C benchmarks and tool budgets do not transfer directly to Rust.",
+      "source_ids": "https://arxiv.org/abs/2605.27051",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-P10",
+      "type": "Source",
+      "title": "DBSP: Automatic Incremental View Maintenance",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "Streaming changes and retractions; Do not infer complete real-world observation from closed source watermark.",
+      "source_ids": "https://arxiv.org/abs/2203.16684",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-P11",
+      "type": "Source",
+      "title": "V-JEPA 2",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "Action-conditioned latent world-model planning; Robotics performance not a coding-generation benchmark.",
+      "source_ids": "https://arxiv.org/abs/2506.09985",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-P12",
+      "type": "Source",
+      "title": "Debugging code world models",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "Long-horizon state tracking and trace compression; Highlights downstream failure mechanisms.",
+      "source_ids": "https://arxiv.org/abs/2602.07672",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-T01",
+      "type": "Source",
+      "title": "Burn Rust training / CUDA backend",
+      "domain": "Sources",
+      "epistemic": "context",
+      "summary": "Rust training/inference with CUDA, autodiff and CPU backends; Version and GPU-memory behavior require a local spike.",
+      "source_ids": "https://github.com/tracel-ai/burn",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-T02",
+      "type": "Source",
+      "title": "Candle Rust tensor framework",
+      "domain": "Sources",
+      "epistemic": "context",
+      "summary": "Alternative Rust CUDA tensor/autograd stack; No assumption of model, custom ops or CUDA build compatibility.",
+      "source_ids": "https://github.com/huggingface/candle",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-T03",
+      "type": "Source",
+      "title": "NVIDIA MPS device memory limits",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "MPS per-client allocation ceilings; Hardware/driver/daemon compatibility and memory-accounting scope must be tested.",
+      "source_ids": "https://docs.nvidia.com/deploy/mps/595/when-to-use-mps.html",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-T04",
+      "type": "Source",
+      "title": "NVIDIA MPS v3 memory partitioning",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "cgroup v2 hard and soft limits for GPU memory; CUDA 13.4+, appropriate kernel, driver, privilege and device support required; unverified on target machine.",
+      "source_ids": "https://docs.nvidia.com/deploy/mps/620/mpsv3-memory-partitioning.html",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-T05",
+      "type": "Source",
+      "title": "NVIDIA CUDA driver memory management",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "Free-memory reporting and managed allocation semantics; Free memory readings race other allocations, not a guaranteed quota.",
+      "source_ids": "https://docs.nvidia.com/cuda/archive/13.4.2/cuda-driver-api/cuda_driver_api/group__CUDA__MEM.html",
+      "priority": "P2",
+      "status": "indexed"
+    },
+    {
+      "id": "S-T06",
+      "type": "Source",
+      "title": "OpenTelemetry GenAI semantic conventions",
+      "domain": "Sources",
+      "epistemic": "primary",
+      "summary": "Agent/model telemetry semantics; Semantic conventions evolve; pin versions and sensitive fields.",
+      "source_ids": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+      "priority": "P2",
+      "status": "indexed"
+    }
+  ],
+  "edges": [
+    {
+      "id": "G-001",
+      "source": "LAB",
+      "predicate": "studies",
+      "target": "P-TES",
+      "rationale": "Independent research track; does not absorb project runtime",
+      "source_ids": "S-R01",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-002",
+      "source": "LAB",
+      "predicate": "studies",
+      "target": "P-MET",
+      "rationale": "Independent research track; does not absorb project runtime",
+      "source_ids": "S-R02",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-003",
+      "source": "LAB",
+      "predicate": "studies",
+      "target": "P-CEG",
+      "rationale": "Independent research track; does not absorb project runtime",
+      "source_ids": "S-R04",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-004",
+      "source": "LAB",
+      "predicate": "studies",
+      "target": "P-FAB",
+      "rationale": "Independent research track; does not absorb project runtime",
+      "source_ids": "S-R03",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-005",
+      "source": "LAB",
+      "predicate": "studies",
+      "target": "P-NOM",
+      "rationale": "Independent research track; does not absorb project runtime",
+      "source_ids": "S-R05",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-006",
+      "source": "LAB",
+      "predicate": "must_satisfy",
+      "target": "R-NO-CODE",
+      "rationale": "Only create research KB, graph, protocol and plan; no new repository or codebase in this step.",
+      "source_ids": "S-U01",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-007",
+      "source": "LAB",
+      "predicate": "must_satisfy",
+      "target": "R-MONOREPO",
+      "rationale": "Single new research workspace proposed; independent production repositories remain unchanged.",
+      "source_ids": "S-U01",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-008",
+      "source": "LAB",
+      "predicate": "must_satisfy",
+      "target": "R-GPU-PRIMARY",
+      "rationale": "RTX 3060 Laptop GPU should be a first-class training and inference backend.",
+      "source_ids": "S-U01",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-009",
+      "source": "LAB",
+      "predicate": "must_satisfy",
+      "target": "R-4GIB",
+      "rationale": "Treat 4,294,967,296 bytes as a hard target including context, allocator, kernels, activations and training state.",
+      "source_ids": "S-U01",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-010",
+      "source": "LAB",
+      "predicate": "must_satisfy",
+      "target": "R-RUST",
+      "rationale": "Rust Edition 2024, pinned Rust 1.100.x, preferably native Rust model/training stack; no Python runtime dependency in proposed system.",
+      "source_ids": "S-U01",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-011",
+      "source": "LAB",
+      "predicate": "must_satisfy",
+      "target": "R-CPU-REF",
+      "rationale": "CPU backend must remain a reference for differential testing, not the primary performance target.",
+      "source_ids": "S-U01",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-012",
+      "source": "LAB",
+      "predicate": "must_satisfy",
+      "target": "R-REPRO",
+      "rationale": "Seeded datasets, fixed splits, toolchain lock, metadata, source hashes, change provenance and replication.",
+      "source_ids": "S-U01",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-013",
+      "source": "LAB",
+      "predicate": "must_satisfy",
+      "target": "R-NO-HOST-CHANGES",
+      "rationale": "Keep all initial action simulations in reversible test worlds; never deploy a proposed plan.",
+      "source_ids": "S-U01",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-014",
+      "source": "LAB",
+      "predicate": "must_satisfy",
+      "target": "R-INTEGRATION-OPTIONAL",
+      "rationale": "No pairwise integration until independent component experimental gate passes.",
+      "source_ids": "S-U01",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-015",
+      "source": "LAB",
+      "predicate": "must_satisfy",
+      "target": "R-HUMAN-GATE",
+      "rationale": "Human authorization required before any production release or deployment outside simulated world.",
+      "source_ids": "S-U01",
+      "epistemic": "user_requested"
+    },
+    {
+      "id": "G-016",
+      "source": "HW-GPU",
+      "predicate": "constrained_by",
+      "target": "R-GPU-PRIMARY",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-017",
+      "source": "HW-GPU",
+      "predicate": "constrained_by",
+      "target": "R-4GIB",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-018",
+      "source": "HW-GPU",
+      "predicate": "constrained_by",
+      "target": "R-RUST",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-019",
+      "source": "HW-GPU",
+      "predicate": "constrained_by",
+      "target": "R-CPU-REF",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-020",
+      "source": "HW-ENFORCE",
+      "predicate": "supports",
+      "target": "R-4GIB",
+      "rationale": "Conditional on the real laptop and kernel/driver",
+      "source_ids": "S-T03;S-T04",
+      "epistemic": "conditional"
+    },
+    {
+      "id": "G-021",
+      "source": "HW-BACKEND",
+      "predicate": "depends_on",
+      "target": "HW-DEVICE-Q",
+      "rationale": "Need observed MPS and CUDA support before claiming hard cap",
+      "source_ids": "S-T03;S-T04",
+      "epistemic": "conditional"
+    },
+    {
+      "id": "G-022",
+      "source": "P-TES",
+      "predicate": "may_evaluate",
+      "target": "A-AR",
+      "rationale": "Experimental candidate; not an adopted model architecture",
+      "source_ids": "S-P01",
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-023",
+      "source": "P-TES",
+      "predicate": "may_evaluate",
+      "target": "A-CLASSICAL",
+      "rationale": "Experimental candidate; not an adopted model architecture",
+      "source_ids": "S-R01",
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-024",
+      "source": "P-TES",
+      "predicate": "may_evaluate",
+      "target": "A-JEPA",
+      "rationale": "Experimental candidate; not an adopted model architecture",
+      "source_ids": "S-P02;S-P05;S-P11",
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-025",
+      "source": "P-TES",
+      "predicate": "may_evaluate",
+      "target": "A-MASK",
+      "rationale": "Experimental candidate; not an adopted model architecture",
+      "source_ids": "S-P06;S-P07",
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-026",
+      "source": "P-TES",
+      "predicate": "may_evaluate",
+      "target": "A-DFM",
+      "rationale": "Experimental candidate; not an adopted model architecture",
+      "source_ids": "S-P07",
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-027",
+      "source": "P-TES",
+      "predicate": "may_evaluate",
+      "target": "A-EBM",
+      "rationale": "Experimental candidate; not an adopted model architecture",
+      "source_ids": "S-U01",
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-028",
+      "source": "P-TES",
+      "predicate": "may_evaluate",
+      "target": "A-SSM",
+      "rationale": "Experimental candidate; not an adopted model architecture",
+      "source_ids": "S-U02",
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-029",
+      "source": "P-TES",
+      "predicate": "may_evaluate",
+      "target": "A-GRAPH",
+      "rationale": "Experimental candidate; not an adopted model architecture",
+      "source_ids": "S-P08",
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-030",
+      "source": "P-TES",
+      "predicate": "may_evaluate",
+      "target": "A-HYBRID",
+      "rationale": "Experimental candidate; not an adopted model architecture",
+      "source_ids": "S-P02;S-P06",
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-031",
+      "source": "P-TES",
+      "predicate": "may_evaluate",
+      "target": "A-REPLAY",
+      "rationale": "Experimental candidate; not an adopted model architecture",
+      "source_ids": "S-R01;S-P04",
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-032",
+      "source": "A-JEPA",
+      "predicate": "contains_or_explores",
+      "target": "M-ENC",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-033",
+      "source": "A-JEPA",
+      "predicate": "contains_or_explores",
+      "target": "M-PRED",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-034",
+      "source": "A-JEPA",
+      "predicate": "contains_or_explores",
+      "target": "M-SIG",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-035",
+      "source": "A-MASK",
+      "predicate": "contains_or_explores",
+      "target": "M-MASK",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-036",
+      "source": "A-HYBRID",
+      "predicate": "contains_or_explores",
+      "target": "M-PRED",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-037",
+      "source": "A-HYBRID",
+      "predicate": "contains_or_explores",
+      "target": "M-MASK",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-038",
+      "source": "A-HYBRID",
+      "predicate": "contains_or_explores",
+      "target": "M-DEC",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-039",
+      "source": "A-REPLAY",
+      "predicate": "contains_or_explores",
+      "target": "M-EVIDENCE",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-040",
+      "source": "P-CEG",
+      "predicate": "contains_or_explores",
+      "target": "M-EXACT",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-041",
+      "source": "P-CEG",
+      "predicate": "contains_or_explores",
+      "target": "M-COUNTER",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-042",
+      "source": "P-FAB",
+      "predicate": "contains_or_explores",
+      "target": "M-STREAM",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-043",
+      "source": "P-NOM",
+      "predicate": "contains_or_explores",
+      "target": "M-RECON",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-044",
+      "source": "P-MET",
+      "predicate": "contains_or_explores",
+      "target": "M-AUTH",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-045",
+      "source": "P-MET",
+      "predicate": "contains_or_explores",
+      "target": "M-SYNTH",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-046",
+      "source": "P-MET",
+      "predicate": "may_emit",
+      "target": "I-TASK",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-047",
+      "source": "I-TASK",
+      "predicate": "may_be_consumed_by",
+      "target": "LAB",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-048",
+      "source": "P-TES",
+      "predicate": "may_emit",
+      "target": "I-CAND",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-049",
+      "source": "I-CAND",
+      "predicate": "may_be_consumed_by",
+      "target": "P-CEG",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-050",
+      "source": "P-CEG",
+      "predicate": "may_emit",
+      "target": "I-ASSR",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-051",
+      "source": "I-ASSR",
+      "predicate": "may_be_consumed_by",
+      "target": "P-MET",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-052",
+      "source": "P-FAB",
+      "predicate": "may_emit",
+      "target": "I-EVID",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-053",
+      "source": "I-EVID",
+      "predicate": "may_be_consumed_by",
+      "target": "LAB",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-054",
+      "source": "P-NOM",
+      "predicate": "may_emit",
+      "target": "I-RECON",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-055",
+      "source": "I-RECON",
+      "predicate": "may_be_consumed_by",
+      "target": "LAB",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-056",
+      "source": "LAB",
+      "predicate": "may_emit",
+      "target": "I-EXPR",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-057",
+      "source": "I-EXPR",
+      "predicate": "may_be_consumed_by",
+      "target": "LAB",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-058",
+      "source": "P-TES",
+      "predicate": "may_emit",
+      "target": "I-LEARN",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-059",
+      "source": "I-LEARN",
+      "predicate": "may_be_consumed_by",
+      "target": "LAB",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-060",
+      "source": "H-001",
+      "predicate": "concerns",
+      "target": "P-TES",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-061",
+      "source": "H-001",
+      "predicate": "concerns",
+      "target": "A-JEPA",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-062",
+      "source": "H-002",
+      "predicate": "concerns",
+      "target": "P-TES",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-063",
+      "source": "H-002",
+      "predicate": "concerns",
+      "target": "A-MASK",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-064",
+      "source": "H-003",
+      "predicate": "concerns",
+      "target": "P-TES",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-065",
+      "source": "H-003",
+      "predicate": "concerns",
+      "target": "A-HYBRID",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-066",
+      "source": "H-004",
+      "predicate": "concerns",
+      "target": "P-TES",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-067",
+      "source": "H-004",
+      "predicate": "concerns",
+      "target": "A-EBM",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-068",
+      "source": "H-005",
+      "predicate": "concerns",
+      "target": "P-TES",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-069",
+      "source": "H-005",
+      "predicate": "concerns",
+      "target": "A-REPLAY",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-070",
+      "source": "H-006",
+      "predicate": "concerns",
+      "target": "P-FAB",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-071",
+      "source": "H-006",
+      "predicate": "concerns",
+      "target": "M-STREAM",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-072",
+      "source": "H-007",
+      "predicate": "concerns",
+      "target": "P-CEG",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-073",
+      "source": "H-007",
+      "predicate": "concerns",
+      "target": "P-MET",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-074",
+      "source": "H-008",
+      "predicate": "concerns",
+      "target": "P-NOM",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-075",
+      "source": "H-008",
+      "predicate": "concerns",
+      "target": "P-CEG",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-076",
+      "source": "H-009",
+      "predicate": "concerns",
+      "target": "P-TES",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-077",
+      "source": "H-010",
+      "predicate": "concerns",
+      "target": "HW-ENFORCE",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-078",
+      "source": "X-00",
+      "predicate": "tests",
+      "target": "H-010",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-079",
+      "source": "X-03",
+      "predicate": "tests",
+      "target": "H-001",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-080",
+      "source": "X-04",
+      "predicate": "tests",
+      "target": "H-002",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-081",
+      "source": "X-05",
+      "predicate": "tests",
+      "target": "H-002",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-082",
+      "source": "X-06",
+      "predicate": "tests",
+      "target": "H-004",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-083",
+      "source": "X-07",
+      "predicate": "tests",
+      "target": "H-003",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-084",
+      "source": "X-08",
+      "predicate": "tests",
+      "target": "H-005",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-085",
+      "source": "X-09",
+      "predicate": "tests",
+      "target": "H-007",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-086",
+      "source": "X-10",
+      "predicate": "tests",
+      "target": "H-006",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-087",
+      "source": "X-11",
+      "predicate": "tests",
+      "target": "H-008",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-088",
+      "source": "X-12",
+      "predicate": "tests",
+      "target": "H-007",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-089",
+      "source": "X-13",
+      "predicate": "tests",
+      "target": "H-009",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-090",
+      "source": "X-03",
+      "predicate": "evaluates",
+      "target": "P-TES",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-091",
+      "source": "X-04",
+      "predicate": "evaluates",
+      "target": "P-TES",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-092",
+      "source": "X-05",
+      "predicate": "evaluates",
+      "target": "P-TES",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-093",
+      "source": "X-06",
+      "predicate": "evaluates",
+      "target": "P-TES",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-094",
+      "source": "X-07",
+      "predicate": "evaluates",
+      "target": "P-TES",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-095",
+      "source": "X-08",
+      "predicate": "evaluates",
+      "target": "P-TES",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-096",
+      "source": "X-09",
+      "predicate": "evaluates",
+      "target": "P-CEG",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-097",
+      "source": "X-10",
+      "predicate": "evaluates",
+      "target": "P-FAB",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-098",
+      "source": "X-11",
+      "predicate": "evaluates",
+      "target": "P-NOM",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-099",
+      "source": "X-12",
+      "predicate": "evaluates",
+      "target": "P-MET",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-100",
+      "source": "X-13",
+      "predicate": "evaluates",
+      "target": "LAB",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-101",
+      "source": "X-01",
+      "predicate": "requires",
+      "target": "X-00",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-102",
+      "source": "X-03",
+      "predicate": "requires",
+      "target": "X-00",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-103",
+      "source": "X-03",
+      "predicate": "requires",
+      "target": "X-01",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-104",
+      "source": "X-03",
+      "predicate": "requires",
+      "target": "X-02",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-105",
+      "source": "X-04",
+      "predicate": "requires",
+      "target": "X-00",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-106",
+      "source": "X-04",
+      "predicate": "requires",
+      "target": "X-01",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-107",
+      "source": "X-04",
+      "predicate": "requires",
+      "target": "X-02",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-108",
+      "source": "X-05",
+      "predicate": "requires",
+      "target": "X-04",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-109",
+      "source": "X-06",
+      "predicate": "requires",
+      "target": "X-02",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-110",
+      "source": "X-06",
+      "predicate": "requires",
+      "target": "X-03",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-111",
+      "source": "X-07",
+      "predicate": "requires",
+      "target": "X-03",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-112",
+      "source": "X-07",
+      "predicate": "requires",
+      "target": "X-04",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-113",
+      "source": "X-08",
+      "predicate": "requires",
+      "target": "X-02",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-114",
+      "source": "X-08",
+      "predicate": "requires",
+      "target": "X-03",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-115",
+      "source": "X-09",
+      "predicate": "requires",
+      "target": "X-02",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-116",
+      "source": "X-10",
+      "predicate": "requires",
+      "target": "X-02",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-117",
+      "source": "X-11",
+      "predicate": "requires",
+      "target": "X-02",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-118",
+      "source": "X-12",
+      "predicate": "requires",
+      "target": "X-09",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-119",
+      "source": "X-13",
+      "predicate": "requires",
+      "target": "X-03",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-120",
+      "source": "X-13",
+      "predicate": "requires",
+      "target": "X-04",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-121",
+      "source": "X-13",
+      "predicate": "requires",
+      "target": "X-09",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-122",
+      "source": "X-13",
+      "predicate": "requires",
+      "target": "X-10",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-123",
+      "source": "X-13",
+      "predicate": "requires",
+      "target": "X-11",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-124",
+      "source": "X-13",
+      "predicate": "requires",
+      "target": "X-12",
+      "rationale": "Dependency must pass or be explicitly waived with reason",
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-125",
+      "source": "W-01",
+      "predicate": "requires",
+      "target": "W-00",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-126",
+      "source": "W-02",
+      "predicate": "requires",
+      "target": "W-00",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-127",
+      "source": "W-03",
+      "predicate": "requires",
+      "target": "W-01",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-128",
+      "source": "W-04",
+      "predicate": "requires",
+      "target": "W-02",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-129",
+      "source": "W-05",
+      "predicate": "requires",
+      "target": "W-03",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-130",
+      "source": "W-05",
+      "predicate": "requires",
+      "target": "W-04",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-131",
+      "source": "W-06",
+      "predicate": "requires",
+      "target": "W-02",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-132",
+      "source": "W-07",
+      "predicate": "requires",
+      "target": "W-05",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-133",
+      "source": "W-08",
+      "predicate": "requires",
+      "target": "W-06",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-134",
+      "source": "W-09",
+      "predicate": "requires",
+      "target": "W-05",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-135",
+      "source": "W-09",
+      "predicate": "requires",
+      "target": "W-06",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-136",
+      "source": "W-09",
+      "predicate": "requires",
+      "target": "W-08",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-137",
+      "source": "W-10",
+      "predicate": "requires",
+      "target": "W-09",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-138",
+      "source": "S-P01",
+      "predicate": "evidence_for_assessment",
+      "target": "C-001",
+      "rationale": "Meta calls CWM a dense decoder-only language model; execution traces enrich its training but not its factorization.",
+      "source_ids": "S-P01",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-139",
+      "source": "S-P05",
+      "predicate": "evidence_for_assessment",
+      "target": "C-002",
+      "rationale": "Controlled experiments show large one-step gains with flat or negative planning gains.",
+      "source_ids": "S-P05",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-140",
+      "source": "S-P02",
+      "predicate": "evidence_for_assessment",
+      "target": "C-003",
+      "rationale": "LeJEPA motivates regularization; code-specific invariance and retained slow features must still be measured.",
+      "source_ids": "S-P02",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-141",
+      "source": "S-P06",
+      "predicate": "evidence_for_assessment",
+      "target": "C-004",
+      "rationale": "CDC constructs code using iterative partially masked states and inserts constraint-aware feedback.",
+      "source_ids": "S-P06",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-142",
+      "source": "S-P06",
+      "predicate": "evidence_for_assessment",
+      "target": "C-005",
+      "rationale": "Different GPU, batch, prompt, model and decoding schedules; cannot transfer absolute rates.",
+      "source_ids": "S-P06",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-143",
+      "source": "S-P07",
+      "predicate": "evidence_for_assessment",
+      "target": "C-005",
+      "rationale": "Different GPU, batch, prompt, model and decoding schedules; cannot transfer absolute rates.",
+      "source_ids": "S-P07",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-144",
+      "source": "S-P08",
+      "predicate": "evidence_for_assessment",
+      "target": "C-006",
+      "rationale": "Soundness is relative to specified properties, abstraction, bounds and trusted checker.",
+      "source_ids": "S-P08",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-145",
+      "source": "S-P09",
+      "predicate": "evidence_for_assessment",
+      "target": "C-006",
+      "rationale": "Soundness is relative to specified properties, abstraction, bounds and trusted checker.",
+      "source_ids": "S-P09",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-146",
+      "source": "S-P10",
+      "predicate": "evidence_for_assessment",
+      "target": "C-007",
+      "rationale": "Source-local completeness does not imply real-world exhaustiveness or causal identification.",
+      "source_ids": "S-P10",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-147",
+      "source": "S-R03",
+      "predicate": "evidence_for_assessment",
+      "target": "C-008",
+      "rationale": "Unvetted anomalies can reflect gaps, instrumentation bias or distribution shift; online update can cause regressions.",
+      "source_ids": "S-R03",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-148",
+      "source": "S-P04",
+      "predicate": "evidence_for_assessment",
+      "target": "C-008",
+      "rationale": "Unvetted anomalies can reflect gaps, instrumentation bias or distribution shift; online update can cause regressions.",
+      "source_ids": "S-P04",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-149",
+      "source": "S-U01",
+      "predicate": "evidence_for_assessment",
+      "target": "C-009",
+      "rationale": "User has explicitly designated Tesseract as the trainable model and surrounding system.",
+      "source_ids": "S-U01",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-150",
+      "source": "S-R01",
+      "predicate": "evidence_for_assessment",
+      "target": "C-009",
+      "rationale": "User has explicitly designated Tesseract as the trainable model and surrounding system.",
+      "source_ids": "S-R01",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-151",
+      "source": "S-R05",
+      "predicate": "evidence_for_assessment",
+      "target": "C-010",
+      "rationale": "Nomos has first-class Canon/Cell/Loom/Warp/Substrate and event/invariant semantics.",
+      "source_ids": "S-R05",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-152",
+      "source": "S-T03",
+      "predicate": "evidence_for_assessment",
+      "target": "C-011",
+      "rationale": "Driver/runtime allocations and caching mean library-level estimates and NVML polling alone cannot enforce an allocation ceiling.",
+      "source_ids": "S-T03",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-153",
+      "source": "S-T04",
+      "predicate": "evidence_for_assessment",
+      "target": "C-011",
+      "rationale": "Driver/runtime allocations and caching mean library-level estimates and NVML polling alone cannot enforce an allocation ceiling.",
+      "source_ids": "S-T04",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-154",
+      "source": "S-T05",
+      "predicate": "evidence_for_assessment",
+      "target": "C-011",
+      "rationale": "Driver/runtime allocations and caching mean library-level estimates and NVML polling alone cannot enforce an allocation ceiling.",
+      "source_ids": "S-T05",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-155",
+      "source": "S-T03",
+      "predicate": "evidence_for_assessment",
+      "target": "C-012",
+      "rationale": "NVIDIA documents these controls but hardware/driver/kernel/permission compatibility must be established locally.",
+      "source_ids": "S-T03",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-156",
+      "source": "S-T04",
+      "predicate": "evidence_for_assessment",
+      "target": "C-012",
+      "rationale": "NVIDIA documents these controls but hardware/driver/kernel/permission compatibility must be established locally.",
+      "source_ids": "S-T04",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-157",
+      "source": "S-R01",
+      "predicate": "evidence_for_assessment",
+      "target": "C-013",
+      "rationale": "Current workshop supports bounded persistent transition learning and macros, not open-ended ontology invention.",
+      "source_ids": "S-R01",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-158",
+      "source": "S-R05",
+      "predicate": "evidence_for_assessment",
+      "target": "C-014",
+      "rationale": "Current project specification states unknown evidence does not imply noncompliance and Indeterminate contributes no Plan actions.",
+      "source_ids": "S-R05",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-159",
+      "source": "S-R03",
+      "predicate": "evidence_for_assessment",
+      "target": "C-015",
+      "rationale": "Graph proximity and ordering aid attribution but causal conclusions need interventions or defensible assumptions.",
+      "source_ids": "S-R03",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-160",
+      "source": "S-P10",
+      "predicate": "evidence_for_assessment",
+      "target": "C-015",
+      "rationale": "Graph proximity and ordering aid attribution but causal conclusions need interventions or defensible assumptions.",
+      "source_ids": "S-P10",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-161",
+      "source": "S-T01",
+      "predicate": "evidence_for_assessment",
+      "target": "C-016",
+      "rationale": "Rust GPU backends exist, but ABI/toolchain, numerical parity, memory and performance are target-dependent.",
+      "source_ids": "S-T01",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-162",
+      "source": "S-T02",
+      "predicate": "evidence_for_assessment",
+      "target": "C-016",
+      "rationale": "Rust GPU backends exist, but ABI/toolchain, numerical parity, memory and performance are target-dependent.",
+      "source_ids": "S-T02",
+      "epistemic": "evidence_based"
+    },
+    {
+      "id": "G-163",
+      "source": "C-001",
+      "predicate": "corrects_or_constrains",
+      "target": "P-TES",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-164",
+      "source": "C-005",
+      "predicate": "corrects_or_constrains",
+      "target": "HW-GPU",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-165",
+      "source": "C-009",
+      "predicate": "corrects_or_constrains",
+      "target": "P-TES",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-166",
+      "source": "C-010",
+      "predicate": "corrects_or_constrains",
+      "target": "P-NOM",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-167",
+      "source": "C-014",
+      "predicate": "corrects_or_constrains",
+      "target": "P-NOM",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-168",
+      "source": "X-03",
+      "predicate": "must_challenge",
+      "target": "K-001",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-169",
+      "source": "X-06",
+      "predicate": "must_challenge",
+      "target": "K-002",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-170",
+      "source": "X-04",
+      "predicate": "must_challenge",
+      "target": "K-003",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-171",
+      "source": "X-02",
+      "predicate": "must_challenge",
+      "target": "K-004",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-172",
+      "source": "X-00",
+      "predicate": "must_challenge",
+      "target": "K-005",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-173",
+      "source": "X-09",
+      "predicate": "must_challenge",
+      "target": "K-006",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-174",
+      "source": "X-10",
+      "predicate": "must_challenge",
+      "target": "K-007",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-175",
+      "source": "X-12",
+      "predicate": "must_challenge",
+      "target": "K-008",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-176",
+      "source": "X-08",
+      "predicate": "must_challenge",
+      "target": "K-009",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-177",
+      "source": "X-04",
+      "predicate": "must_challenge",
+      "target": "K-010",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-178",
+      "source": "X-13",
+      "predicate": "must_challenge",
+      "target": "K-011",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    },
+    {
+      "id": "G-179",
+      "source": "X-07",
+      "predicate": "must_challenge",
+      "target": "K-012",
+      "rationale": null,
+      "source_ids": null,
+      "epistemic": "proposed"
+    }
+  ],
+  "claims": [
+    {
+      "id": "C-001",
+      "statement": "CWM proves execution traces can train a model without autoregression.",
+      "verdict": "contradicted",
+      "assessment": "Meta calls CWM a dense decoder-only language model; execution traces enrich its training but not its factorization.",
+      "source_ids": "S-P01",
+      "implication": "Keep it as an execution-supervision control, not a post-AR exemplar."
+    },
+    {
+      "id": "C-002",
+      "statement": "Lower JEPA one-step prediction error guarantees better multi-step planning.",
+      "verdict": "contradicted",
+      "assessment": "Controlled experiments show large one-step gains with flat or negative planning gains.",
+      "source_ids": "S-P05",
+      "implication": "Preregister rollout and goal success as primary outcomes."
+    },
+    {
+      "id": "C-003",
+      "statement": "SIGReg prevents collapse in every symbolic/code representation.",
+      "verdict": "unsupported_generalization",
+      "assessment": "LeJEPA motivates regularization; code-specific invariance and retained slow features must still be measured.",
+      "source_ids": "S-P02",
+      "implication": "Include covariance/effective-rank, probe and slow-feature tests."
+    },
+    {
+      "id": "C-004",
+      "statement": "Masked diffusion permits parallel refinement with constraint feedback.",
+      "verdict": "supported_primary",
+      "assessment": "CDC constructs code using iterative partially masked states and inserts constraint-aware feedback.",
+      "source_ids": "S-P06",
+      "implication": "Qualified candidate for experiment; do not import claimed throughput."
+    },
+    {
+      "id": "C-005",
+      "statement": "Reported H100/H20 diffusion tok/s predicts RTX 3060 Laptop throughput.",
+      "verdict": "unsupported_transfer",
+      "assessment": "Different GPU, batch, prompt, model and decoding schedules; cannot transfer absolute rates.",
+      "source_ids": "S-P06;S-P07",
+      "implication": "Measure latency and energy on the actual hardware."
+    },
+    {
+      "id": "C-006",
+      "statement": "Formal verification can label every proposed code trajectory fully safe.",
+      "verdict": "contradicted_as_general_rule",
+      "assessment": "Soundness is relative to specified properties, abstraction, bounds and trusted checker.",
+      "source_ids": "S-P08;S-P09",
+      "implication": "Represent Proved/Refuted/Tested/Unknown, scope and tool version."
+    },
+    {
+      "id": "C-007",
+      "statement": "A closed stream watermark proves all relevant real-world evidence was collected.",
+      "verdict": "unsupported_generalization",
+      "assessment": "Source-local completeness does not imply real-world exhaustiveness or causal identification.",
+      "source_ids": "S-P10",
+      "implication": "Make incomplete/unknown first-class, record coverage assumptions."
+    },
+    {
+      "id": "C-008",
+      "statement": "Every FabricO11y divergence should update model weights immediately.",
+      "verdict": "unsupported_architecture",
+      "assessment": "Unvetted anomalies can reflect gaps, instrumentation bias or distribution shift; online update can cause regressions.",
+      "source_ids": "S-R03;S-P04",
+      "implication": "Quarantine, human-curate and replay in isolated retraining trials."
+    },
+    {
+      "id": "C-009",
+      "statement": "Tesseract should be merely a coding-orchestration workspace.",
+      "verdict": "conflicts_with_user_direction",
+      "assessment": "User has explicitly designated Tesseract as the trainable model and surrounding system.",
+      "source_ids": "S-U01;S-R01",
+      "implication": "Put neural/symbolic model experiments in Tesseract track; Metron owns agents."
+    },
+    {
+      "id": "C-010",
+      "statement": "Nomos is optional guardrail rather than a separate control system.",
+      "verdict": "conflicts_with_repo",
+      "assessment": "Nomos has first-class Canon/Cell/Loom/Warp/Substrate and event/invariant semantics.",
+      "source_ids": "S-R05",
+      "implication": "Plan a standalone Nomos track and independent actuation boundary."
+    },
+    {
+      "id": "C-011",
+      "statement": "A generic Rust CUDA library guarantees strict 4 GiB VRAM.",
+      "verdict": "unsupported",
+      "assessment": "Driver/runtime allocations and caching mean library-level estimates and NVML polling alone cannot enforce an allocation ceiling.",
+      "source_ids": "S-T03;S-T04;S-T05",
+      "implication": "Require observed hard OOM rejection in target cgroup before model experiments."
+    },
+    {
+      "id": "C-012",
+      "statement": "MPS memory limits or MPS v3 cgroups can potentially enforce CUDA device allocations.",
+      "verdict": "supported_conditional",
+      "assessment": "NVIDIA documents these controls but hardware/driver/kernel/permission compatibility must be established locally.",
+      "source_ids": "S-T03;S-T04",
+      "implication": "Block GPU-dependent experiments pending local qualification."
+    },
+    {
+      "id": "C-013",
+      "statement": "Tesseract v0.1 proves general learning from arbitrary data.",
+      "verdict": "contradicted",
+      "assessment": "Current workshop supports bounded persistent transition learning and macros, not open-ended ontology invention.",
+      "source_ids": "S-R01",
+      "implication": "Use the published seed benchmark as baseline; no generalization claim."
+    },
+    {
+      "id": "C-014",
+      "statement": "Nomos Indeterminate permits safe host mutation.",
+      "verdict": "contradicted",
+      "assessment": "Current project specification states unknown evidence does not imply noncompliance and Indeterminate contributes no Plan actions.",
+      "source_ids": "S-R05",
+      "implication": "Test no-mutation-under-unknown invariant."
+    },
+    {
+      "id": "C-015",
+      "statement": "Causal trace correlations are sufficient to establish causation.",
+      "verdict": "unsupported",
+      "assessment": "Graph proximity and ordering aid attribution but causal conclusions need interventions or defensible assumptions.",
+      "source_ids": "S-R03;S-P10",
+      "implication": "Use instrumented ground-truth fault injection for localization studies."
+    },
+    {
+      "id": "C-016",
+      "statement": "CUDA training in Rust is ready to assume without a backend spike.",
+      "verdict": "unsupported",
+      "assessment": "Rust GPU backends exist, but ABI/toolchain, numerical parity, memory and performance are target-dependent.",
+      "source_ids": "S-T01;S-T02",
+      "implication": "Benchmark Burn and Candle; pin only after observed acceptance."
+    }
+  ],
+  "experiments": [
+    {
+      "id": "X-00",
+      "family": "Hardware",
+      "question": "Can an isolated CUDA worker be hard-limited to 4096 MiB on the target Fedora laptop?",
+      "baseline": "No configured cap, observe only",
+      "treatment": "Configured supported MPS v3 or MPS client hard ceiling",
+      "controls": "same GPU, driver, env; preflight warmed CUDA context; isolated worker",
+      "metrics": "peak GPU memory; attempted 4097MiB allocation outcome; CUDA OOM; CPU RSS",
+      "decision_gate": "Hard-limit crossing must fail; otherwise record unsupported and block strict-budget GPU trials",
+      "falsifier": "Allocation succeeds above 4096MiB or limit only works in different GPU process",
+      "device": "GPU required",
+      "dependencies": "none",
+      "priority": "P0",
+      "phase": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "X-01",
+      "family": "Hardware",
+      "question": "Which Rust training backend is numerically correct and usable under the cap?",
+      "baseline": "CPU exact reference kernels",
+      "treatment": "Burn/CubeCL CUDA vs Candle CUDA with identical small operations",
+      "controls": "shape, seed, precision, batch, optimizer, compile state",
+      "metrics": "forward max/mean error; gradient error; peak MiB; failure rate; step time",
+      "decision_gate": "Both forward and gradient parity within prereg tolerances, zero cap violation; select speed after correctness",
+      "falsifier": "Backend missing op, compiled training fails, allocation overrun or unacceptable drift",
+      "device": "GPU required",
+      "dependencies": "X-00",
+      "priority": "P0",
+      "phase": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "X-02",
+      "family": "Data",
+      "question": "Can we generate nonleaky, exact transition traces with graded difficulty?",
+      "baseline": "Hand-authored fixtures",
+      "treatment": "Deterministic grammar, interpreter/oracle and structured state traces",
+      "controls": "freeze grammar, action alphabet, split keys before experiments",
+      "metrics": "exact replay rate; disjointness; OOD novelty; generator coverage",
+      "decision_gate": "100% deterministic replay and split uniqueness on audit corpus",
+      "falsifier": "Replayed state differs, hidden generator leakage",
+      "device": "CPU oracle + optional GPU consumers",
+      "dependencies": "none",
+      "priority": "P0",
+      "phase": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "X-03",
+      "family": "Tesseract",
+      "question": "Does action-conditioned JEPA improve multi-step transfer versus classical dynamics?",
+      "baseline": "Tabular, recurrent MLP/GRU and matched-capacity transition model",
+      "treatment": "Encoder + action predictor with collapse prevention",
+      "controls": "same data, 5 seeds, parameter and training FLOP envelope, fixed held-out worlds",
+      "metrics": "goal success at horizons 1/3/5/10; OOD rollout error; calibration; rank",
+      "decision_gate": "Paired 95% CI lower bound >0 for goal-success improvement AND no material safety regression",
+      "falsifier": "Better one-step loss but no planning lift or collapsed slow features",
+      "device": "GPU required <=4096MiB",
+      "dependencies": "X-00;X-01;X-02",
+      "priority": "P1",
+      "phase": "P2",
+      "status": "planned"
+    },
+    {
+      "id": "X-04",
+      "family": "Tesseract",
+      "question": "Does masked typed denoising beat equivalent autoregressive editing?",
+      "baseline": "AR micro-decoder and deterministic grammar fixer",
+      "treatment": "Bidirectional masked structure/token editor with 4/8/16/32 steps",
+      "controls": "same training samples, same target vocabulary, wall-time/compute budget matched",
+      "metrics": "compiler validity; behavioral pass; edit locality; p95 latency; GPU MiB; energy",
+      "decision_gate": "Higher functional pass rate at same wall-time OR same pass rate with lower total compute",
+      "falsifier": "Speedup only in tok/s metric but time-to-valid-edit or correctness loses",
+      "device": "GPU required <=4096MiB",
+      "dependencies": "X-00;X-01;X-02",
+      "priority": "P1",
+      "phase": "P2",
+      "status": "planned"
+    },
+    {
+      "id": "X-05",
+      "family": "Tesseract",
+      "question": "Does discrete flow matching improve convergence at equal budget?",
+      "baseline": "Best masked model from X-04",
+      "treatment": "Discrete-flow path with shared encoder and budget",
+      "controls": "same data, tokenizer/IR, parameter count, passes, seeds",
+      "metrics": "steps-to-valid, functional pass, calibration, memory",
+      "decision_gate": "Better Pareto frontier in correctness/latency and no stability loss",
+      "falsifier": "Only improves token likelihood, not correctness; extra GPU memory",
+      "device": "GPU required <=4096MiB",
+      "dependencies": "X-04",
+      "priority": "P2",
+      "phase": "P3",
+      "status": "planned"
+    },
+    {
+      "id": "X-06",
+      "family": "Tesseract",
+      "question": "Does an EBM ranking head provide real counterexample-resilient planning value?",
+      "baseline": "Cheap deterministic ranker and random/reward model",
+      "treatment": "Energy ranker trained on feasible/impossible trajectories",
+      "controls": "same candidate list and verifier calls, fixed compute",
+      "metrics": "top-1 feasible trajectory; planning success; exploit rate; score calibration",
+      "decision_gate": "Improvement survives adversarial invalid candidates and held-out environment shift",
+      "falsifier": "Energy minimized by infeasible transitions or requires >budget search",
+      "device": "GPU required <=4096MiB",
+      "dependencies": "X-02;X-03",
+      "priority": "P2",
+      "phase": "P3",
+      "status": "planned"
+    },
+    {
+      "id": "X-07",
+      "family": "Tesseract",
+      "question": "Does the JEPA+masked hybrid outperform both independent constituents?",
+      "baseline": "Best individual X-03 and X-04 candidates",
+      "treatment": "Latent goal conditioning into typed denoising",
+      "controls": "total parameter, total training FLOP, inference time and memory matched",
+      "metrics": "behavioral pass, goal success, latency, energy, peak MiB",
+      "decision_gate": "Non-overlapping gain in primary utility with paired CI >0; otherwise do not integrate",
+      "falsifier": "Added complexity yields no attributable benefit",
+      "device": "GPU required <=4096MiB",
+      "dependencies": "X-03;X-04",
+      "priority": "P2",
+      "phase": "P3",
+      "status": "planned"
+    },
+    {
+      "id": "X-08",
+      "family": "Tesseract",
+      "question": "Can developmental replay improve retention without test leakage?",
+      "baseline": "Frozen model and FIFO-only replay",
+      "treatment": "Evidence-linked selected replay with revision promotion and rollback",
+      "controls": "identical drift schedule and retained held-out slices",
+      "metrics": "retention after N updates, transfer improvement, revision corruption checks",
+      "decision_gate": "Retained competence non-regression within prereg tolerance and new-task gain",
+      "falsifier": "Forgetting, leakage, inability to rollback byte-equivalent prediction",
+      "device": "GPU training and CPU journal",
+      "dependencies": "X-02;X-03",
+      "priority": "P1",
+      "phase": "P3",
+      "status": "planned"
+    },
+    {
+      "id": "X-09",
+      "family": "CEGAR",
+      "question": "Can a Rust verification report distinguish proofs from tests, unknown and refutation?",
+      "baseline": "Simple unit-test results",
+      "treatment": "SMT/Kani/Verus abstraction and witness reports",
+      "controls": "fixed bug corpus, checker versions, budgets and spec hashes",
+      "metrics": "sound verdict classification, witness replay, timeout and scope coverage",
+      "decision_gate": "No tested-only result labels as Proved; all counterexamples reproducible",
+      "falsifier": "Unsound proof label, spurious witness not identified",
+      "device": "CPU solver within bounded worker",
+      "dependencies": "X-02",
+      "priority": "P1",
+      "phase": "P2",
+      "status": "planned"
+    },
+    {
+      "id": "X-10",
+      "family": "FabricO11y",
+      "question": "Does scoped completeness reduce false causal conclusions under telemetry loss?",
+      "baseline": "Naive trace order attribution",
+      "treatment": "Completeness-aware evidence views with retractions and unknowns",
+      "controls": "same synthetic event streams with controlled loss/reorder/corrections",
+      "metrics": "false positive rate, false negative rate, unknown rate, attribution accuracy, memory",
+      "decision_gate": "Lower false claims under equal evidence and bounded overhead",
+      "falsifier": "Closure asserted when required source known missing",
+      "device": "CPU stream",
+      "dependencies": "X-02",
+      "priority": "P1",
+      "phase": "P2",
+      "status": "planned"
+    },
+    {
+      "id": "X-11",
+      "family": "Nomos",
+      "question": "Can simulated Canon convergence remain safe under partial observations?",
+      "baseline": "Basic deterministic reconciler",
+      "treatment": "Plan check + obligations + fault/restart injection",
+      "controls": "same seeded host simulator, actions and failure schedule",
+      "metrics": "unsafe actions, converged runs, no-op second run, recovery steps",
+      "decision_gate": "0 unsafe known violations, no mutation on Indeterminate, verified eventual convergence in feasible cases",
+      "falsifier": "Any mutation from Indeterminate or infinite oscillation",
+      "device": "CPU simulation",
+      "dependencies": "X-02",
+      "priority": "P1",
+      "phase": "P2",
+      "status": "planned"
+    },
+    {
+      "id": "X-12",
+      "family": "Metron",
+      "question": "Can typed intent/admission raise coding acceptance without granting extra authority?",
+      "baseline": "Baseline bounded scripted harness",
+      "treatment": "Frozen requirement-to-contract extraction and independent assurance routing",
+      "controls": "same tasks, tool permissions, model, budgets and verifier",
+      "metrics": "accepted correct patch, policy violation, ungrounded requirement, retries, cost",
+      "decision_gate": "Lower violation rate without worse accepted-task yield beyond prereg tolerance",
+      "falsifier": "Untrusted model content changes effect grants or modifies acceptance post hoc",
+      "device": "CPU harness + optional GPU Tesseract proposer",
+      "dependencies": "X-09",
+      "priority": "P1",
+      "phase": "P3",
+      "status": "planned"
+    },
+    {
+      "id": "X-13",
+      "family": "CrossProject",
+      "question": "Does pairwise integration help beyond standalone systems?",
+      "baseline": "Standalones under same workload",
+      "treatment": "Tesseract->Metron proposer, CEGAR->Metron evidence, Nomos->Fabric evidence via adapters",
+      "controls": "no shared code internals, versioned interface, frozen workload",
+      "metrics": "end-to-end success, incident rate, latency, resource cost, provenance completeness",
+      "decision_gate": "At least one independently reproduced material gain with no new authority violations",
+      "falsifier": "Benefit disappears when extra compute matched or creates unclear ownership",
+      "device": "GPU + CPU as needed",
+      "dependencies": "X-03;X-04;X-09;X-10;X-11;X-12",
+      "priority": "P2",
+      "phase": "P4",
+      "status": "planned"
+    }
+  ],
+  "roadmap": [
+    {
+      "id": "W-00",
+      "phase": "P0",
+      "workstream": "Scope and epistemic freeze",
+      "deliverable": "Approve exact research questions, non-implementation boundary, hardware cap, graph schema and falsification rules",
+      "entry": "Current user request + research sources",
+      "exit_gate": "No unresolved interpretation of model vs harness responsibility",
+      "dependencies": "none",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "W-01",
+      "phase": "P0",
+      "workstream": "Host qualification protocol",
+      "deliverable": "Hardware profile template, GPU hard-cap/driver/MPS candidate test specification",
+      "entry": "W-00",
+      "exit_gate": "Cap experiment X-00 can be run with clear pass/fail; local support remains open",
+      "dependencies": "W-00",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "W-02",
+      "phase": "P0",
+      "workstream": "Reproducible test-world specification",
+      "deliverable": "Typed state/action grammar, exact transition oracle, dataset license and split freeze",
+      "entry": "W-00",
+      "exit_gate": "Deterministic replay, OOD split and negative controls specified",
+      "dependencies": "W-00",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "W-03",
+      "phase": "P1",
+      "workstream": "Compiler and architecture decision record",
+      "deliverable": "Burn/Candle benchmark plan, CPU parity, exact memory accounting and numerical tolerance",
+      "entry": "W-01",
+      "exit_gate": "Backend selection contingent on X-01, not fashion",
+      "dependencies": "W-01",
+      "priority": "P0",
+      "status": "planned"
+    },
+    {
+      "id": "W-04",
+      "phase": "P1",
+      "workstream": "Baseline matrix",
+      "deliverable": "Matched classical, AR, recurrent and exact symbolic baselines with audit protocol",
+      "entry": "W-02",
+      "exit_gate": "Fair baseline training compute, splits and seeds defined",
+      "dependencies": "W-02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "W-05",
+      "phase": "P2",
+      "workstream": "Independent post-AR trials",
+      "deliverable": "JEPA, masked editing, flow/EBM challengers as separately attributable experiments",
+      "entry": "W-03;W-04",
+      "exit_gate": "X-03/X-04 passed or rejected explicitly; every negative result retained",
+      "dependencies": "W-03;W-04",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "W-06",
+      "phase": "P2",
+      "workstream": "Formal/evidence/control simulations",
+      "deliverable": "CEGAR verifier, Fabric incompleteness and Nomos convergence experimental designs",
+      "entry": "W-02",
+      "exit_gate": "Property and counterexample test corpora frozen before results",
+      "dependencies": "W-02",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "W-07",
+      "phase": "P3",
+      "workstream": "Memory, transfer and hybrid ablations",
+      "deliverable": "Replay/retention and paired JEPA+masked hypothesis tests",
+      "entry": "W-05",
+      "exit_gate": "Only promoted by independently evaluated multi-step gains",
+      "dependencies": "W-05",
+      "priority": "P2",
+      "status": "planned"
+    },
+    {
+      "id": "W-08",
+      "phase": "P3",
+      "workstream": "Metron typed-task and assurance trials",
+      "deliverable": "Untrusted-intent extraction contract and authority-sensitive acceptance protocol",
+      "entry": "W-06",
+      "exit_gate": "Agent authorization unchanged by model suggestion; acceptance improvement measured",
+      "dependencies": "W-06",
+      "priority": "P1",
+      "status": "planned"
+    },
+    {
+      "id": "W-09",
+      "phase": "P4",
+      "workstream": "Optional interface qualification",
+      "deliverable": "Pairwise adapter schemas, contract compatibility and authority proof obligations",
+      "entry": "W-05;W-06;W-08",
+      "exit_gate": "Interfaces survive schema fuzzing and independent owner review",
+      "dependencies": "W-05;W-06;W-08",
+      "priority": "P2",
+      "status": "planned"
+    },
+    {
+      "id": "W-10",
+      "phase": "P4",
+      "workstream": "Architecture evidence review",
+      "deliverable": "Decision report with negative results, confidence intervals, Pareto frontier and pivot triggers",
+      "entry": "W-09",
+      "exit_gate": "Recommendation follows the observed data rather than predetermined hybrid choice",
+      "dependencies": "W-09",
+      "priority": "P1",
+      "status": "planned"
+    }
+  ],
+  "hardware": [
+    {
+      "id": "HW-CPU",
+      "item": "Intel i7-10750H",
+      "assumption": "6 cores/12 threads laptop CPU (profile to verify)",
+      "design_requirement": "Benchmark compilation, data and CPU reference",
+      "verification": "no run until actual host enumerated",
+      "status": "profile_observed",
+      "source_ids": "S-U01"
+    },
+    {
+      "id": "HW-RAM",
+      "item": "32 GiB RAM",
+      "assumption": "System physical RAM assumption from prior hardware profile",
+      "design_requirement": "Monitor peak RSS and swap; 4GiB VRAM separate",
+      "verification": "system monitor",
+      "status": "profile_observed",
+      "source_ids": "S-U01"
+    },
+    {
+      "id": "HW-GPU",
+      "item": "NVIDIA RTX 3060 Laptop",
+      "assumption": "6 GiB physical VRAM assumed; imposed usage ceiling 4 GiB",
+      "design_requirement": "CUDA-supported Rust backend, local training and inference",
+      "verification": "NVML, CUDA query and driver / toolkit check",
+      "status": "profile_observed",
+      "source_ids": "S-U01"
+    },
+    {
+      "id": "HW-BUDGET",
+      "item": "GPU total allocation budget",
+      "assumption": "4096 MiB maximum total process/device memory target",
+      "design_requirement": "Reserve conservative headroom until measured; fit weights+optimizer+gradients+activations+CUDA overhead",
+      "verification": "hard allocation failure evidence plus process peak; not telemetry alone",
+      "status": "required",
+      "source_ids": "S-T03;S-T04"
+    },
+    {
+      "id": "HW-ENFORCE",
+      "item": "Hard limit enforcement options",
+      "assumption": "MPS v3 dmem / misc if available, else evaluated MPS per-client limit",
+      "design_requirement": "Check backend support, apply limit to intended cgroup, force >limit allocation and verify OOM",
+      "verification": "positive hard-fail test; no silent soft substitute",
+      "status": "conditional",
+      "source_ids": "S-T03;S-T04"
+    },
+    {
+      "id": "HW-GRAD",
+      "item": "Model optimizer footprint",
+      "assumption": "FP32 Adam-style state often 12-16 bytes/parameter plus activations; precision-specific",
+      "design_requirement": "Estimate 2M-10M trainable parameters for first pilot, adjust after actual measurement",
+      "verification": "measured training high-water, no projection-as-fact",
+      "status": "hypothesis",
+      "source_ids": "S-T01"
+    },
+    {
+      "id": "HW-BACKEND",
+      "item": "Candidate Rust tensor backends",
+      "assumption": "Burn/CubeCL CUDA primary spike vs Candle CUDA challenger",
+      "design_requirement": "Same kernels, loss, batch and seeds on target device",
+      "verification": "numerical parity, 4GiB compliance, availability and throughput",
+      "status": "candidate",
+      "source_ids": "S-T01;S-T02"
+    },
+    {
+      "id": "HW-DEVICE-Q",
+      "item": "Host qualification unknowns",
+      "assumption": "NVIDIA driver version, CUDA 13.4 compatibility, MPS support, systemd cgroup controller, GPU CC and free memory",
+      "design_requirement": "Qualification block before all GPU experiments",
+      "verification": "all required checks recorded in host_profile.json",
+      "status": "open_question",
+      "source_ids": "S-T03;S-T04"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-001",
+      "topic": "Object of development",
+      "preferred": "One research-only monorepo plan; leave production repos unchanged",
+      "alternative": "Merge current five projects into one implementation",
+      "rationale": "Independent scientific comparisons require boundary stability",
+      "pivot_trigger": "Only revisit if proven integration cannot use stable schemas",
+      "status": "accepted"
+    },
+    {
+      "id": "D-002",
+      "topic": "Tesseract identity",
+      "preferred": "Trainable model + runtime/memory architecture",
+      "alternative": "Coding-orchestration-only workspace",
+      "rationale": "User correction; separate from Metron tool orchestration",
+      "pivot_trigger": "If data proves only symbolic approaches work, retain model research but change representation",
+      "status": "accepted"
+    },
+    {
+      "id": "D-003",
+      "topic": "Model architectural favorite",
+      "preferred": "No irreversible choice; JEPA, masked and classical baselines first",
+      "alternative": "Pre-commit to JEPA+diffusion hybrid",
+      "rationale": "Causal attribution needs isolation and matched compute",
+      "pivot_trigger": "Promote only if X-03 and X-04 each pass, then X-07",
+      "status": "provisional"
+    },
+    {
+      "id": "D-004",
+      "topic": "GPU execution policy",
+      "preferred": "GPU first-class and strictly <=4096 MiB; CPU oracle",
+      "alternative": "CPU-first with GPU added later",
+      "rationale": "Latest instruction establishes GPU as required backend",
+      "pivot_trigger": "If device cannot enforce hard ceiling, no strict-budget GPU experiment until alternative qualification",
+      "status": "accepted"
+    },
+    {
+      "id": "D-005",
+      "topic": "Training stack",
+      "preferred": "Rust 1.100, Burn/Candle qualification gate",
+      "alternative": "Assume a single framework before profiling",
+      "rationale": "Backend choice depends on numerical/allocator/device evidence",
+      "pivot_trigger": "Reject failing backend under X-01",
+      "status": "provisional"
+    },
+    {
+      "id": "D-006",
+      "topic": "Benchmark selection",
+      "preferred": "Tiny exact transition worlds -> OOD loops/structures -> code repair",
+      "alternative": "Begin directly at SWE-bench Verified",
+      "rationale": "Large benchmarks conflate model competence with harness capability on 4 GiB",
+      "pivot_trigger": "Advance only after exact-world metrics and resource gates pass",
+      "status": "provisional"
+    },
+    {
+      "id": "D-007",
+      "topic": "Assurance semantics",
+      "preferred": "Proved/Refuted/Tested/Unknown, property scope and evidence",
+      "alternative": "Binary safe/unsafe/energy score",
+      "rationale": "Proof is limited to the specified property and verifier assumptions",
+      "pivot_trigger": "Upgrade classifications only after independently reproduced proof soundness",
+      "status": "accepted"
+    },
+    {
+      "id": "D-008",
+      "topic": "Telemetry epistemics",
+      "preferred": "Scoped completeness + Unknown with correction path",
+      "alternative": "Global complete/incomplete boolean",
+      "rationale": "Source coverage and causality are not equivalent",
+      "pivot_trigger": "Allow global claim only with closed-world assumptions",
+      "status": "accepted"
+    },
+    {
+      "id": "D-009",
+      "topic": "Model updates from telemetry",
+      "preferred": "Quarantine->curate->train->validate->promote",
+      "alternative": "Immediate runtime-triggered self-training",
+      "rationale": "Poisoning, partial observation and retention risks",
+      "pivot_trigger": "Consider online updates only after X-08 passes repeated shifts",
+      "status": "provisional"
+    },
+    {
+      "id": "D-010",
+      "topic": "Monorepo external interface",
+      "preferred": "Versioned data contracts and simulated adapters",
+      "alternative": "Direct Rust crate dependencies on production project internals",
+      "rationale": "Prevents coupling and version drift",
+      "pivot_trigger": "Promote actual integration only after X-13 and independent approvals",
+      "status": "accepted"
+    }
+  ],
+  "source_registry": [
+    {
+      "id": "S-U01",
+      "title": "User-supplied Gemini Carbon synthesis",
+      "url": null,
+      "kind": "user_supplied",
+      "year": 2026,
+      "scope": "Research hypotheses, cited paper claims and four-project architecture",
+      "caveat": "User-provided text is not independent validation; contains markup corruption and gaps."
+    },
+    {
+      "id": "S-U02",
+      "title": "World Model Coding Architecture Synthesis",
+      "url": "https://docs.google.com/document/d/1w-kqF1CLBZMTs9U8a57ZoMgNOOBQxmdy7ZddDIn1xsE/edit",
+      "kind": "connected_doc",
+      "year": 2026,
+      "scope": "Earlier research draft",
+      "caveat": "Do not treat proposed contracts or benchmark transfers as proven."
+    },
+    {
+      "id": "S-R01",
+      "title": "Tesseract develop branch README and findings",
+      "url": "https://github.com/kmosoti/Tesseract/tree/develop",
+      "kind": "project_repo",
+      "year": 2026,
+      "scope": "Existing experimental architecture and validation",
+      "caveat": "Research baseline; not the eventual post-AR model."
+    },
+    {
+      "id": "S-R02",
+      "title": "Metron develop branch architecture",
+      "url": "https://github.com/kmosoti/Metron/tree/develop",
+      "kind": "project_repo",
+      "year": 2026,
+      "scope": "Agent/harness separation, authority and bounded effects",
+      "caveat": "Do not redefine Metron as a model training architecture."
+    },
+    {
+      "id": "S-R03",
+      "title": "FabricO11y develop branch architecture",
+      "url": "https://github.com/kmosoti/FabricO11y/tree/develop",
+      "kind": "project_repo",
+      "year": 2026,
+      "scope": "Linux sensory plane and causal evidence",
+      "caveat": "Treat documented crate behavior separately from experimental completeness ideas."
+    },
+    {
+      "id": "S-R04",
+      "title": "CEGAR current repository",
+      "url": "https://github.com/kmosoti/CEGAR",
+      "kind": "project_repo",
+      "year": 2026,
+      "scope": "Verification scaffold",
+      "caveat": "Minimal implementation; most proposed algorithms are not built."
+    },
+    {
+      "id": "S-R05",
+      "title": "Nomos main project specification",
+      "url": "https://github.com/kmosoti/Nomos/blob/main/docs/PROJECT-SPEC.md",
+      "kind": "project_repo",
+      "year": 2026,
+      "scope": "Canon, Conditions, Cell/Loom/Warp, safety and convergence",
+      "caveat": "Do not conflate Nomos host authority with Metron tool authority."
+    },
+    {
+      "id": "S-P01",
+      "title": "CWM: An Open-Weights LLM for Research on Code Generation with World Models",
+      "url": "https://arxiv.org/abs/2510.02387",
+      "kind": "primary_paper",
+      "year": 2025,
+      "scope": "Execution-grounded model trajectories",
+      "caveat": "CWM remains dense decoder-only autoregressive; benchmark needs matched protocol."
+    },
+    {
+      "id": "S-P02",
+      "title": "LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics",
+      "url": "https://arxiv.org/abs/2511.08544",
+      "kind": "primary_paper",
+      "year": 2025,
+      "scope": "Representation regularization via SIGReg",
+      "caveat": "No general guarantee of discrete code semantic preservation."
+    },
+    {
+      "id": "S-P03",
+      "title": "LLM-JEPA",
+      "url": "https://arxiv.org/abs/2509.14252",
+      "kind": "primary_paper",
+      "year": 2025,
+      "scope": "Paired-view latent prediction in LLMs",
+      "caveat": "Experiments do not establish non-AR decoding."
+    },
+    {
+      "id": "S-P04",
+      "title": "ER-JEPA",
+      "url": "https://arxiv.org/abs/2609.36952",
+      "kind": "primary_paper",
+      "year": 2026,
+      "scope": "Experience replay for JEPA alignment",
+      "caveat": "External data regime; avoid asserting lifelong-learning capability."
+    },
+    {
+      "id": "S-P05",
+      "title": "One-Step Prediction Fidelity Is a Poor Proxy for Planning Performance in JEPA World Models",
+      "url": "https://arxiv.org/abs/2610.19375",
+      "kind": "primary_paper",
+      "year": 2026,
+      "scope": "Fidelity-planning mismatch",
+      "caveat": "Study evaluates particular world models and environments."
+    },
+    {
+      "id": "S-P06",
+      "title": "Constrained Code Generation with Discrete Diffusion",
+      "url": "https://arxiv.org/abs/2605.16829",
+      "kind": "primary_paper",
+      "year": 2026,
+      "scope": "Constraint-aware non-causal denoising",
+      "caveat": "In-paper speed and quality are not laptop throughput guarantees."
+    },
+    {
+      "id": "S-P07",
+      "title": "Discrete Flow Matching",
+      "url": "https://arxiv.org/abs/2407.15595",
+      "kind": "primary_paper",
+      "year": 2024,
+      "scope": "Discrete distribution paths and parallel generative learning",
+      "caveat": "Comparative coding capabilities vary with scale and benchmark."
+    },
+    {
+      "id": "S-P08",
+      "title": "KVerus",
+      "url": "https://arxiv.org/abs/2605.03822",
+      "kind": "primary_paper",
+      "year": 2026,
+      "scope": "Dependency-aware Rust proof retrieval and repair",
+      "caveat": "Proof success requires exact toolchain and benchmark matching."
+    },
+    {
+      "id": "S-P09",
+      "title": "ConVer",
+      "url": "https://arxiv.org/abs/2605.27051",
+      "kind": "primary_paper",
+      "year": 2026,
+      "scope": "Compositional verification and CEGAR/CEGIS",
+      "caveat": "C benchmarks and tool budgets do not transfer directly to Rust."
+    },
+    {
+      "id": "S-P10",
+      "title": "DBSP: Automatic Incremental View Maintenance",
+      "url": "https://arxiv.org/abs/2203.16684",
+      "kind": "primary_paper",
+      "year": 2022,
+      "scope": "Streaming changes and retractions",
+      "caveat": "Do not infer complete real-world observation from closed source watermark."
+    },
+    {
+      "id": "S-P11",
+      "title": "V-JEPA 2",
+      "url": "https://arxiv.org/abs/2506.09985",
+      "kind": "primary_paper",
+      "year": 2025,
+      "scope": "Action-conditioned latent world-model planning",
+      "caveat": "Robotics performance not a coding-generation benchmark."
+    },
+    {
+      "id": "S-P12",
+      "title": "Debugging code world models",
+      "url": "https://arxiv.org/abs/2602.07672",
+      "kind": "primary_paper",
+      "year": 2026,
+      "scope": "Long-horizon state tracking and trace compression",
+      "caveat": "Highlights downstream failure mechanisms."
+    },
+    {
+      "id": "S-T01",
+      "title": "Burn Rust training / CUDA backend",
+      "url": "https://github.com/tracel-ai/burn",
+      "kind": "project_docs",
+      "year": 2026,
+      "scope": "Rust training/inference with CUDA, autodiff and CPU backends",
+      "caveat": "Version and GPU-memory behavior require a local spike."
+    },
+    {
+      "id": "S-T02",
+      "title": "Candle Rust tensor framework",
+      "url": "https://github.com/huggingface/candle",
+      "kind": "project_docs",
+      "year": 2026,
+      "scope": "Alternative Rust CUDA tensor/autograd stack",
+      "caveat": "No assumption of model, custom ops or CUDA build compatibility."
+    },
+    {
+      "id": "S-T03",
+      "title": "NVIDIA MPS device memory limits",
+      "url": "https://docs.nvidia.com/deploy/mps/595/when-to-use-mps.html",
+      "kind": "vendor_primary",
+      "year": 2026,
+      "scope": "MPS per-client allocation ceilings",
+      "caveat": "Hardware/driver/daemon compatibility and memory-accounting scope must be tested."
+    },
+    {
+      "id": "S-T04",
+      "title": "NVIDIA MPS v3 memory partitioning",
+      "url": "https://docs.nvidia.com/deploy/mps/620/mpsv3-memory-partitioning.html",
+      "kind": "vendor_primary",
+      "year": 2026,
+      "scope": "cgroup v2 hard and soft limits for GPU memory",
+      "caveat": "CUDA 13.4+, appropriate kernel, driver, privilege and device support required; unverified on target machine."
+    },
+    {
+      "id": "S-T05",
+      "title": "NVIDIA CUDA driver memory management",
+      "url": "https://docs.nvidia.com/cuda/archive/13.4.2/cuda-driver-api/cuda_driver_api/group__CUDA__MEM.html",
+      "kind": "vendor_primary",
+      "year": 2026,
+      "scope": "Free-memory reporting and managed allocation semantics",
+      "caveat": "Free memory readings race other allocations, not a guaranteed quota."
+    },
+    {
+      "id": "S-T06",
+      "title": "OpenTelemetry GenAI semantic conventions",
+      "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+      "kind": "standard",
+      "year": 2026,
+      "scope": "Agent/model telemetry semantics",
+      "caveat": "Semantic conventions evolve; pin versions and sensitive fields."
+    }
+  ]
+}

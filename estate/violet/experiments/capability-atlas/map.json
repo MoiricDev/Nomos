@@ -1,0 +1,2568 @@
+{
+  "schema": "violet.capability-atlas/v1",
+  "parent": {
+    "record_id": "violet.x26.map.302c458926dc.index.overview.94cb0e8d876de41a",
+    "report_id": "a42e2d8a-2a67-563f-ad67-9bce7fab40b5",
+    "record_sha256": "6e34bbefd0aac9acd1dbce3e0056bdab45efa5824fbfc941c6630848d22db36d"
+  },
+  "protocol": {
+    "path": "experiments/capability-atlas/protocol.md",
+    "sha256": "0bd4a0791257cfaaea0cfa1388a7a339297df96d721edcbfb7b228f7aee78c1c"
+  },
+  "claim_sources": [
+    {
+      "path": "experiments/capability-atlas/ncm/claims.json",
+      "sha256": "6bee2518c4fabe01229a0da6831ae40672672d3a866146c4587e465ed10406b3"
+    },
+    {
+      "path": "experiments/capability-atlas/structured/claims.json",
+      "sha256": "ba0b3c9024fe8549f53a57bb61251ffc8be3ebc528104cd171d2407dbf32edd0"
+    },
+    {
+      "path": "experiments/capability-atlas/latent/claims.json",
+      "sha256": "309620292d3f000bd8bfffacb59fabcca4f4f8c99ddcc56b73709c9942676314"
+    },
+    {
+      "path": "experiments/capability-atlas/sequence/claims.json",
+      "sha256": "28d8f39d140ff67da927d7d89b97b34f3bd6c519e068b73e52a70ff326c2cbec"
+    },
+    {
+      "path": "experiments/capability-atlas/coding/claims.json",
+      "sha256": "c40c0764d24079679e41e8ac1bc9b5a56475eccdf81ef11e38cbe6bf08d99670"
+    },
+    {
+      "path": "experiments/capability-atlas/composition/claims.json",
+      "sha256": "c6d16ba7d9ec2c37e36ce640df252750e0abd74b37457a84ee89b2e683a4de3d"
+    },
+    {
+      "path": "experiments/capability-atlas/concepts/claims.json",
+      "sha256": "c0055b7481f5964890bdcb44c0c4409eb6be3529734a28f2a6e664351dd9a7bf"
+    },
+    {
+      "path": "experiments/capability-atlas/provider/claims.json",
+      "sha256": "74bec9492f9ced6b2fba0f4880d1adc76e418a09c2d223f620b23a80855c2cca"
+    },
+    {
+      "path": "experiments/capability-atlas/rust-generation/claims.json",
+      "sha256": "fdad773ab28024c28e94a5275c41d99837be465be800de3534e903174c810f03"
+    },
+    {
+      "path": "experiments/capability-atlas/editflow/module.json",
+      "sha256": "084f65c9facfd00afa3fa46812cd6a5f333b72a8d26356d953f8e52297315c9a"
+    }
+  ],
+  "modules": [
+    {
+      "module": "ncm-xsum",
+      "kind": "learned-checkpoint",
+      "bundle": "ncm-xsum",
+      "implementation": "https://github.com/HazyResearch/ncm/tree/c70274273f489abc73832b2b98584a8483b6b203",
+      "design": "GPT-2 pretokenizes the input. The learned encoder quantizes residuals, nine generator levels use frequency, adjacency, top-k and EOS logic, and the learned decoder reconstructs tokens.",
+      "prior_task": "Summarize 16 frozen XSum prefixes and probe six separately preregistered Rust specifications.",
+      "input": "First 512 GPT-2 IDs from a public article, padded as in the release.",
+      "output": "Up to 48 positions decoded to a one-sentence summary.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.ncm-xsum.dae903d5d8178faf",
+        "report_id": "d0326db7-f702-5670-b02e-45e9c1cb91e0",
+        "record_sha256": "22d4bf75a06fd95ca140ce48461f8f33c565d358b097c53cd9b634fab009ef6d"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "ncm-xsum/generator",
+          "files": [
+            {
+              "bytes": 354355211,
+              "format": "pytorch",
+              "path": "xsum/generator.pt",
+              "sha256": "f152f390253de886e46303654f01b9e7a2586e609ba3d6b5e86d5969903b1fd4"
+            }
+          ],
+          "revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+          "tensor_count": 195,
+          "stored_element_count": 88573329,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.ncm-xsum.generator.495a2dbe8fe116cd",
+            "record_sha256": "c3a2ef1d4008d47e4044d9c0a7acaec261b246879a29bd07fcfec88ce4b78cc8",
+            "report_id": "fb30192f-fc8d-5cfa-9c4c-4c6c6570a7e3"
+          }
+        },
+        {
+          "checkpoint_id": "ncm-xsum/tokenizer",
+          "files": [
+            {
+              "bytes": 299626079,
+              "format": "pytorch",
+              "path": "xsum/tokenizer.pt",
+              "sha256": "1f806ddaf8e023d1933e95efeabcaaf99f795576c0a05045f1a0f9389ab34fa7"
+            }
+          ],
+          "revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+          "tensor_count": 80,
+          "stored_element_count": 74862848,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.ncm-xsum.tokenizer.e998104ed18cdb42",
+            "record_sha256": "e84597a7bfd19c72b6b1536a3139945d5a31c227487937c455d4c4eafb4e6ff7",
+            "report_id": "aa685c50-4f61-563f-8f49-23edeed08176"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "ncm-xsum",
+          "capability": "Can the released bundle summarize an article from its first 512 GPT-2 token IDs?",
+          "site": "First and last learned generator code heads",
+          "tensors": [
+            "model.lm_heads.0.proj.weight",
+            "model.lm_heads.8.proj.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "Separate equal-relative edits changed 7/8 versus 4/8 summaries and 169/384 versus 23/384 raw IDs. The last-head edit left all earlier codes exact. Paired ROUGE-L fell 1.48 and 0.78 points respectively.",
+          "limitation": "Eight articles and one 25% Frobenius perturbation direction per head. Both overlap effects were below the frozen three-point threshold.",
+          "result": "experiments/capability-atlas/ncm/README.md",
+          "checkpoint_id": "ncm-xsum/generator",
+          "source": {
+            "path": "experiments/capability-atlas/ncm/README.md",
+            "sha256": "3a001cf72c5a3bb7c3c07cf4ab73c36bcead5e91ba72486edd23eead23c17395"
+          },
+          "lane": "ncm",
+          "bindings": [
+            {
+              "native_path": "model.lm_heads.0.proj.weight",
+              "shape": [
+                384,
+                768
+              ],
+              "dtype": "float32",
+              "sha256": "6d2419777cd91cbb257384d9959fadc06c22233d575ee2ffc39cbdd45622e334",
+              "element_count": 294912,
+              "stored_bytes": 1179648,
+              "checkpoint_id": "ncm-xsum/generator",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.ncm-xsum.generator.23f26f6af4ed1ee5",
+                "record_sha256": "06485c1e6a14bf5dc8a91b205d445efbdf89fc45d2b47afc689882be6dca870a",
+                "report_id": "1ef26827-a12b-5ea8-bbff-31d0ffc95bb5"
+              },
+              "claim_field": "tensors"
+            },
+            {
+              "native_path": "model.lm_heads.8.proj.weight",
+              "shape": [
+                384,
+                768
+              ],
+              "dtype": "float32",
+              "sha256": "d4a06b365d69d6351a84815d62ede0f5fc6c4b49857c23585dfdca3f4f28a4e6",
+              "element_count": 294912,
+              "stored_bytes": 1179648,
+              "checkpoint_id": "ncm-xsum/generator",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.ncm-xsum.generator.23f26f6af4ed1ee5",
+                "record_sha256": "06485c1e6a14bf5dc8a91b205d445efbdf89fc45d2b47afc689882be6dca870a",
+                "report_id": "1ef26827-a12b-5ea8-bbff-31d0ffc95bb5"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        },
+        {
+          "module": "ncm-xsum",
+          "capability": "Can the released bundle summarize an article from its first 512 GPT-2 token IDs?",
+          "site": "Tokenizer decoder middle-block MLP projection",
+          "tensors": [
+            "model.decoder.middle_block.mlp.c_proj.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "The fixed-code edit changed 3/8 rendered summaries and 53/384 raw IDs, with no sampled-code changes. Restored decoder replay was exact in 8/8 cases.",
+          "limitation": "One 25% Frobenius perturbation direction. Mean ROUGE-L fell 1.36 points, below the frozen threshold.",
+          "result": "experiments/capability-atlas/ncm/README.md",
+          "checkpoint_id": "ncm-xsum/tokenizer",
+          "source": {
+            "path": "experiments/capability-atlas/ncm/README.md",
+            "sha256": "3a001cf72c5a3bb7c3c07cf4ab73c36bcead5e91ba72486edd23eead23c17395"
+          },
+          "lane": "ncm",
+          "bindings": [
+            {
+              "native_path": "model.decoder.middle_block.mlp.c_proj.weight",
+              "shape": [
+                384,
+                1536
+              ],
+              "dtype": "float32",
+              "sha256": "8364ed9adacabe7221a721bf1a083aa673ee7ac53203ea5c4b8924899b1e1c5d",
+              "element_count": 589824,
+              "stored_bytes": 2359296,
+              "checkpoint_id": "ncm-xsum/tokenizer",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.ncm-xsum.tokenizer.a2f7903b3773a4df",
+                "record_sha256": "f9ee2763429fc93d8807d7eced2f770ead958e3681f7f1b2d8417a5f8fb0cef5",
+                "report_id": "dabe6f71-b7fe-58d7-9ba8-034d7a610dc9"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        },
+        {
+          "module": "ncm-xsum",
+          "capability": "Can the released bundle summarize an article from its first 512 GPT-2 token IDs?",
+          "site": "Multiscale tokenizer residual reconstruction at fixed output width",
+          "tensors": [],
+          "evidence_kind": "activation_intervention",
+          "observation": "On eight matched articles, keeping only scale 0 or keeping through scale 4 reduced mean ROUGE-L by 18.30 or 3.25 points, while keeping through scale 7 reduced it by 1.68.",
+          "limitation": "The decoder used the same native output width. Truncation shifts its input distribution and does not identify human-interpretable concepts.",
+          "result": "experiments/capability-atlas/ncm/README.md",
+          "source": {
+            "path": "experiments/capability-atlas/ncm/README.md",
+            "sha256": "3a001cf72c5a3bb7c3c07cf4ab73c36bcead5e91ba72486edd23eead23c17395"
+          },
+          "lane": "ncm",
+          "bindings": []
+        },
+        {
+          "module": "ncm-xsum",
+          "capability": "Can the released bundle summarize an article from its first 512 GPT-2 token IDs?",
+          "site": "Native summarization pipeline with published references",
+          "tensors": [],
+          "evidence_kind": "task_performance",
+          "observation": "Native ROUGE-L was 38.44 versus 13.69 for first-sentence lead, with 7 wins and 1 loss on 8 paired articles.",
+          "limitation": "Reference overlap on one fixed small panel. The output includes factual errors, so this metric does not establish source support.",
+          "result": "experiments/capability-atlas/ncm/README.md",
+          "source": {
+            "path": "experiments/capability-atlas/ncm/README.md",
+            "sha256": "3a001cf72c5a3bb7c3c07cf4ab73c36bcead5e91ba72486edd23eead23c17395"
+          },
+          "lane": "ncm",
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "module": "ncm-tinystories",
+      "kind": "learned-checkpoint",
+      "bundle": "ncm-tinystories",
+      "implementation": "https://github.com/HazyResearch/ncm/tree/c70274273f489abc73832b2b98584a8483b6b203",
+      "design": "Sample the level-zero unigram, refine sampled codes through the generator hierarchy, then decode with the learned tokenizer and released BPE.",
+      "prior_task": "Unconditional TinyStories seed-42 replay at batch size one.",
+      "input": "Seed, released BPE, unconditional generation config and level-zero unigram.",
+      "output": "Decoded story and generated token counts.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.ncm-tinystories.37deb9d5b07c7681",
+        "report_id": "e44367c0-f653-5d3e-ad30-673e7825b2b5",
+        "record_sha256": "770309fd5db8e3d1a8b277ab072708178cf0859bdd161cd4f818d1680642cbcb"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "ncm-tinystories/generator",
+          "files": [
+            {
+              "bytes": 356160651,
+              "format": "pytorch",
+              "path": "tinystories/generator.pt",
+              "sha256": "0acaf4f795390f9f7ccc8f84047867619a1d00e291681e299b855d7e563be6ff"
+            }
+          ],
+          "revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+          "tensor_count": 198,
+          "stored_element_count": 89021324,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.ncm-tinystories.generator.e63e405a2ad71850",
+            "record_sha256": "0b194c60e917f7948c415fb4c774cbf3d9825e6bb00aaa659d2adba08f2dad73",
+            "report_id": "c34b2d16-3242-5bd4-b2f2-fcf5b1e93196"
+          }
+        },
+        {
+          "checkpoint_id": "ncm-tinystories/tokenizer",
+          "files": [
+            {
+              "bytes": 221861835,
+              "format": "pytorch",
+              "path": "tinystories/tokenizer.pt",
+              "sha256": "76e26003719db32dc3d542518951c286be07d6a5881f29ad5152d299764b0f81"
+            }
+          ],
+          "revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+          "tensor_count": 106,
+          "stored_element_count": 55407488,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.ncm-tinystories.tokenizer.992dbbd4014f4aa2",
+            "record_sha256": "2c21faa270b4c0d6d94d0845608db6a86446a8089d018e4057b2aefa6be77cb7",
+            "report_id": "6b2114bb-0620-5872-80c3-f6c6789132b1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "ncm-tinystories",
+          "capability": "How does the released model's native story change under a matched seed?",
+          "site": "First and last learned generator code heads",
+          "tensors": [
+            "model.lm_heads.0.proj.weight",
+            "model.lm_heads.10.proj.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "The first and last learned head edits changed 615/1024 and 11/1024 raw IDs respectively. Seven and zero of eight seeds passed 25% raw drift. All eight level-zero unigram codes stayed exact under both edits.",
+          "limitation": "Eight paired seeds at native stochastic settings and one 25% Frobenius shift per tested weight. Drift does not grade story quality or global planning.",
+          "result": "experiments/capability-atlas/ncm/README.md",
+          "checkpoint_id": "ncm-tinystories/generator",
+          "source": {
+            "path": "experiments/capability-atlas/ncm/README.md",
+            "sha256": "3a001cf72c5a3bb7c3c07cf4ab73c36bcead5e91ba72486edd23eead23c17395"
+          },
+          "lane": "ncm",
+          "bindings": [
+            {
+              "native_path": "model.lm_heads.0.proj.weight",
+              "shape": [
+                384,
+                768
+              ],
+              "dtype": "float32",
+              "sha256": "2d587b21300d3c27572d2fb9e529d1792afe38bf838d285ca6976a6886c3dc7b",
+              "element_count": 294912,
+              "stored_bytes": 1179648,
+              "checkpoint_id": "ncm-tinystories/generator",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.ncm-tinystories.generator.04ab6b23d9551c9c",
+                "record_sha256": "bf7083c8da64e88d609a3d0a7d35773f24a4aef36a473249909524a9c2ddc5f6",
+                "report_id": "5c8581ba-ff90-5de3-ba2f-44a7e15ef00c"
+              },
+              "claim_field": "tensors"
+            },
+            {
+              "native_path": "model.lm_heads.10.proj.weight",
+              "shape": [
+                384,
+                768
+              ],
+              "dtype": "float32",
+              "sha256": "5688cf64a8673c6b096fd5a28496b6db93afec1d3a9be72920bd45bc1b7df1c4",
+              "element_count": 294912,
+              "stored_bytes": 1179648,
+              "checkpoint_id": "ncm-tinystories/generator",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.ncm-tinystories.generator.04ab6b23d9551c9c",
+                "record_sha256": "bf7083c8da64e88d609a3d0a7d35773f24a4aef36a473249909524a9c2ddc5f6",
+                "report_id": "5c8581ba-ff90-5de3-ba2f-44a7e15ef00c"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        },
+        {
+          "module": "ncm-tinystories",
+          "capability": "How does the released model's native story change under a matched seed?",
+          "site": "Tokenizer decoder middle-block MLP projection",
+          "tensors": [
+            "model.decoder.middle_block.mlp.c_proj.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "The fixed-code edit changed 4/1024 IDs and 3/8 stories. Restored decoder replay was exact for all eight seeds.",
+          "limitation": "One 25% Frobenius perturbation direction. No canonical story for any seed.",
+          "result": "experiments/capability-atlas/ncm/README.md",
+          "checkpoint_id": "ncm-tinystories/tokenizer",
+          "source": {
+            "path": "experiments/capability-atlas/ncm/README.md",
+            "sha256": "3a001cf72c5a3bb7c3c07cf4ab73c36bcead5e91ba72486edd23eead23c17395"
+          },
+          "lane": "ncm",
+          "bindings": [
+            {
+              "native_path": "model.decoder.middle_block.mlp.c_proj.weight",
+              "shape": [
+                384,
+                1536
+              ],
+              "dtype": "float32",
+              "sha256": "cace33c6205d3a5bbe05d38c13172a0956e4b1de955d6837955a2337679f1c43",
+              "element_count": 589824,
+              "stored_bytes": 2359296,
+              "checkpoint_id": "ncm-tinystories/tokenizer",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.ncm-tinystories.tokenizer.03852f7cbe613b5e",
+                "record_sha256": "e45ab8be5440fc3695a80bc85ce0bd231ec26cdfaf11eed7fb2c64b60e7dab35",
+                "report_id": "dc6deb5d-969a-54ff-b3b5-2fb5bdd5195f"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        },
+        {
+          "module": "ncm-tinystories",
+          "capability": "How does the released model's native story change under a matched seed?",
+          "site": "Multiscale tokenizer residual reconstruction at fixed output width",
+          "tensors": [],
+          "evidence_kind": "activation_intervention",
+          "observation": "Keeping the exact native residual contribution only through scales 0, 6 or 10 changed 943, 429 or 87 of 1024 IDs across eight seeds.",
+          "limitation": "Decoding omitted-scale residuals changes the decoder input distribution. This measures token drift, with narrative quality unmeasured.",
+          "result": "experiments/capability-atlas/ncm/README.md",
+          "source": {
+            "path": "experiments/capability-atlas/ncm/README.md",
+            "sha256": "3a001cf72c5a3bb7c3c07cf4ab73c36bcead5e91ba72486edd23eead23c17395"
+          },
+          "lane": "ncm",
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "module": "ncm-sudoku-easy",
+      "kind": "learned-checkpoint",
+      "bundle": "ncm-sudoku-easy",
+      "implementation": "https://github.com/HazyResearch/ncm/tree/c70274273f489abc73832b2b98584a8483b6b203",
+      "design": "Encode condition with the learned tokenizer. Generate hierarchical codes conditioned on the puzzle. Decode digits and check clues, rows, columns and boxes externally.",
+      "prior_task": "Solve Sudoku-Easy and score validity, exactness and cell agreement independently.",
+      "input": "Puzzle conditioning only.",
+      "output": "Decoded 81-cell board.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.ncm-sudoku-easy.9c47933cfdf71bdc",
+        "report_id": "d01ab3aa-60e9-5c27-904e-76946c825521",
+        "record_sha256": "b489b83807d3d77c58ec9493364249cc5175f4e35c73e2c2060736830c5ff7d2"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "ncm-sudoku-easy/generator",
+          "files": [
+            {
+              "bytes": 102560203,
+              "format": "pytorch",
+              "path": "sudoku/easy/generator.pt",
+              "sha256": "1cefebcd1eae0e210b7e991fdce0e86964d0e897e94a3b432d1008ab92d9926e"
+            }
+          ],
+          "revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+          "tensor_count": 144,
+          "stored_element_count": 25628491,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.ncm-sudoku-easy.generator.8fed18857e5c014b",
+            "record_sha256": "d200c63420b5be84e6932e314b9be898b44f6c27afc98d16c3c2ef336e82ebc4",
+            "report_id": "7efe2f22-834d-5a8c-87a9-99e92e53a68b"
+          }
+        },
+        {
+          "checkpoint_id": "ncm-sudoku-easy/tokenizer",
+          "files": [
+            {
+              "bytes": 59816209,
+              "format": "pytorch",
+              "path": "sudoku/easy/tokenizer.pt",
+              "sha256": "3f9c87e99fd49900929cd650181f55bf00530280416992b11ddc4ea869b39d68"
+            }
+          ],
+          "revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+          "tensor_count": 94,
+          "stored_element_count": 14946048,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.ncm-sudoku-easy.tokenizer.bbed780fb4eb3516",
+            "record_sha256": "dac72ce4ba20fda32889d5dd3c0f20a274c98d52b2f848af8aa0c6e9ecfd3b78",
+            "report_id": "c4ed2e36-6b48-5ef9-a29e-9d6ffbb12abf"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "ncm-sudoku-easy",
+          "capability": "Can the released bundle solve an easy grid while preserving all givens?",
+          "site": "First and last untied generator code heads",
+          "tensors": [
+            "model.lm_heads.0.weight",
+            "model.lm_heads.11.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "The first-head edit changed 14 code IDs on one of eight boards. The last-head edit changed two code IDs across two boards. Both retained all 712 raw decoded IDs and all eight native boards.",
+          "limitation": "Eight easy inputs and one 25% Frobenius perturbation direction per tested weight. The selected perturbations stayed within the decoder's output tolerance.",
+          "result": "experiments/capability-atlas/ncm/README.md",
+          "checkpoint_id": "ncm-sudoku-easy/generator",
+          "source": {
+            "path": "experiments/capability-atlas/ncm/README.md",
+            "sha256": "3a001cf72c5a3bb7c3c07cf4ab73c36bcead5e91ba72486edd23eead23c17395"
+          },
+          "lane": "ncm",
+          "bindings": [
+            {
+              "native_path": "model.lm_heads.0.weight",
+              "shape": [
+                16,
+                512
+              ],
+              "dtype": "float32",
+              "sha256": "dcae3a2f1a2d7dfdf3479a2903331122c4c9a7f292986ada7964ab361c86060f",
+              "element_count": 8192,
+              "stored_bytes": 32768,
+              "checkpoint_id": "ncm-sudoku-easy/generator",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.ncm-sudoku-easy.generator.4000405f1559a51a",
+                "record_sha256": "5d7238125217fb2d3cbc6c8d35b735c1400bef7e7aee718de37c0715437d9967",
+                "report_id": "b42ec18e-3deb-5102-945a-b8d3271258aa"
+              },
+              "claim_field": "tensors"
+            },
+            {
+              "native_path": "model.lm_heads.11.weight",
+              "shape": [
+                16,
+                512
+              ],
+              "dtype": "float32",
+              "sha256": "c56bea82f49c2947e1f5d230309892b75a21d0da56fd5acba3fb125050c897ff",
+              "element_count": 8192,
+              "stored_bytes": 32768,
+              "checkpoint_id": "ncm-sudoku-easy/generator",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.ncm-sudoku-easy.generator.4000405f1559a51a",
+                "record_sha256": "5d7238125217fb2d3cbc6c8d35b735c1400bef7e7aee718de37c0715437d9967",
+                "report_id": "b42ec18e-3deb-5102-945a-b8d3271258aa"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        },
+        {
+          "module": "ncm-sudoku-easy",
+          "capability": "Can the released bundle solve an easy grid while preserving all givens?",
+          "site": "Tokenizer decoder middle-block MLP projection",
+          "tensors": [
+            "model.decoder.middle_block.mlp.c_proj.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "With fixed native codes, all 712 raw IDs and all eight rendered boards stayed exact under the edit and after restoration.",
+          "limitation": "Eight easy boards and one 25% Frobenius perturbation direction. Identical outputs establish local tolerance of the tested edit.",
+          "result": "experiments/capability-atlas/ncm/README.md",
+          "checkpoint_id": "ncm-sudoku-easy/tokenizer",
+          "source": {
+            "path": "experiments/capability-atlas/ncm/README.md",
+            "sha256": "3a001cf72c5a3bb7c3c07cf4ab73c36bcead5e91ba72486edd23eead23c17395"
+          },
+          "lane": "ncm",
+          "bindings": [
+            {
+              "native_path": "model.decoder.middle_block.mlp.c_proj.weight",
+              "shape": [
+                256,
+                1024
+              ],
+              "dtype": "float32",
+              "sha256": "f235bfafb4ae4ae8e17a5556f057816860488da2dfd142e96a2c7ce954733f17",
+              "element_count": 262144,
+              "stored_bytes": 1048576,
+              "checkpoint_id": "ncm-sudoku-easy/tokenizer",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.ncm-sudoku-easy.tokenizer.ece8908d20d1e928",
+                "record_sha256": "79299c1fa3abd01398140ba3a9d9e95248d4b72cf1f4177368a1c7bb2282d871",
+                "report_id": "221ee2a3-9ba8-5ac3-ab72-575558c61e05"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        },
+        {
+          "module": "ncm-sudoku-easy",
+          "capability": "Can the released bundle solve an easy grid while preserving all givens?",
+          "site": "Multiscale tokenizer residual reconstruction at fixed output width",
+          "tensors": [],
+          "evidence_kind": "activation_intervention",
+          "observation": "Omitting the final residual changed all eight boards and 95/712 raw IDs with all native codes held fixed, reducing valid solves from 8/8 to 0/8.",
+          "limitation": "Eight easy boards. Omitting the last native contribution changes the decoder input distribution.",
+          "result": "experiments/capability-atlas/ncm/README.md",
+          "source": {
+            "path": "experiments/capability-atlas/ncm/README.md",
+            "sha256": "3a001cf72c5a3bb7c3c07cf4ab73c36bcead5e91ba72486edd23eead23c17395"
+          },
+          "lane": "ncm",
+          "bindings": []
+        },
+        {
+          "module": "ncm-sudoku-easy",
+          "capability": "Can the released bundle solve an easy grid while preserving all givens?",
+          "site": "Native solver with published reference and independent grid constraints",
+          "tensors": [],
+          "evidence_kind": "task_performance",
+          "observation": "All 8/8 native outputs preserved givens, satisfied Sudoku constraints, and matched the published solutions.",
+          "limitation": "Eight Easy boards from one public test panel.",
+          "result": "experiments/capability-atlas/ncm/README.md",
+          "source": {
+            "path": "experiments/capability-atlas/ncm/README.md",
+            "sha256": "3a001cf72c5a3bb7c3c07cf4ab73c36bcead5e91ba72486edd23eead23c17395"
+          },
+          "lane": "ncm",
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "module": "lewm-pusht",
+      "kind": "learned-checkpoint",
+      "bundle": "lewm-pusht",
+      "implementation": "https://github.com/lucas-maes/le-wm/tree/8edfeb336732b5f3ce7b8b210d0ba370a09e2cac",
+      "design": "The vision encoder CLS representation goes through a projector. Encoded actions and latent history condition the predictor and final latent projection.",
+      "prior_task": "PushT next-latent prediction against persistence on staged trajectories.",
+      "input": "Three image observations and three actions.",
+      "output": "Predicted next 192-dimensional embedding.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.lewm-pusht.fd86478aab552b41",
+        "report_id": "3b80cb85-8509-5d20-8b5e-b192b4e56e80",
+        "record_sha256": "295418958ae1b427f0a17607df9c78044171406c804d52b4015c5ce256872041"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "lewm-pusht",
+          "files": [
+            {
+              "bytes": 72290721,
+              "format": "pytorch",
+              "path": "weights.pt",
+              "sha256": "48938400ae3464c9680731287f583a9cb516f55a8ec64ea13a91be47fb15b607"
+            }
+          ],
+          "revision": "22b330c28c27ead4bfd1888615af1340e3fe9052",
+          "tensor_count": 303,
+          "stored_element_count": 18042672,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.lewm-pusht.62370cbf0f5c69b4",
+            "record_sha256": "aea5af74e8b498c7c67670d573431a98d344c1a5ebc0e3f2b6aa0d5c030d00bf",
+            "report_id": "d3019f8c-caa8-5843-bb04-1db028dcf2b8"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "lewm-pusht",
+          "capability": "Two-step PushT latent prediction on logged actions",
+          "site": "Three encoder/projector CLS states plus 10-D action blocks consumed by JEPA.predict and reduced by pred_proj; persistence uses the newest observed state",
+          "tensors": [],
+          "evidence_kind": "architecture_control",
+          "observation": "Native step-40 prediction beat persistence in all 24 fresh offline episodes, with mean MSE 0.00445 versus 0.04068 in the encoder space.",
+          "limitation": "One clip per episode in the published expert training corpus tests within-corpus offline forecasting.",
+          "result": "experiments/capability-atlas/latent/results.json",
+          "source": {
+            "path": "experiments/capability-atlas/latent/results.json",
+            "sha256": "5aa3396b84ebd17ddeea44a51634076ff45b1b85ef708f3126b1f7db9b183433"
+          },
+          "lane": "latent",
+          "bindings": []
+        },
+        {
+          "module": "lewm-pusht",
+          "capability": "Identification of logged future actions and matching future frames on PushT",
+          "site": "Future 10-D normalized action blocks at JEPA.action_encoder with identical observed-history action blocks and ViT CLS history",
+          "tensors": [],
+          "evidence_kind": "activation_intervention",
+          "observation": "Across 24 offline histories and 576 crossed plan-history pairs, native LeWM identified the recorded plan in 2/24 histories and its true target in 9/24 galleries. Cyclic-other plans reached 8/24 target hits. Recorded actions improved step-40 MSE over cyclic-other in 12/24 cases. There were no relevant retrieval ties.",
+          "limitation": "The scored future is the one observed under each logged action. These episodes belong to the public expert training corpus and the action bank contains other episodes’ logs.",
+          "result": "experiments/capability-atlas/latent/results.json",
+          "source": {
+            "path": "experiments/capability-atlas/latent/results.json",
+            "sha256": "5aa3396b84ebd17ddeea44a51634076ff45b1b85ef708f3126b1f7db9b183433"
+          },
+          "lane": "latent",
+          "bindings": []
+        },
+        {
+          "module": "lewm-pusht",
+          "capability": "Finite-bank action selection against rendered goals with PushT simulator consequences",
+          "site": "JEPA.action_encoder and two autoregressive predictor/pred_proj steps, ranked by terminal distance to a separately encoded rendered goal",
+          "tensors": [],
+          "evidence_kind": "task_performance",
+          "observation": "Across eight physically executed branches on each of 16 fresh reset seeds, native LeWM chose the exact action plan for 121/128 goals (MRR 0.9701, zero ties), versus 128/128 for privileged pusher geometry and 12.5% random chance. Native selections had 2.756-pixel average pusher error, versus zero for geometry. The block moved by at least one pixel on 29/128 branches.",
+          "limitation": "Open-loop choice among eight prescribed plans with rendered simulator goals. The geometry baseline uses actual pusher coordinates. The readout concerns this action bank and planning horizon.",
+          "result": "experiments/capability-atlas/latent/results.json",
+          "source": {
+            "path": "experiments/capability-atlas/latent/results.json",
+            "sha256": "5aa3396b84ebd17ddeea44a51634076ff45b1b85ef708f3126b1f7db9b183433"
+          },
+          "lane": "latent",
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "module": "pusht-persistence",
+      "kind": "deterministic-control",
+      "bundle": "pusht-persistence",
+      "implementation": null,
+      "design": "Copy the latest latent vector. The forecasting rule has no learned weights.",
+      "prior_task": "PushT latent forecast by persistence.",
+      "input": "The last observed embedding from the same learned PushT encoder.",
+      "output": "The identical input embedding as the next-step forecast.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.pusht-persistence.90cde0254dd7fc2a",
+        "report_id": "85abb4b7-69c3-5480-9b91-05dab442c7d4",
+        "record_sha256": "b6e63b66a4f39cf3e069e3c6c2d54fae5ba04cfe4eb9da36a6e8fdd587e3673f"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "cram/graph-coloring",
+      "kind": "learned-checkpoint",
+      "bundle": "cram",
+      "implementation": "https://github.com/Prefrontal-AI/CRAM/tree/62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "design": "Apply the saved graph energy parameters to the candidate coloring. The released search uses the learned energy to compare candidates.",
+      "prior_task": "CRAM graph coloring, eight nodes.",
+      "input": "Graph and proposed color assignment.",
+      "output": "Energy, bounded search trajectory or valid assignment, as reported by the run.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.cram.graph-coloring.007fd6087b4918c5",
+        "report_id": "a665c355-81ef-505e-a72d-d1920339b096",
+        "record_sha256": "189a1105c537812feef36a6b99455fc79a7a99dcfd9e2d89197aad51bed7b7a4"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "cram/graph-coloring",
+          "files": [
+            {
+              "bytes": 30794,
+              "format": "numpy-npz",
+              "path": "checkpoints/graph-coloring-8/model/model.npz",
+              "sha256": "6bf00e991ab2b61b15a7a152641e96bd36213f4f6a8dfe1cdd4d185c6c8c600b"
+            }
+          ],
+          "revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+          "tensor_count": 5,
+          "stored_element_count": 7396,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.cram.graph-coloring.0d59274837999cb0",
+            "record_sha256": "0570ee15c711e8896ce8736a43424db5403a8969986dc2d775e5aab8e13cd6c9",
+            "report_id": "a3a5ebe0-222b-5fb4-ab89-ccaaa7a47bd1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "cram/graph-coloring",
+          "capability": "Does native graph energy distinguish a valid coloring from an edge conflict?",
+          "site": "adjacency_conditioned_pair_coupling",
+          "tensors": [
+            "D"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "Zeroing changed 16/16 fresh signed margins by more than 0.0001. Strict good ordering was 16/16 at baseline and 10/16 after zeroing, with 0 edited ties. Restore was bit-exact on all 32 old and fresh pairs.",
+          "limitation": "Two supplied proposals per public board. No puzzle generation or search was measured.",
+          "result": "experiments/capability-atlas/structured/result.json",
+          "checkpoint_id": "cram/graph-coloring",
+          "source": {
+            "path": "experiments/capability-atlas/structured/result.json",
+            "sha256": "51fe5b7c23e2fadece9dd387c77a7d6aa399ff0e3e1cfad2fbce4cfea58f53bc"
+          },
+          "lane": "structured",
+          "bindings": [
+            {
+              "native_path": "D",
+              "shape": [
+                28,
+                28,
+                3,
+                3
+              ],
+              "dtype": "float32",
+              "sha256": "a5276ed2f64a3efb099ed7229b93f1462a49adec5e43488c1faad1e24b8d5c4d",
+              "element_count": 7056,
+              "stored_bytes": 28224,
+              "checkpoint_id": "cram/graph-coloring",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.cram.graph-coloring.facb44e914b9678b",
+                "record_sha256": "1cbe0e091278c072f90c76ec70ad4572f172e9130ad192908b50ab89d26dde59",
+                "report_id": "b9094989-ec6b-5f9a-ad3b-254d10ba2a54"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "cram/maze-unique",
+      "kind": "learned-checkpoint",
+      "bundle": "cram",
+      "implementation": "https://github.com/Prefrontal-AI/CRAM/tree/62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "design": "A learned energy evaluates paths under the Maze-Unique encoding and guides local proposals.",
+      "prior_task": "CRAM Maze-Unique path energy/search.",
+      "input": "Maze-Unique grid, endpoints and proposed path.",
+      "output": "Energy, bounded search trajectory or checked path, as reported by the run.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.cram.maze-unique.c836f9eece993fb1",
+        "report_id": "8c84e4d4-89de-58b5-b672-0751278535ef",
+        "record_sha256": "961f469902ff2f18de800afc4581d49a58d8a5457affa656f123017aab6c756f"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "cram/maze-unique",
+          "files": [
+            {
+              "bytes": 1877,
+              "format": "pytorch",
+              "path": "checkpoints/maze-unique/seed0/model.pt",
+              "sha256": "5baa6f849928f3745b9f28f0561ea8dc9aee1eceb4e3e23190e5995869ba204d"
+            }
+          ],
+          "revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+          "tensor_count": 2,
+          "stored_element_count": 18,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.cram.maze-unique.7d8b6bc8fcf85958",
+            "record_sha256": "41d968d123ec720d2412c7df90fe6f125d243a3b8f11c03867ad436169001a82",
+            "report_id": "a1835d72-6c3f-56ed-b083-2b77858e8ad9"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "cram/maze-unique",
+          "capability": "Does native Maze-Unique energy distinguish the sourced path from a broken path?",
+          "site": "translated_local_pair_cost",
+          "tensors": [
+            "T"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "Zeroing changed 16/16 fresh signed margins by more than 0.0001. Strict good ordering was 16/16 at baseline and 16/16 after zeroing, with 0 edited ties. Restore was bit-exact on all 32 old and fresh pairs.",
+          "limitation": "Two supplied proposals per public board. No puzzle generation or search was measured.",
+          "result": "experiments/capability-atlas/structured/result.json",
+          "checkpoint_id": "cram/maze-unique",
+          "source": {
+            "path": "experiments/capability-atlas/structured/result.json",
+            "sha256": "51fe5b7c23e2fadece9dd387c77a7d6aa399ff0e3e1cfad2fbce4cfea58f53bc"
+          },
+          "lane": "structured",
+          "bindings": [
+            {
+              "native_path": "T",
+              "shape": [
+                4,
+                2,
+                2
+              ],
+              "dtype": "float32",
+              "sha256": "39330330983ebcc2d5286c5c791450c11267c80cdfa65d7c1f0ef8f5aada5a56",
+              "element_count": 16,
+              "stored_bytes": 64,
+              "checkpoint_id": "cram/maze-unique",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.cram.maze-unique.3659496841c2b9a3",
+                "record_sha256": "5ce13311b0dd14d9fbf74fa12a084084a213359809d08de042efe34c866f3320",
+                "report_id": "c6acba14-844d-54c5-8ec9-8ef62748eede"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "cram/maze-unique/weight-edit-01",
+      "kind": "historical-derivative",
+      "bundle": "cram",
+      "implementation": "https://github.com/Prefrontal-AI/CRAM/tree/62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "design": "Run one CPU optimizer step and recalculate the objective after loading the edited weights.",
+      "prior_task": "Historical CRAM Maze-Unique, one training step and checkpoint reload.",
+      "input": "One pinned train example and the released Maze-Unique checkpoint.",
+      "output": "Edited checkpoint and original/reloaded losses.",
+      "original_module": {
+        "record_id": "violet.x26.map.ef62b0a5c293.module.cram.maze-unique.weight-edit-01.73c2f4bb3ccdacd5",
+        "report_id": "f2fb21bb-fe4e-5d9d-9ad6-d0903319a185",
+        "record_sha256": "bfc6a7f2288e6d9653ef25cff40e8fbd048f63881a828aa42b718e3c552d0fc5"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "cram/maze-unique/weight-edit-01",
+          "files": [
+            {
+              "bytes": 1893,
+              "format": "pytorch",
+              "path": "checkpoints/maze-unique/seed0/model.pt",
+              "sha256": "54e0423e9e92138dbc95e5ebce9cac8b513d1b99e4446c3cc7a0168f8a493c5d",
+              "variant": "weight-edit-01",
+              "variant_of": "cram/maze-unique"
+            }
+          ],
+          "revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+          "tensor_count": 2,
+          "stored_element_count": 18,
+          "fabric": {
+            "record_id": "violet.x26.map.ef62b0a5c293.weights.cram.maze-unique.weight-edit-01.ddb1b7daa168510c",
+            "record_sha256": "98552b161295a050fdeb100af8b4a4c40ea69d676ae92dbd4a2579adc9df6f42",
+            "report_id": "87597cdc-d84f-5be1-8c32-db4845c119df"
+          }
+        }
+      ],
+      "observations": []
+    },
+    {
+      "module": "cram/sudoku-extreme",
+      "kind": "learned-checkpoint",
+      "bundle": "cram",
+      "implementation": "https://github.com/Prefrontal-AI/CRAM/tree/62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "design": "Score assignments with the learned Sudoku energy. Guide constrained search using the scores.",
+      "prior_task": "CRAM Sudoku-Extreme energy/search.",
+      "input": "Fixed clues and candidate grid.",
+      "output": "Energy, bounded search trajectory or checked board, as reported by the run.",
+      "original_module": {
+        "record_id": "violet.x26.map.ef62b0a5c293.module.cram.sudoku-extreme.cd352473861fea29",
+        "report_id": "6030c94d-56c6-5f54-886e-b4704fda2025",
+        "record_sha256": "7bdf2ffc99dcd306cf79d7912741b91459f512db82e805dd1606a2547da4df8d"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "cram/sudoku-extreme",
+          "files": [
+            {
+              "bytes": 2107529,
+              "format": "pytorch",
+              "path": "checkpoints/sudoku-extreme/seed0/model.pt",
+              "sha256": "8ec939cd02c31bc39afde211b0a46f3b7fa9934ef358f291fbf2327ddc11f911"
+            }
+          ],
+          "revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+          "tensor_count": 4,
+          "stored_element_count": 526338,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.cram.sudoku-extreme.717f6876110ebad0",
+            "record_sha256": "9e8935cf59f47b9617cb410a8803f10ee4b75677625173255c63fe30a3b2815b",
+            "report_id": "042fd004-abfa-5d27-a377-2e7397461a4a"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "cram/sudoku-extreme",
+          "capability": "Does native Sudoku energy distinguish a solved board from a one-cell violation?",
+          "site": "symmetric_pair_coupling",
+          "tensors": [
+            "W"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "Zeroing changed 16/16 fresh signed margins by more than 0.0001. Strict good ordering was 16/16 at baseline and 0/16 after zeroing, with 16 edited ties. Restore was bit-exact on all 32 old and fresh pairs.",
+          "limitation": "Two supplied proposals per public board. No puzzle generation or search was measured.",
+          "result": "experiments/capability-atlas/structured/result.json",
+          "checkpoint_id": "cram/sudoku-extreme",
+          "source": {
+            "path": "experiments/capability-atlas/structured/result.json",
+            "sha256": "51fe5b7c23e2fadece9dd387c77a7d6aa399ff0e3e1cfad2fbce4cfea58f53bc"
+          },
+          "lane": "structured",
+          "bindings": [
+            {
+              "native_path": "W",
+              "shape": [
+                3240,
+                9,
+                9
+              ],
+              "dtype": "float32",
+              "sha256": "f77fdcfc0a8ca5babef0b9eb4799c8e5232c93926dcbf02e0a6dcd4927ad5c50",
+              "element_count": 262440,
+              "stored_bytes": 1049760,
+              "checkpoint_id": "cram/sudoku-extreme",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.cram.sudoku-extreme.63e0c2d5ffd11527",
+                "record_sha256": "a18748f00770021ab8ccea81e0c8c1b41f5dcfc144988ef172b429f73c1a9204",
+                "report_id": "f4c102c0-57c8-5c22-892b-3754a5af20a8"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "ebr/graph-coloring",
+      "kind": "learned-checkpoint",
+      "bundle": "ebr",
+      "implementation": "https://github.com/wwillchen/ebr/tree/5036bda850a3db12f0db381935d1a4cbbfda9c30",
+      "design": "Graph and assignment embeddings condition an energy function used for iterative energy descent and candidate selection.",
+      "prior_task": "EBR graph coloring, eight nodes.",
+      "input": "Graph and encoded coloring state.",
+      "output": "Learned energy or bounded candidate trajectory.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.ebr.graph-coloring.8eef4fbff05f7e46",
+        "report_id": "f7bfb183-716d-545e-ab54-54b2449e2238",
+        "record_sha256": "11cf30e62edf1365ba8e58874ab470e36f230b753097e433ca72343ad423e5b6"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "ebr/graph-coloring",
+          "files": [
+            {
+              "bytes": 56703704,
+              "format": "pytorch",
+              "path": "graph-coloring/gc8.pth",
+              "sha256": "0014171682b385586aa8c47e9ccf16d3eabba1c12d76b54b4875fadc0bfa0ece"
+            }
+          ],
+          "revision": "da0172a51409281079094bb5f6d19b5bdc1c44bb",
+          "tensor_count": 34,
+          "stored_element_count": 14172180,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.ebr.graph-coloring.cc9b0087f73f827f",
+            "record_sha256": "80e0e14e4eacb51e0fef705f563fd035020022bed0788178c592102cf796d05b",
+            "report_id": "ce1ce74b-ea0c-5bf9-9cb8-e860636b77e0"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "ebr/graph-coloring",
+          "capability": "How does scalar energy drive graph-coloring latent descent?",
+          "site": "per_cell_scalar_energy_projection",
+          "tensors": [
+            "ema.shadow.model.inner.level.energy.energy_head.output.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "Zeroing the EMA projection zeroed the first native gradient on 4/4 fresh boards. Depth 2 logits RMSE exceeded 0.0001 on 4/4 boards. The first-board restore was bit-exact.",
+          "limitation": "Single projection and fixed seed. The short CPU rollout and public board count limit task claims.",
+          "result": "experiments/capability-atlas/structured/result.json",
+          "checkpoint_id": "ebr/graph-coloring",
+          "source": {
+            "path": "experiments/capability-atlas/structured/result.json",
+            "sha256": "51fe5b7c23e2fadece9dd387c77a7d6aa399ff0e3e1cfad2fbce4cfea58f53bc"
+          },
+          "lane": "structured",
+          "bindings": [
+            {
+              "native_path": "ema.shadow.model.inner.level.energy.energy_head.output.weight",
+              "shape": [
+                1,
+                512
+              ],
+              "dtype": "float32",
+              "sha256": "43d265ebef5ad40c772fef6e32c2e5d72ec481d4c21b4e5b18c25cad1152ef4b",
+              "element_count": 512,
+              "stored_bytes": 2048,
+              "checkpoint_id": "ebr/graph-coloring",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.ebr.graph-coloring.106bc6b5df04f3c7",
+                "record_sha256": "8d145085ba9a9600eb944f42ffe81e4e300a8abe76932ca0b25c1bdff47d0ec9",
+                "report_id": "63725fc8-96ab-5cd5-bffd-88f3a960e245"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "ebr/maze-hard",
+      "kind": "learned-checkpoint",
+      "bundle": "ebr",
+      "implementation": "https://github.com/wwillchen/ebr/tree/5036bda850a3db12f0db381935d1a4cbbfda9c30",
+      "design": "Maze conditions the path energy function. The released sampler refines candidate path states and ranks them by energy.",
+      "prior_task": "EBR Maze-Hard.",
+      "input": "Maze-Hard encoding and candidate path state.",
+      "output": "Learned energy or bounded candidate trajectory.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.ebr.maze-hard.8e764ef710677257",
+        "report_id": "01404920-dab8-5d8b-be8a-7e922b55a67f",
+        "record_sha256": "dd2e1af5f06c4b1d46db2f374b4e9012f3ccb998d61d6683cce034e4ed0f437e"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "ebr/maze-hard",
+          "files": [
+            {
+              "bytes": 14202622,
+              "format": "pytorch",
+              "path": "maze-hard/maze.pth",
+              "sha256": "812d1092870f30a7becc169a3526ec43b0c48a532107f69cd3cca2c8feb87cde"
+            }
+          ],
+          "revision": "da0172a51409281079094bb5f6d19b5bdc1c44bb",
+          "tensor_count": 34,
+          "stored_element_count": 3547156,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.ebr.maze-hard.51a4dec63771ea0d",
+            "record_sha256": "15075021a7b9df7136c43f22d5ade591c269db4685a3403c0f2d8c5c61b2cab8",
+            "report_id": "d1ab69ae-cdff-50a4-ae9e-fca069b27306"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "ebr/maze-hard",
+          "capability": "How does scalar energy drive Maze-Hard latent descent?",
+          "site": "per_cell_scalar_energy_projection",
+          "tensors": [
+            "ema.shadow.model.inner.level.energy.energy_head.output.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "Zeroing the EMA projection zeroed the first native gradient on 4/4 fresh boards. Depth 2 logits RMSE exceeded 0.0001 on 4/4 boards. The first-board restore was bit-exact.",
+          "limitation": "Single projection and fixed seed. The short CPU rollout and public board count limit task claims.",
+          "result": "experiments/capability-atlas/structured/result.json",
+          "checkpoint_id": "ebr/maze-hard",
+          "source": {
+            "path": "experiments/capability-atlas/structured/result.json",
+            "sha256": "51fe5b7c23e2fadece9dd387c77a7d6aa399ff0e3e1cfad2fbce4cfea58f53bc"
+          },
+          "lane": "structured",
+          "bindings": [
+            {
+              "native_path": "ema.shadow.model.inner.level.energy.energy_head.output.weight",
+              "shape": [
+                1,
+                256
+              ],
+              "dtype": "float32",
+              "sha256": "8b24d4af310f57d3021474cecbd2449c749dcf6d0af6ae4b07000d7c2d3cdea1",
+              "element_count": 256,
+              "stored_bytes": 1024,
+              "checkpoint_id": "ebr/maze-hard",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.ebr.maze-hard.9e7794f73e2ee46f",
+                "record_sha256": "affc045954d9f0007c4bc6b3f0b3c38dc3e4e88870a5823c6ca71169b662a544",
+                "report_id": "fa394cfa-edcc-5ea2-b352-705059bd4d87"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        },
+        {
+          "module": "ebr/maze-hard",
+          "capability": "Native candidate interface for recursive maze proposals",
+          "site": "noisy_solution_init at coefficient 1, normalize_descent_state, decode and conditioned level.energy",
+          "tensors": [],
+          "evidence_kind": "architecture_control",
+          "observation": "All 43,200 tokens in 48 unchanged HRM proposal grids across 12 official Maze-Hard cases round-tripped through the EBR native candidate-state construction. All 48 scores were finite.",
+          "limitation": "Initial-state energy diagnostic with one checkpoint-seeded state draw shared per puzzle and no descent. Transfer is established only for these checkpoints and their shared Maze-Hard grid representation.",
+          "result": "experiments/capability-atlas/composition/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/composition/result.json",
+            "sha256": "8de155e4df26143c457ca9c40f9f4279aba6ec9090138a42992652ef9c2c40f8"
+          },
+          "lane": "composition",
+          "bindings": []
+        },
+        {
+          "module": "ebr/maze-hard",
+          "capability": "Energy reranking of recursive maze proposals",
+          "site": "Minimum conditioned latent energy over four HRM proposals, with and without the independent path-constraint rule",
+          "tensors": [],
+          "evidence_kind": "task_performance",
+          "observation": "Minimum energy alone chose 5/12 exact grids versus 9/12 for HRM update 4. Gated energy and the constraint rule each achieved 9/12 exact with one abstention and selected identical update IDs in all 12 cases. There were zero exact gains and losses against each control.",
+          "limitation": "The HRM fourth update reached the 9/12 proposal ceiling. Only 1/12 cases had distinct structurally valid choices, with zero cases offering both an exact and an inexact structurally valid grid. Incremental ranking on a richer legal candidate set remains unresolved.",
+          "result": "experiments/capability-atlas/composition/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/composition/result.json",
+            "sha256": "8de155e4df26143c457ca9c40f9f4279aba6ec9090138a42992652ef9c2c40f8"
+          },
+          "lane": "composition",
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "module": "ebr/sudoku-extreme",
+      "kind": "learned-checkpoint",
+      "bundle": "ebr",
+      "implementation": "https://github.com/wwillchen/ebr/tree/5036bda850a3db12f0db381935d1a4cbbfda9c30",
+      "design": "The conditioned energy network scores candidate board states. The released sampler descends and selects with that energy.",
+      "prior_task": "EBR Sudoku-Extreme.",
+      "input": "Fixed clues and continuous candidate board state.",
+      "output": "Learned energy or bounded candidate trajectory.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.ebr.sudoku-extreme.b2e34044486b7468",
+        "report_id": "b48d6814-8615-5a3a-aaa0-c35f5a7c74d3",
+        "record_sha256": "238d6d45eeea52bd99b0c73690ec1fce18d79b0e0133f7b27473759fd5de059f"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "ebr/sudoku-extreme",
+          "files": [
+            {
+              "bytes": 14225006,
+              "format": "pytorch",
+              "path": "sudoku-extreme/sudoku.pth",
+              "sha256": "541e57489d8239e36f4124ab63e6ce1ca73322d352e64e8b507f35a83016bd7a"
+            }
+          ],
+          "revision": "da0172a51409281079094bb5f6d19b5bdc1c44bb",
+          "tensor_count": 34,
+          "stored_element_count": 3552276,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.ebr.sudoku-extreme.63a7cbfdd27b6218",
+            "record_sha256": "7cf2295f8f6dcd6995efe2436f6eb80646a0bd72c70d62bcf5671ac4ff1cb306",
+            "report_id": "0a6369f2-807b-5a86-bfcf-91e85b13f74e"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "ebr/sudoku-extreme",
+          "capability": "How does scalar energy drive Sudoku latent descent?",
+          "site": "per_cell_scalar_energy_projection",
+          "tensors": [
+            "ema.shadow.model.inner.level.energy.energy_head.output.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "Zeroing the EMA projection zeroed the first native gradient on 4/4 fresh boards. Depth 2 logits RMSE exceeded 0.0001 on 4/4 boards. The first-board restore was bit-exact.",
+          "limitation": "Single projection and fixed seed. The short CPU rollout and public board count limit task claims.",
+          "result": "experiments/capability-atlas/structured/result.json",
+          "checkpoint_id": "ebr/sudoku-extreme",
+          "source": {
+            "path": "experiments/capability-atlas/structured/result.json",
+            "sha256": "51fe5b7c23e2fadece9dd387c77a7d6aa399ff0e3e1cfad2fbce4cfea58f53bc"
+          },
+          "lane": "structured",
+          "bindings": [
+            {
+              "native_path": "ema.shadow.model.inner.level.energy.energy_head.output.weight",
+              "shape": [
+                1,
+                256
+              ],
+              "dtype": "float32",
+              "sha256": "8a09df7e4243716f510270d3aa860c857cae018e94274f4823f171f1ea8096da",
+              "element_count": 256,
+              "stored_bytes": 1024,
+              "checkpoint_id": "ebr/sudoku-extreme",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.ebr.sudoku-extreme.df2b33ba7522d514",
+                "record_sha256": "2b12592c6b225941548796667402eab4cdd777cc486614d29d0f082093c42d74",
+                "report_id": "c5344965-e85b-5fec-8be8-5aaabfb305a6"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "trm/attention-ppbench",
+      "kind": "learned-checkpoint",
+      "bundle": "trm",
+      "implementation": "https://github.com/SamsungSAILMontreal/TinyRecursiveModels/tree/c01103738605ba39d1430519b1ee0c62f4c707f8",
+      "design": "Attention-based shared recursion refines latent and answer state. The readout maps the answer state to puzzle tokens.",
+      "prior_task": "TRM attention on PPBench pencil puzzles.",
+      "input": "Encoded puzzle and recurrent state.",
+      "output": "Puzzle token logits and halting head output.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.trm.attention-ppbench.023e0f07034a43fc",
+        "report_id": "2a82289c-441f-5e61-87c8-5ed714cac1d4",
+        "record_sha256": "a1778f3096e15f0a7590f89d69a82d30159314bde676de4ba85ac0ab57856ed9"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "trm/attention-ppbench",
+          "files": [
+            {
+              "bytes": 29089098,
+              "format": "pytorch",
+              "path": "TRM-Att-PPBench.pt",
+              "sha256": "4e3446ca5f29da351c6d5b3cb52b2df8d113c84b67856a138ad2c43b4160ff7c"
+            }
+          ],
+          "revision": "26c3f66aa6554991e8f35f1950b54cd7d84874d0",
+          "tensor_count": 15,
+          "stored_element_count": 7270914,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.trm.attention-ppbench.f17cb97dc78db687",
+            "record_sha256": "be84c22035b64b0a9afe99eeff9142ae92693182746ddeee647552df5feefee6",
+            "report_id": "97831b6c-8e5c-5611-95be-6a713f3a8288"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "trm/attention-ppbench",
+          "capability": "How does the attention projection affect recursive PPBench representations?",
+          "site": "shared_recurrent_attention_projection",
+          "tensors": [
+            "_orig_mod.model.inner.L_level.layers.0.self_attn.o_proj.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "Zeroing the projection zeroed the same-input first native output on 4/4 fresh boards. Depth 4 logits RMSE exceeded 0.0001 on 4/4 boards. The first-board restore was bit-exact.",
+          "limitation": "CPU float32 public spot check. Local projection edits and depth changes measure different interventions.",
+          "result": "experiments/capability-atlas/structured/result.json",
+          "checkpoint_id": "trm/attention-ppbench",
+          "source": {
+            "path": "experiments/capability-atlas/structured/result.json",
+            "sha256": "51fe5b7c23e2fadece9dd387c77a7d6aa399ff0e3e1cfad2fbce4cfea58f53bc"
+          },
+          "lane": "structured",
+          "bindings": [
+            {
+              "native_path": "_orig_mod.model.inner.L_level.layers.0.self_attn.o_proj.weight",
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "sha256": "a9ea0a108a6aa79010976ca85b6653ee630ed39464eab86f74b50f41b33ffc4d",
+              "element_count": 262144,
+              "stored_bytes": 1048576,
+              "checkpoint_id": "trm/attention-ppbench",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.trm.attention-ppbench.3e52e96d4099ef78",
+                "record_sha256": "3152f6f69b778c96f9577469dbcb5434fa069669bc9a045f979b5e28e40b6bc8",
+                "report_id": "344668c9-fafd-55d4-b7e7-10023749b4b9"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "trm/mlp-sudoku-extreme",
+      "kind": "learned-checkpoint",
+      "bundle": "trm",
+      "implementation": "https://github.com/SamsungSAILMontreal/TinyRecursiveModels/tree/c01103738605ba39d1430519b1ee0c62f4c707f8",
+      "design": "MLP-based shared recursion refines latent and answer state. The readout decodes cell digits.",
+      "prior_task": "TRM MLP on Sudoku-Extreme.",
+      "input": "Encoded clues and recurrent state.",
+      "output": "81-cell logits and halting head output.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.trm.mlp-sudoku-extreme.59fc3492a925a97f",
+        "report_id": "ce1a76a3-a813-5258-9e10-1cb008d862fe",
+        "record_sha256": "dd5b9f0144142888efdc48d1c487580b43d5247faf0cbfac979cabcc98ca5da1"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "trm/mlp-sudoku-extreme",
+          "files": [
+            {
+              "bytes": 20126965,
+              "format": "pytorch",
+              "path": "TRM-MLP-Sudoku-Extreme.pt",
+              "sha256": "b456fbfbeb443bb84d0eec47b7b271d771fef6d189a0d6efd820a7c1b64702b8"
+            }
+          ],
+          "revision": "26c3f66aa6554991e8f35f1950b54cd7d84874d0",
+          "tensor_count": 15,
+          "stored_element_count": 5030402,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.trm.mlp-sudoku-extreme.906fd04ed9987c2d",
+            "record_sha256": "1f0e70a55f8fd75057cc6028f9f29eceb01a667d000eb49c1b54a3ba0de4bf05",
+            "report_id": "631d6714-26f8-595a-a690-3ab795080fc1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "trm/mlp-sudoku-extreme",
+          "capability": "How does token mixing affect recursive Sudoku representations?",
+          "site": "shared_recurrent_token_mixer_projection",
+          "tensors": [
+            "_orig_mod.model.inner.L_level.layers.0.mlp_t.down_proj.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "Zeroing the projection zeroed the same-input first native output on 4/4 fresh boards. Depth 4 logits RMSE exceeded 0.0001 on 4/4 boards. The first-board restore was bit-exact.",
+          "limitation": "CPU float32 public spot check. Local projection edits and depth changes measure different interventions.",
+          "result": "experiments/capability-atlas/structured/result.json",
+          "checkpoint_id": "trm/mlp-sudoku-extreme",
+          "source": {
+            "path": "experiments/capability-atlas/structured/result.json",
+            "sha256": "51fe5b7c23e2fadece9dd387c77a7d6aa399ff0e3e1cfad2fbce4cfea58f53bc"
+          },
+          "lane": "structured",
+          "bindings": [
+            {
+              "native_path": "_orig_mod.model.inner.L_level.layers.0.mlp_t.down_proj.weight",
+              "shape": [
+                97,
+                512
+              ],
+              "dtype": "float32",
+              "sha256": "86dce23d9c75a562b3d12a0e6dea94499b0b1c78d8918d25fc9203ae6b3533d8",
+              "element_count": 49664,
+              "stored_bytes": 198656,
+              "checkpoint_id": "trm/mlp-sudoku-extreme",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.trm.mlp-sudoku-extreme.64eeb9afdb6a5de7",
+                "record_sha256": "eaf7b6276cc5d9cbfe588cc6ba6c6ef429379502df7dda89abb93c8c05c29965",
+                "report_id": "799a77b4-1788-51c8-afcb-38518b3360a0"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "hrm-maze",
+      "kind": "learned-checkpoint",
+      "bundle": "hrm-maze",
+      "implementation": "https://github.com/sapientinc/HRM/tree/ac15626f8db096a63c775b84c9dc868776a6feda",
+      "design": "The low-level recurrence updates within slower high-level updates. The high-level state supplies path logits and halting scores.",
+      "prior_task": "HRM Maze-Hard.",
+      "input": "Maze-Hard grid and recurrent state.",
+      "output": "Path token logits and halting head output.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.hrm-maze.b210bf33d04aeb33",
+        "report_id": "1067a84d-855c-55b9-b793-db9a4a911a02",
+        "record_sha256": "40030cd479c696bb7892cebcc716611f84c0ef007a4400462abb0cd3d31e55c8"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "hrm-maze",
+          "files": [
+            {
+              "bytes": 109103458,
+              "format": "pytorch",
+              "path": "checkpoint",
+              "sha256": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe"
+            }
+          ],
+          "revision": "0091ad91ff3f32b3562a5ac25a9bd06ad9154b2e",
+          "tensor_count": 39,
+          "stored_element_count": 27271682,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.hrm-maze.ccf1e776cac9b637",
+            "record_sha256": "88ac0afa8fa785febea245e2116b480013159f5da2f091a4d67777a327bcca0e",
+            "report_id": "01f21a1a-98d7-57db-8f14-72f8e84a85bb"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "hrm-maze",
+          "capability": "How do high- and low-level attention projections affect recursive Maze-Hard representations?",
+          "site": "high_level_attention_projection",
+          "tensors": [
+            "_orig_mod.model.inner.H_level.layers.0.self_attn.o_proj.weight",
+            "_orig_mod.model.inner.L_level.layers.0.self_attn.o_proj.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "Zeroing the projection zeroed the same-input first native output on 4/4 fresh boards. Depth 4 logits RMSE exceeded 0.0001 on 4/4 boards. The first-board restore was bit-exact. The same-shape low-level zero edit changed depth-4 argmax tokens on 4/4 boards.",
+          "limitation": "CPU float32 public spot check. Local projection edits and depth changes measure different interventions. The stage control matches edit operation and tensor shape.",
+          "result": "experiments/capability-atlas/structured/result.json",
+          "checkpoint_id": "hrm-maze",
+          "source": {
+            "path": "experiments/capability-atlas/structured/result.json",
+            "sha256": "51fe5b7c23e2fadece9dd387c77a7d6aa399ff0e3e1cfad2fbce4cfea58f53bc"
+          },
+          "lane": "structured",
+          "bindings": [
+            {
+              "native_path": "_orig_mod.model.inner.H_level.layers.0.self_attn.o_proj.weight",
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "sha256": "9e9efcf965fc45e194663d82817cd9f2d0fb16c5c29bc5f68a2841040084fe35",
+              "element_count": 262144,
+              "stored_bytes": 1048576,
+              "checkpoint_id": "hrm-maze",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.hrm-maze.e3e7785dc7f64607",
+                "record_sha256": "51bd255e050ef32d34a8621696094d60cb9124f497cd04f22a17e67e8e0037d2",
+                "report_id": "59fafed2-f553-5ddc-8eac-48e2297394fa"
+              },
+              "claim_field": "tensors"
+            },
+            {
+              "native_path": "_orig_mod.model.inner.L_level.layers.0.self_attn.o_proj.weight",
+              "shape": [
+                512,
+                512
+              ],
+              "dtype": "float32",
+              "sha256": "1068b5736a12f7db79d9a5d1f083401114c54337c46f8271a78b26a59e61ebc8",
+              "element_count": 262144,
+              "stored_bytes": 1048576,
+              "checkpoint_id": "hrm-maze",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.hrm-maze.e3e7785dc7f64607",
+                "record_sha256": "51bd255e050ef32d34a8621696094d60cb9124f497cd04f22a17e67e8e0037d2",
+                "report_id": "59fafed2-f553-5ddc-8eac-48e2297394fa"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        },
+        {
+          "module": "hrm-maze",
+          "capability": "Recursive path proposal refinement and native grid output",
+          "site": "HierarchicalReasoningModel_ACTV1 carry and per-update output logits argmax",
+          "tensors": [],
+          "evidence_kind": "task_performance",
+          "observation": "On 12 public Maze-Hard cases, exact grid counts at updates 1 through 4 were 1, 9, 9 and 9, with a four-proposal oracle of 9/12. Update 4 produced 11/12 structurally valid paths and 9/12 shortest paths. The direct breadth-first baseline returned alternate shortest paths on all 12 cases.",
+          "limitation": "One public cohort and a four-update CPU evaluation of a checkpoint released with a 16-update evaluation schedule. Exact grid equality specifies a published path even where other shortest paths exist.",
+          "result": "experiments/capability-atlas/composition/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/composition/result.json",
+            "sha256": "8de155e4df26143c457ca9c40f9f4279aba6ec9090138a42992652ef9c2c40f8"
+          },
+          "lane": "composition",
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "module": "opendcoder",
+      "kind": "learned-checkpoint",
+      "bundle": "opendcoder",
+      "implementation": "https://huggingface.co/fredzzp/open-dcoder-0.5B/tree/d0d86d5b99960c05258bb1f8265dd91564dbac67",
+      "design": "Qwen2-based diffusion denoising uses masked positions for bidirectional token readout. Its repair harness assembles and evaluates candidate programs.",
+      "prior_task": "Fresh one-case masked Rust readout diagnostic and historical native Rust repair suite.",
+      "input": "Frozen Rust repair prompt and masked program-choice token positions.",
+      "output": "Restricted choice logits, with historical proposals graded by executable native checks.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.opendcoder.8c2710f2ded4f050",
+        "report_id": "5d244d05-1e0c-55f2-869b-b49701be2f03",
+        "record_sha256": "d83761759ca6fd477a1d72f8fd5162d1728cc31c1a46af897208c22eec2981f0"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "opendcoder",
+          "files": [
+            {
+              "bytes": 1260367448,
+              "format": "safetensors",
+              "path": "model.safetensors",
+              "sha256": "59c1a005f4b672bdd3bbdab6258b283dff3b87bab5cc4bbc0d479e8388f77b6e"
+            }
+          ],
+          "revision": "d0d86d5b99960c05258bb1f8265dd91564dbac67",
+          "tensor_count": 291,
+          "stored_element_count": 630167424,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.opendcoder.7c126cda35c6f76d",
+            "record_sha256": "9cbdb0a8e710b83f103c93f5d1ade4fcdabcdd349a09aca8dceea526cf8006ab",
+            "report_id": "99801cff-fed0-5fe3-8b7b-d2017203fbe5"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "opendcoder",
+          "capability": "Use a retained right flank when filling a masked Rust operator",
+          "site": "Masked-slot readout at position slot-1, with readout-side to right-flank attention blocked in decoder blocks 0–23",
+          "tensors": [],
+          "evidence_kind": "architecture_control",
+          "observation": "The real suffix passed 24/30 tests and an equal-token-count space suffix passed 23/30, with four wins and three losses (p=.50). Seven choices changed and the mean canonical margin increased by 4.269 logits. Blocking the cross-seam path made both restricted logits identical across all 30 suffix pairs, with 21/30 native passes in both blocked arms.",
+          "limitation": "Space replacement changes code plausibility as well as suffix content. Public Exercism functions, one masked slot and two allowed outcomes.",
+          "result": "experiments/capability-atlas/coding/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/coding/result.json",
+            "sha256": "127e62a249912ff380b79ccd1af02bf13757beddc15ab00358383c1db0ff66a8"
+          },
+          "lane": "coding",
+          "bindings": []
+        },
+        {
+          "module": "opendcoder",
+          "capability": "Retain a measurable suffix effect after silencing the final attention output projection",
+          "site": "Decoder block 23, loaded self-attention output projection, with exact restore on the same inputs",
+          "tensors": [],
+          "runtime_parameters": [
+            "model.layers.23.self_attn.o_proj.weight"
+          ],
+          "evidence_kind": "architecture_control",
+          "observation": "All 802,816 weights of the loaded projection were temporarily zeroed. Real-suffix native results stayed at 24/30 with one win and one loss against the original. Neutral-suffix passing fell from 23/30 to 16/30 after the edit. The mean absolute change in the suffix margin effect was 0.965 logits. Restore reproduced the original tensor digest and both logits exactly on all 30 cases.",
+          "limitation": "The runtime group edit removes every output feature of one attention block. The secondary difference is driven by the worse neutral arm. The original checkpoint remains intact.",
+          "result": "experiments/capability-atlas/coding/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/coding/result.json",
+            "sha256": "127e62a249912ff380b79ccd1af02bf13757beddc15ab00358383c1db0ff66a8"
+          },
+          "lane": "coding",
+          "bindings": [
+            {
+              "native_path": "model.layers.23.self_attn.o_proj.weight",
+              "shape": [
+                896,
+                896
+              ],
+              "dtype": "bfloat16",
+              "sha256": "226ab998fa1922c170d00890261a7474fe4ef216a91c90fe8328c5e7373fc49e",
+              "element_count": 802816,
+              "stored_bytes": 1605632,
+              "checkpoint_id": "opendcoder",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.opendcoder.f0bef076e23fbe0d",
+                "record_sha256": "56565ded4616fce274e45055a2372c00a5bf18039c45a00949dd8e83ff703af9",
+                "report_id": "3fdd8397-a7cd-502a-be11-462028f10ff3"
+              },
+              "claim_field": "runtime_parameters"
+            }
+          ]
+        },
+        {
+          "module": "opendcoder",
+          "capability": "Generate complete Rust function bodies from published source stubs",
+          "site": "Released bidirectional masked-diffusion decoder with 16 denoising passes and a 128-token tail",
+          "tensors": [],
+          "evidence_kind": "task_performance",
+          "observation": "All 8 stubs received one native Rust body continuation. The compiler rejected all eight; pass@1 was 0/8. The decoder left two masked tokens per case and used the release's special-token decoding.",
+          "limitation": "Eight public functions under one deterministic denoising budget. The supplemental complete-definition replay applies to emitted full definitions.",
+          "result": "experiments/capability-atlas/rust-generation/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/rust-generation/result.json",
+            "sha256": "aa7ebbda7b358d276452cf2b4f12b97c96b13e6aff5018a77c92cdcba815e0bc"
+          },
+          "lane": "rust-generation",
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "module": "qwen-coder-instruct",
+      "kind": "learned-checkpoint",
+      "bundle": "qwen-coder-instruct",
+      "implementation": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct",
+      "design": "Causal Qwen decoder applies grouped-query attention, gated MLP and final RMS normalization before vocabulary projection and restricted-token selection.",
+      "prior_task": "Fresh one-case restricted Rust operator readout and historical completion/native suites.",
+      "input": "Frozen Rust operator context with two eligible operators.",
+      "output": "Restricted-token logits and tests of patched programs in the historical suites.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.qwen-coder-instruct.87c911874fd31fd8",
+        "report_id": "696ffe5a-5a1b-5b33-aa2e-aa29e41582f6",
+        "record_sha256": "fb1e664647a7241035e76fa739023c3d451bec6789ab36acdcc57ea293ca9d39"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "qwen-coder-instruct",
+          "files": [
+            {
+              "bytes": 988097824,
+              "format": "safetensors",
+              "path": "model.safetensors",
+              "sha256": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44"
+            }
+          ],
+          "revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+          "tensor_count": 290,
+          "stored_element_count": 494032768,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.qwen-coder-instruct.69703381bb98be92",
+            "record_sha256": "1e24b979497cf3ea2df7a8948bb68cf9a06fb06fa54e57cc06c2f24ccde716b0",
+            "report_id": "140e67ff-fe6e-5c07-bb9a-1a8b51dfb516"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "qwen-coder-instruct",
+          "capability": "Predict two-token Rust operator margin shifts from a final RMS-normalization scale edit",
+          "site": "Final RMS normalization gain 718 with magnitude-matched gain 752 as sham, reloaded immutable checkpoint files",
+          "tensors": [
+            "model.norm.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "The signed analytic shift matched live reloads on all 30 cases with maximum absolute error 1.23e-6 for target and 1.25e-6 for sham. Parent, target and sham emitted identical choices and each passed 21/30 native tests (both target comparisons p=1).",
+          "limitation": "One fixed BF16 scalar per edited checkpoint and binary completion on a prospective public Exercism cohort. This reproduces the margin mechanism without a measured native gain.",
+          "result": "experiments/capability-atlas/coding/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/coding/result.json",
+            "sha256": "127e62a249912ff380b79ccd1af02bf13757beddc15ab00358383c1db0ff66a8"
+          },
+          "lane": "coding",
+          "bindings": [
+            {
+              "native_path": "model.norm.weight",
+              "shape": [
+                896
+              ],
+              "dtype": "bfloat16",
+              "sha256": "d72753f68dbb953bb5db09ef931b7df734a6c94c18c3064f2038c084cd13c5ef",
+              "element_count": 896,
+              "stored_bytes": 1792,
+              "checkpoint_id": "qwen-coder-instruct",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.qwen-coder-instruct.dab19e7de99750ef",
+                "record_sha256": "87b1bac9e21734df24e8635dbe5551528a0a62e62a606d7a8a24b8f18b6dfeca",
+                "report_id": "9185eaa5-ea01-58c2-99fc-ad65aa106b3a"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        },
+        {
+          "module": "qwen-coder-instruct",
+          "capability": "Generate complete Rust functions from public documentation and an incomplete function stub",
+          "site": "Released causal chat decoder with greedy next-token selection and a 128-token budget",
+          "tensors": [],
+          "evidence_kind": "task_performance",
+          "observation": "The registered body-only adapter compiled and passed 0/8. A separate replay of the same emitted Rust as complete definitions compiled and passed 2/8 unchanged MultiPL-E test suites, sum_product and string_xor. Six other definitions failed compilation, including all four outputs at the token cap.",
+          "limitation": "The two successes are post hoc framing evidence. The emitted Rust tokens, one-attempt budget, public cohort and tests remained fixed.",
+          "result": "experiments/capability-atlas/rust-generation/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/rust-generation/result.json",
+            "sha256": "aa7ebbda7b358d276452cf2b4f12b97c96b13e6aff5018a77c92cdcba815e0bc"
+          },
+          "lane": "rust-generation",
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "module": "qwen-coder-instruct/norm-target",
+      "kind": "historical-derivative",
+      "bundle": "qwen-coder-instruct",
+      "implementation": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct",
+      "design": "Set the recorded final RMS-normalization scale coordinate to zero before the original checkpoint's inference.",
+      "prior_task": "Historical Rust operator intervention, targeted single-coordinate edit.",
+      "input": "Frozen Rust operator contexts.",
+      "output": "Restricted operator predictions and held-out test metrics.",
+      "original_module": {
+        "record_id": "violet.x26.map.a7f840c930fe.module.qwen-coder-instruct.norm-target.f50a10d6c52277fb",
+        "report_id": "af88eb65-72bc-5c3c-9cf5-af409eff4577",
+        "record_sha256": "dfadf8adc569879a873851335a97b743b7c0ae3988758c01ab65d1ef8a98ab2a"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "qwen-coder-instruct/norm-sham",
+      "kind": "historical-derivative",
+      "bundle": "qwen-coder-instruct",
+      "implementation": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct",
+      "design": "Set the recorded matched final RMS-normalization scale coordinate to zero before inference.",
+      "prior_task": "Historical Rust operator intervention, matched sham coordinate.",
+      "input": "Frozen Rust operator contexts.",
+      "output": "Restricted operator predictions and held-out test metrics.",
+      "original_module": {
+        "record_id": "violet.x26.map.a7f840c930fe.module.qwen-coder-instruct.norm-sham.9b0840dc15a9f8d8",
+        "report_id": "0fda8fec-db17-5f00-aa1e-7be07093f51e",
+        "record_sha256": "a91cad61fa68c9bc731e1407d1529025053d538c6657f7a77fc945d2d421723f"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "qwen-coder-instruct/column-target",
+      "kind": "historical-derivative",
+      "bundle": "qwen-coder-instruct",
+      "implementation": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct",
+      "design": "Apply the fitted final-layer column deltas to the base checkpoint before restricted-token inference.",
+      "prior_task": "Historical WSP final-layer column edit on independently graded Exercism operators.",
+      "input": "Frozen Exercism operator completion contexts.",
+      "output": "Restricted operator predictions and native test pass counts.",
+      "original_module": {
+        "record_id": "violet.x26.map.a7f840c930fe.module.qwen-coder-instruct.column-target.0bdbd1dcd640d288",
+        "report_id": "0443d78d-6afe-5871-ae22-c5c2543b0a81",
+        "record_sha256": "b1c9f736cf972c21b43e675d75725598b441de1d81e8917f1eb787ff06e5f06a"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "qwen-coder-instruct/column-sham",
+      "kind": "historical-derivative",
+      "bundle": "qwen-coder-instruct",
+      "implementation": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct",
+      "design": "Apply the matched sham final-layer columns before restricted-token inference.",
+      "prior_task": "Historical WSP matched control on independently graded Exercism operators.",
+      "input": "Frozen Exercism operator completion contexts.",
+      "output": "Restricted operator predictions and native test pass counts.",
+      "original_module": {
+        "record_id": "violet.x26.map.a7f840c930fe.module.qwen-coder-instruct.column-sham.b0bd1d9cb8fbb76f",
+        "report_id": "93b420b7-88ee-57e6-ba68-0171e67968b2",
+        "record_sha256": "e82877a921a07de3b4b6950a3806a74b2a995f5e33a821ef6f146a9ee26c251a"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "coconut-prontoqa",
+      "kind": "learned-checkpoint",
+      "bundle": "coconut-prontoqa",
+      "implementation": "https://github.com/connordilgren/are-lrms-easily-interpretable/tree/3c0c004e2cec09bdb26861c4fe5e39d2b0278cfe",
+      "design": "Feed final GPT-2 hidden state back as the next latent embedding for the reserved positions, then decode the answer logits.",
+      "prior_task": "PrOntoQA Boolean reasoning with Coconut and no-latent control.",
+      "input": "Logic prompt plus reserved continuous-thought positions.",
+      "output": "Parsed Boolean answer.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.coconut-prontoqa.30778a53a9647d03",
+        "report_id": "a1e5fd4c-9cc0-5454-88aa-a84cc4c5e6a4",
+        "record_sha256": "e21716f29607a8f5442fa33263c9bbb940f7a7c2500393762560fa888eb81ff1"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "coconut-prontoqa",
+          "files": [
+            {
+              "bytes": 806633890,
+              "format": "pytorch",
+              "path": "checkpoint_37",
+              "sha256": "e538861b7301519516ac695ae2e1482f62c7d08b22d9ab4659dcb37ee9864991"
+            }
+          ],
+          "revision": "4ec759a9f9b8a8e7e1a8d1e3e2d43eef969ac83f",
+          "tensor_count": 150,
+          "stored_element_count": 201641472,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.coconut-prontoqa.45c514b8ee2c109b",
+            "record_sha256": "045c2f7ac1c618de35eea68b48959d8b02926e24ae964440cebc79677534a340",
+            "report_id": "dd197000-83f6-5849-a2e7-d66e3cfabd62"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "coconut-prontoqa",
+          "capability": "Coconut continuous feedback on deductive Boolean answers",
+          "site": "base_causallm.transformer.ln_f hidden_states[-1] consumed at six native inputs_embeds positions",
+          "tensors": [],
+          "evidence_kind": "activation_intervention",
+          "observation": "Across 48 fresh published PrOntoQA test rows, native, zero feedback, cyclic feature rotation and trained direct mode each answered 48/48 correctly. Native versus zero had zero discordant pairs and exact sign-test p=1.",
+          "limitation": "The all-correct cohort gives this released multimode fit an accuracy ceiling. The result is specific to this public test slice and these interventions.",
+          "result": "experiments/capability-atlas/latent/results.json",
+          "source": {
+            "path": "experiments/capability-atlas/latent/results.json",
+            "sha256": "5aa3396b84ebd17ddeea44a51634076ff45b1b85ef708f3126b1f7db9b183433"
+          },
+          "lane": "latent",
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "module": "codi-gpt2",
+      "kind": "learned-checkpoint",
+      "bundle": "codi-gpt2",
+      "implementation": "https://github.com/zhenyi4/CODI/tree/2c2314662c63e9f482ebc46614ffe9af17a241e5",
+      "design": "Recur through GPT-2 with its adapter terms, apply the released latent projection to hidden states, then decode the numeric answer.",
+      "prior_task": "GSM8K numeric answer with CODI and zero-latent control.",
+      "input": "Text prompt and released autoregressive latent-step recipe.",
+      "output": "Parsed numeric answer.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.codi-gpt2.d101dc30fa42d10f",
+        "report_id": "036fdcfe-f6b2-5b21-a5ce-cca315d62c6a",
+        "record_sha256": "f083043303b7eca6c6b7e084c300b3903fac11ebf0fe2bf68b443a1cf5dc6bd7"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "codi-gpt2",
+          "files": [
+            {
+              "bytes": 406398137,
+              "format": "pytorch",
+              "path": "pytorch_model.bin",
+              "sha256": "fd223b14932b8b66605c2a688e7d7193058ff2b40b2c6f6c1547c227d06d8417"
+            }
+          ],
+          "revision": "fd641b3d3edc59e4f534b55588e906588c9e36bb",
+          "tensor_count": 251,
+          "stored_element_count": 183098880,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.codi-gpt2.8447b5047bb941d5",
+            "record_sha256": "364e18e0cb43e5eb299e5252b15c0ffa9a5ef3ab01296a1305c06af699713b0b",
+            "report_id": "ca95fa8f-4e80-5ef6-8d27-9be2af19e6c1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "codi-gpt2",
+          "capability": "Effect of CODI continuous projected feedback on arithmetic answers",
+          "site": "CODI.prj.{1,3,ln} BF16 [batch,1,768] projection consumed at each of six codi(inputs_embeds=...) positions before updating the KV cache",
+          "tensors": [],
+          "evidence_kind": "activation_intervention",
+          "observation": "On 48 fresh published GSM8K test rows, native answered 20/48 correctly versus 12/48 with zero feedback and 3/48 with norm-preserving coordinate rotation. The primary paired contrast had 9 native-only and 1 zero-only successes (exact two-sided p=0.02148). The rotation diagnostic had 18 native-only and 1 rotation-only successes. All answers parsed.",
+          "limitation": "The comparison applies to this released GPT-2 CODI fit and public data slice. The interventions also alter the input distribution at the feedback site. Batch and serial generation were checked on the first case for all three arms.",
+          "result": "experiments/capability-atlas/latent/results.json",
+          "source": {
+            "path": "experiments/capability-atlas/latent/results.json",
+            "sha256": "5aa3396b84ebd17ddeea44a51634076ff45b1b85ef708f3126b1f7db9b183433"
+          },
+          "lane": "latent",
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "module": "gpt2",
+      "kind": "learned-checkpoint",
+      "bundle": "gpt2",
+      "implementation": "https://huggingface.co/openai-community/gpt2",
+      "design": "Token and position embeddings feed causal attention and MLP blocks, followed by final normalization and the tied embedding readout.",
+      "prior_task": "Small GPT-2 autoregressive negative log likelihood and base/tokenizer control.",
+      "input": "Public XSum text prefixes; byte-prefix boundaries and tokenizer are recorded with measurement.",
+      "output": "Vocabulary logits and next-token NLL in nats.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.gpt2.f3a126b674e8c148",
+        "report_id": "bf561cc8-65cd-5304-9c97-80107d2a8e11",
+        "record_sha256": "046c815790ee4907249103583b5feeebed39c0b168aa65199ecc98467ffd17a0"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "gpt2",
+          "files": [
+            {
+              "bytes": 548105171,
+              "format": "safetensors",
+              "path": "model.safetensors",
+              "sha256": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707"
+            }
+          ],
+          "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+          "tensor_count": 160,
+          "stored_element_count": 137022720,
+          "fabric": {
+            "record_id": "violet.x26.map.a7f840c930fe.weights.gpt2.5a3c38b680879fa0",
+            "record_sha256": "d8c46d623851fd33097b121589ffb6bf8038b921d3c4eeda8f86a473410db355",
+            "report_id": "f266c329-013b-507b-a492-37cdd1ca6c2f"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "gpt2",
+          "capability": "Teacher-forced prediction on matched UTF-8 prefixes",
+          "site": "Released GPT-2 tokenizer, eager causal attention and vocabulary head",
+          "tensors": [],
+          "evidence_kind": "task_performance",
+          "observation": "Eight articles and 6,656 UTF-8 bytes yielded 1,493 native tokens and 1.012102 bits per byte. Canonical baseline calls took 1.663 seconds wall and 9.752 seconds process CPU.",
+          "limitation": "One released checkpoint per architecture and a stored-order public article panel. Pretraining overlap is unknown.",
+          "result": "experiments/capability-atlas/sequence/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/sequence/result.json",
+            "sha256": "c248d9f033dad42ce89c19f569713532649e65dd39b84d345b635c19b4d3a0e9"
+          },
+          "lane": "sequence",
+          "bindings": []
+        },
+        {
+          "module": "gpt2",
+          "capability": "Sequence likelihood contribution of the middle attention projection",
+          "site": "Sixth attention block, merged attention heads projected to the residual stream",
+          "tensors": [
+            "h.5.attn.c_proj.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "Zeroing 589,824 FP32 values increased loss by 0.014434 bits per byte on 6,656 prefix bytes, with 8/8 paired increases. Zeroed minus sham was −0.012431 with 2/8 increases. Exact restoration reproduced baseline scores.",
+          "limitation": "One whole-matrix ablation and one equal-norm additive sham. The edit leaves individual weight meanings unresolved. The projection bias and separate feed-forward branch remained active.",
+          "result": "experiments/capability-atlas/sequence/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/sequence/result.json",
+            "sha256": "c248d9f033dad42ce89c19f569713532649e65dd39b84d345b635c19b4d3a0e9"
+          },
+          "lane": "sequence",
+          "bindings": [
+            {
+              "native_path": "h.5.attn.c_proj.weight",
+              "shape": [
+                768,
+                768
+              ],
+              "dtype": "float32",
+              "sha256": "f70cda4ea74169e206ca457720e9e34db4d8cb0e11761e3179c7aa4519cb03d8",
+              "element_count": 589824,
+              "stored_bytes": 2359296,
+              "checkpoint_id": "gpt2",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.gpt2.3f4a860035618319",
+                "record_sha256": "2467480c6f01bc25cd7154fc92e82e542dfe16cbbfa1ee8b86bb2ec587e79492",
+                "report_id": "4302430f-dbab-5a16-92b0-9966ba25c863"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        },
+        {
+          "module": "gpt2",
+          "capability": "Late-suffix prediction with rotated early context",
+          "site": "Matched suffix following the causal input context in GPT-2",
+          "tensors": [],
+          "evidence_kind": "architecture_control",
+          "observation": "Rotating the early chunks raised baseline loss by 0.072661 bits per byte on 3,353 matched suffix bytes, with 8/8 paired increases. Within GPT-2 the 750 suffix token IDs and positions were held fixed.",
+          "limitation": "Rotation changes early order, proximity and the joins. This estimates sensitivity to that perturbation for the tested suffixes.",
+          "result": "experiments/capability-atlas/sequence/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/sequence/result.json",
+            "sha256": "c248d9f033dad42ce89c19f569713532649e65dd39b84d345b635c19b4d3a0e9"
+          },
+          "lane": "sequence",
+          "bindings": []
+        },
+        {
+          "module": "gpt2",
+          "capability": "Projection-versus-sham transfer to Wikipedia article prefixes",
+          "site": "Sixth attention block, merged attention heads projected to the residual stream",
+          "tensors": [
+            "h.5.attn.c_proj.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "Sham minus zeroed was +0.012130 bits per byte over 16 WikiText-2 articles and 4,096 scored UTF-8 bytes, with 13 positive, 0 tied and 3 negative cases. It met the preregistered descriptive rule of a positive weighted difference and at least 12/16 positive article signs. The four matrix hashes matched the XSum interventions.",
+          "limitation": "One named projection and one equal-norm sham on a different benchmark source at a single 256-byte prefix length. Pretraining overlap is unknown.",
+          "result": "experiments/capability-atlas/sequence/transfer/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/sequence/transfer/result.json",
+            "sha256": "96627fad19c7d02b67ff018264ebeedfd6272b55ea84574d0a3a74c08b5cbeae"
+          },
+          "lane": "sequence",
+          "bindings": [
+            {
+              "native_path": "h.5.attn.c_proj.weight",
+              "shape": [
+                768,
+                768
+              ],
+              "dtype": "float32",
+              "sha256": "f70cda4ea74169e206ca457720e9e34db4d8cb0e11761e3179c7aa4519cb03d8",
+              "element_count": 589824,
+              "stored_bytes": 2359296,
+              "checkpoint_id": "gpt2",
+              "tensor_page": {
+                "record_id": "violet.x26.map.a7f840c930fe.tensors.gpt2.3f4a860035618319",
+                "record_sha256": "2467480c6f01bc25cd7154fc92e82e542dfe16cbbfa1ee8b86bb2ec587e79492",
+                "report_id": "4302430f-dbab-5a16-92b0-9966ba25c863"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "mamba-130m",
+      "kind": "learned-checkpoint",
+      "bundle": "mamba-130m",
+      "implementation": "https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/mamba/modeling_mamba.py",
+      "design": "Input projection, depthwise temporal convolution and input-dependent selective state-space recurrence feed gating, output projections and vocabulary readout.",
+      "prior_task": "Mamba text likelihood paired with GPT-2 on public XSum text prefixes.",
+      "input": "The same public text prefixes, tokenized by the checkpoint's own tokenizer.",
+      "output": "Vocabulary logits and next-token NLL in nats.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.mamba-130m.c72177ba4cb7ebdc",
+        "report_id": "0919058a-dd9d-5e1d-8ea3-dd69fe19e004",
+        "record_sha256": "9175e902e7d478d36bce8b7b14453937f429a51e08074a3757f3a94342b31194"
+      },
+      "checkpoints": [
+        {
+          "checkpoint_id": "mamba-130m",
+          "files": [
+            {
+              "archive_relative_dir": "other/mamba-1e76775f",
+              "bytes": 516567560,
+              "format": "safetensors",
+              "path": "model.safetensors",
+              "release_identity_sha256": "11a5f17f5d6b94d5c74ad8c83a18f6355c68ca969e2604a81a31a2238f3bcc94",
+              "sha256": "1a5ed29c492ef4d485df3b7c2c8109771696589855b2162ad1ba618b6067cbea"
+            }
+          ],
+          "revision": "1e76775f628fbf1350fbe4dbb3d971ba64af25a1",
+          "tensor_count": 242,
+          "stored_element_count": 129135360,
+          "fabric": {
+            "record_id": "violet.x26.map.ef62b0a5c293.weights.mamba-130m.fb3837e462316f40",
+            "record_sha256": "f5fed8b7aa2972b2fc47446c980987ef3c4e05b994a3512e3e805a4d22610be0",
+            "report_id": "a12dc28b-04d1-5ff7-9275-eaf6ef2eea5d"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "module": "mamba-130m",
+          "capability": "Teacher-forced prediction on matched UTF-8 prefixes",
+          "site": "Released Mamba tokenizer, sequential selective scan and vocabulary head",
+          "tensors": [],
+          "evidence_kind": "task_performance",
+          "observation": "Eight articles and 6,656 UTF-8 bytes yielded 1,511 native tokens and 0.965627 bits per byte. Canonical baseline calls took 7.305 seconds wall and 43.552 seconds process CPU.",
+          "limitation": "One released checkpoint per architecture and a stored-order public article panel. Pretraining overlap is unknown.",
+          "result": "experiments/capability-atlas/sequence/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/sequence/result.json",
+            "sha256": "c248d9f033dad42ce89c19f569713532649e65dd39b84d345b635c19b4d3a0e9"
+          },
+          "lane": "sequence",
+          "bindings": []
+        },
+        {
+          "module": "mamba-130m",
+          "capability": "Sequence likelihood contribution of the middle gated scan projection",
+          "site": "Twelfth mixer block, gated selective scan projected to the residual stream",
+          "tensors": [
+            "backbone.layers.11.mixer.out_proj.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "Zeroing 1,179,648 FP32 values increased loss by 0.035251 bits per byte on 6,656 prefix bytes, with 8/8 paired increases. Zeroed minus sham was +0.008608 with 6/8 paired increases. The lane’s descriptive thresholds passed, and exact restoration reproduced baseline scores. The sham contrast missed the atlas-wide +0.01 effect floor and Holm significance requirement.",
+          "limitation": "One whole-matrix ablation and one equal-norm additive sham. The edit leaves individual weight meanings unresolved. The selected projection is bias-free.",
+          "result": "experiments/capability-atlas/sequence/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/sequence/result.json",
+            "sha256": "c248d9f033dad42ce89c19f569713532649e65dd39b84d345b635c19b4d3a0e9"
+          },
+          "lane": "sequence",
+          "bindings": [
+            {
+              "native_path": "backbone.layers.11.mixer.out_proj.weight",
+              "shape": [
+                768,
+                1536
+              ],
+              "dtype": "float32",
+              "sha256": "42c92c75b89471aff3519324fe1e9b6a231b67f8f8bd663b9089a08b0f1638e7",
+              "element_count": 1179648,
+              "stored_bytes": 4718592,
+              "checkpoint_id": "mamba-130m",
+              "tensor_page": {
+                "record_id": "violet.x26.map.ef62b0a5c293.tensors.mamba-130m.5976cb0faa77b318",
+                "record_sha256": "db6a54f44ff631911d183ad1eff8b804b7d0d4bf30f5c6f5f612db4c29085a35",
+                "report_id": "99633520-9ef6-5810-b4f2-cb134adb3b04"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        },
+        {
+          "module": "mamba-130m",
+          "capability": "Late-suffix prediction with rotated early context",
+          "site": "Matched suffix following the causal input context in Mamba",
+          "tensors": [],
+          "evidence_kind": "architecture_control",
+          "observation": "Rotating the early chunks raised baseline loss by 0.078636 bits per byte on 3,353 matched suffix bytes, with 8/8 paired increases. Within Mamba the 759 suffix token IDs and positions were held fixed.",
+          "limitation": "Rotation changes early order, proximity and the joins. This estimates sensitivity to that perturbation for the tested suffixes.",
+          "result": "experiments/capability-atlas/sequence/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/sequence/result.json",
+            "sha256": "c248d9f033dad42ce89c19f569713532649e65dd39b84d345b635c19b4d3a0e9"
+          },
+          "lane": "sequence",
+          "bindings": []
+        },
+        {
+          "module": "mamba-130m",
+          "capability": "Projection-versus-sham transfer to Wikipedia article prefixes",
+          "site": "Twelfth mixer block, gated selective scan projected to the residual stream",
+          "tensors": [
+            "backbone.layers.11.mixer.out_proj.weight"
+          ],
+          "evidence_kind": "weight_intervention",
+          "observation": "Zeroed minus sham was +0.003074 bits per byte over 16 WikiText-2 articles and 4,096 scored UTF-8 bytes, with 9 positive, 0 tied and 7 negative cases. The weighted difference preserved the XSum sign and the 9/16 count fell below the preregistered 12/16 threshold. The four matrix hashes matched the XSum interventions.",
+          "limitation": "One named projection and one equal-norm sham on a different benchmark source at a single 256-byte prefix length. Pretraining overlap is unknown.",
+          "result": "experiments/capability-atlas/sequence/transfer/result.json",
+          "source": {
+            "path": "experiments/capability-atlas/sequence/transfer/result.json",
+            "sha256": "96627fad19c7d02b67ff018264ebeedfd6272b55ea84574d0a3a74c08b5cbeae"
+          },
+          "lane": "sequence",
+          "bindings": [
+            {
+              "native_path": "backbone.layers.11.mixer.out_proj.weight",
+              "shape": [
+                768,
+                1536
+              ],
+              "dtype": "float32",
+              "sha256": "42c92c75b89471aff3519324fe1e9b6a231b67f8f8bd663b9089a08b0f1638e7",
+              "element_count": 1179648,
+              "stored_bytes": 4718592,
+              "checkpoint_id": "mamba-130m",
+              "tensor_page": {
+                "record_id": "violet.x26.map.ef62b0a5c293.tensors.mamba-130m.5976cb0faa77b318",
+                "record_sha256": "db6a54f44ff631911d183ad1eff8b804b7d0d4bf30f5c6f5f612db4c29085a35",
+                "report_id": "99633520-9ef6-5810-b4f2-cb134adb3b04"
+              },
+              "claim_field": "tensors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "dfm-oracle",
+      "kind": "analytic",
+      "bundle": "dfm-oracle",
+      "implementation": null,
+      "design": "Condition coordinate transition kernels on each mask state and propagate a nine-state distribution. Sample with SplitMix64.",
+      "prior_task": "Finite-state discrete flow matching endpoint and sampling check.",
+      "input": "Four explicit target probabilities, step count, draw count and seed.",
+      "output": "Euler endpoint distribution and sampled target counts.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.dfm-oracle.5d2b6c5376bfb6a8",
+        "report_id": "6f9260ba-3703-5563-8b29-67fe591ea9f2",
+        "record_sha256": "77e3d92dd3e87ec48505d2f4c18647ad987a9c0f80e202497d28f3dcff9c4bbb"
+      },
+      "checkpoints": [],
+      "observations": [
+        {
+          "module": "dfm-oracle",
+          "capability": "finite-step endpoint distribution under oracle conditional marginals",
+          "site": "experiments/intelligence-modules/other/controls/src/main.rs",
+          "tensors": [],
+          "evidence_kind": "architecture_control",
+          "observation": "Exact enumeration on three positive three-bit target laws across 1, 2, 4, 8, and 16 steps found zero target TV for the independent law. Correlated parity-tilt TV was 0.300000, 0.187500, 0.103125, 0.053906, 0.027539; three-way-tilt TV was 0.150000, 0.077500, 0.039375, 0.019844, 0.009961.",
+          "limitation": "Analytical control with exact oracle conditionals, not a learned denoiser or task-performance benchmark; no weights, external dataset, edit outcomes, or performance claim.",
+          "result": "experiments/capability-atlas/concepts/dfm-three-bit-result.md",
+          "source": {
+            "path": "experiments/capability-atlas/concepts/dfm-three-bit-result.md",
+            "sha256": "74195812fd28bc8470f42dadc3d2dfabae58e431142c5273c7d51d58d68a37f2"
+          },
+          "lane": "concepts",
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "module": "typed-admission",
+      "kind": "deterministic-control",
+      "bundle": "typed-admission",
+      "implementation": null,
+      "design": "Check typed request fields, allowed actions and bound identity and evidence before admitting a request.",
+      "prior_task": "Synthetic finite typed-admission qualification against a weak baseline.",
+      "input": "Frozen valid and invalid synthetic requests.",
+      "output": "Admission decisions and rejection reasons.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.typed-admission.d273a1b68f82d684",
+        "report_id": "e12f7f7b-2f89-5889-b097-55e0901de0a5",
+        "record_sha256": "79c2f9f8b8bdd94c182b12f6956e4f2009f72464a6945acb9e5442ef11d461da"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "lead-sentence",
+      "kind": "deterministic-control",
+      "bundle": "lead-sentence",
+      "implementation": null,
+      "design": "Split the stripped prefix at the first .!? followed by whitespace.",
+      "prior_task": "XSum extractive lead baseline on the identical visible prefix.",
+      "input": "Text decoded from the native 512-ID article prefix.",
+      "output": "First sentence, or full prefix if no sentence delimiter is found.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.lead-sentence.dfdca348686a1832",
+        "report_id": "1b43cae3-6442-5b2d-822e-3ce0b0ccfbbb",
+        "record_sha256": "8939a29e2542fb69b4e7f2a1c9ee0dc79ba7ef702db6f716bedd79ee3812c7ea"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "memory-replay",
+      "kind": "deterministic-control",
+      "bundle": "memory-replay",
+      "implementation": null,
+      "design": "Replay the admitted event prefix, skip identical duplicate IDs and flag conflicting reused IDs.",
+      "prior_task": "Synthetic in-memory journal replay with duplicates, conflicts and rollback.",
+      "input": "Frozen journal events and selected revision.",
+      "output": "State replay verdict, duplicate count and conflict count.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.memory-replay.0da30e6e56eba45b",
+        "report_id": "1410a372-d1ba-50ba-b732-7781e8729fac",
+        "record_sha256": "1e77d793dafd6885fdf7f404ffe8751b839a2d9564b11fed908b68df61ae8e37"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "sudoku-easy-solver",
+      "kind": "deterministic-control",
+      "bundle": "sudoku-easy-solver",
+      "implementation": null,
+      "design": "Use exact row, column and box constraints and choose the unfilled cell with the fewest legal digits.",
+      "prior_task": "Exact Sudoku control on the same 16 public puzzles as NCM Sudoku-Easy.",
+      "input": "The identical solver-visible clues.",
+      "output": "Completed puzzle boards and a solution count capped at two.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.sudoku-easy-solver.ce130e12ccd2da74",
+        "report_id": "42388fcb-4ffb-502c-88dd-20324477149c",
+        "record_sha256": "7cda39bb488c0469f4d2bac90d7dffeac6fa1edd3f82a19330f1a9a4226810dc"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "sudoku-solver",
+      "kind": "deterministic-control",
+      "bundle": "sudoku-solver",
+      "implementation": null,
+      "design": "Search only clue-compatible assignments satisfying Sudoku constraints, selecting the empty cell with fewest allowed digits.",
+      "prior_task": "Exact Sudoku-Extreme control on the first 16 frozen public rows.",
+      "input": "Public puzzle clues.",
+      "output": "Complete puzzle board.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.sudoku-solver.6b413fe314a5fbd1",
+        "report_id": "f4c905d5-0bc0-5290-8bc3-286245ef2a23",
+        "record_sha256": "7274e814950b02afe129ccbb3ef84d17a7f30f21c97ac21ef05e452946f70596"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "maze-hard-solver",
+      "kind": "deterministic-control",
+      "bundle": "maze-hard-solver",
+      "implementation": null,
+      "design": "Traverse adjacent open cells in breadth-first order and recover the path through predecessors.",
+      "prior_task": "Classical Maze-Hard shortest-path control.",
+      "input": "Public Maze-Hard grid and endpoints.",
+      "output": "A shortest valid path or a no-path result.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.maze-hard-solver.f8cd61d1f9ab84c5",
+        "report_id": "284fd35a-38ba-5e3b-8a66-a9e0515e7ecd",
+        "record_sha256": "c87eef43e0e005c85fd22c93716a671068207e155daf7ed2d222750fa0e39bde"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "maze-unique-solver",
+      "kind": "deterministic-control",
+      "bundle": "maze-unique-solver",
+      "implementation": null,
+      "design": "Traverse adjacent open cells in breadth-first order and recover the path through predecessors.",
+      "prior_task": "Classical Maze-Unique shortest-path control.",
+      "input": "Public Maze-Unique grid and endpoints.",
+      "output": "A shortest valid path or a no-path result.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.maze-unique-solver.c910f3180ee69ead",
+        "report_id": "f98ad800-5bc2-58b7-97fb-3391f5f6b3e7",
+        "record_sha256": "79012ad5fff0c5e08af71f9b89ed5670b68dd8a6ecb08310a8cb9a67a14ff9e9"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "graph-reachability-reference",
+      "kind": "deterministic-control",
+      "bundle": "graph-reachability-reference",
+      "implementation": null,
+      "design": "Traverse edges in breadth-first order from the selected source.",
+      "prior_task": "Replay the historical graph reachability reference through the typed interface.",
+      "input": "Frozen graph and reachability query.",
+      "output": "Reachable nodes and associated reference result.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.graph-reachability-reference.ad630c33d7157858",
+        "report_id": "2051fcad-7a8c-57ad-aa15-57e993d1f530",
+        "record_sha256": "747695c9ddf0818836656799c34321abd9c919d609cc1227f20d00fd8e095aa6"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "rust-grammar",
+      "kind": "deterministic-control",
+      "bundle": "rust-grammar",
+      "implementation": null,
+      "design": "Enumerate the permitted grammar choices and pass candidates to the executable repair verifier.",
+      "prior_task": "Historical bounded grammar proposal control in the Rust repair study.",
+      "input": "Frozen Rust repair prompt and restricted candidate grammar.",
+      "output": "Ordered program choices tested by the native repair harness.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.rust-grammar.443f1ad08a7b9355",
+        "report_id": "da9894fc-f6ae-5d6b-b73c-44462fe86dff",
+        "record_sha256": "01e1f8a2e3134939d77377eb575d5efa58c03ca7da32fdd759521aa0d20c5002"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "rust-retrieval",
+      "kind": "deterministic-control",
+      "bundle": "rust-retrieval",
+      "implementation": null,
+      "design": "Retrieve proposal patterns from the public examples and pass candidate programs to the executable repair verifier.",
+      "prior_task": "Historical bounded retrieval proposal control in the Rust repair study.",
+      "input": "Frozen Rust repair prompt and frozen retrieval examples.",
+      "output": "Ordered program choices tested by the native repair harness.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.rust-retrieval.7d7d53c634c2b268",
+        "report_id": "f6068dfb-bc70-5e03-ae79-a6da550db3b6",
+        "record_sha256": "2ebfbd4f1456c6fdc1d7568b67ba536d7d725153a6e39ef8c5c73bf9b683f14b"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "sudoku-grid-checker",
+      "kind": "deterministic-control",
+      "bundle": "sudoku-grid-checker",
+      "implementation": null,
+      "design": "Check token count/range, clue preservation, each row, column and box, then compare with the frozen reference.",
+      "prior_task": "Sudoku-Easy solution validity and agreement checks.",
+      "input": "Candidate board, public clues and grading reference in its separate scope.",
+      "output": "Validity, exactness and cell agreement.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.sudoku-grid-checker.7e0eaa5c02e73290",
+        "report_id": "4ac10439-021f-5418-821c-5d29a2cdd616",
+        "record_sha256": "bc563e443926f0bf0037d6e089bd2a463c3ddc4a9d41576c6ca7f208313fed80"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "module": "luna-low-xsum",
+      "kind": "hosted",
+      "bundle": "luna-low-xsum",
+      "implementation": null,
+      "design": "Observe request, process duration, exposed usage and accepted response. Hosted weights and internal calculation are unobservable.",
+      "prior_task": "GPT-6 Luna Low XSum comparator on the same visible text.",
+      "input": "One frozen summary instruction and the exact decoded public article prefix per ephemeral session.",
+      "output": "Parsed one-sentence summary and available wrapper usage.",
+      "original_module": {
+        "record_id": "violet.x26.map.302c458926dc.module.luna-low-xsum.b87a074cce37000d",
+        "report_id": "621b2110-1c8c-59f9-9243-a973a57d4537",
+        "record_sha256": "7932e2bbd24a201175f6d3ba7733f9054c09a56dffed330200e6e27cf4804418"
+      },
+      "checkpoints": [],
+      "observations": [
+        {
+          "module": "luna-low-xsum",
+          "capability": "single-sentence reference overlap on the same fresh XSum prefixes as NCM",
+          "site": "experiments/composite/providers/src/transport.rs",
+          "tensors": [],
+          "evidence_kind": "task_performance",
+          "observation": "Luna Low returned eight nonempty summaries. On eight fresh XSum articles it scored 28.93 macro stemmed ROUGE-L F1 points versus 13.69 for the identical-prefix lead (6 wins, 0 ties, 2 losses) and 38.44 for native NCM (2 wins, 0 ties, 6 losses). The hosted block took 7.337 seconds and reported 71,576 input and 347 output tokens.",
+          "limitation": "Eight public development articles with unknown training exposure. ROUGE measures reference overlap. Backend compute, learned parameters, billing and hidden retries are unobserved.",
+          "result": "experiments/capability-atlas/provider/result.md",
+          "source": {
+            "path": "experiments/capability-atlas/provider/result.md",
+            "sha256": "320aaff857f4656ea5936c8706f72632af5c23f22ca613929ee9d132d1ee0d1b"
+          },
+          "lane": "provider",
+          "bindings": []
+        }
+      ]
+    },
+    {
+      "module": "luna-low-rust",
+      "kind": "hosted",
+      "bundle": "luna-low-rust",
+      "implementation": null,
+      "design": "Observe hosted request and returned proposal boundary. Hosted weights and internal calculation are unobservable.",
+      "prior_task": "Historical direct GPT-6 Luna Low comparator in the native Rust repair study.",
+      "input": "One frozen Rust repair prompt per case.",
+      "output": "Direct proposal tested by the historical repair harness.",
+      "original_module": {
+        "record_id": "violet.x26.map.a7f840c930fe.module.luna-low-rust.4b4ba13c47ca5ce2",
+        "report_id": "7e5d1bde-144d-5fbf-936c-16a8faa7e919",
+        "record_sha256": "f7fa0935c6ee2b619e31a3833f7c1c12dc50843118298dcf378be7e390a9ab8e"
+      },
+      "checkpoints": [],
+      "observations": []
+    },
+    {
+      "schema": "violet/capability-atlas-supplement/v1",
+      "module": "editflow-text8",
+      "original_module_id": null,
+      "kind": "learned-checkpoint",
+      "bundle": "martenlienen/edit-flows",
+      "design": "Variable-length discrete flow matching with a time-conditioned Llama backbone and learned insertion, substitution, and deletion rates.",
+      "input": "A sequence of Text8 SentencePiece token IDs with BOS and a scalar flow time.",
+      "output": "Three log rate vectors and two token logit matrices, used to apply native variable-length edits.",
+      "implementation": "https://github.com/martenlienen/edit-flows/tree/8ca7a94f3b978d160fc21db7d676df9d7763a87b",
+      "checkpoints": [
+        {
+          "name": "text8.ckpt",
+          "repository": "https://huggingface.co/martenlienen/edit-flows",
+          "revision": "52495c170d6107825bc6e2a8d29e113006d47789",
+          "url": "https://huggingface.co/martenlienen/edit-flows/resolve/52495c170d6107825bc6e2a8d29e113006d47789/text8.ckpt",
+          "license": "MIT",
+          "bytes": 2887183269,
+          "sha256": "be50975bf28ac929f43df15d288faa61a899a199c3bbe528fbbc5142192fabb2",
+          "parameters": 180408323,
+          "tensor_count": 122,
+          "tensor_manifest": "experiments/capability-atlas/editflow/tensors.json",
+          "tensor_manifest_sha256": "961c35c28aec70b604905cc5faec8e1f7f11ff9335b53e027409e5125253becd",
+          "selection": "EMA"
+        }
+      ],
+      "result_sha256": "1dd4be48a9d77dbc3f1b1cccd2368900ce9e508b012d800f308a28c1f1cc6835",
+      "observations": [
+        {
+          "capability": "Rank contextual insertions, substitutions and deletions",
+          "site": "LlamaWithHead.forward / lambda_head and Q_head",
+          "observation": "Exact Text8 restoration at top one / top five was 11/15 of 18 for learned rates and 4/6 for the training-only bigram control.",
+          "limitation": "Public Text8 split, one synthetic corruption per 127-token excerpt, one late flow time, 18 cases.",
+          "tensors": [
+            "ema_model.ema_model.lambda_head.2.weight",
+            "ema_model.ema_model.lambda_head.2.bias"
+          ],
+          "bindings": [
+            {
+              "native_path": "ema_model.ema_model.lambda_head.2.weight",
+              "shape": [
+                3,
+                4096
+              ],
+              "dtype": "float32",
+              "sha256": "fd5ff227a24d8714697ba82229e4e27d8d8a8c065fcab42235b8f093ae1ab108"
+            },
+            {
+              "native_path": "ema_model.ema_model.lambda_head.2.bias",
+              "shape": [
+                3
+              ],
+              "dtype": "float32",
+              "sha256": "5369cb79c98abb6e1adc18368bbb8e0a4042a1b83901de8219422e2e8fbc3548"
+            }
+          ],
+          "evidence": "experiments/capability-atlas/editflow/result.json",
+          "evidence_kind": "task_performance",
+          "source": {
+            "path": "experiments/capability-atlas/editflow/result.json",
+            "sha256": "1dd4be48a9d77dbc3f1b1cccd2368900ce9e508b012d800f308a28c1f1cc6835"
+          },
+          "lane": "editflow"
+        },
+        {
+          "capability": "Separate learned insertion and deletion log-rate channels",
+          "site": "lambda_head.2 weight and bias rows 0 and 2",
+          "observation": "An exact parameter-row swap permuted insertion and deletion log rates (max absolute error 1.91e-06) and left token logits unchanged. Restored outputs were bitwise identical. Swapped recovery was 5/6 at top one / top five.",
+          "limitation": "Direct intervention at two rows measures channel behavior in the released checkpoint.",
+          "tensors": [
+            "ema_model.ema_model.lambda_head.2.weight",
+            "ema_model.ema_model.lambda_head.2.bias"
+          ],
+          "bindings": [
+            {
+              "native_path": "ema_model.ema_model.lambda_head.2.weight",
+              "shape": [
+                3,
+                4096
+              ],
+              "dtype": "float32",
+              "sha256": "fd5ff227a24d8714697ba82229e4e27d8d8a8c065fcab42235b8f093ae1ab108"
+            },
+            {
+              "native_path": "ema_model.ema_model.lambda_head.2.bias",
+              "shape": [
+                3
+              ],
+              "dtype": "float32",
+              "sha256": "5369cb79c98abb6e1adc18368bbb8e0a4042a1b83901de8219422e2e8fbc3548"
+            }
+          ],
+          "evidence": "experiments/capability-atlas/editflow/result.json",
+          "evidence_kind": "weight_intervention",
+          "source": {
+            "path": "experiments/capability-atlas/editflow/result.json",
+            "sha256": "1dd4be48a9d77dbc3f1b1cccd2368900ce9e508b012d800f308a28c1f1cc6835"
+          },
+          "lane": "editflow"
+        },
+        {
+          "capability": "Sample a length-changing sequence with a learned edit process",
+          "site": "EditFlow.sample_flow_euler / LogRate.sample_euler_ops / Operations.apply",
+          "observation": "A native 100-step trajectory went from 100 to 129 tokens including BOS, with 25 length changes.",
+          "limitation": "One seed from unconstrained uniform noise. Trajectory and attempted masks establish execution.",
+          "tensors": [
+            "ema_model.ema_model.lambda_head.2.weight",
+            "ema_model.ema_model.lambda_head.2.bias"
+          ],
+          "bindings": [
+            {
+              "native_path": "ema_model.ema_model.lambda_head.2.weight",
+              "shape": [
+                3,
+                4096
+              ],
+              "dtype": "float32",
+              "sha256": "fd5ff227a24d8714697ba82229e4e27d8d8a8c065fcab42235b8f093ae1ab108"
+            },
+            {
+              "native_path": "ema_model.ema_model.lambda_head.2.bias",
+              "shape": [
+                3
+              ],
+              "dtype": "float32",
+              "sha256": "5369cb79c98abb6e1adc18368bbb8e0a4042a1b83901de8219422e2e8fbc3548"
+            }
+          ],
+          "evidence": "experiments/capability-atlas/editflow/result.json",
+          "evidence_kind": "task_performance",
+          "source": {
+            "path": "experiments/capability-atlas/editflow/result.json",
+            "sha256": "1dd4be48a9d77dbc3f1b1cccd2368900ce9e508b012d800f308a28c1f1cc6835"
+          },
+          "lane": "editflow"
+        }
+      ],
+      "cohort": "supplementary",
+      "source": {
+        "path": "experiments/capability-atlas/editflow/module.json",
+        "sha256": "084f65c9facfd00afa3fa46812cd6a5f333b72a8d26356d953f8e52297315c9a"
+      }
+    }
+  ]
+}

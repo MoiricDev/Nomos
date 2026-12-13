@@ -1,0 +1,37 @@
+#!/usr/bin/python3
+"""Serialize bounded CPU/GPU worker commands behind a single queue lock."""
+import fcntl
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+LOCK_PATH = Path("/data/violet/swarm-worker.lock")
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    use_gpu = False
+    if args and args[0] == "--gpu":
+        use_gpu = True
+        args = args[1:]
+    if not args:
+        print("usage: run-queued [--gpu] [run-cpu/run-gpu args...]", file=sys.stderr)
+        return 2
+
+    LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    env = os.environ.copy()
+    env.setdefault("CARGO_TARGET_DIR", "/data/violet/leonardo-target")
+    extra_bins = "/home/kmosoti/.cargo/bin:/home/kmosoti/.elan/bin"
+    env["PATH"] = f"{extra_bins}:{env.get('PATH', '')}"
+
+    launcher = str(HERE / ("run-gpu" if use_gpu else "run-cpu"))
+    with LOCK_PATH.open("a+") as lock_file:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+        proc = subprocess.run([launcher, *args], env=env)
+        return proc.returncode
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

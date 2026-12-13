@@ -1,0 +1,13 @@
+{
+  "overview": {
+    "record_id": "violet.capability-atlas.overview.8c7341a4e060107f2a59",
+    "report_id": "7a81993d-317d-5782-9a02-9030d0022527",
+    "record_sha256": "0b0cdabcf6fa34169f52039101a0b4c1ad096b66f631ca846664bcef00ae6db0",
+    "canonical_id": "1025"
+  },
+  "modules": 40,
+  "documents": 24,
+  "evidence_pages": 93,
+  "live_records": 183,
+  "exact_document_reassembly": true
+}

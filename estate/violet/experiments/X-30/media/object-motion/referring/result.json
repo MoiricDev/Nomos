@@ -1,0 +1,127 @@
+{
+  "cohort": {
+    "category_sha256": "0365beb28dcb1a0ae3bf852236b6001526a783a88b291e0d504d6edb8bde83b2",
+    "category_source": "https://raw.githubusercontent.com/cocodataset/panopticapi/7bb4655548f98f3fedc07bf37e9040a992b054b0/panoptic_coco_categories.json",
+    "images": 24,
+    "jpeg_attempts": 24,
+    "parquet_sha256": "215148d42089524ac6225f6ce3aa1d18dca16c3e2abb845ca6e070675bc90c5e",
+    "parquet_source": "https://huggingface.co/datasets/jxu124/refcocog/resolve/55319436ad54b9480cefda6b9d64397de92456dd/data/test-00000-of-00001-2316f36b19cd7f72.parquet",
+    "split": "RefCOCOg UMD test",
+    "total_bytes": 8682534
+  },
+  "detector": {
+    "dtype": "BF16",
+    "license": "Apache-2.0",
+    "model": "IDEA-Research/grounding-dino-tiny",
+    "parameters": 172249090,
+    "prompts_per_batch": 3,
+    "release_sha256": "614b49d38ca19c29e13d1d957b97a9acda3b5d9f643c51d3facb5f95a34033db",
+    "revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+    "weights_bytes": 689359096,
+    "weights_sha256": "1a2412ef99bd74bcd3c2a246fa1e48581f8889a1300c9051974741314fc042f3"
+  },
+  "disposition": "direct_description_not_promoted",
+  "evidence_sha256": {
+    "blind/visual-review.json": "906f6bcef75b75fc1e2d1958bd79c276c00bb22930df3bcb944b37010f2768f1",
+    "check_and_summarize.py": "faded7fb6ba36fa47b8eeab3f7ebcea83e30c6acffdbecdfa8d68ee63dc4a95d",
+    "gpu-v1/candidate.stderr": "beb10d127ce5ed99119a4d667fec3a145c2437ccc5df8c2dba26a95a4fb07a2c",
+    "gpu-v1/predictions.jsonl": "7287f87cdd32231a6ac6358bf1d979926d23494383dc3cdc74bc0d4c7dc40252",
+    "gpu-v1/receipt.json": "f9cc8fe680d586ed48bf04fb3c8b209d9fa36caff7e383cf1ef544a40e2456ff",
+    "input/manifest.json": "803328b17d59dfc02facfa5901173ff4ccd76c797256067249b5295da3ee701b",
+    "scorer/coco-categories.json": "0365beb28dcb1a0ae3bf852236b6001526a783a88b291e0d504d6edb8bde83b2",
+    "scorer/enroll.py": "036b20bc6c1bb9542c54c5e6ca9ed3b6ca9e2525e7e41f1f594df3a07a269d56",
+    "scorer/grade.json": "8110a6243640b9e9ed15a66959417300d8dcca06c7b307b2a703f4ea598e2d8a",
+    "scorer/grade.py": "e684d8e1ffd64d05026d4169020f8f5146c0fc6babfa0f6eee6e6a9feb7bd459",
+    "scorer/key.json": "6f106242e9d07da4816cdbd6b6114d0b145b96b3eade6480f9d1c60774a7ac80",
+    "scorer/refcocog-test.parquet": "215148d42089524ac6225f6ce3aa1d18dca16c3e2abb845ca6e070675bc90c5e",
+    "summary.json": "27d231897baf3c0ae5fcb2396cccd2052ba0fcb45730b9afeac912c7de025796"
+  },
+  "execution": {
+    "final_gpu_bytes": 0,
+    "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "in_sandbox_inference_ns": 6051125970,
+    "model_load_ns": 1296008670,
+    "physical_cores": 4,
+    "sampled_peak_gpu_bytes": 2046733792,
+    "source_revision": "03cefd2b590d0c4b2cbd5517fd2f08a974e5d29b",
+    "worker_elapsed_seconds": 32.975265
+  },
+  "fabrico11y_canonical_records": {
+    "enrollment": "2196",
+    "gpu_inference": "2197",
+    "independent_grade": "2198",
+    "projection": "2195",
+    "rational_overlap_and_blind_review": "2199"
+  },
+  "summary": {
+    "blind": {
+      "ambiguous": 3,
+      "images_both_visually_unique_and_localized": 19,
+      "images_both_visually_unique_and_localized_model_both_correct": 5,
+      "unclear": 1,
+      "unique": 44,
+      "unique_center_in_target": 43,
+      "unique_center_in_target_model_correct": 22
+    },
+    "blind_review_sha256": "906f6bcef75b75fc1e2d1958bd79c276c00bb22930df3bcb944b37010f2768f1",
+    "checks": {
+      "blind_review_rows": 48,
+      "exact_overlap_target_trials": 48
+    },
+    "diagnostics": {
+      "absent_from_top5": 3,
+      "abstention": 9,
+      "description_raw_top5_both": 21,
+      "floor_drops_with_correct_top1": 0,
+      "losses": 5,
+      "noun_correct": 17,
+      "noun_raw_top1_correct": 17,
+      "noun_raw_top5_both": 23,
+      "noun_raw_top5_correct": 47,
+      "other_box": 10,
+      "other_paired_object": 6,
+      "rank_failures_within_five": 22,
+      "raw_top1_correct": 23,
+      "raw_top5_correct": 45,
+      "target_correct": 23,
+      "wins": 11
+    },
+    "gate_requirements": {
+      "at_least_one_third_per_stratum": false,
+      "minimum_half_images": false,
+      "net_gain_at_least_twelve_targets": false
+    },
+    "independent_score_sha256": "8110a6243640b9e9ed15a66959417300d8dcca06c7b307b2a703f4ea598e2d8a",
+    "predictions_sha256": "7287f87cdd32231a6ac6358bf1d979926d23494383dc3cdc74bc0d4c7dc40252",
+    "primary": {
+      "abstentions": 9,
+      "baseline_targets_correct": 17,
+      "gate_pass": false,
+      "images_both_correct": 5,
+      "images_both_correct_by_stratum": {
+        "other": 1,
+        "person": 4
+      },
+      "net_targets": 6,
+      "other_paired_object": 6,
+      "primary_targets_correct": 23,
+      "top1_unthresholded_correct": 23,
+      "top5_thresholded_correct": 25,
+      "top5_unthresholded_correct": 45
+    },
+    "strata": {
+      "other": {
+        "description_both_correct": 1,
+        "description_targets_correct": 10,
+        "images": 12,
+        "noun_targets_correct": 8
+      },
+      "person": {
+        "description_both_correct": 4,
+        "description_targets_correct": 13,
+        "images": 12,
+        "noun_targets_correct": 9
+      }
+    }
+  }
+}

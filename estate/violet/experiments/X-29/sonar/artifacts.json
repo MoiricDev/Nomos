@@ -1,0 +1,12 @@
+{
+  "marian/config.json": "df92c371911b45282caac6101fe7e7f5d5e9af7f9a99356067ffe306278ce72b",
+  "marian/generation_config.json": "4956fb9a7caaad7579cf8bb789c1e578b8a1cf48a0a8b779fda2f95dd10bbaa5",
+  "marian/pytorch_model.bin": "cc1de10b49342ad2f33e06bc4474ddd6eaca278474903c4a8636ce15680d64de",
+  "marian/source.spm": "173e9f493a668fe396d599e28d414a201193094e6ffd7a4678e5aab0f6d3d838",
+  "marian/target.spm": "78d0e717c77053f1c4b856d8661d9cb87c64f083a35418c087b9146300e4f585",
+  "marian/tokenizer_config.json": "3492a8555368d21fc116cac84bdf551aee16783413be3afbfe4823de045960cf",
+  "marian/vocab.json": "945c604346ce15ce4aff9001001e7f925e336d942c4087017f191871162cbdc4",
+  "sentencepiece.source.256000.model": "14bb8dfb35c0ffdea7bc01e56cea38b9e3d5efcdcb9c251d6b40538e1aab555a",
+  "sonar_text_decoder.pt": "20bcd4703962910c6e3c24be99082ec29f1fef6af2c0b1cf527a4cd705486aa0",
+  "sonar_text_encoder.pt": "b46ffc66abd0519ce6693797eaf8b15da9011159eae18d99900c273a54208bf7"
+}

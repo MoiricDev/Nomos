@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "primary_host": "blade",
+  "hosts": {
+    "blade": {
+      "host_id": "fedora-blade",
+      "role": "primary",
+      "transport": "local",
+      "os": "Fedora Linux 44 (Workstation Edition)",
+      "cpu": "Intel Core i7-10750H (6C/12T)",
+      "physical_cores": 6,
+      "logical_cpus": 12,
+      "host_ram_gib": 32.0,
+      "worker_ram_bytes": 16000000000,
+      "swap_bytes": 0,
+      "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "gpu_vram_limit_mib": 3584,
+      "data_mount": "/data",
+      "data_fstype": "ext4",
+      "policy_revision": "fedora-shared-v3"
+    },
+    "g15": {
+      "host_id": "g15-01",
+      "role": "edge-accelerator",
+      "transport": "ssh-multi-route",
+      "targets": [
+        "g15-01-wired",
+        "g15"
+      ],
+      "ssh_port": 22,
+      "user": "kmosoti",
+      "ssh_user": "kmosoti",
+      "os": "nixos-26.05",
+      "cpu": "AMD Ryzen Zen3 (8C/16T)",
+      "physical_cores": 8,
+      "logical_cpus": 16,
+      "host_ram_gib": 7.1,
+      "worker_slice_gib": 5.0,
+      "worker_ram_bytes": 5368709120,
+      "swap_bytes": 0,
+      "gpu": "RTX 3050 Ti 4 GiB sm_86",
+      "gpu_vram_mib": 4096,
+      "persistent_staging_dir": "~/.cache/barb-qual",
+      "isolation_spec": "experiments/X-34/g15-isolation-spec.md",
+      "requires_unprivileged_slice": true,
+      "requires_current_boot_gate": true
+    }
+  }
+}

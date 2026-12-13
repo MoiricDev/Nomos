@@ -1,0 +1,32 @@
+{
+  "scope": "fresh replay of the two public development fixtures before the X-15/X-16 campaign",
+  "source_revision": "101604910e0bf5674d7e3f0a631c7cbe2456e4a3",
+  "host_peak_bytes": 110440448,
+  "elapsed_seconds": 1.401476,
+  "worker_receipt_sha256": "277c238544b698f66ca9141533d04ca1a7385f0a56cda2106e8701fb42247ac2",
+  "result_sha256": "518e686bad18834b8f3a0dade3630e2ce92297c1188bad83c6f6a2a6305f0e1e",
+  "fabric_run_id": "29c25e08-8862-552b-a294-ef700782052b",
+  "replay": {
+    "scope": "public-development-fixtures",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "runner_sha256": "c3e1859c608c71adc84753473f1ae7a9a3716b41067634566e03e8769f51497a",
+    "probe_sha256": "755cf1d1b11e9ce9dde9cffb0e08fe48a41a5a0a707fd8869246fd21db3181c1",
+    "boundary_probe": "passed",
+    "tasks": [
+      {
+        "task": "graph-reachability",
+        "reference": "match",
+        "replay": "identical",
+        "control": "mismatch",
+        "prediction_sha256": "292206f11a851c16068b20d9eb23636f1e5523848515fc26c27c84f6c0fc67a9"
+      },
+      {
+        "task": "rust-streak",
+        "reference": "match",
+        "replay": "identical",
+        "control": "mismatch",
+        "prediction_sha256": "6ff8f1834c90b64a9cde25257d055b8e07e084b6ebe1398d481a3a32702f7ded"
+      }
+    ]
+  }
+}

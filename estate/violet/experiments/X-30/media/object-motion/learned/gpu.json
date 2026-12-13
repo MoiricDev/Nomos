@@ -1,0 +1,8 @@
+{
+  "checkpoint_sha256": "ce4e2dcc5173e841962b843359a856045712baa71f54e0804fe4cae49a2264c2",
+  "schema": "violet-x30-sam2-gpu-registration-v1",
+  "slots": {
+    "main": "d200a05b24f65a44705080f88231260c13ea73408d445250147947a4dc77f6d0",
+    "probe": "0d6125cd38b7e5f67ea12534a65ea676e2c270ec1263ab805f9f9854ce8bb291"
+  }
+}

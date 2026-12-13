@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+test "$#" = 1
+mkdir -m 700 "$1"
+here=$(dirname "$0")
+rustc +1.100.0 --edition=2024 "$here/semantic_controls.rs" -o "$1/check"
+"$1/check" > "$1/results.json"
+cat "$1/results.json"

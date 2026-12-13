@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname -- "${BASH_SOURCE[0]}")/../../../.."
+repo=$(pwd -P)
+study="$repo/experiments/X-29/dynamics/diffusion"
+archive=/data/violet/x29-runs/dynamics
+assets="$archive/assets/diffusion-lm"
+results="$archive/diffusion"
+env_root=/data/violet/composite-v1/proposals/upstream
+venv="$env_root/venv"
+python_base="$env_root/python/cpython-3.12.16-linux-x86_64-gnu"
+site="$venv/lib/python3.12/site-packages"
+phase=${1:?specify native or score}
+attempt=${2:?missing attempt}
+[[ "$attempt" =~ ^[a-z0-9][a-z0-9-]*$ ]]
+umask 077
+(cd "$assets" && sha256sum --status -c "$study/assets.sha256")
+(cd "$results/input" && sha256sum --status -c "$study/inputs.sha256")
+case "$phase" in
+    native)
+        command=(/usr/bin/bwrap --unshare-all --unshare-user --disable-userns --new-session
+                  --die-with-parent --clearenv --cap-drop ALL --dev /dev --proc /proc
+                  --ro-bind /usr/lib64 /lib64 --size 16777216 --tmpfs /tmp
+                  --ro-bind "$python_base" /python --ro-bind "$site" /site
+                  --ro-bind "$archive/assets/torchvision" /deps
+                  --ro-bind "$study/native.py" /adapter/native.py
+                  --ro-bind "$study/denoising.py" /adapter/denoising.py
+                  --ro-bind "$assets/source-port/improved_diffusion" /source/improved_diffusion
+                  --ro-bind "$assets/bert.json" /assets/bert.json
+                  --ro-bind "$assets/ema_0.9999_200000.pt" /assets/ema_0.9999_200000.pt
+                  --ro-bind "$results/input/input.pt" /input.pt
+                  --setenv HOME /tmp --setenv TMPDIR /tmp --setenv LANG C.UTF-8
+                  --setenv HF_HUB_OFFLINE 1 --setenv TRANSFORMERS_OFFLINE 1
+                  --setenv PYTHONPATH /site:/deps:/source
+                  --setenv OMP_NUM_THREADS 4 --setenv MKL_NUM_THREADS 4
+                  --remount-ro / --chdir /tmp -- /python/bin/python3.12 -B /adapter/native.py)
+        limit=180
+        ;;
+    score)
+        native=${3:?missing native predictions}
+        [[ "$native" =~ ^[a-z0-9][a-z0-9-]*$ ]]
+        [[ -s "$results/$native.json" && ! -w "$results/$native.json" ]]
+        command=(/usr/bin/python3 -B "$study/score.py" "$results/$native.json" "$results/input/key.json")
+        limit=30
+        ;;
+    *) exit 2 ;;
+esac
+(
+    set -o noclobber
+    flock "$archive/../queue.lock" "$repo/workflow/run-cpu" --physical-cores 4 \
+        --receipt "$results/$attempt.worker.json" -- \
+        timeout --kill-after=5s "${limit}s" "${command[@]}" \
+        > "$results/$attempt.json" 2> "$results/$attempt.log"
+)
+chmod 400 "$results/$attempt.json"

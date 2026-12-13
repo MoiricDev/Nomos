@@ -1,0 +1,65 @@
+{
+  "schema": "violet/kb-records-shard/v2",
+  "shard_id": "wave5-x44-colloquium-v1",
+  "attempts": [],
+  "metric_cells": [],
+  "analyses": [
+    {
+      "analysis_id": "AN-X44-COLLOQUIUM-H3-RULING",
+      "study": "X-44",
+      "challenger_arm": "leonardo-v03-h3-surfaceir-hybrid-bitemporal",
+      "control_arm": "x43-theta0-sft1-direct-dnf-repaired-lexical",
+      "cohort_id": "prospective-x44-screen-2x32-and-conditional-256-world-roots",
+      "cluster_unit": "independent world root",
+      "n_clusters": 0,
+      "budget_id": "v03-build-0CU-screen-0CU-blade-2500ms-4KiB-32KiB-3584MiB",
+      "estimand": "Astra (gpt-6.2-astra xhigh, Codex session 01a215dc-0718-7e72-8730-f4aba6aaad9b) + Carbon (gemini-4-carbon-high sign-off) Leonardo v0.3 Colloquium Ruling on base commit 6fd6564dd8718409bce2abc52f03f55e2494a05a (strictly read-only, zero confirm prose access): adopts H3 (frozen deterministic Rust internal-language & bitemporal kernels + frozen <=2B Q8_0 semantic compiler per release + external dated/fact-key memory) for Leonardo v0.3; mandates 0-CU v0.3-Build (longmem_index.rs:124 & longmem.rs:237 session-alignment repair + persistent date-aware lexical index eliminating 2,905,910 B per-query haystack scans; digest-bound typed finite-domain SpecFrame adapter wired to BitemporalKvJournal/TwoClockStore; SurfaceIR->CoreCIR interpreter & deterministic lowerer as challenger against Direct-DNF control with shared BoolCircuit and out-of-contract reporting; shadow F-185 witness instrumentation; compact 64-128-d fact-key vectors inside <=32,768 B per-world mutable state) followed by 0-CU 2x32 public X-44-Screen (100% typed-reference sanity; opens conditional 256-root 6-contrast X-44 composition branch iff >=4 roots/panel show a common in-frame residual surviving frozen X-41 selection and X-43 checkpoints). Keeps RLOO off the queue and 7B distillation gated behind persistent 1.5B failure + same-information Train headroom. X-44 promotion requires >=+5 pp (>=13/256 net wins), simultaneous 1-0.05/12 Clopper-Pearson LB > 0, zero new integrity/control failures, no extra wrong admissions, <=1 pp per-stratum loss, warm end-to-end p95 <=2,500 ms, <=4,096 B query read, <=32,768 B world state, <=3,584 MiB Blade dmem, 0 B retained VRAM (bounded H1 sufficiency additionally requires >=231/256 joint successes and excluding a +5 pp challenger gain).",
+      "point_delta": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": "x44-v03-six-contrast-family",
+      "canonical_status": "bounded",
+      "disposition": "scoped_only"
+    }
+  ],
+  "epistemic_lineage": [
+    {
+      "edge_id": "EL-1079",
+      "seq_order": 1079,
+      "as_of": "2026-11-26",
+      "actor": "Astra+Carbon",
+      "source_id": "AN-X44-COLLOQUIUM-H3-RULING",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "AN-X43-SFT1-V3-UPGRADE",
+      "target_kind": "analysis",
+      "target_disposition": "scoped_only",
+      "reason": "Synthesizes X-41, X-42, X-43, Hydrogen's 10/10 public Dev miss anatomy (all syntax-valid Witness-admitted wrong functions), longmem_index.rs:124 session-alignment bug (4/6->5/6 all-session, 1/2->2/2 ordering), and warm256 odd-family stride audit into the binding Leonardo v0.3 H3 architecture (SurfaceIR->CoreCIR challenger vs Direct-DNF control, repaired persistent lexical vs compact-vector hybrid index, digest-bound SpecFrame adapter, shadow F-185) while keeping 256-root X-44 reserved pending 0-CU v0.3-Build and 2x32 public X-44-Screen.",
+      "reopen_trigger": "Both disjoint 32-root public Train diagnostic panels in X-44-Screen pass 100% typed-reference sanity and exhibit >=4 roots per panel with sufficient visible evidence, an independently verified in-frame correction, and a common residual surviving frozen X-41 selection and X-43 checkpoints (including theta0-sft1).",
+      "evidence_path": "experiments/X-44/colloquium-ruling.md"
+    }
+  ],
+  "support_groups": [
+    {
+      "group_id": "SG-AN-X44-COLLOQUIUM-H3-RULING",
+      "record_id": "AN-X44-COLLOQUIUM-H3-RULING",
+      "rationale": "Astra gpt-6.2-astra xhigh Round-2 Final Convergence Ruling (Codex session 01a215dc-0718-7e72-8730-f4aba6aaad9b), Carbon gemini-4-carbon-high sign-off, and Hydrogen deterministic and primary-literature audits at base commit 6fd6564dd8718409bce2abc52f03f55e2494a05a."
+    }
+  ],
+  "support_group_members": [
+    {
+      "group_id": "SG-AN-X44-COLLOQUIUM-H3-RULING",
+      "premise_id": "V-X44-COLLOQUIUM"
+    },
+    {
+      "group_id": "SG-AN-X44-COLLOQUIUM-H3-RULING",
+      "premise_id": "V-X42-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X44-COLLOQUIUM-H3-RULING",
+      "premise_id": "V-X43-RESULT"
+    }
+  ],
+  "storage_bundles": []
+}

@@ -1,0 +1,267 @@
+#!/usr/bin/bash
+set -euo pipefail
+export LC_ALL=C
+umask 077
+
+kernel=7.2.13-200.fc44.x86_64
+retained=7.2.9-201.fc44.x86_64
+old_version=615.78.08
+new_version=620.70.06
+fusion_key=79bdb88f9bbf73910fd4095b6a2af96194843c65
+cuda_key=129994480ec63d2789bc98e490dfed2f73cd9b30
+fusion_cert=/etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-nonfree-fedora-44
+mok_cert=/etc/pki/akmods/certs/public_key.der
+offline=/usr/lib/sysimage/libdnf5/offline/offline-transaction-state.toml
+backup=/root/violet-fedora44-r620
+here="$(dirname "$(realpath -- "$0")")"
+rpm_args=(--disable-repo='*' --setopt=localpkg_gpgcheck=1 --setopt=install_weak_deps=False)
+
+fail() {
+    printf '%s\n' "$*" >&2
+    exit 1
+}
+
+fingerprint() {
+    gpg --batch --with-colons --show-keys -- "$1" |
+        awk -F: '$1 == "fpr" { print tolower($10) }'
+}
+
+copy_verified() {
+    local manifest="$1" source="$2" target="$3" key="$4" cert="$5"
+    local hash file result
+    [[ $(fingerprint "$cert") == "$key" ]] || fail "Unexpected RPM signing key in $cert"
+    install -d "$target/db"
+    rpm --dbpath "$target/db" --import "$cert"
+    while read -r hash file; do
+        [[ $hash =~ ^[[:xdigit:]]{64}$ && $file =~ ^[a-z-]+/[A-Za-z0-9._+-]+\.rpm$ ]] ||
+            fail "Unexpected entry in $manifest: $file"
+        install -D -m 0600 -- "$source/$file" "$target/$file"
+        printf '%s  %s\n' "$hash" "$target/$file" | sha256sum --check --status ||
+            fail "SHA-256 mismatch: $file"
+        result="$(rpmkeys --dbpath "$target/db" --checksig --verbose "$target/$file")"
+        grep -Fq "key fingerprint: $key: OK" <<<"$result" ||
+            fail "Missing expected RPM signature: $file"
+    done < "$manifest"
+}
+
+offline_checksums() (
+    cd "$1" || exit 1
+    shift
+    sha256sum offline-transaction-state.toml transaction.json "$@"
+)
+
+create_offline_snapshot() (
+    local snapshot="$1" transaction="$2" pending file
+    shift 2
+    pending="$(mktemp -d "$backup/.prior-offline.XXXXXXXX")" || exit 1
+    trap 'rm -rf -- "$pending"' EXIT
+    install -d "$pending/packages" || exit 1
+    install -m 0600 "$offline" "$transaction" "$pending/" || exit 1
+    for file in "$@"; do
+        cp --reflink=auto -- "/var/lib/dnf/offline/$file" "$pending/$file" || exit 1
+    done
+    offline_checksums "$pending" "$@" > "$pending/SHA256SUMS" || exit 1
+    cmp -s "$offline" "$pending/offline-transaction-state.toml" &&
+        cmp -s "$transaction" "$pending/transaction.json" || exit 1
+    mv -T -- "$pending" "$snapshot" || exit 1
+    trap - EXIT
+)
+
+check_offline() {
+    if [[ -e /system-update || -L /system-update ]]; then
+        fail "A system update is armed for reboot. Resolve it before maintenance."
+    fi
+    local snapshot transaction file package_paths checksums
+    local -a packages=()
+    if [[ -r "$offline" ]] && grep -Eq '^status = "(download-complete|ready|reboot-triggered)"' "$offline"; then
+        if [[ ${3:-} != --accept-offline-invalidation ]]; then
+            fail "DNF has a pending offline transaction. Its owner must authorize invalidation before maintenance."
+        fi
+        snapshot="$backup/prior-offline"
+        transaction="${offline%/*}/transaction.json"
+        package_paths="$(jq -er '[.rpms[].package_path // empty] | unique | .[]' "$transaction")" ||
+            fail "Unable to read the pending offline RPM paths."
+        while IFS= read -r file; do
+            [[ $file =~ ^/var/lib/dnf/offline/packages/[A-Za-z0-9._+^~-]+\.rpm$ ]] ||
+                fail "Unexpected offline RPM path: $file"
+            packages+=("packages/${file##*/}")
+        done <<<"$package_paths"
+        if [[ -e "$snapshot" || -L "$snapshot" ]]; then
+            [[ -d "$snapshot" && ! -L "$snapshot" ]] &&
+                cmp -s "$offline" "$snapshot/offline-transaction-state.toml" &&
+                cmp -s "$transaction" "$snapshot/transaction.json" ||
+                fail "The pending offline plan differs from the saved snapshot. Inspect it before maintenance."
+            checksums="$(offline_checksums "$snapshot" "${packages[@]}")" &&
+                printf '%s\n' "$checksums" | cmp -s - "$snapshot/SHA256SUMS" ||
+                fail "The saved offline RPMs or checksums failed verification."
+        else
+            create_offline_snapshot "$snapshot" "$transaction" "${packages[@]}" ||
+                fail "Unable to archive the pending offline plan."
+        fi
+    fi
+}
+
+secure_boot() {
+    local state
+    state="$(mokutil --sb-state)"
+    grep -Fxq 'SecureBoot enabled' <<<"$state" || fail "Secure Boot must be enabled."
+    local enrolled
+    enrolled="$(mktemp -d "$backup/mok.XXXXXXXX")"
+    if ! (
+        cd "$enrolled"
+        mokutil --export
+        for certificate in MOK-*.der; do
+            if cmp -s "$certificate" "$mok_cert"; then
+                openssl x509 -inform DER -in "$certificate" -noout -fingerprint -sha256
+                exit 0
+            fi
+        done
+        exit 1
+    ); then
+        rm -rf -- "$enrolled"
+        fail "The akmods signing certificate is absent from the enrolled MOK list."
+    fi
+    rm -rf -- "$enrolled"
+}
+
+module_readback() {
+    local kver="$1" version="$2" signer="$3" key="$4" module
+    for module in nvidia nvidia_modeset nvidia_drm nvidia_uvm nvidia_peermem; do
+        [[ $(modinfo -k "$kver" -F version "$module") == "$version" ]] ||
+            fail "$module for $kver is not version $version"
+        [[ $(modinfo -k "$kver" -F vermagic "$module") == "$kver "* ]] ||
+            fail "$module vermagic differs from $kver"
+        [[ $(modinfo -k "$kver" -F signer "$module") == "$signer" &&
+           $(modinfo -k "$kver" -F sig_key "$module") == "$key" ]] ||
+            fail "$module signer or signing key differs from the installed baseline"
+        modinfo -k "$kver" "$module" | awk '/^(filename|version|vermagic|signer|sig_key):/'
+    done
+}
+
+prepare_boot_image() {
+    local image="/boot/initramfs-$kernel.img" candidate="/boot/.violet-initramfs-$kernel.img"
+    dracut --force --kver "$kernel" "$candidate"
+    local module path expected actual
+    lsinitrd "$candidate" > "$backup/new-initramfs-list.txt"
+    lsinitrd "$backup/prior-initramfs-$kernel.img" > "$backup/prior-initramfs-list.txt"
+    for module in nvidia nvidia_modeset nvidia_drm nvidia_uvm nvidia_peermem; do
+        path="$(modinfo -k "$kernel" -F filename "$module")"
+        path="$(realpath -- "$path")"
+        if grep -Fq " ${path#/}" "$backup/prior-initramfs-list.txt"; then
+            expected="$(sha256sum "$path")"
+            actual="$(lsinitrd -f "${path#/}" "$candidate" | sha256sum)"
+            [[ ${actual%% *} == "${expected%% *}" ]] ||
+                fail "Initramfs does not contain the verified $module image."
+        fi
+    done
+    restorecon "$candidate"
+    mv -f "$candidate" "$image"
+    restorecon "$image"
+}
+
+check_inventory() {
+    local package path wanted actual
+    for path in "$@"; do
+        read -r package wanted < <(rpm -qp --qf '%{NAME}.%{ARCH} %{EPOCHNUM}:%{VERSION}-%{RELEASE}\n' "$path")
+        actual="$(rpm -q --qf '%{EPOCHNUM}:%{VERSION}-%{RELEASE}\n' "$package")"
+        [[ "$actual" == "$wanted" ]] || fail "$package expected $wanted, found $actual"
+    done
+}
+
+(($# >= 1)) || fail "Usage: $0 driver STAGE [--accept-offline-invalidation] | toolkit STAGE [--accept-offline-invalidation] | rollback-driver"
+[[ $EUID == 0 ]] || fail "Run this maintenance command as root."
+[[ -d "$backup" ]] || install -d "$backup"
+# Prevent simultaneous invocations while DNF and akmods coordinate their own locks.
+exec 9>"$backup/lock"
+flock -n 9 || fail "Violet maintenance is already active."
+secure_boot
+
+case "$1" in
+driver)
+    [[ $# == 2 || ( $# == 3 && $3 == --accept-offline-invalidation ) ]] || fail "Invalid driver arguments."
+    [[ $(uname -r) == "$kernel" && $(cat /sys/module/nvidia/version) == "$old_version" ]] ||
+        fail "Boot the pinned Fedora kernel with the baseline driver before applying."
+    [[ -e "/boot/vmlinuz-$retained" && -s "/boot/initramfs-$retained.img" &&
+       -r "/usr/src/kernels/$kernel/Makefile" ]] || fail "Missing retained kernel or current kernel development files."
+    check_offline "$@"
+    copy_verified "$here/driver-sha256" "$2" "$backup/driver" "$fusion_key" "$fusion_cert"
+    check_inventory "$backup"/driver/driver-old/*.rpm
+    while read -r hash file; do
+        [[ $file =~ ^driver-old/kmod-nvidia-[A-Za-z0-9._+-]+\.rpm$ ]] ||
+            fail "Unexpected host-produced kmod path: $file"
+        cached="/var/cache/akmods/nvidia/${file##*/}"
+        printf '%s  %s\n' "$hash" "$cached" | sha256sum --check --status ||
+            fail "Host-produced rollback kmod changed: $cached"
+        install -D -m 0600 "$cached" "$backup/$file"
+    done < "$here/baseline-kmod-sha256"
+    signer="$(modinfo -k "$kernel" -F signer nvidia)"
+    sig_key="$(modinfo -k "$kernel" -F sig_key nvidia)"
+    cert_subject="$(openssl x509 -inform DER -in "$mok_cert" -noout -subject -nameopt multiline)"
+    [[ -n "$signer" && -n "$sig_key" ]] || fail "Baseline module has no usable signing information."
+    cert_signer="$(awk -F ' = ' '/commonName/ {print $2}' <<<"$cert_subject")"
+    cert_serial="$(openssl x509 -inform DER -in "$mok_cert" -noout -serial)"
+    [[ "$cert_signer" == "$signer" && "${cert_serial#serial=}" == "${sig_key//:/}" ]] ||
+        fail "Baseline signer does not match the enrolled akmods certificate."
+    module_readback "$kernel" "$old_version" "$signer" "$sig_key" > "$backup/baseline-modules.txt"
+    module_readback "$retained" "$old_version" "$signer" "$sig_key" > "$backup/retained-modules.txt"
+    printf '%s\n%s\n' "$signer" "$sig_key" > "$backup/baseline-key"
+    install -m 0600 "/boot/initramfs-$kernel.img" "$backup/prior-initramfs-$kernel.img"
+    install -m 0600 "/boot/initramfs-$retained.img" "$backup/prior-initramfs-$retained.img"
+    grubby --default-kernel > "$backup/default-kernel"
+    grubby --info=ALL > "$backup/boot-entries"
+    [[ "$(cat "$backup/default-kernel")" == "/boot/vmlinuz-$kernel" ]] ||
+        fail "The default boot kernel differs from the pinned kernel."
+    dnf5 "${rpm_args[@]}" install "$backup"/driver/driver-new/*.rpm
+    check_inventory "$backup"/driver/driver-new/*.rpm
+    akmods --force --kernels "$kernel" --akmod nvidia
+    module_readback "$kernel" "$new_version" "$signer" "$sig_key" | tee "$backup/driver-modules.txt"
+    prepare_boot_image
+    [[ $(grubby --default-kernel) == "$(cat "$backup/default-kernel")" ]] ||
+        fail "Default boot kernel changed during maintenance."
+    printf '%s\n' "On-disk driver and boot image verified. The running driver changes at the next authorized reboot."
+    ;;
+toolkit)
+    [[ $# == 2 || ( $# == 3 && $3 == --accept-offline-invalidation ) ]] || fail "Invalid toolkit arguments."
+    running_kernel="$(uname -r)"
+    cert_subject="$(openssl x509 -inform DER -in "$mok_cert" -noout -subject -nameopt multiline)"
+    cert_signer="$(awk -F ' = ' '/commonName/ {print $2}' <<<"$cert_subject")"
+    cert_serial="$(openssl x509 -inform DER -in "$mok_cert" -noout -serial)"
+    cert_key="$(sed -E 's/(..)/\1:/g; s/:$//' <<<"${cert_serial#serial=}")"
+    module_readback "$running_kernel" "$new_version" "$cert_signer" "$cert_key" > "$backup/toolkit-driver-modules.txt"
+    check_offline "$@"
+    install -m 0600 "$2/keys/73CD9B30.pub" "$backup/nvidia-73CD9B30.pub"
+    copy_verified "$here/toolkit-sha256" "$2" "$backup/toolkit-stage" "$cuda_key" "$backup/nvidia-73CD9B30.pub"
+    rpm --import "$backup/nvidia-73CD9B30.pub"
+    dnf5 "${rpm_args[@]}" install "$backup"/toolkit-stage/toolkit/*.rpm
+    check_inventory "$backup"/toolkit-stage/toolkit/*.rpm
+    /usr/local/cuda-13.5/bin/nvcc --version
+    ;;
+rollback-driver)
+    [[ $# == 1 ]] || fail "Invalid rollback arguments."
+    check_offline "$@"
+    [[ -s "$backup/baseline-key" ]] || fail "Missing driver baseline receipt."
+    mapfile -t baseline < "$backup/baseline-key"
+    if [[ $(rpm -q --qf '%{VERSION}' akmod-nvidia) != "$old_version" ]]; then
+        dnf5 "${rpm_args[@]}" downgrade "$backup"/driver/driver-old/*.rpm
+    fi
+    check_inventory "$backup"/driver/driver-old/*.rpm
+    (cd "$backup"; sha256sum --check "$here/baseline-kmod-sha256")
+    for kver in "$kernel" "$retained"; do
+        if [[ $(modinfo -k "$kver" -F version nvidia) != "$old_version" ]]; then
+            kmod="$backup/driver-old/kmod-nvidia-$kver-$old_version-1.fc44.x86_64.rpm"
+            rpm -U --oldpackage --replacepkgs "$kmod"
+        fi
+        module_readback "$kver" "$old_version" "${baseline[0]}" "${baseline[1]}"
+        image="/boot/initramfs-$kver.img"
+        candidate="/boot/.violet-rollback-$kver.img"
+        install -m 0600 "$backup/prior-initramfs-$kver.img" "$candidate"
+        restorecon "$candidate"
+        mv -f "$candidate" "$image"
+        restorecon "$image"
+    done
+    printf '%s\n' "Baseline driver and boot images restored. Use the retained kernel entry if recovery needs it."
+    ;;
+*)
+    fail "Unknown maintenance action: $1"
+    ;;
+esac

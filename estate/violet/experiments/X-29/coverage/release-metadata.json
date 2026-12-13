@@ -1,0 +1,1350 @@
+{
+  "schema": "violet-x29-release-metadata-v1",
+  "observed_date": "2026-11-20",
+  "scope": "Official public repository listings. Files are selected LFS entries, not a complete repository listing or local byte verification. Bolmo lists inference and ancillary non-optimizer files, and RWKV lists the smallest published entries.",
+  "snapshots": {
+    "BlinkDL/rwkv-7-pile": {
+      "revision": "dac041b037030e33db4ccaccffb67b3fd6d63ff4",
+      "source": "https://huggingface.co/BlinkDL/rwkv-7-pile/tree/dac041b037030e33db4ccaccffb67b3fd6d63ff4",
+      "files": [
+        {
+          "path": "RWKV-x070-Pile-164M-L33-D512-20241218-ctx4096.pth",
+          "bytes": 328874758,
+          "sha256_lfs": "9c2e586c4a09ef4c0f0ba973a84f229dd87d1eb5c27a210401731a04a021f36b"
+        },
+        {
+          "path": "RWKV-x070-Pile-165M-L25-D576-20241218-ctx4096.pth",
+          "bytes": 330455994,
+          "sha256_lfs": "6bf07def143d3cd1a4f0bfef69159563f98f48cd9f4a15767825e4a3efad6b41"
+        },
+        {
+          "path": "RWKV-x070-Pile-168M-20241120-ctx4096.pth",
+          "bytes": 335409434,
+          "sha256_lfs": "5db3e76067028196aa88164a2c81f4083c3f464142ee5395463402566ca29a17"
+        },
+        {
+          "path": "RWKV-x070-Pile-421M-20241127-ctx4096.pth",
+          "bytes": 842414919,
+          "sha256_lfs": "00bcbc502587dfc01f5f37033400c3d8a13c38da4f2c3b72ff7c8dab961a2be5"
+        }
+      ]
+    },
+    "BlinkDL/rwkv-7-world": {
+      "revision": "2c0ebae3b3a784e690e3d46bf545ecf44deceb10",
+      "source": "https://huggingface.co/BlinkDL/rwkv-7-world/tree/2c0ebae3b3a784e690e3d46bf545ecf44deceb10",
+      "files": [
+        {
+          "path": "RWKV-x070-World-0.1B-v2.8-20241210-ctx4096.pth",
+          "bytes": 382195690,
+          "sha256_lfs": "60c98129b9529963bff2c164b8ab4bd17c19332ae06dc2dcae32aa3a3739295a"
+        },
+        {
+          "path": "RWKV-x070-World-0.4B-v2.9-20250107-ctx4096.pth",
+          "bytes": 901794466,
+          "sha256_lfs": "c08cf602b33e59a5717b8f0cafaf7f04c50c1c67166e477aa2f47c5ca180da4a"
+        }
+      ]
+    },
+    "BlinkDL/rwkv7-g1": {
+      "revision": "c4a3198d18e5238a66e37974ffd828cfa18a9c62",
+      "source": "https://huggingface.co/BlinkDL/rwkv7-g1/tree/c4a3198d18e5238a66e37974ffd828cfa18a9c62",
+      "files": [
+        {
+          "path": "rwkv7-g1d-0.1b-20260129-ctx8192.pth",
+          "bytes": 382223725,
+          "sha256_lfs": "e10d7b1930c2644c5c6b194444774d6d82ec8212a78763493149de09aac7d83f"
+        },
+        {
+          "path": "rwkv7-g1d-0.4b-20260210-ctx8192.pth",
+          "bytes": 901776749,
+          "sha256_lfs": "947cb9b8013224e06b112b72204256bec65096cc935a7767ce63d8e3ddef83bb"
+        }
+      ]
+    },
+    "GSAI-ML/LLaDA-8B-Base": {
+      "revision": "0f2787f2d87eac5eed8a087d5ecd24277e6255b2",
+      "source": "https://huggingface.co/GSAI-ML/LLaDA-8B-Base/tree/0f2787f2d87eac5eed8a087d5ecd24277e6255b2",
+      "files": [
+        {
+          "path": "model-00001-of-00006.safetensors",
+          "bytes": 2109747184,
+          "sha256_lfs": "4c0652913997c26851c51d5881918a93b2d502c0eeabcf3fe409800441ebc385"
+        },
+        {
+          "path": "model-00002-of-00006.safetensors",
+          "bytes": 2948598128,
+          "sha256_lfs": "330b95434544dcdac54531ef01a14fd7dede828974d3ca2c440e443a011d0365"
+        },
+        {
+          "path": "model-00003-of-00006.safetensors",
+          "bytes": 2986883656,
+          "sha256_lfs": "e7847f941f2872c715af1700834056713aba45cfa66223d9e06000b1936e1abf"
+        },
+        {
+          "path": "model-00004-of-00006.safetensors",
+          "bytes": 2952797224,
+          "sha256_lfs": "9d5d75b011eae74467ec02db8875b582cce7b02eff143dab78b8530af4bf4dd2"
+        },
+        {
+          "path": "model-00005-of-00006.safetensors",
+          "bytes": 2919239128,
+          "sha256_lfs": "49e9018af8ae4852eefb2ffe7947df1931b7c4c1dcdd3648b36acd5c90eafd3d"
+        },
+        {
+          "path": "model-00006-of-00006.safetensors",
+          "bytes": 2113931792,
+          "sha256_lfs": "3a2c91cf7aac23ca84f48d4fdabf58ffd050e9f56b9c94b7962a3d3f5c35e3c6"
+        }
+      ]
+    },
+    "GSAI-ML/LLaDA-8B-Instruct": {
+      "revision": "08b83a6feb34df1a6011b80c3c00c7563e963b07",
+      "source": "https://huggingface.co/GSAI-ML/LLaDA-8B-Instruct/tree/08b83a6feb34df1a6011b80c3c00c7563e963b07",
+      "files": [
+        {
+          "path": "model-00001-of-00006.safetensors",
+          "bytes": 2109747184,
+          "sha256_lfs": "ff6699df9635a267fb4ac801ea8012d39b21bb22ed290d5a57128521b889c230"
+        },
+        {
+          "path": "model-00002-of-00006.safetensors",
+          "bytes": 2948598128,
+          "sha256_lfs": "b8ddf571b47f57ce654913877f3625d2c7b9a4c3f81cb6f41f6c3055473b0281"
+        },
+        {
+          "path": "model-00003-of-00006.safetensors",
+          "bytes": 2986883656,
+          "sha256_lfs": "8347db2fd61a3b5bad2970c2f83ecb84b93632e276a41ca169dcc5efae15462c"
+        },
+        {
+          "path": "model-00004-of-00006.safetensors",
+          "bytes": 2952797224,
+          "sha256_lfs": "93d8706872e7432d5cd40c9a61f9f9d270c101828cef2adaf27c67743d3dcf1a"
+        },
+        {
+          "path": "model-00005-of-00006.safetensors",
+          "bytes": 2919239128,
+          "sha256_lfs": "ff5f765eb7ec8bfdbe3b962a9e920d71de43d55e04eb4844710c0efcc8855092"
+        },
+        {
+          "path": "model-00006-of-00006.safetensors",
+          "bytes": 2113931792,
+          "sha256_lfs": "f25d4cc57b24a79a840d49c3b25d9a22dd5caf3a9766f591e4625377901194e2"
+        }
+      ]
+    },
+    "NX-AI/xLSTM-7b": {
+      "revision": "9dc507bd0939cf372a4a4f667335651d8e49dddb",
+      "source": "https://huggingface.co/NX-AI/xLSTM-7b/tree/9dc507bd0939cf372a4a4f667335651d8e49dddb",
+      "files": [
+        {
+          "path": "model-00001-of-00006.safetensors",
+          "bytes": 4991755784,
+          "sha256_lfs": "2cc9c6ee0a75ec687cf18bad71908421e69b76ea383dcf72fad8c00177bca1f5"
+        },
+        {
+          "path": "model-00002-of-00006.safetensors",
+          "bytes": 4974522128,
+          "sha256_lfs": "8210891859f0f60c60df05effc7b43b4d11490c5c6ef889450ba827edb5dffae"
+        },
+        {
+          "path": "model-00003-of-00006.safetensors",
+          "bytes": 4840008560,
+          "sha256_lfs": "2902deaf4d990869e37f3ab4dc002f5f8e8ab85142aca7af82143569ec74f272"
+        },
+        {
+          "path": "model-00004-of-00006.safetensors",
+          "bytes": 4840008560,
+          "sha256_lfs": "29cfabad6d13965d248bce3786c7b3a9eed21b0b8e7ce0e7fb561720cf03b6fc"
+        },
+        {
+          "path": "model-00005-of-00006.safetensors",
+          "bytes": 4840008560,
+          "sha256_lfs": "0f6a0f4cf4a1c7a11cb073854048813b6f3277f1b2ef6be26f3bb9a35878a40c"
+        },
+        {
+          "path": "model-00006-of-00006.safetensors",
+          "bytes": 2975453352,
+          "sha256_lfs": "ed2b95082a8a3e0a9444d7bc219ba1eb49009863768ec029768de3383d56f44a"
+        }
+      ]
+    },
+    "NX-AI/xlstm_scaling_laws": {
+      "revision": "2ce74c14add515517ae6a32d3ae80cc766f62c03",
+      "source": "https://huggingface.co/NX-AI/xlstm_scaling_laws/tree/2ce74c14add515517ae6a32d3ae80cc766f62c03",
+      "files": [
+        {
+          "path": "mlstm_v1--tokenparam--ctx-8192--params-164.11M--tokens-3.67B--id-i5dhe6am/model_0.safetensors",
+          "bytes": 328241392,
+          "sha256_lfs": "a90a112fcd8e476873d4bc4f4ca20e9553cece0ef6d53466cb5b74d010cbfb32"
+        }
+      ]
+    },
+    "RWKV/RWKV7-G1l-1.5B-20261031": {
+      "revision": "5a3308bf1f3523b669c2f6121925019150ea5651",
+      "source": "https://huggingface.co/RWKV/RWKV7-G1l-1.5B-20261031/tree/5a3308bf1f3523b669c2f6121925019150ea5651",
+      "files": [
+        {
+          "path": "model-00001-of-00004.safetensors",
+          "bytes": 969460240,
+          "sha256_lfs": "236c03eb2ea11fd53c6d010dba5239fbe134875beebae482bb2aed987eedfa19"
+        },
+        {
+          "path": "model-00002-of-00004.safetensors",
+          "bytes": 999042600,
+          "sha256_lfs": "4ccbeb2cfa5d605b0d6232bd68588d356cf8ce1362ede9c183c4839f3e9a7889"
+        },
+        {
+          "path": "model-00003-of-00004.safetensors",
+          "bytes": 818478576,
+          "sha256_lfs": "c99ae80acd971d52aa47e2de84ac53a81297b6de8c990f967729ee33a0aa3512"
+        },
+        {
+          "path": "model-00004-of-00004.safetensors",
+          "bytes": 268435584,
+          "sha256_lfs": "d437ccb25915965e97d6fb9546acb77cc992c75ce6b3d46b87f681babdee2221"
+        }
+      ]
+    },
+    "RWKV/RWKV7-Goose-Pile-PTH": {
+      "revision": "baf4769de31464d3d400abaf81222ea32b3db935",
+      "source": "https://huggingface.co/RWKV/RWKV7-Goose-Pile-PTH/tree/baf4769de31464d3d400abaf81222ea32b3db935",
+      "files": [
+        {
+          "path": "RWKV-x070-Pile-1.47B-20241210-ctx4096.pth",
+          "bytes": 2930288193,
+          "sha256_lfs": "2b5dc71a921e59d2eaa947c8276d4d5fac873ea12dad47f9f5a8390ff0d8e507"
+        },
+        {
+          "path": "RWKV-x070-Pile-164M-L33-D512-20241218-ctx4096.pth",
+          "bytes": 328874758,
+          "sha256_lfs": "9c2e586c4a09ef4c0f0ba973a84f229dd87d1eb5c27a210401731a04a021f36b"
+        },
+        {
+          "path": "RWKV-x070-Pile-165M-L25-D576-20241218-ctx4096.pth",
+          "bytes": 330455994,
+          "sha256_lfs": "6bf07def143d3cd1a4f0bfef69159563f98f48cd9f4a15767825e4a3efad6b41"
+        },
+        {
+          "path": "RWKV-x070-Pile-168M-20241120-ctx4096.pth",
+          "bytes": 335409434,
+          "sha256_lfs": "5db3e76067028196aa88164a2c81f4083c3f464142ee5395463402566ca29a17"
+        },
+        {
+          "path": "RWKV-x070-Pile-421M-20241127-ctx4096.pth",
+          "bytes": 842414919,
+          "sha256_lfs": "00bcbc502587dfc01f5f37033400c3d8a13c38da4f2c3b72ff7c8dab961a2be5"
+        }
+      ]
+    },
+    "RWKV/rwkv-4-169m-pile": {
+      "revision": "46bdc280eb97b6141d5d51a935e0c4870ecaefcc",
+      "source": "https://huggingface.co/RWKV/rwkv-4-169m-pile/tree/46bdc280eb97b6141d5d51a935e0c4870ecaefcc",
+      "files": [
+        {
+          "path": "pytorch_model.bin",
+          "bytes": 677440778,
+          "sha256_lfs": "ea1a661560c91e280ce41d8cc52424b93e97b1b7050dedadc962b204b4dbe7a5"
+        }
+      ]
+    },
+    "RetentionLabs/TTT-Linear-125M-Base-Books-2k": {
+      "revision": "8925d60c24c836b38952e9ef5ecdc445156a7884",
+      "source": "https://huggingface.co/RetentionLabs/TTT-Linear-125M-Base-Books-2k/tree/8925d60c24c836b38952e9ef5ecdc445156a7884",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 220883112,
+          "sha256_lfs": "80145a2d6fe137802d6142b870e67a9bf078a817641817abe3b930ac3b983775"
+        }
+      ]
+    },
+    "RetentionLabs/TTT-MLP-125M-Base-Books-2k": {
+      "revision": "41ae5c79b155272d054b8b28ed3a558ebc25797d",
+      "source": "https://huggingface.co/RetentionLabs/TTT-MLP-125M-Base-Books-2k/tree/41ae5c79b155272d054b8b28ed3a558ebc25797d",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 229217088,
+          "sha256_lfs": "9ac2008b8443ee3947944f319f08cb4deaf25fd079f161f9366b6ec787c7858b"
+        }
+      ]
+    },
+    "SakanaAI/ctm-maze-large": {
+      "revision": "dbe870b6f78b04288c65084c9c2ed5d221a362ae",
+      "source": "https://huggingface.co/SakanaAI/ctm-maze-large/tree/dbe870b6f78b04288c65084c9c2ed5d221a362ae",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 128027112,
+          "sha256_lfs": "031744ac92787d866cd5a58339268178c8d04d200f7a61230dd448ee070d8a8a"
+        }
+      ]
+    },
+    "Test-Time-Training/ttt-linear-125m-books-2k": {
+      "revision": "b1a5f81bed7b70be067867b6b47a6e7047c5093e",
+      "source": "https://huggingface.co/Test-Time-Training/ttt-linear-125m-books-2k/tree/b1a5f81bed7b70be067867b6b47a6e7047c5093e",
+      "files": [
+        {
+          "path": ".gitattributes",
+          "bytes": 1557,
+          "sha256_lfs": "1f6c4651e4c364b461f502a4b5d96598b0384c1eaf33678e2b842cd712025cdb"
+        },
+        {
+          "path": "dataset.pkl",
+          "bytes": 5526,
+          "sha256_lfs": "acc9a6222d685225595209d92ed588226e6aa7718c69441c2b398ec53b1f582d"
+        },
+        {
+          "path": "metadata.pkl",
+          "bytes": 5088,
+          "sha256_lfs": "3f1c7b556b0a91a38b41d673ac2ec8e5f214319f127aefc641c1ee05fada49be"
+        },
+        {
+          "path": "streaming_train_state",
+          "bytes": 662624875,
+          "sha256_lfs": "99433ad87758d0067bd09b7a4a5b4e38504ea45a58527fd2f5405ff69367c0d3"
+        }
+      ]
+    },
+    "ai21labs/AI21-Jamba-Mini-1.5": {
+      "revision": "5a844bbacf32cf46d9561d11622833340aa426b9",
+      "source": "https://huggingface.co/ai21labs/AI21-Jamba-Mini-1.5/tree/5a844bbacf32cf46d9561d11622833340aa426b9",
+      "files": [
+        {
+          "path": "model-00001-of-00021.safetensors",
+          "bytes": 4951237152,
+          "sha256_lfs": "061de195893ab9bfe65e52e5ae2a9e3f3199e17a8702766ad9b944788f904f4e"
+        },
+        {
+          "path": "model-00002-of-00021.safetensors",
+          "bytes": 4884145352,
+          "sha256_lfs": "66a5976cc3d685fc1731aa0a138f58b888a8467b6326ce57d40b4d1cd0bb96ba"
+        },
+        {
+          "path": "model-00003-of-00021.safetensors",
+          "bytes": 4992294984,
+          "sha256_lfs": "d5b8f55647bf18b57fedbe63010f18b6d117ba10b496723da02ba29e1b2c60c1"
+        },
+        {
+          "path": "model-00004-of-00021.safetensors",
+          "bytes": 4958591424,
+          "sha256_lfs": "662edcd5c5534577964951ea9867844f7d794f77a092cbac237251159bf4a77c"
+        },
+        {
+          "path": "model-00005-of-00021.safetensors",
+          "bytes": 4975501696,
+          "sha256_lfs": "7540e5592ef14fd784286de3044bf91943a822394b648bebd7beb74218509ac3"
+        },
+        {
+          "path": "model-00006-of-00021.safetensors",
+          "bytes": 4884145344,
+          "sha256_lfs": "6d0afa2a760cab697dc051840fbfdaaef03cdf586bba41c616e3038caf8d50d8"
+        },
+        {
+          "path": "model-00007-of-00021.safetensors",
+          "bytes": 4884145368,
+          "sha256_lfs": "7cbdfd9fd4dff362bbf0616bb5f2e819761c8bb0fd33d52d6503c144a9fd72d8"
+        },
+        {
+          "path": "model-00008-of-00021.safetensors",
+          "bytes": 4992295040,
+          "sha256_lfs": "0e2eb482b5a10245730cc5098eb246994f2d226995e1bf24ac9ded47c237b54e"
+        },
+        {
+          "path": "model-00009-of-00021.safetensors",
+          "bytes": 4932507176,
+          "sha256_lfs": "929529990669057c83d8e2aef78678a32f2d8d682392d1b457f8e578bf58f0b4"
+        },
+        {
+          "path": "model-00010-of-00021.safetensors",
+          "bytes": 4884145400,
+          "sha256_lfs": "54942965301c4bcca65c7e44086aab8e8ed2e01ec3208d357e0c34eb75288da1"
+        },
+        {
+          "path": "model-00011-of-00021.safetensors",
+          "bytes": 4884145424,
+          "sha256_lfs": "fc472e89157ab5ec1f90b586011eccaba348d3a17fdac88b05206fd8c589fbc9"
+        },
+        {
+          "path": "model-00012-of-00021.safetensors",
+          "bytes": 4884145416,
+          "sha256_lfs": "dc2d80d4718123b2653fc24b260571d2b18086cdb6b192b2614d6c16599b2921"
+        },
+        {
+          "path": "model-00013-of-00021.safetensors",
+          "bytes": 4932507176,
+          "sha256_lfs": "e02449e3970d4cff0027e67739c84fc3db4480eef7fcb6d4c017a57f90ab2ed0"
+        },
+        {
+          "path": "model-00014-of-00021.safetensors",
+          "bytes": 4992295016,
+          "sha256_lfs": "128b30cd748e5374d16032d9b06e94b5864d7751032b054bf71331321141a816"
+        },
+        {
+          "path": "model-00015-of-00021.safetensors",
+          "bytes": 4884145416,
+          "sha256_lfs": "f1973a12662a1da4b690b1b19cc1d468289295f7628920336ff5ce2359bd6577"
+        },
+        {
+          "path": "model-00016-of-00021.safetensors",
+          "bytes": 4884145416,
+          "sha256_lfs": "9319ee275e909c86a1dbd3ffd91c3da4c9b78757e435528a2380ac145c4500b9"
+        },
+        {
+          "path": "model-00017-of-00021.safetensors",
+          "bytes": 4908260720,
+          "sha256_lfs": "937a77eba6c0f8bac8707374229395da6f70781ae3268c28fa5fd4f2975c310a"
+        },
+        {
+          "path": "model-00018-of-00021.safetensors",
+          "bytes": 4908391864,
+          "sha256_lfs": "edca8368721098fd613676ec0061bb7ea13c89582038d4bc0cbbd590d46373de"
+        },
+        {
+          "path": "model-00019-of-00021.safetensors",
+          "bytes": 4992295032,
+          "sha256_lfs": "5ec8e0559e226b70846878daa83fb6a304511939e645472c55b3f741c856fb79"
+        },
+        {
+          "path": "model-00020-of-00021.safetensors",
+          "bytes": 4884145424,
+          "sha256_lfs": "49eaccdb74b6dc27a787f201ea8c7ddfc0df11cdb404ebe525c18a95c668b782"
+        },
+        {
+          "path": "model-00021-of-00021.safetensors",
+          "bytes": 4647318576,
+          "sha256_lfs": "b9974ba820cc56aa3b932a1a2463d3d93ed54bcca6a3e542c8919f725754108d"
+        },
+        {
+          "path": "tokenizer.model",
+          "bytes": 1124714,
+          "sha256_lfs": "8b0df4fb43262c452ef37061951a06df4c63ca191d02a60ea08f14428af24376"
+        }
+      ]
+    },
+    "ai21labs/Jamba-v0.1": {
+      "revision": "9efd11575ba791d9e3d25d4c8b670e78506b2df7",
+      "source": "https://huggingface.co/ai21labs/Jamba-v0.1/tree/9efd11575ba791d9e3d25d4c8b670e78506b2df7",
+      "files": [
+        {
+          "path": "model-00001-of-00021.safetensors",
+          "bytes": 4951761424,
+          "sha256_lfs": "1aace34ee0da3bf95605bd150fff6d3e78110be4048a3c389b0a740354b2ccb7"
+        },
+        {
+          "path": "model-00002-of-00021.safetensors",
+          "bytes": 4884669624,
+          "sha256_lfs": "0ba1de67a86329431f14f7ffa165d84055d32ce57a6d2314e3b2464eac3732dc"
+        },
+        {
+          "path": "model-00003-of-00021.safetensors",
+          "bytes": 4992557120,
+          "sha256_lfs": "1abc4f16865fb78241c9453292ee3b2ca2c1e2d54ee945631da625834b95c9b2"
+        },
+        {
+          "path": "model-00004-of-00021.safetensors",
+          "bytes": 4958853560,
+          "sha256_lfs": "45fab97739a58e924791572ea3d06f9c90b9ff2a299460aaa4bd87c6e9d424f3"
+        },
+        {
+          "path": "model-00005-of-00021.safetensors",
+          "bytes": 4975763832,
+          "sha256_lfs": "c4b0ec6e8f33e6d7b1f837cd4c25818487dcc7e478734606da28110507e51c97"
+        },
+        {
+          "path": "model-00006-of-00021.safetensors",
+          "bytes": 4884669616,
+          "sha256_lfs": "ed98d5c3c8d7ab7352944bea09b0d54d98066cf567ba3d069da12c05575d56ed"
+        },
+        {
+          "path": "model-00007-of-00021.safetensors",
+          "bytes": 4884669640,
+          "sha256_lfs": "735be2bc568711bf42a4caebcda8288dd300b31b48fa098b00df3cf1a98e10e2"
+        },
+        {
+          "path": "model-00008-of-00021.safetensors",
+          "bytes": 4992557176,
+          "sha256_lfs": "d0c8d817b2b47661d361e8b520128b3194185f756cc2204a95d642e24895ee51"
+        },
+        {
+          "path": "model-00009-of-00021.safetensors",
+          "bytes": 4932507176,
+          "sha256_lfs": "e50222cf865ca5678d22574b131294303c46b249478cf70113c701f70331e999"
+        },
+        {
+          "path": "model-00010-of-00021.safetensors",
+          "bytes": 4884669672,
+          "sha256_lfs": "b1b4b69b24ae55827b6c8b1e4a10807aa3525bc85f4d34dc002ac7440757fbf4"
+        },
+        {
+          "path": "model-00011-of-00021.safetensors",
+          "bytes": 4884669696,
+          "sha256_lfs": "60213cac13b92ed34b93ce48e670434f22e3bf8b2b8df20c60b7bf8a9515c35c"
+        },
+        {
+          "path": "model-00012-of-00021.safetensors",
+          "bytes": 4884669688,
+          "sha256_lfs": "05805eacd3bb40cc9da802350409f1cb078e8b276da7e06c7a8a5ca5b26cc887"
+        },
+        {
+          "path": "model-00013-of-00021.safetensors",
+          "bytes": 4932507176,
+          "sha256_lfs": "201df979a1b34ced6cdbb7a790163412636779f1119e3845a704c489181d03d2"
+        },
+        {
+          "path": "model-00014-of-00021.safetensors",
+          "bytes": 4992557152,
+          "sha256_lfs": "d0a7eb42a9ea3a385442c2e758dd5efd5dc5b913f1d10bfd37792cc963a33c93"
+        },
+        {
+          "path": "model-00015-of-00021.safetensors",
+          "bytes": 4884669688,
+          "sha256_lfs": "a4b9afe4398000c28b36e3aa40c87086af673d4f8a64bfc5767941ab2008bcc9"
+        },
+        {
+          "path": "model-00016-of-00021.safetensors",
+          "bytes": 4884669688,
+          "sha256_lfs": "dd1ac6cc861971c43bdf0c9c6d4c9fe72d33e5227e054a621e2e68f001419763"
+        },
+        {
+          "path": "model-00017-of-00021.safetensors",
+          "bytes": 4908522856,
+          "sha256_lfs": "52d9eea696dd29ef413d617bbcb62a9f159e8fe8170d36e018932cef45ee281d"
+        },
+        {
+          "path": "model-00018-of-00021.safetensors",
+          "bytes": 4908654000,
+          "sha256_lfs": "77acada7c098e81280645ea0a9dbfa00196dca6da8946498b9907e9e376fb42d"
+        },
+        {
+          "path": "model-00019-of-00021.safetensors",
+          "bytes": 4992557168,
+          "sha256_lfs": "09e10dfd6c6459cd3460b1d667639717d3657274c1694c19a6fdbac1be6a76bf"
+        },
+        {
+          "path": "model-00020-of-00021.safetensors",
+          "bytes": 4884669696,
+          "sha256_lfs": "2bd5c27b2cca6e06f7b4497ce8c9b1522a64846817a871bad274d08507960ed0"
+        },
+        {
+          "path": "model-00021-of-00021.safetensors",
+          "bytes": 4647318576,
+          "sha256_lfs": "a47ef23db8deb5364da676a40dc3dcb011fb9d9ceef13ba044c176e9a83ac1e3"
+        },
+        {
+          "path": "tokenizer.model",
+          "bytes": 1124742,
+          "sha256_lfs": "02fd6530b8ede0eedd8e509fcab32da7b1dd04c8119f8498c787100f13112713"
+        }
+      ]
+    },
+    "allenai/Bolmo-1B": {
+      "revision": "452690a8cfab1dd1ec27b74f2667632f17a21b46",
+      "source": "https://huggingface.co/allenai/Bolmo-1B/tree/452690a8cfab1dd1ec27b74f2667632f17a21b46",
+      "files": [
+        {
+          "path": "model-00001-of-00002.safetensors",
+          "bytes": 4998875928,
+          "sha256_lfs": "5facf4f9f174a3420bac74dfb6c0b626b0a0f7d61478bea2fd6c731f8bb0e34b"
+        },
+        {
+          "path": "model-00002-of-00002.safetensors",
+          "bytes": 876802264,
+          "sha256_lfs": "307b7023df9cf08d41c5c02b599f805b2774e30b7a612cfacbf1a776dd3135be"
+        }
+      ]
+    },
+    "allenai/Bolmo-7B": {
+      "revision": "11586e083d5f02977045893f3a0f38e41fba1d0a",
+      "source": "https://huggingface.co/allenai/Bolmo-7B/tree/11586e083d5f02977045893f3a0f38e41fba1d0a",
+      "files": [
+        {
+          "path": "model-00001-of-00007.safetensors",
+          "bytes": 4886163184,
+          "sha256_lfs": "81f8066229794b0a0e47fe6c7bf8561eae00a97ada22c81fb6367e2cdc7ef176"
+        },
+        {
+          "path": "model-00002-of-00007.safetensors",
+          "bytes": 4857404864,
+          "sha256_lfs": "c9f33172be62508dafd949c4882ebe226e0fb9b3eba72a019b392025f7588538"
+        },
+        {
+          "path": "model-00003-of-00007.safetensors",
+          "bytes": 4857404880,
+          "sha256_lfs": "a7b3725524bec299eb0e7d2cd6b4ae0f42000c13e68aceaba74eeb25ee398823"
+        },
+        {
+          "path": "model-00004-of-00007.safetensors",
+          "bytes": 4857404928,
+          "sha256_lfs": "09544694501e0155166d09c13394f759e07cb02d70e7a286b2ee2f50cca071ba"
+        },
+        {
+          "path": "model-00005-of-00007.safetensors",
+          "bytes": 4857404928,
+          "sha256_lfs": "00f2f618fbc0f28b5d5014d5cd60e5b10f759b476c9f2e9166a4d0bc37dc73e8"
+        },
+        {
+          "path": "model-00006-of-00007.safetensors",
+          "bytes": 4857404928,
+          "sha256_lfs": "fa5e5b88a94da922bda6f3460d1e202d4c72a2e9aba341ae1fe93cd8787bf1c4"
+        },
+        {
+          "path": "model-00007-of-00007.safetensors",
+          "bytes": 1359202312,
+          "sha256_lfs": "17d220b8dd89c36a635cb2fcb90a57eff5c5013369ada364319cf6e77849e31d"
+        }
+      ]
+    },
+    "allenai/OLMo-2-0425-1B": {
+      "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+      "source": "https://huggingface.co/allenai/OLMo-2-0425-1B/tree/a1847dff35000b4271fa70afc5db10fd29fedbdf",
+      "files": [
+        {
+          "path": "model-00001-of-00002.safetensors",
+          "bytes": 4983360992,
+          "sha256_lfs": "c52e4ac8bf4867e698d908f9e8c2b84aa891b91dff066d46bf2a7cf453ad77fb"
+        },
+        {
+          "path": "model-00002-of-00002.safetensors",
+          "bytes": 956326560,
+          "sha256_lfs": "5f80762572fe28aca49b01b98895d96ca529b9792fc10925a977a161ad768d30"
+        }
+      ]
+    },
+    "arcprize/trm_arc_prize_verification": {
+      "revision": "55ced5dd59de74c52f53d47aa2898232b5a15b7a",
+      "source": "https://huggingface.co/arcprize/trm_arc_prize_verification/tree/55ced5dd59de74c52f53d47aa2898232b5a15b7a",
+      "files": [
+        {
+          "path": "arc_v1_public/step_518071",
+          "bytes": 1822205258,
+          "sha256_lfs": "53689643ad1606d7c22c758f8af0a71b3b66275dea074f214d2f1048d9a01fb0"
+        },
+        {
+          "path": "arc_v2_public/step_723914",
+          "bytes": 2467988810,
+          "sha256_lfs": "8d7036b97e7ea38c7dd29d01216bfcfc4e212af3024d5233fe40dd3059e8f4a9"
+        }
+      ]
+    },
+    "cartesia-ai/hnet_1stage_L": {
+      "revision": "cdfb6a08a306047fe42047facb2d8d98c1b384be",
+      "source": "https://huggingface.co/cartesia-ai/hnet_1stage_L/tree/cdfb6a08a306047fe42047facb2d8d98c1b384be",
+      "files": [
+        {
+          "path": "hnet_1stage_L.pt",
+          "bytes": 2717693627,
+          "sha256_lfs": "b92e051cc1dee9bfcfe5a0910661307f5dde670fc938bed191331e71138e4614"
+        }
+      ]
+    },
+    "cartesia-ai/hnet_1stage_XL": {
+      "revision": "68f11d724e893b26e9a50413342118f1092b7752",
+      "source": "https://huggingface.co/cartesia-ai/hnet_1stage_XL/tree/68f11d724e893b26e9a50413342118f1092b7752",
+      "files": [
+        {
+          "path": "hnet_1stage_XL.pt",
+          "bytes": 5083413223,
+          "sha256_lfs": "87e16296f8682ef5495008f5f1848b5bb773e052be8abe3960441aa7562bf2f5"
+        }
+      ]
+    },
+    "cartesia-ai/hnet_2stage_L": {
+      "revision": "eb0db7323b1131e6bdb8d1c7367d3f815d09426c",
+      "source": "https://huggingface.co/cartesia-ai/hnet_2stage_L/tree/eb0db7323b1131e6bdb8d1c7367d3f815d09426c",
+      "files": [
+        {
+          "path": "hnet_2stage_L.pt",
+          "bytes": 3497374019,
+          "sha256_lfs": "5711de80965d7ec8430a2db05a4859bc0700576e3e7841658fe1640d0c0e011c"
+        }
+      ]
+    },
+    "cartesia-ai/hnet_2stage_XL": {
+      "revision": "c56e23e0e72cfb350cdad73af9c36221de69a135",
+      "source": "https://huggingface.co/cartesia-ai/hnet_2stage_XL/tree/c56e23e0e72cfb350cdad73af9c36221de69a135",
+      "files": [
+        {
+          "path": "hnet_2stage_XL.pt",
+          "bytes": 6414086360,
+          "sha256_lfs": "d1338625f706d8a9bcf0e254971958226a3ad4a8c3744deea419dd0bf65d578f"
+        }
+      ]
+    },
+    "cartesia-ai/hnet_2stage_XL_chinese": {
+      "revision": "01db28db6673025ca4f5b51c437732a31a07f506",
+      "source": "https://huggingface.co/cartesia-ai/hnet_2stage_XL_chinese/tree/01db28db6673025ca4f5b51c437732a31a07f506",
+      "files": [
+        {
+          "path": "hnet_2stage_XL_chinese.pt",
+          "bytes": 7021270658,
+          "sha256_lfs": "a92dd4b2c19e11359eb10b1afcdc00ecc74976a6b5cdfb5fa0b63c9068888dbe"
+        }
+      ]
+    },
+    "cartesia-ai/hnet_2stage_XL_code": {
+      "revision": "3787f873c55b1ccc63676555797b8e4a432b2dd9",
+      "source": "https://huggingface.co/cartesia-ai/hnet_2stage_XL_code/tree/3787f873c55b1ccc63676555797b8e4a432b2dd9",
+      "files": [
+        {
+          "path": "hnet_2stage_XL_code.pt",
+          "bytes": 6616481925,
+          "sha256_lfs": "335510a6e929afd13bd9d594ac23d1209bd31c4dad6d256eeba0021b8747a03c"
+        }
+      ]
+    },
+    "datasets/hazyresearch/ncm-datasets": {
+      "revision": "6580ba41a4b0a976dde876fbe84d25327617b0e6",
+      "source": "https://huggingface.co/datasets/hazyresearch/ncm-datasets/tree/6580ba41a4b0a976dde876fbe84d25327617b0e6",
+      "files": [
+        {
+          "path": "sudoku/easy/puzzles.pickle",
+          "bytes": 372063,
+          "sha256_lfs": "403353dd5d11e49d42627aee84c7b1ceb399fda03d01f6210ce78d0e61f2b29d"
+        },
+        {
+          "path": "sudoku/easy/solutions.pickle",
+          "bytes": 364063,
+          "sha256_lfs": "b52de75f5e4642adca58b18967bcd4bbcafa699c61b21ac33ee0fd7389e0d576"
+        },
+        {
+          "path": "sudoku/hard/puzzles.pickle",
+          "bytes": 372063,
+          "sha256_lfs": "dd7b6763e5594094a1366ac8423f87fc9431056721c61df52ce3490023f17d5e"
+        },
+        {
+          "path": "sudoku/hard/solutions.pickle",
+          "bytes": 364063,
+          "sha256_lfs": "b52de75f5e4642adca58b18967bcd4bbcafa699c61b21ac33ee0fd7389e0d576"
+        },
+        {
+          "path": "sudoku/medium/puzzles.pickle",
+          "bytes": 372063,
+          "sha256_lfs": "d49cd2b380bdce748b10a7f0847637b5e160bd107b67f91dca93670b15190871"
+        },
+        {
+          "path": "sudoku/medium/solutions.pickle",
+          "bytes": 364063,
+          "sha256_lfs": "b52de75f5e4642adca58b18967bcd4bbcafa699c61b21ac33ee0fd7389e0d576"
+        },
+        {
+          "path": "wmt14/reference_translations.pickle",
+          "bytes": 366263,
+          "sha256_lfs": "3dcef81d8aeded13f79917cd6b794d2ca9f33223bf35c1fff1c5643eae0df52b"
+        },
+        {
+          "path": "wmt14/sources.pickle",
+          "bytes": 406100,
+          "sha256_lfs": "62254653c32ce9e8b93576797597381babaab301b10ee0a2a3babec89576ea43"
+        }
+      ]
+    },
+    "deepseek-ai/deepseek-moe-16b-base": {
+      "revision": "521d2bc4fb69a3f3ae565310fcc3b65f97af2580",
+      "source": "https://huggingface.co/deepseek-ai/deepseek-moe-16b-base/tree/521d2bc4fb69a3f3ae565310fcc3b65f97af2580",
+      "files": [
+        {
+          "path": "model-00001-of-00007.safetensors",
+          "bytes": 4996067952,
+          "sha256_lfs": "90b014e0c17f625e69057e97a7e7854e157f5213ba6e422f1bbbb4acf73b6ef1"
+        },
+        {
+          "path": "model-00002-of-00007.safetensors",
+          "bytes": 4997398120,
+          "sha256_lfs": "a35ec5893767f38413ebbeb71d161293a26af0d4bdcfe8933d646b047b15e4a5"
+        },
+        {
+          "path": "model-00003-of-00007.safetensors",
+          "bytes": 4996079584,
+          "sha256_lfs": "c2c65b9540872d11d0b50accc05163e8eabcf385186122d02d58aa3c2c42b1ea"
+        },
+        {
+          "path": "model-00004-of-00007.safetensors",
+          "bytes": 4997128672,
+          "sha256_lfs": "5fce5415ba1bbbc5fe7dcb5a8f4c8e9aba55daaed9ecef7f9a728e73eaf407b4"
+        },
+        {
+          "path": "model-00005-of-00007.safetensors",
+          "bytes": 4997128672,
+          "sha256_lfs": "d7da53a8b5f088c14ca9765f3ce92da06392281c5f4cc75b1a76f403af6950f2"
+        },
+        {
+          "path": "model-00006-of-00007.safetensors",
+          "bytes": 4997398984,
+          "sha256_lfs": "89dc70cfd1fb49d07e0914d62693cb66875b9526103b72f37b122f4931bb1722"
+        },
+        {
+          "path": "model-00007-of-00007.safetensors",
+          "bytes": 2770933048,
+          "sha256_lfs": "8f9373cf2861f95f7dd5448b120c47c2b18f722931fed885690dfbdc7d236728"
+        }
+      ]
+    },
+    "deepseek-ai/deepseek-moe-16b-chat": {
+      "revision": "eefd8ac7e8dc90e095129fe1a537d5e236b2e57c",
+      "source": "https://huggingface.co/deepseek-ai/deepseek-moe-16b-chat/tree/eefd8ac7e8dc90e095129fe1a537d5e236b2e57c",
+      "files": [
+        {
+          "path": "model-00001-of-00007.safetensors",
+          "bytes": 4996067952,
+          "sha256_lfs": "50d4abfba2b5c985ea95fa3a24b2cd065ad1fb6f7b300b00957ddadbfdca906d"
+        },
+        {
+          "path": "model-00002-of-00007.safetensors",
+          "bytes": 4997398120,
+          "sha256_lfs": "735592402a9014cfad3a79743ef1d60dc9e133ae1cb43bfd70bf20dd72eb31a8"
+        },
+        {
+          "path": "model-00003-of-00007.safetensors",
+          "bytes": 4996079584,
+          "sha256_lfs": "cb5470fe24b77c1b8ae2309ae2830274c83f826c9ec937e6c1420bf9e0fbe6b9"
+        },
+        {
+          "path": "model-00004-of-00007.safetensors",
+          "bytes": 4997128672,
+          "sha256_lfs": "f22372f3f999307b408938dcfa585831d6fc48e6d20f6124ce0434e72fc552b1"
+        },
+        {
+          "path": "model-00005-of-00007.safetensors",
+          "bytes": 4997128672,
+          "sha256_lfs": "1205cb7575d10ec4fa3e1335fb0742e8ab75592092659e2bbfa2d24d4248be39"
+        },
+        {
+          "path": "model-00006-of-00007.safetensors",
+          "bytes": 4997398984,
+          "sha256_lfs": "2bf3694768d8d0421645e38e4a46e183c70b3476614ca3b0d00de94a450cef90"
+        },
+        {
+          "path": "model-00007-of-00007.safetensors",
+          "bytes": 2770933048,
+          "sha256_lfs": "68405feddf2bd76c6675f2690057b4a42f8064bc108c2876d4bb474679fb8592"
+        }
+      ]
+    },
+    "facebook/blt-7b": {
+      "revision": "b65201dce04b0a824f0dedeb13bb16fc3a918048",
+      "source": "https://huggingface.co/facebook/blt-7b/tree/b65201dce04b0a824f0dedeb13bb16fc3a918048",
+      "files": [
+        {
+          "path": "entropy_model/consolidated.pth",
+          "bytes": 199064782,
+          "sha256_lfs": "69357751c37f17caeb21bcf29d4292f4c927cedcb31aefbc73472bd570cd5428"
+        },
+        {
+          "path": "entropy_model/consolidated_with_rope.pth",
+          "bytes": 199065036,
+          "sha256_lfs": "b6dfb3979e976f9e6fdd1f8f8a21354bc681541ab69b2fb33f053506aae1a14e"
+        },
+        {
+          "path": "model.safetensors",
+          "bytes": 21107192576,
+          "sha256_lfs": "11a255dff005b77b612f1f700f8eeda69365f8233f96fa864067660871d590a8"
+        }
+      ]
+    },
+    "facebook/vjepa2-vitl-fpc16-256-ssv2": {
+      "revision": "4aa02df83918538fc21cfaf576382fa20e489a80",
+      "source": "https://huggingface.co/facebook/vjepa2-vitl-fpc16-256-ssv2/tree/4aa02df83918538fc21cfaf576382fa20e489a80",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 1502018592,
+          "sha256_lfs": "35aeab96e8513d9cc60ee08c1642dd121c86452c926ce3599b3317896a320396"
+        }
+      ]
+    },
+    "facebook/vjepa2-vitl-fpc64-256": {
+      "revision": "b3c1679b7c34d3255ef3547f27c7b226aefab26f",
+      "source": "https://huggingface.co/facebook/vjepa2-vitl-fpc64-256/tree/b3c1679b7c34d3255ef3547f27c7b226aefab26f",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 1303947864,
+          "sha256_lfs": "25466aef85727d16546c6cf8c99f12fcfad9cbca8225d45f23685e2e025b786b"
+        },
+        {
+          "path": "original/model.pth",
+          "bytes": 5127726842,
+          "sha256_lfs": "5346856ec9df69487fe72a25bf2632aaa8112df33fb67708e3f7374edc1f7012"
+        }
+      ]
+    },
+    "google/switch-base-64": {
+      "revision": "b9fae596288a4a26289db5b28ab014b93fe5b9a9",
+      "source": "https://huggingface.co/google/switch-base-64/tree/b9fae596288a4a26289db5b28ab014b93fe5b9a9",
+      "files": [
+        {
+          "path": "pytorch_model-00001-of-00002.bin",
+          "bytes": 9802196990,
+          "sha256_lfs": "ac164c982e272e9d507dbec0c09bab5e6e2300f034c1aef2f4131c65d00ffb98"
+        },
+        {
+          "path": "pytorch_model-00002-of-00002.bin",
+          "bytes": 5460101483,
+          "sha256_lfs": "a408f492445a1124c1a0e0dda5bdc682201f2d1d6e018f133514dc4fc9e80aaa"
+        },
+        {
+          "path": "spiece.model",
+          "bytes": 791656,
+          "sha256_lfs": "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86"
+        }
+      ]
+    },
+    "google/switch-base-8": {
+      "revision": "92fe2d22b024d9937146fe097ba3d3a7ba146e1b",
+      "source": "https://huggingface.co/google/switch-base-8/tree/92fe2d22b024d9937146fe097ba3d3a7ba146e1b",
+      "files": [
+        {
+          "path": "pytorch_model.bin",
+          "bytes": 1238895063,
+          "sha256_lfs": "ff91705b718f692fa0c994a49d094154583db40b536e80f20f52e05498ff6856"
+        },
+        {
+          "path": "spiece.model",
+          "bytes": 791656,
+          "sha256_lfs": "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86"
+        }
+      ]
+    },
+    "hazyresearch/ncm-checkpoints": {
+      "revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+      "source": "https://huggingface.co/hazyresearch/ncm-checkpoints/tree/d342ce8aaea58830eef3b8ad473664673e41f692",
+      "files": [
+        {
+          "path": "lm1b/large/generator.pt",
+          "bytes": 2901184267,
+          "sha256_lfs": "ec34d6c56a81f428303b2fa3a8e1615ceee81b7dec7f59380427f46808ec224c"
+        },
+        {
+          "path": "lm1b/medium/generator.pt",
+          "bytes": 1268014283,
+          "sha256_lfs": "5aa4621472c2e658ab343e50d98abc808e4c2c6dd26eaf8535897b6a540c1604"
+        },
+        {
+          "path": "lm1b/small/generator.pt",
+          "bytes": 390138443,
+          "sha256_lfs": "b0789d5a2aad9114d40976d26bd1af09d8cea0b0bec7d385b6a44739f77256fe"
+        },
+        {
+          "path": "lm1b/tokenizer.pt",
+          "bytes": 597840331,
+          "sha256_lfs": "d88aa17b66d730f2cb1fb31c5dbe63888a10da47ed8bea29dcb1f89423c3059c"
+        },
+        {
+          "path": "sudoku/easy/generator.pt",
+          "bytes": 102560203,
+          "sha256_lfs": "1cefebcd1eae0e210b7e991fdce0e86964d0e897e94a3b432d1008ab92d9926e"
+        },
+        {
+          "path": "sudoku/easy/tokenizer.pt",
+          "bytes": 59816209,
+          "sha256_lfs": "3f9c87e99fd49900929cd650181f55bf00530280416992b11ddc4ea869b39d68"
+        },
+        {
+          "path": "sudoku/hard/generator.pt",
+          "bytes": 102560203,
+          "sha256_lfs": "9e0bfe44abc1ca3930b7a63cd56cd0b9564b95e29edfe12dd0903207b89df8b8"
+        },
+        {
+          "path": "sudoku/hard/tokenizer.pt",
+          "bytes": 59816209,
+          "sha256_lfs": "3bc6aecad8e15820f9d9bb09750e3c59bdf91ca953f1f11dbd109aaed1d80c0b"
+        },
+        {
+          "path": "sudoku/medium/generator.pt",
+          "bytes": 102560203,
+          "sha256_lfs": "8336b53fa3dcbddd9375374b8b7409feba2c2ae3b5a1fc5167ecd7852b26ae17"
+        },
+        {
+          "path": "sudoku/medium/tokenizer.pt",
+          "bytes": 59816209,
+          "sha256_lfs": "aca5523a0c477a6f142bfd6c2ba157353c01b1e3f072bb0f75e34b3b75ebc211"
+        },
+        {
+          "path": "tinystories/bpe_merges_8192.pickle",
+          "bytes": 108277,
+          "sha256_lfs": "0d4cab13f2e7b684b75eaa290a52e596ba87744ef13d943cf3a50a5a8e080ec1"
+        },
+        {
+          "path": "tinystories/bpe_vocab_8192.pickle",
+          "bytes": 95122,
+          "sha256_lfs": "fb176b4c68108e4b5ef61b9ff2af3731600124e3e160970a6bd78cd0a5d3ff6c"
+        },
+        {
+          "path": "tinystories/generator.pt",
+          "bytes": 356160651,
+          "sha256_lfs": "0acaf4f795390f9f7ccc8f84047867619a1d00e291681e299b855d7e563be6ff"
+        },
+        {
+          "path": "tinystories/tokenizer.pt",
+          "bytes": 221861835,
+          "sha256_lfs": "76e26003719db32dc3d542518951c286be07d6a5881f29ad5152d299764b0f81"
+        },
+        {
+          "path": "wmt14/generator.pt",
+          "bytes": 480582539,
+          "sha256_lfs": "ae580cbbb400a27b30c616634745d4c9cfa8b66806f936c6c26041e5b9640d4f"
+        },
+        {
+          "path": "wmt14/tokenizer.pt",
+          "bytes": 645790351,
+          "sha256_lfs": "74f04176a3cd985e4142761bd7464ea6edb44dc0025c40302b5e45ea0d865702"
+        },
+        {
+          "path": "xsum/generator.pt",
+          "bytes": 354355211,
+          "sha256_lfs": "f152f390253de886e46303654f01b9e7a2586e609ba3d6b5e86d5969903b1fd4"
+        },
+        {
+          "path": "xsum/tokenizer.pt",
+          "bytes": 299626079,
+          "sha256_lfs": "1f806ddaf8e023d1933e95efeabcaaf99f795576c0a05045f1a0f9389ab34fa7"
+        }
+      ]
+    },
+    "inclusionAI/LLaDA2.1-flash": {
+      "revision": "2bf95e86ade33c1adb5c1e223b7db2a76dc3bdd6",
+      "source": "https://huggingface.co/inclusionAI/LLaDA2.1-flash/tree/2bf95e86ade33c1adb5c1e223b7db2a76dc3bdd6",
+      "files": [
+        {
+          "path": "model-00000-of-00032.safetensors",
+          "bytes": 12304705856,
+          "sha256_lfs": "10965f0e94973dc1fa9d67145dc94111de4968773c2d6818f0e95bb028c79d63"
+        },
+        {
+          "path": "model-00001-of-00032.safetensors",
+          "bytes": 6241216968,
+          "sha256_lfs": "1e0372da86b06d5576c018ae3b87303b1f36487df00b3e2781625fde0eb9f4e1"
+        },
+        {
+          "path": "model-00002-of-00032.safetensors",
+          "bytes": 6241217160,
+          "sha256_lfs": "abac975420bcf2efdfb6efed606b3ac0d81bdf9fa5b81345d8b0ba4f371baecf"
+        },
+        {
+          "path": "model-00003-of-00032.safetensors",
+          "bytes": 6241217160,
+          "sha256_lfs": "9f217442742299465f0a566ee88d1e1cccaa6468819d47f83db525bc7aaab0f7"
+        },
+        {
+          "path": "model-00004-of-00032.safetensors",
+          "bytes": 6241217160,
+          "sha256_lfs": "f1286fad6e4bc073032fa0e1b5a5db65379bbd0d10d39fc88cced5f359e22f58"
+        },
+        {
+          "path": "model-00005-of-00032.safetensors",
+          "bytes": 6241217160,
+          "sha256_lfs": "76346ead4a40f1807cc936a74a533ca9dee41491c39611bfbb39aef14d8cd867"
+        },
+        {
+          "path": "model-00006-of-00032.safetensors",
+          "bytes": 6241217160,
+          "sha256_lfs": "3a303fd89fb0032678611173650ceb96194e6d0a07849fabed6d77ea3a3977a6"
+        },
+        {
+          "path": "model-00007-of-00032.safetensors",
+          "bytes": 6241217160,
+          "sha256_lfs": "fce8de55ca6bc0dfc7802277469684f39ba194774660919dfd3db91c8f54881a"
+        },
+        {
+          "path": "model-00008-of-00032.safetensors",
+          "bytes": 6241217160,
+          "sha256_lfs": "d4f7d73bcc9978fce9f47176e3b6ef7db7020260797564dee6b4438558ae4a92"
+        },
+        {
+          "path": "model-00009-of-00032.safetensors",
+          "bytes": 6241217160,
+          "sha256_lfs": "173e0de554b570c888b8a55ab1ce6dfaf2c11ce64fc2f7cfd698611e7ae258d7"
+        },
+        {
+          "path": "model-00010-of-00032.safetensors",
+          "bytes": 6241217160,
+          "sha256_lfs": "81022aa01f59b3e43e956824f493dda0ce2d6831fcf41a0bfd84420d95fa405a"
+        },
+        {
+          "path": "model-00011-of-00032.safetensors",
+          "bytes": 6241217160,
+          "sha256_lfs": "88e0f3cf742a046a69b74b944115003755e58a76e4016efd17d4aad2999c6d42"
+        },
+        {
+          "path": "model-00012-of-00032.safetensors",
+          "bytes": 6241217528,
+          "sha256_lfs": "1cfd06ffecce41f386579ec03272e2742a6326e917ba1793ffb79928e5ad9696"
+        },
+        {
+          "path": "model-00013-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "1ac6464d1fc6786c52445e2b24400b0eafd3ed4ed42ffb4e02e5b7d47a5d3383"
+        },
+        {
+          "path": "model-00014-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "fd08bc4259afdf0bdb6841c70ba2abc90f1e08017a691d6751bd786a0c6209b3"
+        },
+        {
+          "path": "model-00015-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "698b260559ffb7465f16d535a3fb2be0518ee02165da641c0ed835e1c8c9996c"
+        },
+        {
+          "path": "model-00016-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "b63b86618367304565a7b688d2cc1a0452b97e63bfc3b0d59a12923861abd1d1"
+        },
+        {
+          "path": "model-00017-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "86835b11658f8727429590cf3663ebaccbc808af2668c7da8c2e05d33800e310"
+        },
+        {
+          "path": "model-00018-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "deb65b6879454d0fd42cbed635feabcf7bb56507fc954e60eaa705d11358e482"
+        },
+        {
+          "path": "model-00019-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "49dfac039fd28ca93d27f5c5ce3efacb98096f28e432007d0ca87203b3c693b3"
+        },
+        {
+          "path": "model-00020-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "62b565d51b5a66aecd0eaecdb43ab01543d64c4bb71a8a99c59b5ff676507e4b"
+        },
+        {
+          "path": "model-00021-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "d008e619c43d299b71407e1e042fba557f3ab873053d0c4b32807bc5bf09eb53"
+        },
+        {
+          "path": "model-00022-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "90c1dfa83a5ab87348a01753686d90fc836da7487bb7d77636b256a4dc50f8a1"
+        },
+        {
+          "path": "model-00023-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "922bb51c33bcfb7c8c69df77d0d57c4b547afa4480a3a7123e86a01f03d0ace4"
+        },
+        {
+          "path": "model-00024-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "9c71d5046bd8bd53e3a8098bda7d8bca9940389f3e3a2bfb3698bfd638b6dec4"
+        },
+        {
+          "path": "model-00025-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "3d19b5d22919b528fd3bca507e06e18fe21de0e310b1a537d830bacb4372cb47"
+        },
+        {
+          "path": "model-00026-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "cfe07be1d92e30808d47cf25d5b9ea9b38e0ca82bbe710079fd59a3a3eb4dde0"
+        },
+        {
+          "path": "model-00027-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "6a3e0c627ce019c475ff60453d5cc4ba1cbef07ad83d78081a0bbcf2190aa6a3"
+        },
+        {
+          "path": "model-00028-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "d625336dd7492247b793a1adc9c742f5c342802a8be49f91467a3702d5c07ce3"
+        },
+        {
+          "path": "model-00029-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "9106678a97b1aac299cf0768a75e74947db9b6dffa761e9ce630ba86d2bc27f7"
+        },
+        {
+          "path": "model-00030-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "493beefdbd25a1012cbdb2505a3872e489a1ce49b2871d599dfadaf39834008b"
+        },
+        {
+          "path": "model-00031-of-00032.safetensors",
+          "bytes": 6241217904,
+          "sha256_lfs": "5fd0d4b4d88d6499d7a4ff6521875a9c816ffb497254b5a2cc93f118eaab7ce1"
+        }
+      ]
+    },
+    "inclusionAI/LLaDA2.1-mini": {
+      "revision": "20e64e2ad21644d0e5248586ed9c942cdd45de0f",
+      "source": "https://huggingface.co/inclusionAI/LLaDA2.1-mini/tree/20e64e2ad21644d0e5248586ed9c942cdd45de0f",
+      "files": [
+        {
+          "path": "model-00000-of-00008.safetensors",
+          "bytes": 5735111000,
+          "sha256_lfs": "21a904092ad20835b30400a1ee939f765d88214381e0256f1a5b598da9b425cc"
+        },
+        {
+          "path": "model-00001-of-00008.safetensors",
+          "bytes": 3825430152,
+          "sha256_lfs": "6f89a9d7bffaa06dffee29ecca93c870657ae670cb9a848c052adeb84487f4df"
+        },
+        {
+          "path": "model-00002-of-00008.safetensors",
+          "bytes": 3825430152,
+          "sha256_lfs": "441c1b58669f0cabc1c6f22ab83a56f8c2e38eba2a2e534d01257d7c8247695a"
+        },
+        {
+          "path": "model-00003-of-00008.safetensors",
+          "bytes": 3825431744,
+          "sha256_lfs": "602798afb9acfccefe5f2186a59ee24b4847f3f587f3fa589173f02fc917c4a6"
+        },
+        {
+          "path": "model-00004-of-00008.safetensors",
+          "bytes": 3825431976,
+          "sha256_lfs": "7bd5fc04fc64bc8ef9e54dbbb630c570417dc45ee2bbd47b0d71dffc61830ccf"
+        },
+        {
+          "path": "model-00005-of-00008.safetensors",
+          "bytes": 3825431976,
+          "sha256_lfs": "a7b097875ab571ecfb710cecb3cacb46b4de67a88b5eacdf8942a8133384e03a"
+        },
+        {
+          "path": "model-00006-of-00008.safetensors",
+          "bytes": 3825431976,
+          "sha256_lfs": "d77a97241a25a79c973aaed3395eb21f8c940e40da71a1279ae19ea8431ba5ee"
+        },
+        {
+          "path": "model-00007-of-00008.safetensors",
+          "bytes": 3825431976,
+          "sha256_lfs": "61f8f4a0c54780d41250b9265075169971f2e4fe6b52f4ccd766ddd2305bc764"
+        }
+      ]
+    },
+    "kaiyuy/leandojo-lean4-retriever-byt5-small": {
+      "revision": "ebccee9d0fb1b043db797a7493c30dfde6aa8ce2",
+      "source": "https://huggingface.co/kaiyuy/leandojo-lean4-retriever-byt5-small/tree/ebccee9d0fb1b043db797a7493c30dfde6aa8ce2",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 870643240,
+          "sha256_lfs": "0ce9e98141afa1d0f4e9f57c716c70798e3dd23efec570275182ff105e08ee9e"
+        }
+      ]
+    },
+    "kaiyuy/leandojo-lean4-retriever-tacgen-byt5-small": {
+      "revision": "ecace32f4ff71b460a04888b9e9ab81a3e6db5e4",
+      "source": "https://huggingface.co/kaiyuy/leandojo-lean4-retriever-tacgen-byt5-small/tree/ecace32f4ff71b460a04888b9e9ab81a3e6db5e4",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 1198571496,
+          "sha256_lfs": "e7c471f38a37b27730fb665cdb1ebbf83a37572913e4186d02a85bf1924db944"
+        }
+      ]
+    },
+    "kaiyuy/leandojo-lean4-tacgen-byt5-small": {
+      "revision": "67a2c53cc36186fe8539d0a342fc42c50edc68fd",
+      "source": "https://huggingface.co/kaiyuy/leandojo-lean4-tacgen-byt5-small/tree/67a2c53cc36186fe8539d0a342fc42c50edc68fd",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 1198571496,
+          "sha256_lfs": "769fc3b498785e2492b35da4ee3e92a9a48a386807f2885258d6a4340aa2473c"
+        }
+      ]
+    },
+    "microsoft/bitnet-b1.58-2B-4T": {
+      "revision": "04c3b9ad9361b824064a1f25ea60a8be9599b127",
+      "source": "https://huggingface.co/microsoft/bitnet-b1.58-2B-4T/tree/04c3b9ad9361b824064a1f25ea60a8be9599b127",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 1178623988,
+          "sha256_lfs": "8143ae115ed6babe5e5ada8fb8c5b769d8f417802b2db042ad98b4f7ed73975b"
+        }
+      ]
+    },
+    "microsoft/bitnet-b1.58-2B-4T-bf16": {
+      "revision": "276681394656abdadb8e80e5b2c3db5e5d7fcaff",
+      "source": "https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-bf16/tree/276681394656abdadb8e80e5b2c3db5e5d7fcaff",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 4825679400,
+          "sha256_lfs": "529637ff6dab1f5890767356928693f69ffe61d3b6040a43de9306b37bfd5ae1"
+        }
+      ]
+    },
+    "microsoft/bitnet-b1.58-2B-4T-gguf": {
+      "revision": "a1f2f1c765812aa8af3f6eda4a313707064bba15",
+      "source": "https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/tree/a1f2f1c765812aa8af3f6eda4a313707064bba15",
+      "files": [
+        {
+          "path": "ggml-model-i2_s.gguf",
+          "bytes": 1187801280,
+          "sha256_lfs": "4221b252fdd5fd25e15847adfeb5ee88886506ba50b8a34548374492884c2162"
+        }
+      ]
+    },
+    "nvidia/Hymba-1.5B-Base": {
+      "revision": "c085c63815412892a7af9d0b53fad3421b2abdf8",
+      "source": "https://huggingface.co/nvidia/Hymba-1.5B-Base/tree/c085c63815412892a7af9d0b53fad3421b2abdf8",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 3045665048,
+          "sha256_lfs": "fdff92c3753ca4b58702b3bf835c36f5210a919e9bfa2383f35dc6ab79e792eb"
+        },
+        {
+          "path": "tokenizer.model",
+          "bytes": 499723,
+          "sha256_lfs": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347"
+        }
+      ]
+    },
+    "nvidia/Hymba-1.5B-Instruct": {
+      "revision": "bc2d2b43bc73d62ad8bfc9e6a3dcc26ab0795e77",
+      "source": "https://huggingface.co/nvidia/Hymba-1.5B-Instruct/tree/bc2d2b43bc73d62ad8bfc9e6a3dcc26ab0795e77",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 3045665048,
+          "sha256_lfs": "83e5b3b0f41d82964e0c22809786ff0eb10afc116d43cbbe53325ebf6cba85f1"
+        },
+        {
+          "path": "tokenizer.model",
+          "bytes": 499723,
+          "sha256_lfs": "9e556afd44213b6bd1be2b850ebbbd98f5481437a8021afaf58ee7fb1818d347"
+        }
+      ]
+    },
+    "sapientinc/HRM-checkpoint-ARC-2": {
+      "revision": "ee2c595e8b9dd061a448f6f65fca997bd2227c74",
+      "source": "https://huggingface.co/sapientinc/HRM-checkpoint-ARC-2/tree/ee2c595e8b9dd061a448f6f65fca997bd2227c74",
+      "files": [
+        {
+          "path": "checkpoint",
+          "bytes": 2250983821,
+          "sha256_lfs": "58719e51da6cd7712eb4197f908fbfdc88403ee48c42a3a92bab9f9c968df64d"
+        }
+      ]
+    },
+    "state-spaces/mamba2-130m": {
+      "revision": "3a5aea0c25d0fb43cc360e2c2aac82c26e3eed49",
+      "source": "https://huggingface.co/state-spaces/mamba2-130m/tree/3a5aea0c25d0fb43cc360e2c2aac82c26e3eed49",
+      "files": [
+        {
+          "path": "pytorch_model.bin",
+          "bytes": 258059314,
+          "sha256_lfs": "f786aff903d8b6f2cef67ff2b1db06a9f44e7780340e6ea6d3dead16b52fc501"
+        }
+      ]
+    },
+    "state-spaces/mamba2attn-2.7b": {
+      "revision": "5e0f47f0003095d6bdda3ad6fd7f3f41f274accb",
+      "source": "https://huggingface.co/state-spaces/mamba2attn-2.7b/tree/5e0f47f0003095d6bdda3ad6fd7f3f41f274accb",
+      "files": [
+        {
+          "path": "pytorch_model.bin",
+          "bytes": 5396089002,
+          "sha256_lfs": "730142f91e21e6225291625c3f7cbe8fbd2ccc824bf567b13aadead4d2909354"
+        }
+      ]
+    }
+  }
+}

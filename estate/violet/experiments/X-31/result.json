@@ -1,0 +1,405 @@
+{
+  "schema": "violet-x31-result-v1",
+  "study": "X-31",
+  "source_registry_sha256": "b809f531bbf93033d3c2bb947224a883c6a9174af5167a6713a018a08dc08402",
+  "case_coverage": {
+    "films": 6,
+    "primary_questions": 120,
+    "primary_local_arm_responses": 480,
+    "control_local_arm_responses": 72,
+    "hosted_deliveries": 48,
+    "sealed_hosted_prompt_matches": 48,
+    "held_native_cases": 64
+  },
+  "grounding_scope": "Frozen exact-answer aliases, retained reports and source time evidence. Speech grounding review uses source transcripts or captions.",
+  "panel_results": {
+    "publisher": {
+      "transfer_denominator_per_arm": 24,
+      "flat_grounded": 0,
+      "journal_grounded": 0,
+      "hosted_codex_luna_low": {
+        "answer_exact": 5,
+        "enrolled": 24,
+        "grounded": 2,
+        "localized": 13,
+        "status_abstained": 6,
+        "status_answered": 17,
+        "status_invalid": 1,
+        "transfer_pairs": 12,
+        "transfer_pairs_both_grounded": 0,
+        "exact_prompt_matches_to_local_journal": 24,
+        "score_sha256": "9f836bbae00c7fd55e52274476d0f71913541f513a7ec16d0ae64a9cdc3ce7cf",
+        "fabric_score": {
+          "canonical_id": "1990",
+          "record_id": "violet.x31.luna_publisher_score.v1",
+          "record_sha256": "5a4d1ccd38b055a3e85deda985931585600730310d627fca28a557b369a07648"
+        }
+      }
+    },
+    "creator": {
+      "transfer_denominator_per_arm": 24,
+      "flat_grounded": 1,
+      "journal_grounded": 0,
+      "hosted_codex_luna_low": {
+        "answer_exact": 5,
+        "enrolled": 24,
+        "grounded": 1,
+        "localized": 13,
+        "status_abstained": 1,
+        "status_answered": 23,
+        "transfer_pairs": 12,
+        "transfer_pairs_both_grounded": 0,
+        "exact_prompt_matches_to_local_journal": 24,
+        "score_sha256": "cc43e200b0b751133fad8dae8520c7f120ed2b63d5cd12c74980918fdc5450c9",
+        "fabric_score": {
+          "canonical_id": "2005",
+          "record_id": "violet.x31.luna_creator_score.v1",
+          "record_sha256": "4c5d0d54fdb42f70b4e1d8223645abef2502941ed3ae7331c6b01dca5c8a5257"
+        }
+      }
+    }
+  },
+  "native_held": {
+    "answered": {
+      "flat": 63,
+      "journal": 63,
+      "question_only": 64,
+      "transcript": 63
+    },
+    "correct_out_of_64": {
+      "flat": 23,
+      "journal": 25,
+      "question_only": 23,
+      "transcript": 24
+    },
+    "unavailable_evidence_cases": 1,
+    "score_sha256": "2c57f326f5a9c49c39b37341354d5c7ae0e14721a48916a38be77fd2fd42d180",
+    "fabric_score": {
+      "canonical_id": "1983",
+      "record_id": "violet.x31.native_held_score.v1",
+      "record_sha256": "76e754371ad589370207b1fc1d0ee2730a0808d39d759550291c9ce5dbe84077"
+    }
+  },
+  "films": {
+    "noaa": {
+      "panel": "publisher",
+      "video_id": "HgoANl_97kM",
+      "duration_ms": 495509,
+      "observations": {
+        "windows": 17,
+        "speech_reports": 50,
+        "visual_reports": 17,
+        "temporal_order_checks": 2,
+        "provisional_claims": 23
+      },
+      "correct_exact_out_of_20": {
+        "question_only": 2,
+        "speech": 4,
+        "flat": 4,
+        "journal": 1
+      },
+      "grounded_out_of_20": {
+        "question_only": 0,
+        "speech": 0,
+        "flat": 0,
+        "journal": 0
+      },
+      "transfer_and_withdrawal": {
+        "flat_grounded": 0,
+        "journal_grounded": 0,
+        "withdrawal_abstained": 0,
+        "withdrawal_eligible": 0
+      },
+      "score_sha256": "1b05bec7e13ef4a1e504adbfa3b7819316ad0ea550fe7a159e237d048de3294f",
+      "observation_terminal_sha256": "2c445d9ed5a6cf052d21d4e3a0f563aa0ca908eddc84a52eb641915a18f7fe7d",
+      "comparison_terminal_sha256": "e97c67b8d6ea1f3cf961d622179d91642479231e9c9f8c9d79ca6177b20376a6",
+      "mobile_timeline_sha256": "53980a57a57a2e337a0881d48447e2ab2ac501b2269f4587370c502bd5009043",
+      "fabric_score": {
+        "canonical_id": "1965",
+        "record_id": "violet.x31.publisher_noaa_score.v1",
+        "record_sha256": "1cfb509f4f4a7091f5c338f59050a4a53b942227c0fdb00d9a460d96dd44857f"
+      }
+    },
+    "nasa": {
+      "panel": "publisher",
+      "video_id": "uUAvXYW5bmI",
+      "duration_ms": 482531,
+      "observations": {
+        "windows": 17,
+        "speech_reports": 49,
+        "visual_reports": 17,
+        "temporal_order_checks": 2,
+        "provisional_claims": 36
+      },
+      "correct_exact_out_of_20": {
+        "question_only": 2,
+        "speech": 8,
+        "flat": 8,
+        "journal": 9
+      },
+      "grounded_out_of_20": {
+        "question_only": 0,
+        "speech": 1,
+        "flat": 1,
+        "journal": 0
+      },
+      "transfer_and_withdrawal": {
+        "flat_grounded": 0,
+        "journal_grounded": 0,
+        "withdrawal_abstained": 0,
+        "withdrawal_eligible": 0
+      },
+      "score_sha256": "181fa0f97f5db3e66275a3f492288fd751a63e60758cfa20b22b73779a420bfc",
+      "observation_terminal_sha256": "3c4b40d57721509b679bdf13f990d3986d4e588fb84e24b77878f2d371754ebf",
+      "comparison_terminal_sha256": "feb9b1f7267b3661ed39c0cb079b4a011ac16f64fbd24e855ad6fe86da6afac1",
+      "mobile_timeline_sha256": "7a68d851891443f07ca5f0863823dafbf6c5a705eefb9f6a317dd04aed1f021c",
+      "fabric_score": {
+        "canonical_id": "1974",
+        "record_id": "violet.x31.publisher_nasa_score.v1",
+        "record_sha256": "964833d9e7d146ab91b7e16bccda08574b8527d4480bbec92267ac5ea3a6dbf7"
+      }
+    },
+    "mit": {
+      "panel": "publisher",
+      "video_id": "2uDvRUowBzg",
+      "duration_ms": 646059,
+      "observations": {
+        "windows": 22,
+        "speech_reports": 65,
+        "visual_reports": 22,
+        "temporal_order_checks": 2,
+        "provisional_claims": 11
+      },
+      "correct_exact_out_of_20": {
+        "question_only": 2,
+        "speech": 2,
+        "flat": 2,
+        "journal": 3
+      },
+      "grounded_out_of_20": {
+        "question_only": 0,
+        "speech": 0,
+        "flat": 0,
+        "journal": 0
+      },
+      "transfer_and_withdrawal": {
+        "flat_grounded": 0,
+        "journal_grounded": 0,
+        "withdrawal_abstained": 0,
+        "withdrawal_eligible": 0
+      },
+      "score_sha256": "021a7b4822da0fdbc85ee69f712db5a46bf2477daee46be331958df55003ffa4",
+      "observation_terminal_sha256": "f3ac7e33f5f8f9e611d35d9385523ad4ea56b5bbdd67ec52cc78220ea66e90ff",
+      "comparison_terminal_sha256": "c5d387bc9a4f2a2a802dbf7bb1eda96bc3dc984d43380e1262ede7e1e1b45cba",
+      "mobile_timeline_sha256": "314368d75fd74701e2d61a9fd460d175eb5fe9ebec602d109062611fbdbd9483",
+      "fabric_score": {
+        "canonical_id": "1989",
+        "record_id": "violet.x31.publisher_mit_score.v1",
+        "record_sha256": "02bd359266e07677d132c3c500e8f6fcaa682cb22e1f7418cc790527f0164285"
+      }
+    },
+    "kurzgesagt": {
+      "panel": "creator",
+      "video_id": "pP44EPBMb8A",
+      "duration_ms": 468880,
+      "observations": {
+        "windows": 16,
+        "speech_reports": 47,
+        "visual_reports": 16,
+        "temporal_order_checks": 2,
+        "provisional_claims": 36
+      },
+      "correct_exact_out_of_20": {
+        "question_only": 4,
+        "speech": 5,
+        "flat": 8,
+        "journal": 7
+      },
+      "grounded_out_of_20": {
+        "question_only": 0,
+        "speech": 1,
+        "flat": 2,
+        "journal": 0
+      },
+      "transfer_and_withdrawal": {
+        "flat_grounded": 1,
+        "journal_grounded": 0,
+        "withdrawal_abstained": 0,
+        "withdrawal_eligible": 0
+      },
+      "score_sha256": "908c2d621dd584d884ef9dc448356003604a3ba027264940a5e88d75f2ac91c2",
+      "observation_terminal_sha256": "436eb6eaf108b401628cba6e0c85238fe0ef5923e4029d778cfe4553f5b83a9b",
+      "comparison_terminal_sha256": "d7a243a7a2bf89c83262cb83820eb9b9432573e7f7971fbe88924879d4481b80",
+      "mobile_timeline_sha256": "0aee3d9f47641c4e0bcd25ff1799f2a7428de410020ac1795fee9b637dd0531e",
+      "fabric_score": {
+        "canonical_id": "1994",
+        "record_id": "violet.x31.creator_kurzgesagt_score.v1",
+        "record_sha256": "0922e30c6691caaedbae88b3a2d66d4f226eb43ef057b03c915f6b41747e3162"
+      }
+    },
+    "3blue1brown": {
+      "panel": "creator",
+      "video_id": "kYB8IZa5AuE",
+      "duration_ms": 658239,
+      "observations": {
+        "windows": 22,
+        "speech_reports": 66,
+        "visual_reports": 22,
+        "temporal_order_checks": 2,
+        "provisional_claims": 26
+      },
+      "correct_exact_out_of_20": {
+        "question_only": 2,
+        "speech": 5,
+        "flat": 5,
+        "journal": 5
+      },
+      "grounded_out_of_20": {
+        "question_only": 0,
+        "speech": 0,
+        "flat": 1,
+        "journal": 0
+      },
+      "transfer_and_withdrawal": {
+        "flat_grounded": 0,
+        "journal_grounded": 0,
+        "withdrawal_abstained": 0,
+        "withdrawal_eligible": 0
+      },
+      "score_sha256": "d381746e0166ec88fe37bf23f5df03e38d2f2eecb8ccd8f817a093900e671eed",
+      "observation_terminal_sha256": "f21cff5040df305e453c139b1e0a89ee7a3de1660d7ef011e36f6268d88186ef",
+      "comparison_terminal_sha256": "caedc2f27317664441d0f13a2a22765e156bda5dc4130948a529be539e53d619",
+      "mobile_timeline_sha256": "5298a8684ba73562da1ce3cde065b836c0e74d63cd1b05c1c6bf90204bbee285",
+      "fabric_score": {
+        "canonical_id": "1999",
+        "record_id": "violet.x31.creator_3blue1brown_score.v1",
+        "record_sha256": "33953334fdfc9d42a4441945da8415d9dc38f2ed47d3c6613ddfed23dbc7d6e2"
+      }
+    },
+    "veritasium": {
+      "panel": "creator",
+      "video_id": "DxL2HoqLbyA",
+      "duration_ms": 1634313,
+      "observations": {
+        "windows": 55,
+        "speech_reports": 164,
+        "visual_reports": 55,
+        "temporal_order_checks": 2,
+        "provisional_claims": 109
+      },
+      "correct_exact_out_of_20": {
+        "question_only": 2,
+        "speech": 3,
+        "flat": 3,
+        "journal": 3
+      },
+      "grounded_out_of_20": {
+        "question_only": 0,
+        "speech": 0,
+        "flat": 0,
+        "journal": 0
+      },
+      "transfer_and_withdrawal": {
+        "flat_grounded": 0,
+        "journal_grounded": 0,
+        "withdrawal_abstained": 0,
+        "withdrawal_eligible": 0
+      },
+      "score_sha256": "22ac487b0d9895bd1544a57e093d0aca754414a4f58f700adf77e4833dedfdff",
+      "observation_terminal_sha256": "b00787fa9b09dc69b9888ce4cdf2c69b52a4393e8588320c057f84729eef4275",
+      "comparison_terminal_sha256": "a421eb961057c91ef33711cf0d48cf80a3fe3ab62f4898bd3707f381534e0e03",
+      "mobile_timeline_sha256": "e83db508dff8bd0068911de7494c94d253ed835e25809f36eab65596568d7e03",
+      "fabric_score": {
+        "canonical_id": "2004",
+        "record_id": "violet.x31.creator_veritasium_score.v1",
+        "record_sha256": "cf84f5822d2360f1336e46d3a034dd20659eeb090c469b48acdd0c680efcf1d1"
+      }
+    }
+  },
+  "performance": {
+    "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "device_limit_bytes": 3758096384,
+    "qualification": {
+      "paired_contacts": 8,
+      "exact_tokens_and_decoded_text": true,
+      "cpu_process_seconds": 413.868,
+      "singleton_cuda_process_seconds": 40.554,
+      "batched_cuda_process_seconds": 40.806,
+      "batched_speedup_over_cpu": 10.142,
+      "batched_cuda_reserved_bytes_reduction_vs_singleton": 119537664,
+      "whole_image_batches_2_and_4": "out_of_memory",
+      "receipt_sha256": "837308354e42b840fb027b6582bf5f4f43457ec67bf18919f83a9db665b16363"
+    },
+    "production_vision": {
+      "decoder_batch_size": 2,
+      "reports": 115,
+      "charged_seconds": 681,
+      "films": {
+        "mit": {
+          "reports": 22,
+          "model_process_seconds": 122.553,
+          "charged_seconds": 146,
+          "peak_device_bytes": 3468602848,
+          "final_device_bytes": 0,
+          "receipt_sha256": "f02c044278f4ea11ad2e92504c61997cb8e801271d258421a573d90d1dc0d2a3"
+        },
+        "kurzgesagt": {
+          "reports": 16,
+          "model_process_seconds": 76.593,
+          "charged_seconds": 98,
+          "peak_device_bytes": 3468602848,
+          "final_device_bytes": 0,
+          "receipt_sha256": "960fd460abc95c7edddad5197479841fcee5b2579d22c0e2756ac8238d531230"
+        },
+        "3blue1brown": {
+          "reports": 22,
+          "model_process_seconds": 109.433,
+          "charged_seconds": 132,
+          "peak_device_bytes": 3468602848,
+          "final_device_bytes": 0,
+          "receipt_sha256": "2f07e223a7ecfef331270f66f0afb8b8d7a4f7776c09880934bb406f38f6b174"
+        },
+        "veritasium": {
+          "reports": 55,
+          "model_process_seconds": 282.105,
+          "charged_seconds": 305,
+          "peak_device_bytes": 3533614560,
+          "final_device_bytes": 0,
+          "receipt_sha256": "18c3664a3ef4e470fa49720b369510084288b0c70ae894d38c4346c1f2981fe4"
+        }
+      }
+    }
+  },
+  "decision": {
+    "publisher": {
+      "films_scored": 3,
+      "journal_minus_flat": 0,
+      "films_improved": 0,
+      "withdrawal_eligible": 0,
+      "withdrawal_abstained": 0,
+      "gain_gate": false
+    },
+    "creator": {
+      "films_scored": 3,
+      "journal_minus_flat": -1,
+      "films_improved": 0,
+      "withdrawal_eligible": 0,
+      "withdrawal_abstained": 0,
+      "gain_gate": false
+    },
+    "native_gate": true,
+    "withdrawal_gate": false,
+    "advance_to_larger_trial": false,
+    "creator_gain_supported": false,
+    "six_film_round_complete": true
+  },
+  "provenance": {
+    "decision_input_sha256": "a67ec824aa4baed357a798deaef2b41c10559a4404e759c7e5ba3a457f5bd876",
+    "decision_output_sha256": "44926cce9b914097a2c3abebe1352172cdc9b5a2b4e9575ac030da648e210baa",
+    "coverage_sha256": "4b1f126cd015b7ee1205abdfd72e35b13ab40e7c4c95bd93636694581adfb888",
+    "structural_comparison_sha256": "df34d442b9088120b818512bb1a6c770902c7904897ac02c1feacc2006782856",
+    "renderer_reproduction_sha256": "307f763a37df0c390dd241fe1bc15dea24cceec331aae73cb3f6d8e895cb21f0",
+    "mobile_manifest_sha256": "63b60f2db96bed8e3680ab55213d4f4781ca32f8aed21b5569fd2bef5553a59a",
+    "mobile_qa_sha256": "e2361b9277ceaee704284f28edc778b4c75b1382953c0b2c7608e69c8311393d"
+  }
+}

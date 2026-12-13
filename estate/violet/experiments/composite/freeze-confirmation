@@ -1,0 +1,72 @@
+#!/usr/bin/python3 -B
+"""Bind the eligible composite and verified controls to Terra's fresh release."""
+import argparse
+import subprocess
+from pathlib import Path
+from archive import digest, encode, locked, put, read
+from coordinator import HERE, PROTOCOL, record_path
+from selection import nominate
+
+
+def binding(path):
+    path = Path(path).resolve(strict=True)
+    return {"path": str(path), "sha256": digest(path.read_bytes())}
+
+
+def freeze(archive, artifacts, exclusions, revision):
+    outcome = nominate(archive)
+    if outcome["decision"] != "advance":
+        raise ValueError("no candidate passed both development blocks")
+    chosen, control = outcome["chosen_arm"], outcome["local_control"]
+    decision = read(record_path(archive, "dev-02", "decision"))
+    if decision["decision"]["decision"] in ("stop", "inconclusive"):
+        raise ValueError("Astra did not advance development")
+    select = read(record_path(archive, "dev-02", "nomination"))
+    if any(select[k] != v for k, v in outcome.items()):
+        raise ValueError("recorded nomination differs from frozen results")
+    actual = subprocess.check_output(["git", "-C", HERE, "rev-parse", "--verify", revision + "^{commit}"], text=True).strip()
+    if actual != revision:
+        raise ValueError("campaign revision must be a full immutable commit ID")
+    packets = [binding(record_path(archive, s, "observation")) for s in ("dev-01", "dev-02")]
+    required = [control, "luna-low"]
+    if chosen.endswith("-unary"):
+        required.append(chosen.removesuffix("-unary"))
+    all_arms = [chosen, *required]
+    if set(artifacts) != set(all_arms) or set(exclusions) != {"historical", "train", "development"}:
+        raise ValueError("frozen arm/exclusion bindings do not match the eligible comparison")
+    definitions = {}
+    for arm in all_arms:
+        # Keep the executable, configuration, weights, tokenizer and active provider
+        # contract together. The verifier can re-hash each original dependency.
+        items = artifacts[arm]
+        if not isinstance(items, dict) or not items:
+            raise ValueError("each arm requires named artifact bindings")
+        files = {name: binding(path) for name, path in sorted(items.items())}
+        definitions[arm] = binding(put(archive / "freeze" / f"{arm}.json",
+            encode({"arm": arm, "campaign_revision": revision, "artifacts": files})))
+    choice = {"decision": "advance", "chosen_arm": chosen, "campaign_revision": revision,
+              "candidate_sha256": definitions[chosen]["sha256"], "controls": [
+                  {"arm": arm, **definitions[arm]} for arm in required], "development_packets": packets}
+    receipt = binding(put(archive / "freeze/decision.json", encode({**choice,
+        "pi_decision": binding(record_path(archive, "dev-02", "decision")),
+        "nomination": binding(record_path(archive, "dev-02", "nomination"))})))
+    manifest = {**choice, "schema": "violet/composite-confirmation-freeze/v1", "development_cases": 32,
+                "confirmation_key_sha256": read(PROTOCOL)["confirmation_key_sha256"],
+                "source": binding(PROTOCOL), "decision_record": receipt, "candidate": definitions[chosen],
+                "exclusions": {k: binding(v) for k, v in exclusions.items()}}
+    return binding(put(archive / "freeze/confirmation.json", encode(manifest)))
+
+
+if __name__ == "__main__":
+    import json
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("archive", type=Path)
+    p.add_argument("artifacts", type=Path, help="JSON object mapping each arm to named artifact paths")
+    p.add_argument("exclusions", type=Path, help="JSON object mapping each of three exclusion sets to its path")
+    p.add_argument("revision")
+    a = p.parse_args()
+    try:
+        with locked(a.archive):
+            print(json.dumps(freeze(a.archive.resolve(), read(a.artifacts), read(a.exclusions), a.revision)))
+    except (ValueError, OSError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
+        p.exit(1, f"{exc}\n")

@@ -1,0 +1,64 @@
+{
+  "schema": "violet/si-public-operator-example/v1",
+  "scope": "Engineering qualification of one fixed public Rust addition case.",
+  "status": "passed",
+  "source_revision": "a36ff7164caaffaedc51d941f9f4594df7989f3d",
+  "runtime_source_revision": "7af96eda4f84f326feb7423c142c435307b6199e",
+  "runtime_sha256": "3579239916cf2f0374f489ffa4549290bd789705420fe72cd2910a7e15fb64bf",
+  "policy": "every_case",
+  "inference_choices": {
+    "qwen-coder-instruct": "+",
+    "opendcoder-rust-operator": "+"
+  },
+  "checked_candidates": [
+    "+"
+  ],
+  "rustc_version": "1.100.0",
+  "public_examples_passed": 3,
+  "verdicts": [
+    {
+      "candidate": "+",
+      "passed": true
+    }
+  ],
+  "decision": {
+    "id": "add",
+    "status": "accepted",
+    "decision": "+",
+    "origin": {
+      "kind": "supplied_test",
+      "evaluator": "public-add-examples"
+    }
+  },
+  "negative_control": {
+    "candidate": "-",
+    "passed": false,
+    "rust_exit": 101,
+    "failed_example": {
+      "left": 7,
+      "right": 2,
+      "expected": 9,
+      "actual": 5
+    },
+    "same_worker": true,
+    "inference_rerun": false
+  },
+  "altered_template_rejected": true,
+  "worker": {
+    "elapsed_seconds": 18.92646,
+    "memory_peak_bytes": 3608989696
+  },
+  "archive": "/data/violet/public-models/inference-cpu-01/si-example",
+  "archive_sha256": {
+    "public-add-01.sha256": "658f5bad7e7d15993792819b11e963f89e3e8bd5907afa2cfb5ea137e98c28a9",
+    "public-add-01.inputs.sha256": "aa063acec314a85819072836c8e0ea79974cd373e6cdc1bc2a7eb70a03d74368",
+    "public-add-01.worker.json": "e32b579f517f0122cb3936000b18b89b2102637881f15084921285bb63ff0006",
+    "public-add-01/events.jsonl": "adfdc9d457357102d1e76fe686d31c18190940575f7baa0ccbd8f676f007869a",
+    "public-add-01/decisions.jsonl": "3149d7d192777ed026c355a714f087a28a50f029a7ede3899950587a2ee7360b",
+    "public-add-01/evidence-requests.jsonl": "24a08140c67c777dff9d0307a568ed11760ed15e972b4aa0e824954ef38a8060",
+    "public-add-01/evidence/verdicts.jsonl": "aa504c28a4cb7e9dd83b84607cd45e85a9ef84ac8323ca0464e667c5efa8813e",
+    "public-add-01/negative-control/verdicts.jsonl": "f3b04b1d14c2e465fb6f5746a1d07ca70a75832b0d0dca0c205a2b43114ad515",
+    "public-add-01/proposer/native/predictions.jsonl": "e8719e2de4332b4b855aca20c1ff29941b701485872d75d2ecc4f89dca4fb037",
+    "public-add-01/reviewer/native/predictions.jsonl": "e8719e2de4332b4b855aca20c1ff29941b701485872d75d2ecc4f89dca4fb037"
+  }
+}

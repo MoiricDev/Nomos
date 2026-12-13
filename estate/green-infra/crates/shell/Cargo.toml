@@ -1,0 +1,23 @@
+[package]
+name = "shell"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+arc-swap = "1.9.5"
+boundary = { path = "../boundary" }
+google-cloud-auth = "1.19.0"
+green-core = { package = "core", path = "../core" }
+green-reconciler = { path = "../reconciler" }
+http = "1.5.0"
+nomos-cloud = { workspace = true }
+nomos-cloud-gcp = { workspace = true }
+nomos-core = { workspace = true }
+quinn-udp = "0.5.16"
+rayon = "1.12.0"
+ring = "0.17.14"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "fs", "io-util", "signal"] }
+tokio-util = "0.7.20"

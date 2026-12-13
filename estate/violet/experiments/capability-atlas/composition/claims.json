@@ -1,0 +1,32 @@
+[
+  {
+    "module": "hrm-maze",
+    "capability": "Recursive path proposal refinement and native grid output",
+    "site": "HierarchicalReasoningModel_ACTV1 carry and per-update output logits argmax",
+    "tensors": [],
+    "evidence_kind": "task_performance",
+    "observation": "On 12 public Maze-Hard cases, exact grid counts at updates 1 through 4 were 1, 9, 9 and 9, with a four-proposal oracle of 9/12. Update 4 produced 11/12 structurally valid paths and 9/12 shortest paths. The direct breadth-first baseline returned alternate shortest paths on all 12 cases.",
+    "limitation": "One public cohort and a four-update CPU evaluation of a checkpoint released with a 16-update evaluation schedule. Exact grid equality specifies a published path even where other shortest paths exist.",
+    "result": "experiments/capability-atlas/composition/result.json"
+  },
+  {
+    "module": "ebr/maze-hard",
+    "capability": "Native candidate interface for recursive maze proposals",
+    "site": "noisy_solution_init at coefficient 1, normalize_descent_state, decode and conditioned level.energy",
+    "tensors": [],
+    "evidence_kind": "architecture_control",
+    "observation": "All 43,200 tokens in 48 unchanged HRM proposal grids across 12 official Maze-Hard cases round-tripped through the EBR native candidate-state construction. All 48 scores were finite.",
+    "limitation": "Initial-state energy diagnostic with one checkpoint-seeded state draw shared per puzzle and no descent. Transfer is established only for these checkpoints and their shared Maze-Hard grid representation.",
+    "result": "experiments/capability-atlas/composition/result.json"
+  },
+  {
+    "module": "ebr/maze-hard",
+    "capability": "Energy reranking of recursive maze proposals",
+    "site": "Minimum conditioned latent energy over four HRM proposals, with and without the independent path-constraint rule",
+    "tensors": [],
+    "evidence_kind": "task_performance",
+    "observation": "Minimum energy alone chose 5/12 exact grids versus 9/12 for HRM update 4. Gated energy and the constraint rule each achieved 9/12 exact with one abstention and selected identical update IDs in all 12 cases. There were zero exact gains and losses against each control.",
+    "limitation": "The HRM fourth update reached the 9/12 proposal ceiling. Only 1/12 cases had distinct structurally valid choices, with zero cases offering both an exact and an inexact structurally valid grid. Incremental ranking on a richer legal candidate set remains unresolved.",
+    "result": "experiments/capability-atlas/composition/result.json"
+  }
+]

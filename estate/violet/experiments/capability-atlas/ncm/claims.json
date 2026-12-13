@@ -1,0 +1,133 @@
+[
+  {
+    "module": "ncm-xsum",
+    "capability": "Can the released bundle summarize an article from its first 512 GPT-2 token IDs?",
+    "site": "First and last learned generator code heads",
+    "tensors": [
+      "model.lm_heads.0.proj.weight",
+      "model.lm_heads.8.proj.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Separate equal-relative edits changed 7/8 versus 4/8 summaries and 169/384 versus 23/384 raw IDs. The last-head edit left all earlier codes exact. Paired ROUGE-L fell 1.48 and 0.78 points respectively.",
+    "limitation": "Eight articles and one 25% Frobenius perturbation direction per head. Both overlap effects were below the frozen three-point threshold.",
+    "result": "experiments/capability-atlas/ncm/README.md",
+    "checkpoint_id": "ncm-xsum/generator"
+  },
+  {
+    "module": "ncm-xsum",
+    "capability": "Can the released bundle summarize an article from its first 512 GPT-2 token IDs?",
+    "site": "Tokenizer decoder middle-block MLP projection",
+    "tensors": [
+      "model.decoder.middle_block.mlp.c_proj.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "The fixed-code edit changed 3/8 rendered summaries and 53/384 raw IDs, with no sampled-code changes. Restored decoder replay was exact in 8/8 cases.",
+    "limitation": "One 25% Frobenius perturbation direction. Mean ROUGE-L fell 1.36 points, below the frozen threshold.",
+    "result": "experiments/capability-atlas/ncm/README.md",
+    "checkpoint_id": "ncm-xsum/tokenizer"
+  },
+  {
+    "module": "ncm-xsum",
+    "capability": "Can the released bundle summarize an article from its first 512 GPT-2 token IDs?",
+    "site": "Multiscale tokenizer residual reconstruction at fixed output width",
+    "tensors": [],
+    "evidence_kind": "activation_intervention",
+    "observation": "On eight matched articles, keeping only scale 0 or keeping through scale 4 reduced mean ROUGE-L by 18.30 or 3.25 points, while keeping through scale 7 reduced it by 1.68.",
+    "limitation": "The decoder used the same native output width. Truncation shifts its input distribution and does not identify human-interpretable concepts.",
+    "result": "experiments/capability-atlas/ncm/README.md"
+  },
+  {
+    "module": "ncm-xsum",
+    "capability": "Can the released bundle summarize an article from its first 512 GPT-2 token IDs?",
+    "site": "Native summarization pipeline with published references",
+    "tensors": [],
+    "evidence_kind": "task_performance",
+    "observation": "Native ROUGE-L was 38.44 versus 13.69 for first-sentence lead, with 7 wins and 1 loss on 8 paired articles.",
+    "limitation": "Reference overlap on one fixed small panel. The output includes factual errors, so this metric does not establish source support.",
+    "result": "experiments/capability-atlas/ncm/README.md"
+  },
+  {
+    "module": "ncm-tinystories",
+    "capability": "How does the released model's native story change under a matched seed?",
+    "site": "First and last learned generator code heads",
+    "tensors": [
+      "model.lm_heads.0.proj.weight",
+      "model.lm_heads.10.proj.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "The first and last learned head edits changed 615/1024 and 11/1024 raw IDs respectively. Seven and zero of eight seeds passed 25% raw drift. All eight level-zero unigram codes stayed exact under both edits.",
+    "limitation": "Eight paired seeds at native stochastic settings and one 25% Frobenius shift per tested weight. Drift does not grade story quality or global planning.",
+    "result": "experiments/capability-atlas/ncm/README.md",
+    "checkpoint_id": "ncm-tinystories/generator"
+  },
+  {
+    "module": "ncm-tinystories",
+    "capability": "How does the released model's native story change under a matched seed?",
+    "site": "Tokenizer decoder middle-block MLP projection",
+    "tensors": [
+      "model.decoder.middle_block.mlp.c_proj.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "The fixed-code edit changed 4/1024 IDs and 3/8 stories. Restored decoder replay was exact for all eight seeds.",
+    "limitation": "One 25% Frobenius perturbation direction. No canonical story for any seed.",
+    "result": "experiments/capability-atlas/ncm/README.md",
+    "checkpoint_id": "ncm-tinystories/tokenizer"
+  },
+  {
+    "module": "ncm-tinystories",
+    "capability": "How does the released model's native story change under a matched seed?",
+    "site": "Multiscale tokenizer residual reconstruction at fixed output width",
+    "tensors": [],
+    "evidence_kind": "activation_intervention",
+    "observation": "Keeping the exact native residual contribution only through scales 0, 6 or 10 changed 943, 429 or 87 of 1024 IDs across eight seeds.",
+    "limitation": "Decoding omitted-scale residuals changes the decoder input distribution. This measures token drift, with narrative quality unmeasured.",
+    "result": "experiments/capability-atlas/ncm/README.md"
+  },
+  {
+    "module": "ncm-sudoku-easy",
+    "capability": "Can the released bundle solve an easy grid while preserving all givens?",
+    "site": "First and last untied generator code heads",
+    "tensors": [
+      "model.lm_heads.0.weight",
+      "model.lm_heads.11.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "The first-head edit changed 14 code IDs on one of eight boards. The last-head edit changed two code IDs across two boards. Both retained all 712 raw decoded IDs and all eight native boards.",
+    "limitation": "Eight easy inputs and one 25% Frobenius perturbation direction per tested weight. The selected perturbations stayed within the decoder's output tolerance.",
+    "result": "experiments/capability-atlas/ncm/README.md",
+    "checkpoint_id": "ncm-sudoku-easy/generator"
+  },
+  {
+    "module": "ncm-sudoku-easy",
+    "capability": "Can the released bundle solve an easy grid while preserving all givens?",
+    "site": "Tokenizer decoder middle-block MLP projection",
+    "tensors": [
+      "model.decoder.middle_block.mlp.c_proj.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "With fixed native codes, all 712 raw IDs and all eight rendered boards stayed exact under the edit and after restoration.",
+    "limitation": "Eight easy boards and one 25% Frobenius perturbation direction. Identical outputs establish local tolerance of the tested edit.",
+    "result": "experiments/capability-atlas/ncm/README.md",
+    "checkpoint_id": "ncm-sudoku-easy/tokenizer"
+  },
+  {
+    "module": "ncm-sudoku-easy",
+    "capability": "Can the released bundle solve an easy grid while preserving all givens?",
+    "site": "Multiscale tokenizer residual reconstruction at fixed output width",
+    "tensors": [],
+    "evidence_kind": "activation_intervention",
+    "observation": "Omitting the final residual changed all eight boards and 95/712 raw IDs with all native codes held fixed, reducing valid solves from 8/8 to 0/8.",
+    "limitation": "Eight easy boards. Omitting the last native contribution changes the decoder input distribution.",
+    "result": "experiments/capability-atlas/ncm/README.md"
+  },
+  {
+    "module": "ncm-sudoku-easy",
+    "capability": "Can the released bundle solve an easy grid while preserving all givens?",
+    "site": "Native solver with published reference and independent grid constraints",
+    "tensors": [],
+    "evidence_kind": "task_performance",
+    "observation": "All 8/8 native outputs preserved givens, satisfied Sudoku constraints, and matched the published solutions.",
+    "limitation": "Eight Easy boards from one public test panel.",
+    "result": "experiments/capability-atlas/ncm/README.md"
+  }
+]

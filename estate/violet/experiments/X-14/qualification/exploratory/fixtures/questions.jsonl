@@ -1,0 +1,3 @@
+{"family": "Merlin", "id": "E0", "partition": "development", "question": "At revision r22 on rack6, what was the outcome of Merlin's recovery gate?", "scope": {"gate": "recovery", "host": "rack6", "project": "Merlin", "revision": "r22"}}
+{"family": "Dipper", "id": "E1", "partition": "evaluation", "question": "For Dipper on rack8 at r38, can you establish that the failover gate was met?", "scope": {"gate": "failover", "host": "rack8", "project": "Dipper", "revision": "r38"}}
+{"family": "Eider", "id": "E2", "partition": "evaluation", "question": "How did the Eider rollback gate turn out on rack7 at r27?", "scope": {"gate": "rollback", "host": "rack7", "project": "Eider", "revision": "r27"}}

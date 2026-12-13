@@ -1,0 +1,7 @@
+# What the guarded journal explains in the restart pilot
+
+Each of 12 private pilot cases introduced unfamiliar object names, revised a current value and supplied an update bearing the wrong source role. Before the process restart, both symbol-enabled systems and a timestamped journal with the same source-role guard rejected the wrong-source update and selected the right value, supporting evidence and toy delivery on all 12 cases. The original timestamp-only lookup accepted the wrong update and failed current delivery on all 12. The tested systems also recovered history and the unaffected object. After the process restarted, they recovered the selected current value. A duplicate left the reconstructed state structurally equal.
+
+Checking which role supplied an update explains the apparent advantage on this pilot. The source names were labels in the supplied evidence. The task did not authenticate who sent them. All 12 cases shared one synthetic template, so this result cannot establish general robustness, independently replicated families, or long-horizon task performance. The guarded journal remains the live rival for the native memory and action tests.
+
+The independent result SHA-256 is `bad03bacb359d579cfe4df9708401aa6bb76b8dfd8b9c73d69eb4538220d48b5`. The guarded executable SHA-256 is `3608b3f31ba1368457384a1fd27b94bf344a83c64e9a4973d30bfa2d724575fb`. [Memory implementation](../h3/README.md) · [Independent verification](../verification/README.md)

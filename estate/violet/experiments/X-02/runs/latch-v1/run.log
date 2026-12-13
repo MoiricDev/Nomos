@@ -1,0 +1,23 @@
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/main.rs (/data/cargo-target/debug/build/violet-latch-audit/41fc0296691d3e3f/out/violet_latch_audit-41fc0296691d3e3f)
+
+running 2 tests
+test tests::rejects_equivalent_programs_across_splits ... ok
+test tests::exhaustively_replays_all_fixtures_and_generated_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running `/data/cargo-target/debug/violet-latch-audit /tmp/violet-pilots.G4fZ4VTc/corpus`
+programs=39 equivalent_groups=16 traces=156 replayed_transitions=408
+train: evaluator_traces=136 candidate_payloads=94
+development: evaluator_traces=8 candidate_payloads=4
+test: evaluator_traces=12 candidate_payloads=6
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running `/data/cargo-target/debug/violet-latch-audit /tmp/violet-pilots.G4fZ4VTc/repeat`
+programs=39 equivalent_groups=16 traces=156 replayed_transitions=408
+train: evaluator_traces=136 candidate_payloads=94
+development: evaluator_traces=8 candidate_payloads=4
+test: evaluator_traces=12 candidate_payloads=6

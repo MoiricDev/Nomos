@@ -1,0 +1,298 @@
+{
+  "dataset_sha256": {
+    "BurntSushi__ripgrep_dataset.jsonl": "e5e82e96a002feabee5693c3cbe0856e67879c74874c016347ae476b24afc53e",
+    "clap-rs__clap_dataset.jsonl": "098ea3afa5700cb67e3a27e859bdcce18f4468e373172254155862c313f9cf32",
+    "nushell__nushell_dataset.jsonl": "e5f23ca6881643c58f2f2c0dd066d3a24a9dd6bc817a41a5839dd5beb3157fb9",
+    "rayon-rs__rayon_dataset.jsonl": "03dbe8d22c1b61eddf3b0f729426a1f9579e9efd80bfbecf6dd68f802c2b589d",
+    "serde-rs__serde_dataset.jsonl": "164ea8543f438b964c40e5e1cd09f5b82dc917aa5e4348b644d4b5e17e81142f",
+    "sharkdp__bat_dataset.jsonl": "5d2a10fd1adef574b8a21c41d2f1b7bcd904e40c7c0c563c3b92efea7b576348",
+    "sharkdp__fd_dataset.jsonl": "3e2b3862f7b17a39aa27bf03458d27204af0a5e72c71f1e6e19b2bdd52ef45ea",
+    "tokio-rs__bytes_dataset.jsonl": "9516b916eb11556a27a62d79296829c821b19873fea0a9f8f02d52c043f855a0",
+    "tokio-rs__tokio_dataset.jsonl": "464a3597fe21ea64a6e62d38535aa31895939d63619bf2a695050b67d4ff56bf",
+    "tokio-rs__tracing_dataset.jsonl": "b392ef573d20e1d96c0fbc6695779db104649fbd4a3002bb210264e61ac9a63a"
+  },
+  "prior": {
+    "tokio-rs__bytes-543": "f514bd38dac85695e9053d990b251643e9e4ef92"
+  },
+  "reviewed": {
+    "BurntSushi__ripgrep-454": {
+      "archive_sha256": "b2fb0efea058377c7553e372cbb8e79b07965fe136fb8c8794b2df22f6689748",
+      "base": "c50b8b4125dc7f1181944dd92d0aca97c2450421",
+      "cargo_lock_sha256": "623846621d4dcf09d02a6b1393749f4e72a3b4b5021365dbe93a08176bf7f6b1",
+      "context": {
+        "src/printer.rs": [
+          [
+            45,
+            95
+          ],
+          [
+            139,
+            163
+          ],
+          [
+            218,
+            342
+          ]
+        ]
+      },
+      "image": "docker.io/mswebench/burntsushi_m_ripgrep@sha256:86959690e4bf5d770c80f742c507bff133bedd052f8f5b4eba2e19080cd7dd2f",
+      "summary": "With --only-matching (-o), multiple matches on one line must print each matched substring, not repeat the first match. It should match the behavior of GNU grep -o. For example, searching /get/v/ followed by one or more decimal digits should print /get/v/19670 and /get/v/19637 if both occur on the same line. -N disables line numbers.",
+      "upstream_merge": "362abed44a000da3b31e5dd027e16eb4e36e1bed",
+      "upstream_pr_head": "5854b69073442061d8add29633fbe5dea678943a"
+    },
+    "BurntSushi__ripgrep-723": {
+      "archive_sha256": "306825bff23d43a6afe52804de7ff61f6db106a8a6af108183f4f4f6812a6479",
+      "base": "5e73075ef5300fdec03f6c4685750788108b00f4",
+      "cargo_lock_sha256": "49a97aa0c6e4fa567fa523c92d7bcf68f8b19e704776023f5b287958fe8712a3",
+      "context": {
+        "src/app.rs": [
+          [
+            88,
+            127
+          ],
+          [
+            293,
+            344
+          ],
+          [
+            550,
+            580
+          ]
+        ],
+        "src/args.rs": [
+          [
+            35,
+            82
+          ],
+          [
+            122,
+            170
+          ],
+          [
+            312,
+            366
+          ]
+        ],
+        "src/printer.rs": [
+          [
+            74,
+            152
+          ],
+          [
+            185,
+            237
+          ],
+          [
+            430,
+            505
+          ]
+        ]
+      },
+      "image": "docker.io/mswebench/burntsushi_m_ripgrep@sha256:c6a3213afcb5bf8b5879e63392cf38b6e113c7d42ea3dadfc0993cf3e5f4173e",
+      "summary": "Add opt-in fixed-width line numbers. For example, with matches at lines 12 and 144 of the same file, right-align their line numbers (' 12:' and '144:') so the source text starts in the same column. Keep ordinary display as the default. The issue discusses either a fixed width or a per-file width and gives --fixed-width-line-numbers as an illustrative name.",
+      "upstream_merge": "ba1023e1e45d7bd6edffa43d06c9613d3b84de8f",
+      "upstream_pr_head": "95f633b7e7e71bd0a6bb1be509baaf54b21bfc2c"
+    },
+    "clap-rs__clap-4667": {
+      "archive_sha256": "ac59a72ef2412ff2146287fa1078b58d4b8ba7090ba6c37ee27a88f5900a3ceb",
+      "base": "90c042eeaef36ef6a1718b19cc9ea213ac249f6e",
+      "cargo_lock_sha256": "6f34ae4f51b3506cc5fdc82e040855f289b544b24336fc9c47242faabb031bbe",
+      "context": {
+        "src/error/format.rs": [
+          [
+            49,
+            106
+          ],
+          [
+            410,
+            465
+          ]
+        ]
+      },
+      "image": "docker.io/mswebench/clap-rs_m_clap@sha256:eef95e456f44dc691389823e8461bf9dc77777000e4e62da48c54c45fc9420eb",
+      "summary": "Correct the grammar of the similar-subcommand help note. With multiple candidates the output should say \u201cnote: subcommands 'test', 'temp' exist\u201d. The singular form for one candidate should stay grammatical, and the template has similar suggestions for arguments and values.",
+      "upstream_merge": "125dbe0cfdadd0d31df8366bcd0ba2efcbbe5ced",
+      "upstream_pr_head": "5dcc5c950942e58fd5c7f610824b6a4a54332437"
+    },
+    "clap-rs__clap-5084": {
+      "archive_sha256": "e93367dce6ba2f55208fdfd99e89b2ac52901c8af852936293942b55b36ce743",
+      "base": "0a870087991b718495c94966f9c6e4c2dd425cc8",
+      "cargo_lock_sha256": "5944a73fd5655ec7eba027b91797b79a420c2c4f4f9de3e51b3b553d705c19b2",
+      "context": {
+        "clap_builder/src/builder/styled_str.rs": [
+          [
+            1,
+            105
+          ]
+        ],
+        "clap_builder/src/output/help.rs": [
+          [
+            1,
+            37
+          ]
+        ]
+      },
+      "image": "docker.io/mswebench/clap-rs_m_clap@sha256:a1ced7d3f0d03e20cb7cfd34157ad69f1110c5c58d4eabc3947d03d1d91298f0",
+      "summary": "Custom help templates strip the indentation on the first line of a {subcommands} list. For a derived parser with a custom help template and three subcommands, the line 'test1  command1' has no leading spaces, but the later lines still have two. The custom template should preserve indentation consistently.",
+      "upstream_merge": "42a11caa5ef785b6ad5992c16c7c80eee8d37dbf",
+      "upstream_pr_head": "bf3f25ebb23beb4d9d71eea16aaf0fbba27afa8a"
+    },
+    "rayon-rs__rayon-986": {
+      "archive_sha256": "6a6cea18c3cc94ef8479f555e4cb5a35dea2306b6ffa6f22a2461a35d72392d0",
+      "base": "2de810e97d5ce832ff98023a4a9cf215a86244ea",
+      "cargo_lock_sha256": "93ca653748ca3a9848d0fd83e7d3ef6c38290a12a55791a99d59a555ec87e38b",
+      "context": {
+        "src/vec.rs": [
+          [
+            68,
+            178
+          ],
+          [
+            194,
+            245
+          ]
+        ]
+      },
+      "image": "docker.io/mswebench/rayon-rs_m_rayon@sha256:839c87065416d2a32d5a6d8a1841f92b97bbca9d4bc177559ee27878e68a23f9",
+      "summary": "A parallel drain of an empty range must not change a Vec's elements. Given the vector [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], collecting vec.par_drain(5..5) yields no elements as expected, but unexpectedly leaves only [0, 1, 2, 3, 4] in the original vector.",
+      "upstream_merge": "690d0e07449d9bac75a0bc8125b48314db3b1e01",
+      "upstream_pr_head": "3e05980c0649603a31520295d67a041dd7a4d276"
+    },
+    "sharkdp__bat-3108": {
+      "archive_sha256": "98a1fa8d20a8ca34cc72a8fa40d73135a89a52cd9e0114dae23b4ebcbabf7935",
+      "base": "2be3a14a7e2c74360765a5fa213750f727f2c5bb",
+      "cargo_lock_sha256": "567306620efb1bf721392c2605e2177e2c8f43ee6cd43e2d0f399d98bef84630",
+      "context": {
+        "src/bin/bat/app.rs": [
+          [
+            1,
+            42
+          ],
+          [
+            69,
+            146
+          ]
+        ],
+        "src/bin/bat/clap_app.rs": [
+          [
+            67,
+            118
+          ],
+          [
+            314,
+            368
+          ]
+        ]
+      },
+      "image": "docker.io/mswebench/sharkdp_m_bat@sha256:2627572f78268c467fb65c2e22fef600786d4e2469575b4a8f869fc16745c6a7",
+      "summary": "bat --paging=never --plain file still invokes a pager, as of 0.24. This happens when --plain follows an explicit --paging option. Keep an explicit paging preference effective when using single --plain, while retaining the behavior of repeated -p and the established precedence between explicit pager options.",
+      "upstream_merge": "ce7a3d9f7dcbaa6f663e6a1701125b3f974309d0",
+      "upstream_pr_head": "3b718371740d346c7dd41603cb279cc694c09180"
+    },
+    "sharkdp__bat-3189": {
+      "archive_sha256": "92f17aed107e170868e069dfe910d776938fe727f398e8a73ff076f11ee8814c",
+      "base": "f8c6e90647221d8a5142bc50c7ea972562f6cdcd",
+      "cargo_lock_sha256": "8d856e8dea6e7740a1e47193ed05b617fe241504a2230f057398ea972f76e629",
+      "context": {
+        "src/bin/bat/main.rs": [
+          [
+            148,
+            261
+          ]
+        ]
+      },
+      "image": "docker.io/mswebench/sharkdp_m_bat@sha256:8d7b59e3519e282e894e58d7279964cfdfe3e58e7f87449b7982104450834eb1",
+      "summary": "When running bat --no-config --list-themes with stdout piped to another program, the output should be one plain theme name per line. The interactive list may annotate default themes, but the piped output currently adds \u201c(default dark)\u201d and \u201c(default light)\u201d to some lines, making the output hard to consume in scripts.",
+      "upstream_merge": "b14fb9db243225c87deb73557c19b53b71d40c9c",
+      "upstream_pr_head": "91acb0d16ffdf8d743718c27941063eea93c69e6"
+    },
+    "sharkdp__fd-569": {
+      "archive_sha256": "a8d8fb8eef82d187c14c7d8f3502f05b98451df70cf494f28d26789edaab33aa",
+      "base": "2bab4a22494e3f10da0b708da7a1eebaa483b727",
+      "cargo_lock_sha256": "c7aa9dbd2291440ec7f413826c9d9a4ccde2acab9a7f72c25ccfb3fc8429fc59",
+      "context": {
+        "src/app.rs": [
+          [
+            142,
+            223
+          ]
+        ],
+        "src/main.rs": [
+          [
+            201,
+            245
+          ],
+          [
+            277,
+            321
+          ]
+        ],
+        "src/options.rs": [
+          [
+            1,
+            66
+          ]
+        ],
+        "src/walk.rs": [
+          [
+            53,
+            108
+          ],
+          [
+            245,
+            374
+          ]
+        ]
+      },
+      "image": "docker.io/mswebench/sharkdp_m_fd@sha256:4e587e0b86aa7c29d874bf18a7303ee6d1a4221252f01cba25cd788b44a21b7a",
+      "summary": "Add a --min-depth option alongside --max-depth. The requested semantics are those of find -mindepth: only report entries at or below the specified minimum search depth, while still allowing traversal through shallower directories. Users should be able to combine the minimum and maximum.",
+      "upstream_merge": "d63c63be8cf8b6ecf75c1b5b8a2033ec7bb899f9",
+      "upstream_pr_head": "f956d313175ed812d4a7194aecb1e4ff875b4e67"
+    },
+    "sharkdp__fd-986": {
+      "archive_sha256": "997714d3632dbed18c4d45745911edd47c559f519809ba5554331a694166389b",
+      "base": "3e201de9b06e4587781eaf4fe7e755d4f9d8c6df",
+      "cargo_lock_sha256": "c1e46e8bda6c71b60d0fd210e0ba70de648267ba436da7625ee3d3dbedbe77bc",
+      "context": {
+        "src/app.rs": [
+          [
+            67,
+            130
+          ]
+        ],
+        "src/main.rs": [
+          [
+            210,
+            274
+          ]
+        ]
+      },
+      "image": "docker.io/mswebench/sharkdp_m_fd@sha256:b3530776135c32f0d95f929aaf928cba452a0c39e31855b60bdd853001866a2c",
+      "summary": "Make fd -u (also --unrestricted) idempotent: one occurrence should search hidden and ignored entries just as repeated -u does. Currently -u is equivalent to -I and -uu to -IH. Retain repeated -u syntax for existing invocations.",
+      "upstream_merge": "f57206a3a13c76ad0d5eae22c2f53b42ca600040",
+      "upstream_pr_head": "59e3ef373ce2613e38a9fb5e0cb3ecbd24fce578"
+    },
+    "tokio-rs__bytes-732": {
+      "archive_sha256": "ff640edb9525be083ce6405b8f57d00e6f517e3c8606fff009d6edc47ef85442",
+      "base": "291df5acc94b82a48765e67eeb1c1a2074539e68",
+      "cargo_lock_sha256": "6d6a7615467062b7c7bb5050a3f1bc17dd10394de95f509883c8acc2964fabec",
+      "context": {
+        "src/buf/buf_impl.rs": [
+          [
+            1,
+            81
+          ],
+          [
+            888,
+            984
+          ]
+        ]
+      },
+      "image": "docker.io/mswebench/tokio-rs_m_bytes@sha256:89c636edf8a283f2b7d601916b1665d5bde211162cabb5c2ee0929cc5fb0a11e",
+      "summary": "Reading an n-byte signed integer should preserve the sign when n is less than eight. Reproduction: create BytesMut, call put_int(-42, 1), freeze it, and read get_int(1). It currently returns 214 instead of -42. The existing fixed-width signed getters already return signed values. Keep positive-value and full-width behavior.",
+      "upstream_merge": "79fb85323cf4cf14d9b85f487b65fc147030cf4b",
+      "upstream_pr_head": "0895f62fc436013fb20f239719287e984ab620e4"
+    }
+  },
+  "total_rust": 239
+}

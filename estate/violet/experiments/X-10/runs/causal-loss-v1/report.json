@@ -1,0 +1,670 @@
+{
+  "evaluator_sha256": "39700aac2ab6817df1407e543f83cca66839837cb21592ebe741afceb005e497",
+  "overall": {
+    "arrival_order": {
+      "matched": {
+        "accepted": 486,
+        "cases": 1134,
+        "correct": 264,
+        "false_change": 102,
+        "false_claims": 222,
+        "false_no_change": 60,
+        "no_change_cases": 714,
+        "true_change_cases": 420,
+        "unknown": 648,
+        "wrong_command": 60
+      },
+      "matched_selection_sha256": "e389c9e8b9d98b6b999d9188aa782e857a24c5aa7e2064df3b5a453b27d839ac",
+      "natural": {
+        "accepted": 972,
+        "cases": 1134,
+        "correct": 528,
+        "false_change": 204,
+        "false_claims": 444,
+        "false_no_change": 120,
+        "no_change_cases": 714,
+        "true_change_cases": 420,
+        "unknown": 162,
+        "wrong_command": 120
+      }
+    },
+    "indexed": {
+      "matched": {
+        "accepted": 486,
+        "cases": 1134,
+        "correct": 486,
+        "false_change": 0,
+        "false_claims": 0,
+        "false_no_change": 0,
+        "no_change_cases": 714,
+        "true_change_cases": 420,
+        "unknown": 648,
+        "wrong_command": 0
+      },
+      "matched_selection_sha256": "e389c9e8b9d98b6b999d9188aa782e857a24c5aa7e2064df3b5a453b27d839ac",
+      "natural": {
+        "accepted": 912,
+        "cases": 1134,
+        "correct": 750,
+        "false_change": 102,
+        "false_claims": 162,
+        "false_no_change": 60,
+        "no_change_cases": 714,
+        "true_change_cases": 420,
+        "unknown": 222,
+        "wrong_command": 0
+      }
+    },
+    "scoped": {
+      "matched": {
+        "accepted": 486,
+        "cases": 1134,
+        "correct": 486,
+        "false_change": 0,
+        "false_claims": 0,
+        "false_no_change": 0,
+        "no_change_cases": 714,
+        "true_change_cases": 420,
+        "unknown": 648,
+        "wrong_command": 0
+      },
+      "matched_selection_sha256": "e389c9e8b9d98b6b999d9188aa782e857a24c5aa7e2064df3b5a453b27d839ac",
+      "natural": {
+        "accepted": 486,
+        "cases": 1134,
+        "correct": 486,
+        "false_change": 0,
+        "false_claims": 0,
+        "false_no_change": 0,
+        "no_change_cases": 714,
+        "true_change_cases": 420,
+        "unknown": 648,
+        "wrong_command": 0
+      }
+    }
+  },
+  "scenarios": {
+    "clean": {
+      "arrival_order": {
+        "matched": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "20f702fe76341edf31d64bb069a4832e5a8cbe8770161a0250e4f0f7b5e0a19c",
+        "natural": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        }
+      },
+      "indexed": {
+        "matched": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "20f702fe76341edf31d64bb069a4832e5a8cbe8770161a0250e4f0f7b5e0a19c",
+        "natural": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        }
+      },
+      "scoped": {
+        "matched": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "20f702fe76341edf31d64bb069a4832e5a8cbe8770161a0250e4f0f7b5e0a19c",
+        "natural": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        }
+      }
+    },
+    "correction": {
+      "arrival_order": {
+        "matched": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 102,
+          "false_claims": 162,
+          "false_no_change": 60,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "777ecbd123449caa9ec609a0185c2c2701ba05b8d05af58b46867c6b4fd76cc8",
+        "natural": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 102,
+          "false_claims": 162,
+          "false_no_change": 60,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        }
+      },
+      "indexed": {
+        "matched": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "777ecbd123449caa9ec609a0185c2c2701ba05b8d05af58b46867c6b4fd76cc8",
+        "natural": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        }
+      },
+      "scoped": {
+        "matched": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "777ecbd123449caa9ec609a0185c2c2701ba05b8d05af58b46867c6b4fd76cc8",
+        "natural": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        }
+      }
+    },
+    "lost_correction": {
+      "arrival_order": {
+        "matched": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "natural": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 102,
+          "false_claims": 162,
+          "false_no_change": 60,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        }
+      },
+      "indexed": {
+        "matched": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "natural": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 102,
+          "false_claims": 162,
+          "false_no_change": 60,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        }
+      },
+      "scoped": {
+        "matched": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "natural": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        }
+      }
+    },
+    "missing_close": {
+      "arrival_order": {
+        "matched": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "natural": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        }
+      },
+      "indexed": {
+        "matched": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "natural": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        }
+      },
+      "scoped": {
+        "matched": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "natural": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        }
+      }
+    },
+    "missing_command": {
+      "arrival_order": {
+        "matched": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "natural": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 102,
+          "false_change": 0,
+          "false_claims": 60,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 60
+        }
+      },
+      "indexed": {
+        "matched": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "natural": {
+          "accepted": 102,
+          "cases": 162,
+          "correct": 102,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 60,
+          "wrong_command": 0
+        }
+      },
+      "scoped": {
+        "matched": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "natural": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        }
+      }
+    },
+    "missing_effect": {
+      "arrival_order": {
+        "matched": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "natural": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        }
+      },
+      "indexed": {
+        "matched": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "natural": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        }
+      },
+      "scoped": {
+        "matched": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "natural": {
+          "accepted": 0,
+          "cases": 162,
+          "correct": 0,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 162,
+          "wrong_command": 0
+        }
+      }
+    },
+    "reordered": {
+      "arrival_order": {
+        "matched": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 102,
+          "false_change": 0,
+          "false_claims": 60,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 60
+        },
+        "matched_selection_sha256": "821261b475a7bdc73fb3d5200a575d4efb18b7db0b4995dee757080e9d0ce4cf",
+        "natural": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 102,
+          "false_change": 0,
+          "false_claims": 60,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 60
+        }
+      },
+      "indexed": {
+        "matched": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "821261b475a7bdc73fb3d5200a575d4efb18b7db0b4995dee757080e9d0ce4cf",
+        "natural": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        }
+      },
+      "scoped": {
+        "matched": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        },
+        "matched_selection_sha256": "821261b475a7bdc73fb3d5200a575d4efb18b7db0b4995dee757080e9d0ce4cf",
+        "natural": {
+          "accepted": 162,
+          "cases": 162,
+          "correct": 162,
+          "false_change": 0,
+          "false_claims": 0,
+          "false_no_change": 0,
+          "no_change_cases": 102,
+          "true_change_cases": 60,
+          "unknown": 0,
+          "wrong_command": 0
+        }
+      }
+    }
+  },
+  "schema": 1
+}

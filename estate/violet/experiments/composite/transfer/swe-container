@@ -1,0 +1,53 @@
+#!/bin/bash
+set -euo pipefail
+
+mode=$1
+repo=$2
+revision=$3
+test_digest=$4
+gold_digest=$5
+lock_digest=$6
+
+if [[ $(cat /proc/self/cgroup) != "$VIOLET_CGROUP" ]]; then
+    echo 'Native tests must inherit the Violet worker cgroup' >&2
+    exit 126
+fi
+cd "/home/$repo"
+actual_revision=$(git rev-parse HEAD)
+if [[ $actual_revision != "$revision" ]]; then
+    printf 'Unexpected source revision %s\n' "$actual_revision" >&2
+    exit 126
+fi
+changed=$(git status --porcelain --untracked-files=no)
+if [[ -n $changed && $changed != ' M Cargo.lock' ]]; then
+    printf 'Unexpected tracked preparation changes\n%s\n' "$changed" >&2
+    exit 126
+fi
+printf '%s  %s\n' "$test_digest" /home/test.patch "$gold_digest" /home/fix.patch \
+    "$lock_digest" Cargo.lock | sha256sum -c
+test "$(sed -n '/^cargo /p' /home/run.sh)" = 'cargo test' 
+
+case "$mode" in
+    base) ;;
+    broken) git apply /home/test.patch ;;
+    gold) git apply /home/test.patch /home/fix.patch ;;
+    candidate)
+        patch=$(mktemp)
+        cat > "$patch"
+        if ! git apply --check "$patch" || ! git apply "$patch"; then
+            exit 65
+        fi
+        rm -f -- "$patch"
+        git apply /home/test.patch ;;
+    *) exit 126 ;;
+esac
+
+# Keep the applied tests and exact base tree, and remove upstream history and patch files.
+rm -rf -- .git
+rm -f -- /home/fix.patch /home/test.patch
+export CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=1 CARGO_TERM_COLOR=never
+printf '\nVIOLET_NATIVE_TESTS_BEGIN\n'
+rustc --version
+cargo --version
+
+cargo test --offline --locked --jobs 1

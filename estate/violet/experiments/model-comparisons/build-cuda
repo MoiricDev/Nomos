@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# != 3 ]]; then
+    echo "usage: build-cuda TOOLKIT_ROOT NEW_RECEIPT_DIR CARGO_TARGET_DIR" >&2
+    exit 2
+fi
+toolkit=$(realpath -e -- "$1")
+receipt=$(realpath -m -- "$2")
+target=$(realpath -m -- "$3")
+study=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+components=(bin/nvcc lib64/libnvrtc.so lib64/libcudart.so lib64/libcublas.so
+            lib64/libcublasLt.so lib64/libcurand.so)
+
+if [[ ${CUDA_VISIBLE_DEVICES-unset} != "" ]]; then
+    echo "Build inside Violet's CPU worker with CUDA devices hidden." >&2
+    exit 2
+fi
+for component in "${components[@]}"; do
+    resolved=$(realpath -e -- "$toolkit/$component")
+    if [[ "$resolved" != "$toolkit/"* || "$resolved" == */stubs/* ]]; then
+        echo "Toolkit component resolves outside the verified SDK: $component" >&2
+        exit 2
+    fi
+done
+compiler=$("$toolkit/bin/nvcc" --version)
+if [[ "$compiler" != *V13.5.37* ]]; then
+    echo "Expected CUDA compiler V13.5.37." >&2
+    exit 2
+fi
+
+mkdir -- "$receipt"
+unset CUDNN_LIB LD_PRELOAD NVCC_PREPEND_FLAGS NVCC_APPEND_FLAGS
+export CUDA_HOME="$toolkit" CUDA_PATH="$toolkit" CUDA_ROOT="$toolkit"
+export CUDA_TOOLKIT_ROOT_DIR="$toolkit" NVCC="$toolkit/bin/nvcc"
+export PATH="$toolkit/bin:$PATH" LD_LIBRARY_PATH="$toolkit/lib64"
+export CUDA_COMPUTE_CAP=86 CUDAFORGE_THREADS=2 CUDARC_CUDA_VERSION=13040
+( cd -- "$toolkit"; sha256sum "${components[@]}" ) > "$receipt/toolkit-components.sha256"
+{ rustc --version; cargo --version; printf '%s\n' "$compiler"; } > "$receipt/environment.log"
+cargo build --manifest-path "$study/Cargo.toml" --locked --offline --jobs 2 --features cuda \
+    --target-dir "$target" 2>&1 | tee "$receipt/build.log"
+sha256sum "$target/debug/violet-model-study" > "$receipt/binary.sha256"

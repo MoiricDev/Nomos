@@ -1,0 +1,36 @@
+{
+  "encode": {
+    "sha256": "fd78ea156f30f214ca5d98ab1ddad078f34d964e797144101e0e740cce42acd8",
+    "bytes": 44198,
+    "load_seconds": 6.9581334740214515,
+    "inference_seconds": 1.984644768992439,
+    "phase_wall_seconds": 12.026470142009202,
+    "input_sha256": "6c1cf2b5ecb3f9222b6793c79079b3e42c7d5d7f912b31aab6fc710c20e1f27d"
+  },
+  "decode": {
+    "sha256": "96e0e4e12732f03b0a69e8e5f9d4f1dfbbd474035201cf34f2b580c60167f780",
+    "bytes": 6948,
+    "load_seconds": 7.78915577600128,
+    "inference_seconds": 213.94160434498917,
+    "phase_wall_seconds": 224.64324685098836,
+    "input_sha256": "508dfbfdf293bb00f4c0a6571d46ac02abec25c198b48c65541c1441280fcb72"
+  },
+  "marian": {
+    "sha256": "2700bf3f73a1e7f5356d53712da071405f3ed0c6234848cc6830bdd8d3243ba1",
+    "bytes": 2533,
+    "load_seconds": 5.268056675005937,
+    "inference_seconds": 4.723589806002565,
+    "phase_wall_seconds": 12.681600915006129,
+    "input_sha256": "6c1cf2b5ecb3f9222b6793c79079b3e42c7d5d7f912b31aab6fc710c20e1f27d"
+  },
+  "grade": {
+    "sha256": "1cfc0e1c1c85669d4b164905763263abbcc03015e0f379c3c0b2747ed1b987ed",
+    "bytes": 2545
+  },
+  "intervention": {
+    "initial_sha256": "e5794940bbc22c18d74995ae0182396d89afb422b0ff4e9e8f4efa40a9a8f1ab",
+    "shuffled_sha256": "85db3fa2a56a4e0d4c74403a99c33940b9fd11a3e8b8cef8901fd6362df0bc13",
+    "restored_sha256": "e5794940bbc22c18d74995ae0182396d89afb422b0ff4e9e8f4efa40a9a8f1ab"
+  },
+  "rotated_outputs_followed_moved_code": 8
+}

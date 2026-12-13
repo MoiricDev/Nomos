@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "source_revision": "bbffb85896d08203e60a3a4279f355bfd8605574",
+  "elapsed_seconds": 0.113897,
+  "memory_peak_bytes": 22433792,
+  "policy": "fedora-shared-v3",
+  "cpu_only": true,
+  "worker_sha256": "b72c3e59f4894e786e761ac1154e4e4a764557701e4272e29707367a8ab849be",
+  "earlier_failed_worker_sha256": "4410fd012543199ddfc686361eb4ce4d1891c0514022263cc4a73d6de9e5a709"
+}

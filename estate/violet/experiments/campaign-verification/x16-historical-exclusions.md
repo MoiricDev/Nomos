@@ -1,0 +1,5 @@
+# X-16 historical exclusion derivation
+
+For the superseded Python development cohort, independently reconstructed the original-root and projected-skeleton signatures from the frozen syntax rules and computed the full-pool behavior signatures with the separate Rust interpreter. All 1,920 derived component digests matched the earlier declared identities. Each of the three digest dimensions had 640 distinct values across 512 training, 64 matched development and 64 shifted development roots. The digest-only manifest is stored locally outside candidate mounts; its SHA-256 is `d7a48108d5c7623183046153dc064cebd77d73d99e0e20632f469c738d008576`.
+
+Two public hand examples verify the canonical shape encoding. Before generating a fresh stream, the native generator must separately verify its loader and public shape compatibility against this format and bind the manifest hash. These structural guards implement the frozen grouping definition; they do not establish arbitrary behavioral equivalence between different programs.

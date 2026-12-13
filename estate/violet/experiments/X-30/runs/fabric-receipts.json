@@ -1,0 +1,247 @@
+{
+  "study": "X-30",
+  "coverage": "Canonical signed evidence read back for every terminal study attempt",
+  "attempts": 40,
+  "receipts": [
+    {
+      "report_id": "5bfd6ed4-71c8-56f2-9586-8dae342c60a5",
+      "record_id": "violet.x30.lifecycle.lifecycle-tests-v1",
+      "record_sha256": "3541b8274921d8844fa9f6d9f2580954fc82e575df3d4abd90f48ad0a9fdbc91",
+      "canonical_id": "1917"
+    },
+    {
+      "report_id": "f72fc265-57f6-56a6-bc2a-4b5d78261d88",
+      "record_id": "violet.x30.state.state-paired-sealed-01",
+      "record_sha256": "a53a24c77b17c56071fd16e671508f0e5ef4714adf91fec18a7fae4a2f2ca96e",
+      "canonical_id": "1918"
+    },
+    {
+      "report_id": "d42e1772-e45a-5a57-940b-9cc6e6b1422e",
+      "record_id": "violet.x30.lifecycle.index-implementation-01",
+      "record_sha256": "293c55dabfc91e0cdc0c40100d539ada635c94fe6d83960b4d5489342db80666",
+      "canonical_id": "1919"
+    },
+    {
+      "report_id": "95543944-7ad4-5dc2-8f5f-1d979c0ecef3",
+      "record_id": "violet.x30.lifecycle.integrated-rust-01",
+      "record_sha256": "7edee9f47a6d6daa8b87489c96886ee24b0c65490ee7b740193540e63d8466a2",
+      "canonical_id": "1920"
+    },
+    {
+      "report_id": "b68a37e5-c774-5d36-8653-61ffaa893334",
+      "record_id": "violet.x30.lifecycle.lifecycle-fail-v1",
+      "record_sha256": "30f1c788e680d360f196d41bacbafb784dfbe43434e5319ce4b6392b927e701b",
+      "canonical_id": "1921"
+    },
+    {
+      "report_id": "98186c43-a574-5ae6-927a-49b3b5e2bab8",
+      "record_id": "violet.x30.lifecycle.lifecycle-pass-v1",
+      "record_sha256": "b79cac1658a9525bff9edf9d7cf5d2c6600ff02dbdfa1c013a648c0b68c86236",
+      "canonical_id": "1922"
+    },
+    {
+      "report_id": "8009eed7-67b6-52fc-8e7a-d4edfe45c8b9",
+      "record_id": "violet.x30.media.media-decode-smoke-01",
+      "record_sha256": "f286bd41571ea6f971e101e87feb85a68f8b6720a9e1ae7d70d64e9b879e9c73",
+      "canonical_id": "1923"
+    },
+    {
+      "report_id": "34f4a607-e17d-5ac4-9e00-6a0e0ab67fdb",
+      "record_id": "violet.x30.media.media-native-qualification-01",
+      "record_sha256": "86d05cdf4743ef68afd64fe11e66114740256f33105bfe7bcb7606befd75981f",
+      "canonical_id": "1924"
+    },
+    {
+      "report_id": "4b4088ca-f734-507d-8ac9-e03fe78ef05d",
+      "record_id": "violet.x30.media.media-native-qualification-02",
+      "record_sha256": "226f6eab8482564d06a6923709feab4d0d0c58a7a0b0701ef81dc09375d23ffd",
+      "canonical_id": "1925"
+    },
+    {
+      "report_id": "5582b87d-0c27-5279-a2f9-56289886adde",
+      "record_id": "violet.x30.media.media-pixel-control-01",
+      "record_sha256": "1f9f8748907a9fa422c8bf945fd62bb6ce3db698b2564bf51d7ae14536fafeae",
+      "canonical_id": "1926"
+    },
+    {
+      "report_id": "181c761a-d323-53f9-b396-01409e1d984e",
+      "record_id": "violet.x30.media.media-state-qualification-01",
+      "record_sha256": "7a050313c18c47d71675d3c7dc6329da53b28858fa060f0089639fca1e67fd18",
+      "canonical_id": "1927"
+    },
+    {
+      "report_id": "bc33f090-d33d-59eb-bf3d-f2164786cc6a",
+      "record_id": "violet.x30.pusht.pusht-dev-stage-01",
+      "record_sha256": "6618d844d0ac2cae7de46b2c7b1e6d8c40e65349f3e3e91c83fe9b9ea2da2f51",
+      "canonical_id": "1928"
+    },
+    {
+      "report_id": "4d089b80-4429-5859-ac36-b92ecb5db617",
+      "record_id": "violet.x30.pusht.pusht-qualify-01",
+      "record_sha256": "89c4a489846d46810e75a2932a296108cb2184cbf27ef4fc5d87b7432ef1a179",
+      "canonical_id": "1929"
+    },
+    {
+      "report_id": "b4157a22-22d4-5c28-b6fa-d9810614580a",
+      "record_id": "violet.x30.pusht.pusht-qualify-02",
+      "record_sha256": "aa1580dcdf6bf32c5cb7fd5de76581335505d25c228c5c9fa2ea937a161c6370",
+      "canonical_id": "1930"
+    },
+    {
+      "report_id": "c84d86f7-fa66-5ce2-9b8e-0b00f6e42edd",
+      "record_id": "violet.x30.pusht.pusht-qualify-03",
+      "record_sha256": "d3ba2c4ef8375db0ed630421c5c470fd067a7325a15348e495a4282fe7b56f7c",
+      "canonical_id": "1931"
+    },
+    {
+      "report_id": "43738c37-2d8e-5181-a0d3-97add16c2969",
+      "record_id": "violet.x30.pusht.pusht-qualify-04",
+      "record_sha256": "23c876377db6ed7d56ffd359f3e7b768cbce8f32f83d55303e8c6c25182a478c",
+      "canonical_id": "1932"
+    },
+    {
+      "report_id": "fc0d22e9-57d5-57b5-ae06-0318e6ab3223",
+      "record_id": "violet.x30.state.state-build-dev-01",
+      "record_sha256": "c1dba0bb85566a42b23c5e88bbcdf4041ff87185857e8a7c691fa39e22c734df",
+      "canonical_id": "1933"
+    },
+    {
+      "report_id": "8a09c21e-ac60-5d08-aa9a-4b2f4e62bea2",
+      "record_id": "violet.x30.state.state-build-frozen-01",
+      "record_sha256": "db13a8051664e9fb5fd68d6cdc06ce17ca8f7e6793f27d7fb42f16c22907d28b",
+      "canonical_id": "1934"
+    },
+    {
+      "report_id": "08103df9-d92f-5d72-9b44-5fddeb153c3e",
+      "record_id": "violet.x30.state.state-build-matched-01",
+      "record_sha256": "fc3538985d42480655dfbe5e98685c0b6aaf1337d127189f794ab0a639c075c6",
+      "canonical_id": "1935"
+    },
+    {
+      "report_id": "a9989f6e-4649-5fa5-815e-1d356ecdbf4e",
+      "record_id": "violet.x30.state.state-host-proof-01",
+      "record_sha256": "445692ea8004576bc9b9b91ab03c42e90e98cd0ffa926cb84b628cb6208f1964",
+      "canonical_id": "1936"
+    },
+    {
+      "report_id": "319b7718-bda8-50db-ba11-7db577af2152",
+      "record_id": "violet.x30.lifecycle.integrated-checks-02",
+      "record_sha256": "ec6235c0709e1da021aca50bb7035dfb267e69de5547561c7ff643e775ca50e1",
+      "canonical_id": "1937"
+    },
+    {
+      "report_id": "fe79a8ed-db8b-57d6-ab74-1151883cb4cf",
+      "record_id": "violet.x30.media.media-audio-shift-01",
+      "record_sha256": "b8aaa3d75d24ae40dd4a316c8ac1c8f8b3ffadd4cec8685316f31ef04b9db5d7",
+      "canonical_id": "1938"
+    },
+    {
+      "report_id": "5d3faafd-dedc-5c85-a5d5-1a495651ddc0",
+      "record_id": "violet.x30.media.media-extraction-qualification-03",
+      "record_sha256": "bd0b5f802558cce878af987ca5beab722e61f7b7be14f2653e1d8b8b5ba5266f",
+      "canonical_id": "1939"
+    },
+    {
+      "report_id": "d0368efb-3f8c-5937-a2d8-5ac67519f79b",
+      "record_id": "violet.x30.media.media-state-qualification-02",
+      "record_sha256": "84b112eb32f468c97c73bf5a99645b8b8f760ead798584d8379a68d41380b7fa",
+      "canonical_id": "1940"
+    },
+    {
+      "report_id": "fed81c9a-af53-517e-805d-c8dd3946ff07",
+      "record_id": "violet.x30.media.media-state-qualification-03",
+      "record_sha256": "5a2b334e3075272aef9797a8edd9eb934f7d0427ff946d435659aadde0115fd2",
+      "canonical_id": "1941"
+    },
+    {
+      "report_id": "3e0c11a8-7940-5999-9236-e272b78cfa23",
+      "record_id": "violet.x30.media.media-timeline-score-01",
+      "record_sha256": "f029a5d120aab11619a75592bd36035f2fe8039b5595a204e3d12fe18e42d80e",
+      "canonical_id": "1942"
+    },
+    {
+      "report_id": "1e8c14a1-97d4-591f-8fe8-dbef1042e68c",
+      "record_id": "violet.x30.media.media-timeline-score-02",
+      "record_sha256": "2a65e17f24a843e06b819cd1894582fc37912bfc758fbd688eba4a3b15c97263",
+      "canonical_id": "1943"
+    },
+    {
+      "report_id": "122d7397-a246-5408-b3c9-7d7234043a78",
+      "record_id": "violet.x30.pusht.pusht-dev-admit-02",
+      "record_sha256": "975a030e43d63fabb953bd0f86969091e410da8fface3dc0919ff122a4852317",
+      "canonical_id": "1944"
+    },
+    {
+      "report_id": "b0b09944-3329-5c29-9072-036a768061b6",
+      "record_id": "violet.x30.pusht.pusht-dev-grade-01",
+      "record_sha256": "e947b79987be6a93b751de0008aabdf9c5e57bd990902ca5f21b2f0e661ed0b0",
+      "canonical_id": "1945"
+    },
+    {
+      "report_id": "cdb96442-781c-5167-84dc-48a448ae0157",
+      "record_id": "violet.x30.pusht.pusht-dev-infer-01",
+      "record_sha256": "e95afd5f62a979ee73de86620829c462c16717096c21b9133734001ec0de2275",
+      "canonical_id": "1946"
+    },
+    {
+      "report_id": "c797a515-eaa8-5f24-9134-52c00c046a97",
+      "record_id": "violet.x30.pusht.pusht-dev-stage-02",
+      "record_sha256": "a5a85fbc87a2993c9f40465013a5294ae7da1008f00755ff68cf165d23639bde",
+      "canonical_id": "1947"
+    },
+    {
+      "report_id": "9d41a25b-0173-5d24-aa0d-773b98760f20",
+      "record_id": "violet.x30.pusht.pusht-held-admit-01",
+      "record_sha256": "0c37d17d8410dfaf041105fcca9a0d1a602242c7680ec4e01b2f15d3bc96f639",
+      "canonical_id": "1948"
+    },
+    {
+      "report_id": "8a921310-7b3d-51f4-924b-2dab63a14341",
+      "record_id": "violet.x30.pusht.pusht-held-grade-01",
+      "record_sha256": "ed5e90e49dd812f05c66c65bd28b2e0bc26e6d9239863f3b30a3b0608f34eb0c",
+      "canonical_id": "1949"
+    },
+    {
+      "report_id": "0eb32a28-ebd8-5cec-a122-7f4e4d18a081",
+      "record_id": "violet.x30.pusht.pusht-held-infer-01",
+      "record_sha256": "d2be73763315c845674ba707c6a2c8fbf701dbcb61e6638e950f0291f3c50259",
+      "canonical_id": "1950"
+    },
+    {
+      "report_id": "f0e41a42-a6ee-5e93-8d7d-33339a8d8c17",
+      "record_id": "violet.x30.pusht.pusht-held-stage-01",
+      "record_sha256": "06a04ef4ac21a141013961f6a6e9bc2f943771ac2f35435d1c5b6f425c3eb9fa",
+      "canonical_id": "1951"
+    },
+    {
+      "report_id": "a3acb76f-ef4e-5910-aef1-588f2f5cad25",
+      "record_id": "violet.x30.state.state-host-proof-02",
+      "record_sha256": "3c713af7b63707512b68e47b8e7d4eb285013873e28adba6f854b846fd578ca4",
+      "canonical_id": "1952"
+    },
+    {
+      "report_id": "62541650-9fbc-5cd1-b188-ba05f1c0e2d1",
+      "record_id": "violet.x30.verification.final-knowledge-check-01",
+      "record_sha256": "17b9550f9a914beadbb55bb6bc264bdc1ebb7d6eedd70723fbdbed8c4aa68014",
+      "canonical_id": "1953"
+    },
+    {
+      "report_id": "21abca1a-4da3-58bb-a664-ce4279a38c80",
+      "record_id": "violet.x30.media.media-youtube-nasa-01",
+      "record_sha256": "5fa65a785da6f96a462179467ca9c5539ac85bf4357311befe4a7d8a21d78458",
+      "canonical_id": "1954"
+    },
+    {
+      "report_id": "bb22f837-37d1-5c24-a05c-b72ea27f6948",
+      "record_id": "violet.x30.media.media-youtube-nasa-journal-01",
+      "record_sha256": "223243bb5d81006f79defce8150ea9e5d14770974519ac6ff04aad1f34415e84",
+      "canonical_id": "1955"
+    },
+    {
+      "report_id": "5832352d-e649-54e3-b140-83adb41b994a",
+      "record_id": "violet.x30.media.media-youtube-nasa-checks-01",
+      "record_sha256": "531a1ba52c86089a4e16cee9a840f684fbbd5d6d0ae42513178856379ccae35a",
+      "canonical_id": "1956"
+    }
+  ]
+}

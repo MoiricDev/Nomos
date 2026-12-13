@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -eu
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+umask 077
+mkdir "$2"
+python3 -B "$here/simulate.py" "$1" > "$2/report.json"
+python3 -B "$here/verify.py" "$1" "$2/report.json" > "$2/verification.log"
+cat "$2/verification.log"

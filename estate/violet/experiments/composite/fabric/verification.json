@@ -1,0 +1,78 @@
+{
+  "existing_service_pids_and_execstart_preserved": true,
+  "fedora_release": "Fedora release 44 (Forty Four)",
+  "full_record_conflict_rejected": true,
+  "full_records": {
+    "decision": {
+      "canonical_id": "4",
+      "local_receipt": {
+        "duplicate": false,
+        "id": 4
+      },
+      "query_visible": true,
+      "record_id": "qualification.decision",
+      "record_sha256": "fb6af2512dace8325438db4546e9216c586479e52c050cdb7bf00e32f7849c8f",
+      "report_id": "be895be2-0d17-57df-84db-d97513c192c0",
+      "source_id": "4"
+    },
+    "observation": {
+      "canonical_id": "2",
+      "local_receipt": {
+        "duplicate": true,
+        "id": 2
+      },
+      "query_visible": true,
+      "record_id": "qualification.observation",
+      "record_sha256": "249f4e8d31bb543d7accb5c254d43c71cdcc35440cde7f70a4eecd95016a8b3e",
+      "report_id": "327e5442-2915-58b4-a3bf-f2326f1324bb",
+      "source_id": "2"
+    },
+    "prediction": {
+      "canonical_id": "1",
+      "local_receipt": {
+        "duplicate": false,
+        "id": 1
+      },
+      "query_visible": true,
+      "record_id": "qualification.prediction",
+      "record_sha256": "8c5888bb40debf3d358b4ed29c93934629688947bf68f3d9ca92f3bfd63b6275",
+      "report_id": "ec5a0cf2-6f6c-545b-a23c-7a251d67bcbf",
+      "source_id": "1"
+    }
+  },
+  "initial_authority_preserved": true,
+  "initial_origin_preserved": true,
+  "input_sha256": {
+    "deploy": "632925d6ec441792792e4f869287f8eaec390a086acae67258de937860156ebc",
+    "qualify": "cc54507a9a7b6af2152a88cf5b8d1f4b527d76065ab9a48a9ed055ee85f84b07",
+    "report": "f5ce7dba85506ea50bb576d299d190e46fd0f3cc6ecab21cd34b0b3b3cbb7b25"
+  },
+  "packaged_batch": {
+    "canonical_id": "3",
+    "conflict_rejected": true,
+    "lost_receipt_recovered": true,
+    "report_id": "c2130dda-794a-50d8-afeb-b9a0131eedb0",
+    "source_id": "3"
+  },
+  "projected_duplicate_negative_control_rejected": true,
+  "release": {
+    "binaries": {
+      "fabric": "101fb9019da5c5069cd035a89cdd5ae37629739836c01ed03c5660077d883088",
+      "fabric-adapter": "37f38bdd73595b2e6efd1e4739d45b6edfb4a319897f2e3a994d54a5c639480d",
+      "fabric-mcp": "553f7a4e04afda79ff388c80a1d4118e9cbe9adfcd1c3e918ca7b17358cf27ae",
+      "fabric-query": "cc7d18345db776290dd80a62f7a16464f9dc288402804eaec99888a6ebac31ef",
+      "fabric-server": "ed2e75e98b665812504be2a867dc82eaa2b4e2459e423644cbde8f0abfb70b54",
+      "spindle": "a5234732d6b72d97b0089675d660d194bd70e94215e4806f968e4b36398d3329"
+    },
+    "package": "fabrico11y 0.1.0 0.alpha.2.fc44 x86_64",
+    "public_key_sha256": "f6e3d943ef409c297b7beda518c9405d87c0576630c85a47a1fac39f1c8e4681",
+    "rpm_sha256": "14b180a38119844d2e64ecbfff30b8451d77611a58193a691a9c0c7cc5645f56",
+    "signature_verified": true,
+    "signing_fingerprint": "095824e8ab07adaa19c217337c3199e78c2fdb1a",
+    "tag": "v0.1.0-alpha.2",
+    "tag_revision": "18b8ffd51c22219e9ec7e3b5365ef1f56934a9d9"
+  },
+  "source_records_before_negative_control": 4,
+  "source_revision": "4e208ce8c2b7619d5e614bf86ef8cccf521a846e",
+  "unavailable_projection_returned_pending": true
+}

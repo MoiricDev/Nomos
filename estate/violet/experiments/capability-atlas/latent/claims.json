@@ -1,0 +1,52 @@
+[
+  {
+    "module": "coconut-prontoqa",
+    "capability": "Coconut continuous feedback on deductive Boolean answers",
+    "site": "base_causallm.transformer.ln_f hidden_states[-1] consumed at six native inputs_embeds positions",
+    "tensors": [],
+    "evidence_kind": "activation_intervention",
+    "observation": "Across 48 fresh published PrOntoQA test rows, native, zero feedback, cyclic feature rotation and trained direct mode each answered 48/48 correctly. Native versus zero had zero discordant pairs and exact sign-test p=1.",
+    "limitation": "The all-correct cohort gives this released multimode fit an accuracy ceiling. The result is specific to this public test slice and these interventions.",
+    "result": "experiments/capability-atlas/latent/results.json"
+  },
+  {
+    "module": "codi-gpt2",
+    "capability": "Effect of CODI continuous projected feedback on arithmetic answers",
+    "site": "CODI.prj.{1,3,ln} BF16 [batch,1,768] projection consumed at each of six codi(inputs_embeds=...) positions before updating the KV cache",
+    "tensors": [],
+    "evidence_kind": "activation_intervention",
+    "observation": "On 48 fresh published GSM8K test rows, native answered 20/48 correctly versus 12/48 with zero feedback and 3/48 with norm-preserving coordinate rotation. The primary paired contrast had 9 native-only and 1 zero-only successes (exact two-sided p=0.02148). The rotation diagnostic had 18 native-only and 1 rotation-only successes. All answers parsed.",
+    "limitation": "The comparison applies to this released GPT-2 CODI fit and public data slice. The interventions also alter the input distribution at the feedback site. Batch and serial generation were checked on the first case for all three arms.",
+    "result": "experiments/capability-atlas/latent/results.json"
+  },
+  {
+    "module": "lewm-pusht",
+    "capability": "Two-step PushT latent prediction on logged actions",
+    "site": "Three encoder/projector CLS states plus 10-D action blocks consumed by JEPA.predict and reduced by pred_proj; persistence uses the newest observed state",
+    "tensors": [],
+    "evidence_kind": "architecture_control",
+    "observation": "Native step-40 prediction beat persistence in all 24 fresh offline episodes, with mean MSE 0.00445 versus 0.04068 in the encoder space.",
+    "limitation": "One clip per episode in the published expert training corpus tests within-corpus offline forecasting.",
+    "result": "experiments/capability-atlas/latent/results.json"
+  },
+  {
+    "module": "lewm-pusht",
+    "capability": "Identification of logged future actions and matching future frames on PushT",
+    "site": "Future 10-D normalized action blocks at JEPA.action_encoder with identical observed-history action blocks and ViT CLS history",
+    "tensors": [],
+    "evidence_kind": "activation_intervention",
+    "observation": "Across 24 offline histories and 576 crossed plan-history pairs, native LeWM identified the recorded plan in 2/24 histories and its true target in 9/24 galleries. Cyclic-other plans reached 8/24 target hits. Recorded actions improved step-40 MSE over cyclic-other in 12/24 cases. There were no relevant retrieval ties.",
+    "limitation": "The scored future is the one observed under each logged action. These episodes belong to the public expert training corpus and the action bank contains other episodes’ logs.",
+    "result": "experiments/capability-atlas/latent/results.json"
+  },
+  {
+    "module": "lewm-pusht",
+    "capability": "Finite-bank action selection against rendered goals with PushT simulator consequences",
+    "site": "JEPA.action_encoder and two autoregressive predictor/pred_proj steps, ranked by terminal distance to a separately encoded rendered goal",
+    "tensors": [],
+    "evidence_kind": "task_performance",
+    "observation": "Across eight physically executed branches on each of 16 fresh reset seeds, native LeWM chose the exact action plan for 121/128 goals (MRR 0.9701, zero ties), versus 128/128 for privileged pusher geometry and 12.5% random chance. Native selections had 2.756-pixel average pusher error, versus zero for geometry. The block moved by at least one pixel on 29/128 branches.",
+    "limitation": "Open-loop choice among eight prescribed plans with rendered simulator goals. The geometry baseline uses actual pusher coordinates. The readout concerns this action bank and planning horizon.",
+    "result": "experiments/capability-atlas/latent/results.json"
+  }
+]

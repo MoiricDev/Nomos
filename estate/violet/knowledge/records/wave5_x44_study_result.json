@@ -1,0 +1,131 @@
+{
+  "schema": "violet/kb-records-shard/v2",
+  "shard_id": "wave5-x44-study-result-v1",
+  "attempts": [],
+  "metric_cells": [],
+  "analyses": [
+    {
+      "analysis_id": "AN-X44-DIRECT-DNF-SFT-UPDATE",
+      "study": "X-44",
+      "challenger_arm": "x44-direct-dnf-sft1-lexical",
+      "control_arm": "theta0-sft1-lexical",
+      "cohort_id": "x44-confirm256-4domain-bitemporal-worlds",
+      "cluster_unit": "independent world root",
+      "n_clusters": 256,
+      "budget_id": "colab-a100-1.37CU-total-blade-q8_0-2500ms-4KiB-32KiB-3584MiB",
+      "estimand": "Contrast c1_sft_update on sealed 256-world 4-domain Confirm256 (access_control_v1, thermal_interlock_v1, clinical_dosing_v1, grid_dispatch_v1; 2,500 ms warm deadline, <=4,096 B read, <=32,768 B durable, Blade Q8_0 <=2,095.9 MiB peak VRAM, 0 B retained, 0 errors): 1-epoch matched multi-domain Direct-DNF SFT (x44-direct-dnf-sft1, N=1,536 Z3+Varisat-verified roots, 0.68 CU A100) scored 117/256 (45.7%, wa=52, ctrl=21, syn=1, ovf=0, p95=1,881.7 ms) vs released theta0-sft1 26/256 (10.2%, wa=125, ctrl=15, syn=3, p95=2,742.9 ms): +35.55 pp paired gain (92W/1L/163T, simultaneous 1-0.05/12 Clopper-Pearson CI [+0.243, +0.450], exact sign-test p<1e-25), while improving untouched legacy Confirm (N=64) to 61/64 (95.3%, 1W/0L, wa=3, ctrl=0, p95=1,014.9 ms) vs theta0-sft1 60/64 (93.8%). Scoped gain established; autonomous deployment remains gated on ctrl0 and H1>=231/256.",
+      "point_delta": 0.35546875,
+      "ci95_low": 0.243,
+      "ci95_high": 0.45,
+      "p_value": 1e-25,
+      "multiplicity_family": "x44-v03-six-contrast-family",
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X44-SURFACE-IR-VS-DIRECT-DNF",
+      "study": "X-44",
+      "challenger_arm": "x44-surface-ir-sft1-lexical",
+      "control_arm": "x44-direct-dnf-sft1-lexical",
+      "cohort_id": "x44-confirm256-4domain-bitemporal-worlds",
+      "cluster_unit": "independent world root",
+      "n_clusters": 256,
+      "budget_id": "colab-a100-1.37CU-total-blade-q8_0-2500ms-4KiB-32KiB-3584MiB",
+      "estimand": "Contrasts c2_repr_lexical and c5_repr_hybrid on sealed Confirm256 (N=256, 2,500 ms deadline): matched 1-epoch SurfaceIR SFT (x44-surface-ir-sft1, identical 1,536 roots, mean_sft_loss=0.02984, 0.684 CU A100, exact 60/64=93.8% parity on clean single-rule legacy Confirm with 0 syntax errors and 0 DNF overflows) LOST to matched Direct-DNF SFT under both lexical (52/256=20.3% vs 117/256=45.7%, -25.39 pp, 14W/79L, simultaneous 1-0.05/12 CI [-0.375, -0.121], p=1.0, p95=3,182.1 ms > 2,500 ms, ctrl=2 vs 21) and hybrid (45/256=17.6% vs 109/256=42.6%, -25.00 pp, 13W/77L, CI [-0.369, -0.119], p=1.0, p95=3,221.0 ms). Post-hoc 10,000 ms diagnostic confirms ordering persists without latency cutoff (57/256=22.3% vs 123/256=48.0%, -25.78 pp). One-epoch SurfaceIR wire AST from a CoreCIR-pretrained base is not_promoted over Direct-DNF; shadow F-185 cross-check (theta0-sft1/lexical vs x44-surface-ir/hybrid) prevented 117 wrong admissions at 5 answers lost (+34.77 pp error reduction, 108 replayable Z3 witnesses).",
+      "point_delta": -0.25390625,
+      "ci95_low": -0.375,
+      "ci95_high": -0.121,
+      "p_value": 1.0,
+      "multiplicity_family": "x44-v03-six-contrast-family",
+      "canonical_status": "tested",
+      "disposition": "not_promoted"
+    },
+    {
+      "analysis_id": "AN-X44-HYBRID-VS-LEXICAL-AND-DEPLOY-GATE",
+      "study": "X-44",
+      "challenger_arm": "x44-direct-dnf-sft1-hybrid",
+      "control_arm": "theta0-sft1-lexical",
+      "cohort_id": "x44-confirm256-4domain-bitemporal-worlds",
+      "cluster_unit": "independent world root",
+      "n_clusters": 256,
+      "budget_id": "colab-a100-1.37CU-total-blade-q8_0-2500ms-4KiB-32KiB-3584MiB",
+      "estimand": "Contrasts c3_ret_direct, c4_ret_surface, and preregistered deployment gate c6_deploy_vs_incumbent on sealed Confirm256 (N=256, frozen pre-confirm nomination x44_confirm_nomination.json sha256=30b23b67... selecting public calib32 winner x44-direct-dnf-sft1/hybrid at 14/32=43.8%): PersistentHybridIndex (SQLite WAL + fact-keys + 64-bit concept signatures, <=6,534 B durable, <=815 B visible read) did NOT improve end-to-end grounded accuracy over PersistentLexicalIndex (c3 Direct-DNF: 109/256=42.6% vs 117/256=45.7%, -3.12 pp, 1W/9L, simultaneous CI [-0.082, +0.022]; c4 SurfaceIR: 45/256=17.6% vs 52/256=20.3%, -2.73 pp, 2W/9L, CI [-0.082, +0.029]; post-hoc 10s c3 narrows to -0.78 pp 5W/7L) because canonical-only SFT abstained on zero-stem synonym tokens while longer hybrid packets added ~240 ms p95. On c6_deploy_vs_incumbent, nominated x44-direct-dnf-sft1/hybrid beat released theta0-sft1/lexical by +32.42 pp (109/256 vs 26/256, 84W/1L, simultaneous LB +0.214 > 0, wa 57 vs 125, p95 2,121.6 ms <= 2,500 ms), but formal autonomous promotion is NOT_PROMOTED (deploy_recommended=false) due to ctrl0=false (21 control failures > 15 incumbent) and h1_231=false (109/256 < 231/256).",
+      "point_delta": 0.32421875,
+      "ci95_low": 0.214,
+      "ci95_high": 0.417,
+      "p_value": 1e-23,
+      "multiplicity_family": "x44-v03-six-contrast-family",
+      "canonical_status": "tested",
+      "disposition": "not_promoted"
+    }
+  ],
+  "epistemic_lineage": [
+    {
+      "edge_id": "EL-1080",
+      "seq_order": 1080,
+      "as_of": "2026-11-26",
+      "actor": "Sol",
+      "source_id": "AN-X44-HYBRID-VS-LEXICAL-AND-DEPLOY-GATE",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "AN-X44-COLLOQUIUM-H3-RULING",
+      "target_kind": "analysis",
+      "target_disposition": "scoped_only",
+      "reason": "Executes the gated Study X-44 256-world 6-contrast protocol after X-44-Screen OPEN_X44 (9/24 Panel A & 9/24 Panel B universal algebraic residuals): establishes +35.55 pp multi-domain Direct-DNF SFT gain (117/256 vs 26/256, simultaneous LB +0.243, 61/64 legacy Confirm), refutes 1-epoch verbose SurfaceIR wire AST (-25.39 pp, p95>2,500 ms) and unaligned synonym Hybrid retrieval (-3.12 pp) as standalone v0.3 replacements, and blocks autonomous promotion on strict ctrl0 (21 control failures) and H1 adequacy (109/256 < 231/256) while validating shadow F-185 (+34.77 pp error reduction, 117 wrong admissions prevented).",
+      "reopen_trigger": "Multi-session evidence-extraction + control-abstention + synonym-grounded Split::Train dataset targeting zero control failures on untrusted decoys/frame collisions, and compact sub-100-token SurfaceIR wire encoding if re-challenging Direct-DNF under <=2,500 ms p95.",
+      "evidence_path": "experiments/X-44/result.md"
+    }
+  ],
+  "support_groups": [
+    {
+      "group_id": "SG-AN-X44-DIRECT-DNF-SFT-UPDATE",
+      "record_id": "AN-X44-DIRECT-DNF-SFT-UPDATE",
+      "rationale": "Sealed Confirm256 (N=256) and Legacy Confirm (N=64) evaluation of matched 1-epoch multi-domain Direct-DNF SFT vs released theta0-sft1 (1.37 CU Colab A100 total, Blade Q8_0 <=2,095.9 MiB, 0 B retained, 0 errors)."
+    },
+    {
+      "group_id": "SG-AN-X44-SURFACE-IR-VS-DIRECT-DNF",
+      "record_id": "AN-X44-SURFACE-IR-VS-DIRECT-DNF",
+      "rationale": "Matched 1,536-root 1-epoch SurfaceIR vs Direct-DNF factorial contrasts c2 & c5 on sealed Confirm256 (2,500 ms primary + 10,000 ms diagnostic) and Legacy Confirm (N=64) plus shadow F-185 witness analysis."
+    },
+    {
+      "group_id": "SG-AN-X44-HYBRID-VS-LEXICAL-AND-DEPLOY-GATE",
+      "record_id": "AN-X44-HYBRID-VS-LEXICAL-AND-DEPLOY-GATE",
+      "rationale": "Frozen pre-confirm nomination (x44_confirm_nomination.json) and sealed Confirm256 contrasts c3, c4, and c6 with simultaneous Clopper-Pearson 1-0.05/12 bounds and strict ctrl0 / H1>=231/256 promotion gates."
+    }
+  ],
+  "support_group_members": [
+    {
+      "group_id": "SG-AN-X44-DIRECT-DNF-SFT-UPDATE",
+      "premise_id": "V-X44-SCREEN-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X44-DIRECT-DNF-SFT-UPDATE",
+      "premise_id": "V-X44-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X44-DIRECT-DNF-SFT-UPDATE",
+      "premise_id": "V-X44-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X44-SURFACE-IR-VS-DIRECT-DNF",
+      "premise_id": "V-X44-SCREEN-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X44-SURFACE-IR-VS-DIRECT-DNF",
+      "premise_id": "V-X44-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X44-SURFACE-IR-VS-DIRECT-DNF",
+      "premise_id": "V-X44-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X44-HYBRID-VS-LEXICAL-AND-DEPLOY-GATE",
+      "premise_id": "V-X44-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X44-HYBRID-VS-LEXICAL-AND-DEPLOY-GATE",
+      "premise_id": "V-X44-RESULT"
+    }
+  ],
+  "storage_bundles": []
+}

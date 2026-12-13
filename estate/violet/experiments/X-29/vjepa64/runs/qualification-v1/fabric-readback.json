@@ -1,0 +1,14 @@
+{
+  "deployment": "signed isolated FabricO11y v0.1.0-alpha.2",
+  "record_id": "x29-vjepa2-vitl-256-64f-qualification",
+  "report_id": "b2aa9377-ed10-5ca4-ac21-a8d9ebc0be7a",
+  "record_sha256": "225f64d37482ae55414ec887053b3cf8d5cdb23a9f80bcd7bb4725eb941724d9",
+  "payload_file_sha256": "a3f78c171ccd06a8f210004f670ce95abb3172247814af8ada70ca98d9163309",
+  "canonical_id": "1749",
+  "source_id": "1749",
+  "canonical_complete": true,
+  "canonical_truncated": false,
+  "canonical_rows": 1,
+  "receipt_path": "/data/violet/x29-runs/telemetry/fabric-receipts/b2aa9377-ed10-5ca4-ac21-a8d9ebc0be7a.json",
+  "receipt_sha256": "4ecb602678fd6f026bc951722d8c1cd7b4bd0fa58fec29f3dd7bc3820bb07e79"
+}

@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Acquire one serial CPU worker slot and keep a separate receipt per attempt.
+set -euo pipefail
+cd "$(dirname -- "${BASH_SOURCE[0]}")/../../.."
+root=$(pwd -P)
+study="$root/experiments/X-29/dynamics"
+runs=/data/violet/x29-runs/dynamics
+assets="$runs/assets"
+inputs="$runs/inputs"
+env_root=/data/violet/composite-v1/proposals/upstream
+venv="$env_root/venv"
+python_base="$env_root/python/cpython-3.12.16-linux-x86_64-gnu"
+site="$venv/lib/python3.12/site-packages"
+phase=${1:?specify prepare, predict, or score}
+arm=${2:-shared}
+attempt=${3:-$arm-$phase}
+[[ "$attempt" =~ ^[a-z0-9][a-z0-9-]*$ ]]
+umask 077
+
+case "$phase" in
+    prepare)
+        result=/dev/null
+        limit=30
+        command=(env PYTHONPATH="$assets/torchvision:$assets/rwkv7" "$venv/bin/python" -B
+                 "$study/prepare.py" "$assets" "$inputs")
+        ;;
+    predict)
+        [[ -f "$study/assets.sha256" && -f "$study/inputs.sha256" ]]
+        (cd "$assets" && sha256sum --status -c "$study/assets.sha256")
+        (cd "$inputs" && sha256sum --status -c "$study/inputs.sha256")
+        (cd "$assets" && sha256sum --status -c "$study/recovery-assets.sha256")
+        (cd "$inputs" && sha256sum --status -c "$study/recovery-inputs.sha256")
+        result="$runs/outputs/$attempt.json"
+        limit=180
+        sandbox=(/usr/bin/bwrap --unshare-all --unshare-user --disable-userns --new-session
+                 --die-with-parent --clearenv --cap-drop ALL --dev /dev --proc /proc
+                 --size 16777216 --tmpfs /tmp --ro-bind /usr/lib64 /usr/lib64
+                 --symlink usr/lib64 /lib64 --ro-bind "$python_base" /python
+                 --ro-bind "$site" /site --ro-bind "$assets/torchvision" /deps
+                 --ro-bind "$study/native.py" /adapter/native.py
+                 --setenv PYTHONPATH /site:/deps:/source --setenv LANG C
+                 --setenv HF_HUB_OFFLINE 1 --setenv TRANSFORMERS_OFFLINE 1
+                 --setenv HOME /tmp --setenv TMPDIR /tmp --setenv OMP_NUM_THREADS 4
+                 --setenv MKL_NUM_THREADS 4 --setenv OPENBLAS_NUM_THREADS 1)
+        case "$arm" in
+            ctm)
+                sandbox+=(--ro-bind "$assets/ctm-src/models" /source/models
+                          --ro-bind "$assets/ctm-weight/config.json" /weights/config.json
+                          --ro-bind "$assets/ctm-weight/model.safetensors" /weights/model.safetensors
+                          --ro-bind "$inputs/ctm" /input)
+                ;;
+            rwkv|mamba2|mamba2-short)
+                checkpoint=${arm%-short}
+                sandbox+=(--ro-bind "$assets/$checkpoint/config.json" /weights/config.json
+                          --ro-bind "$assets/$checkpoint/pytorch_model.bin" /weights/pytorch_model.bin
+                          --ro-bind "$inputs/$arm-input.json" /input.json)
+                ;;
+            rwkv7)
+                sandbox+=(--ro-bind "$assets/rwkv7/runtime.whl" /weights/runtime.whl
+                          --ro-bind "$assets/rwkv7/rwkv" /source/rwkv
+                          --ro-bind "$assets/rwkv7/checkpoint.pth" /weights/checkpoint.pth
+                          --ro-bind "$inputs/rwkv7-input.json" /input.json)
+                ;;
+            xlstm)
+                sandbox+=(--ro-bind "$assets/rwkv-g1/runtime" /xlstm-deps
+                          --setenv PYTHONPATH /xlstm-deps:/site:/deps
+                          --ro-bind "$assets/xlstm/config.json" /weights/config.json
+                          --ro-bind "$assets/xlstm/model_0.safetensors" /weights/model_0.safetensors
+                          --ro-bind "$inputs/xlstm-input.json" /input.json)
+                ;;
+            cfc)
+                sandbox+=(--ro-bind "$assets/cfc/torch_cfc.py" /source/torch_cfc.py
+                          --ro-bind "$inputs/cfc-input.json" /input.json)
+                ;;
+            *) exit 2 ;;
+        esac
+        command=("${sandbox[@]}" --remount-ro / --chdir /tmp --
+                 /python/bin/python3.12 -B /adapter/native.py "$arm")
+        ;;
+    score)
+        predictor=${4:?missing prediction attempt}
+        [[ "$predictor" =~ ^[a-z0-9][a-z0-9-]*$ ]]
+        [[ -s "$runs/outputs/$predictor.json" && ! -w "$runs/outputs/$predictor.json" ]]
+        result="$runs/outputs/$attempt.json"
+        limit=30
+        command=(env PYTHONPATH="$assets/torchvision" "$venv/bin/python" -B "$study/score.py"
+                 "$arm" "$runs/outputs/$predictor.json" "$inputs")
+        ;;
+    *) exit 2 ;;
+esac
+
+(
+    set -o noclobber
+    flock "$runs/../queue.lock" "$root/workflow/run-cpu" --physical-cores 4 \
+        --receipt "$runs/workers/$attempt.json" -- timeout --kill-after=5s "${limit}s" \
+        "${command[@]}" > "$result" 2> "$runs/logs/$attempt.log"
+)
+if [[ "$phase" != prepare ]]; then
+    chmod 400 "$result"
+fi

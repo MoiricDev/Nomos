@@ -1,0 +1,70 @@
+{
+  "schema": "violet/integrated-operator-study/v1",
+  "scope": "Live CPU inference on 37 reused public HumanEvalPack Rust functions. Each case exposes a choice between two operators. No grading evaluator was bound to the live research plan.",
+  "live_revision": "7af96eda4f84f326feb7423c142c435307b6199e",
+  "policy": "on_disagreement",
+  "calls": [
+    {
+      "role": "proposer",
+      "module": "qwen-coder-instruct",
+      "elapsed_seconds": 30.282201794
+    },
+    {
+      "role": "reviewer",
+      "module": "opendcoder-rust-operator",
+      "elapsed_seconds": 33.15406466
+    }
+  ],
+  "cases": 37,
+  "qwen_passing": 31,
+  "opendcoder_passing": 35,
+  "accepted": 33,
+  "accepted_passing": 31,
+  "accepted_failing_ids": [
+    "Rust/132",
+    "Rust/103"
+  ],
+  "awaiting_evidence_ids": [
+    "Rust/72",
+    "Rust/124",
+    "Rust/152",
+    "Rust/115"
+  ],
+  "all_four_review_choices_pass": true,
+  "evidence_basis": "Independent grading joined both proposed choices to previously compiled and replayed native outcomes. Both live typed prediction batches matched the frozen batches exactly.",
+  "worker": {
+    "elapsed_seconds": 63.513967,
+    "memory_peak_bytes": 3913674752,
+    "average_occupied_cores": 4.510384,
+    "whole_worker_cpu_seconds": 286.472408
+  },
+  "archive": "/data/violet/public-models/inference-cpu-01",
+  "inputs_and_sources_sha256": {
+    "experiments/intelligence-modules/core/src/coordination.rs": "d10c5b5004e0fd3d77c57d229c70fd74637ada76a93769b77e865a8d2ee4ce38",
+    "experiments/intelligence-modules/core/src/review.rs": "53131036dba4aac208b2d9a367354dd0b13e6161da39dd3370ad5b3473fdd671",
+    "experiments/intelligence-modules/core/src/coordinate_cli.rs": "0031d8ed1c1328ee6016e0f61bffeadc836c99f143e021df6b2f3f901013b840",
+    "experiments/composite/operator-critic/plan.json": "c7c3770836a1b4cb797429bd808a32e48a4e85f1eb7f997a241d14ebe1b424c9",
+    "experiments/composite/operator-critic/protocol.md": "57e110f12b2820c971922a4db267d30d7835651a1d01750576f792857273f14e",
+    "experiments/composite/operator-critic/decision.md": "264f15c967e4b1db2911531e2d1c750feb5ab5498077217a5d9f9f449d433682",
+    "experiments/inference-cpu/composition/models_adapter.py": "7f8143081bf4651cf0ca5628348f041cc3a4eda2570cd091cd971923825df78a"
+  },
+  "archive_sha256": {
+    "si-runtime/verified.json": "342b9ba81cef84bc2eebc7c429582ce370951be9c963f24d57c2fe927f8e4f83",
+    "si-runtime/verify.worker.json": "faea08476df42e910fc782050b4da6aca438ebaacdce4721eac0a5ae8d38f3d0",
+    "si-runtime/live.worker.json": "b0f6fb7c1fb839215575e49259c02784047fef7f921f2be54633c59b4526f339",
+    "si-runtime/build.worker.json": "a99fb6d6d3068ded45c435368e7494bca34bf155aa259725bd28ccd896c78ea2",
+    "si-runtime/live/decisions.jsonl": "35f0ee0e14bab6f1a14cbb677835f95cb44ade687bb24455f6a793c82ce65e6a",
+    "si-runtime/live/evidence-requests.jsonl": "166b7f60e02a718fbb26cbb6dccba4c90eaa356705cce509fea3627e2ef9b438",
+    "si-runtime/live/events.jsonl": "25d763f2ac68bebe7f610a9e5e4ece64dcade15aae872fbbdb40ab72ae8dbd85",
+    "si-runtime/live/proposer/native/identity.json": "4447367d816984d391f28d8697ef8da7a04bc4ef219f41f9ac054a077bf52eb4",
+    "si-runtime/live/reviewer/native/identity.json": "e4689d00beb598802b35b18c3c0d9a24a191e98a72ac8753822625c89045eaeb",
+    "composition-grade/result-03.json": "699079076d9fff5f5c386efab31ac297ba6981a39d44a66486cc5cdb4c196711",
+    "composition-models/typed-cases.jsonl": "ee924e6a6a5167012932856f9c2cea5e5520fb25093b9d2e637dc26feb390823",
+    "si-readback.py": "54d78263dd9ef9632bb7797bed101f8a2bb719816d4ae3f313333cca0fc17ddd"
+  },
+  "limitations": [
+    "The core had no grading oracle at decision time; the four open cases count as unresolved.",
+    "One task type and a reused cohort. Agreement and native tests on this panel do not establish general coding quality.",
+    "The independent readback validated source-only input records and output identity."
+  ]
+}

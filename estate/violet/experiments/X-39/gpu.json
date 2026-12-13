@@ -1,0 +1,37 @@
+{
+  "schema": "violet-x39-colab-eval-rust-gpu-v1",
+  "slots": [
+    "dev-x39-05b-full24-k1",
+    "dev-x39-15b-full-k1",
+    "dev-x39-15b-full-k3",
+    "confirm-x39"
+  ],
+  "binary": "/data/violet/x39-runs/bin/leonardo-flywheel",
+  "binary_sha256": "d03b8ee46e9076cdffd8fd889c02324fbba1cd9bdbaa72866691601dd0f186f4",
+  "prompts_sha256": {
+    "dev": "497c9f898e2c0848caaa5e3dd0dcf693069fbe19a364f812fec297e3156ed5f5",
+    "confirm": "3d5caa521f7fa829c7658ed526b68f22e0289628fc1db2c21ed988a4999513ca"
+  },
+  "train_flywheel_v2_sha256": "4c21b33ffda537269cedcdd9efce04bb817a8eb921e170f84c9e7efd3b1390b0",
+  "colab_checkpoints": {
+    "qwen05b-full24-lora": {
+      "dir": "/data/violet/x39-runs/models/violet/x39/qwen05b-full24-merged",
+      "weights_sha256": "f56d8ca1ff218661ba97531aca39f7032b055f259a69d08e77574ec36a158eba",
+      "train_receipt_sha256": "8d19901c9166b2c7547c9bb811b8d488fa997880638c7637d84e3b79af6821d2"
+    },
+    "qwen15b-full-lora": {
+      "dir": "/data/violet/x39-runs/models/violet/x39/qwen15b-full-merged",
+      "weights_sha256": "0b9dd25710f01ffb0468a9537b641e4b54cee5d05de2d8d9608f51cc698e976c",
+      "train_receipt_sha256": "10b459ede0d9595992152e22bfa1ac0a1c72e4aef8752ff04138ff4a5b494d86",
+      "in_situ_quant": "Q8_0",
+      "uqff_file": "/data/violet/x39-runs/models/violet/x39/qwen15b-full-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "69a96a2a26611020e2facf2f72bb73ed6daa6cb6b1603187933732cbceda627a"
+    }
+  },
+  "engines": {
+    "mistralrs-v0.9.5": {
+      "binary": "/home/kmosoti/Projects/local-inference/artifacts/engines/mistralrs-v0.9.5/mistralrs",
+      "sha256": "9452703109416f422c1bf99bf7ae3d51200445f868801ec8c5b59e5cadd34172"
+    }
+  }
+}

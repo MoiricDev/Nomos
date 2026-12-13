@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# != 4 ]]; then
+    echo "usage: build-cuda {burn|candle} {13.5|13.4.3} TOOLKIT_ROOT NEW_OUTPUT_DIR" >&2
+    exit 2
+fi
+arm=$1
+version=$2
+toolkit=$(realpath -e -- "$3")
+output=$(realpath -m -- "$4")
+study=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+
+case "$arm" in
+    burn) libraries=(libnvrtc.so) ;;
+    candle) libraries=(libnvrtc.so libcudart.so libcublas.so libcublasLt.so libcurand.so) ;;
+    *) echo "unknown backend: $arm" >&2; exit 2 ;;
+esac
+case "$version" in
+    13.5) compiler_release=13.5.37 ;;
+    13.4.3) compiler_release=13.4.92 ;;
+    *) echo "unknown CUDA toolkit: $version" >&2; exit 2 ;;
+esac
+
+if [[ ${CUDA_VISIBLE_DEVICES-unset} != "" ]]; then
+    echo "build-cuda requires workflow/run-cpu with CUDA devices hidden" >&2
+    exit 2
+fi
+
+profile=${VIOLET_X01_BUILD_PROFILE:-parity}
+features=()
+case "$profile" in
+    parity) ;;
+    backend-selection) features=(--features backend-selection) ;;
+    *) echo "unknown build profile: $profile" >&2; exit 2 ;;
+esac
+
+nvcc=$(realpath -e -- "$toolkit/bin/nvcc")
+[[ "$nvcc" == "$toolkit/"* ]] || { echo "nvcc resolves outside toolkit" >&2; exit 2; }
+compiler_version=$("$nvcc" --version)
+[[ "$compiler_version" == *"V$compiler_release"* ]] || {
+    echo "expected compiler release $compiler_release in $toolkit" >&2
+    exit 2
+}
+lib=$(realpath -e -- "$toolkit/lib64")
+[[ "$lib" == "$toolkit/"* ]] || { echo "toolkit lib64 resolves outside toolkit" >&2; exit 2; }
+for library in "${libraries[@]}"; do
+    resolved=$(realpath -e -- "$lib/$library")
+    [[ "$resolved" == "$lib/"* && "$resolved" != */stubs/* ]] || {
+        echo "invalid runtime library: $resolved" >&2
+        exit 2
+    }
+done
+
+mkdir -- "$output"
+unset CUDNN_LIB LD_PRELOAD NVCC_PREPEND_FLAGS NVCC_APPEND_FLAGS
+export CUDA_HOME="$toolkit" CUDA_PATH="$toolkit" CUDA_ROOT="$toolkit"
+export CUDA_TOOLKIT_ROOT_DIR="$toolkit" NVCC="$toolkit/bin/nvcc"
+export PATH="$toolkit/bin:$PATH" LD_LIBRARY_PATH="$lib"
+export CUDA_COMPUTE_CAP=86 CUDARC_CUDA_VERSION=13040 VIOLET_X01_TOOLKIT="$version"
+export CARGO_TARGET_DIR="$output/target"
+if [[ -n ${VIOLET_X01_BUILD_CACHE:-} ]]; then
+    cache=$(realpath -e -- "$VIOLET_X01_BUILD_CACHE")
+    [[ -d "$cache/debug/build" ]] || { echo "invalid Cargo build cache" >&2; exit 2; }
+    mkdir -- "$CARGO_TARGET_DIR"
+    cp -a --reflink=auto -- "$cache/." "$CARGO_TARGET_DIR/"
+fi
+# Compiler parallelism is sized for the existing memory ceiling across Rust and NVCC.
+jobs=${VIOLET_X01_BUILD_JOBS:-2}
+export CUDAFORGE_THREADS="$jobs"
+
+cd -- "$study/$arm"
+{
+    printf '%s\n' "backend=$arm" "toolkit=$version" "toolkit_root=$toolkit" \
+        "cudarc_binding=$CUDARC_CUDA_VERSION" "compute_capability=$CUDA_COMPUTE_CAP" "build_jobs=$jobs" "profile=$profile"
+    printf '%s\n' "$compiler_version"
+    sha256sum "$nvcc"
+    rustc --version
+    cargo --version
+} | tee "$output/environment.log"
+(cd -- "$toolkit"; sha256sum bin/nvcc "${libraries[@]/#/lib64/}") > "$output/toolkit-components.sha256"
+cargo build --locked --offline --jobs "$jobs" --timings "${features[@]}" 2>&1 | tee "$output/build.log"
+sha256sum "$CARGO_TARGET_DIR/debug/violet-x01-$arm" | tee "$output/binary.sha256"

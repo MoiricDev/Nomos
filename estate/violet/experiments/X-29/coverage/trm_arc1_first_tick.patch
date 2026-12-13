@@ -1,0 +1,26 @@
+--- a/trm_arc1_probe.py
++++ b/trm_arc1_probe.py
+@@ -1 +1 @@
+-"""Compare reconstructed and blank identifiers with the pinned ARC Prize TRM."""
++"""Compare reconstructed and blank identifiers at the first tick of the pinned ARC Prize TRM."""
+@@ -84,10 +84,7 @@
+-            snapshots = {}
+-            for step in range(1, 17):
+-                carry, result = model(carry, batch)
+-                if step in (1, 16):
+-                    tokens = result["logits"].argmax(-1).cpu().numpy()
+-                    snapshots[str(step)] = {
+-                        "reconstructed": _crop.py_func(tokens[0]).tolist(),
+-                        "blank": _crop.py_func(tokens[1]).tolist(),
+-                    }
+-            assert carry.steps.tolist() == [16, 16] and carry.halted.tolist() == [True, True]
++            carry, result = model(carry, batch)
++            tokens = result["logits"].argmax(-1).cpu().numpy()
++            snapshots = {"1": {
++                "reconstructed": _crop.py_func(tokens[0]).tolist(),
++                "blank": _crop.py_func(tokens[1]).tolist(),
++            }}
++            assert carry.steps.tolist() == [1, 1] and carry.halted.tolist() == [False, False]
+@@ -111 +108 @@
+-    totals = {arm: 0 for arm in ("depth1_reconstructed", "depth1_blank", "depth16_reconstructed", "depth16_blank", "identity")}
++    totals = {arm: 0 for arm in ("depth1_reconstructed", "depth1_blank", "identity")}

@@ -1,0 +1,441 @@
+{
+  "admit_held_integration_for_this_route": false,
+  "all_ambiguous": {
+    "arms": {
+      "fixed_prior": {
+        "by_calls": [
+          {
+            "certified": 0,
+            "hypotheses": 100,
+            "selected_truth": 24
+          },
+          {
+            "certified": 0,
+            "hypotheses": 0,
+            "selected_truth": 0
+          },
+          {
+            "certified": 0,
+            "hypotheses": 0,
+            "selected_truth": 0
+          }
+        ],
+        "oracle_calls": 0,
+        "totals": {
+          "certified": 0,
+          "hypotheses": 100,
+          "selected_truth": 24
+        }
+      },
+      "minimax_verdict_only": {
+        "by_calls": [
+          {
+            "certified": 0,
+            "hypotheses": 0,
+            "selected_truth": 0
+          },
+          {
+            "certified": 24,
+            "hypotheses": 24,
+            "selected_truth": 24
+          },
+          {
+            "certified": 24,
+            "hypotheses": 76,
+            "selected_truth": 44
+          }
+        ],
+        "oracle_calls": 176,
+        "totals": {
+          "certified": 48,
+          "hypotheses": 100,
+          "selected_truth": 68
+        }
+      },
+      "minimax_witness": {
+        "by_calls": [
+          {
+            "certified": 0,
+            "hypotheses": 0,
+            "selected_truth": 0
+          },
+          {
+            "certified": 24,
+            "hypotheses": 24,
+            "selected_truth": 24
+          },
+          {
+            "certified": 51,
+            "hypotheses": 76,
+            "selected_truth": 76
+          }
+        ],
+        "oracle_calls": 176,
+        "totals": {
+          "certified": 75,
+          "hypotheses": 100,
+          "selected_truth": 100
+        }
+      },
+      "prior_witness": {
+        "by_calls": [
+          {
+            "certified": 0,
+            "hypotheses": 0,
+            "selected_truth": 0
+          },
+          {
+            "certified": 24,
+            "hypotheses": 24,
+            "selected_truth": 24
+          },
+          {
+            "certified": 51,
+            "hypotheses": 76,
+            "selected_truth": 76
+          }
+        ],
+        "oracle_calls": 176,
+        "totals": {
+          "certified": 75,
+          "hypotheses": 100,
+          "selected_truth": 100
+        }
+      }
+    },
+    "hypotheses": 100,
+    "roots": 24
+  },
+  "by_ambiguity": {
+    "2": {
+      "arms": {
+        "fixed_prior": {
+          "by_calls": [
+            {
+              "certified": 0,
+              "hypotheses": 8,
+              "selected_truth": 4
+            },
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            },
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            }
+          ],
+          "oracle_calls": 0,
+          "totals": {
+            "certified": 0,
+            "hypotheses": 8,
+            "selected_truth": 4
+          }
+        },
+        "minimax_verdict_only": {
+          "by_calls": [
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            },
+            {
+              "certified": 4,
+              "hypotheses": 4,
+              "selected_truth": 4
+            },
+            {
+              "certified": 4,
+              "hypotheses": 4,
+              "selected_truth": 4
+            }
+          ],
+          "oracle_calls": 12,
+          "totals": {
+            "certified": 8,
+            "hypotheses": 8,
+            "selected_truth": 8
+          }
+        },
+        "minimax_witness": {
+          "by_calls": [
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            },
+            {
+              "certified": 4,
+              "hypotheses": 4,
+              "selected_truth": 4
+            },
+            {
+              "certified": 4,
+              "hypotheses": 4,
+              "selected_truth": 4
+            }
+          ],
+          "oracle_calls": 12,
+          "totals": {
+            "certified": 8,
+            "hypotheses": 8,
+            "selected_truth": 8
+          }
+        },
+        "prior_witness": {
+          "by_calls": [
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            },
+            {
+              "certified": 4,
+              "hypotheses": 4,
+              "selected_truth": 4
+            },
+            {
+              "certified": 4,
+              "hypotheses": 4,
+              "selected_truth": 4
+            }
+          ],
+          "oracle_calls": 12,
+          "totals": {
+            "certified": 8,
+            "hypotheses": 8,
+            "selected_truth": 8
+          }
+        }
+      },
+      "hypotheses": 8,
+      "roots": 4
+    },
+    "4": {
+      "arms": {
+        "fixed_prior": {
+          "by_calls": [
+            {
+              "certified": 0,
+              "hypotheses": 68,
+              "selected_truth": 17
+            },
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            },
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            }
+          ],
+          "oracle_calls": 0,
+          "totals": {
+            "certified": 0,
+            "hypotheses": 68,
+            "selected_truth": 17
+          }
+        },
+        "minimax_verdict_only": {
+          "by_calls": [
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            },
+            {
+              "certified": 17,
+              "hypotheses": 17,
+              "selected_truth": 17
+            },
+            {
+              "certified": 17,
+              "hypotheses": 51,
+              "selected_truth": 34
+            }
+          ],
+          "oracle_calls": 119,
+          "totals": {
+            "certified": 34,
+            "hypotheses": 68,
+            "selected_truth": 51
+          }
+        },
+        "minimax_witness": {
+          "by_calls": [
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            },
+            {
+              "certified": 17,
+              "hypotheses": 17,
+              "selected_truth": 17
+            },
+            {
+              "certified": 35,
+              "hypotheses": 51,
+              "selected_truth": 51
+            }
+          ],
+          "oracle_calls": 119,
+          "totals": {
+            "certified": 52,
+            "hypotheses": 68,
+            "selected_truth": 68
+          }
+        },
+        "prior_witness": {
+          "by_calls": [
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            },
+            {
+              "certified": 17,
+              "hypotheses": 17,
+              "selected_truth": 17
+            },
+            {
+              "certified": 35,
+              "hypotheses": 51,
+              "selected_truth": 51
+            }
+          ],
+          "oracle_calls": 119,
+          "totals": {
+            "certified": 52,
+            "hypotheses": 68,
+            "selected_truth": 68
+          }
+        }
+      },
+      "hypotheses": 68,
+      "roots": 17
+    },
+    "8": {
+      "arms": {
+        "fixed_prior": {
+          "by_calls": [
+            {
+              "certified": 0,
+              "hypotheses": 24,
+              "selected_truth": 3
+            },
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            },
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            }
+          ],
+          "oracle_calls": 0,
+          "totals": {
+            "certified": 0,
+            "hypotheses": 24,
+            "selected_truth": 3
+          }
+        },
+        "minimax_verdict_only": {
+          "by_calls": [
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            },
+            {
+              "certified": 3,
+              "hypotheses": 3,
+              "selected_truth": 3
+            },
+            {
+              "certified": 3,
+              "hypotheses": 21,
+              "selected_truth": 6
+            }
+          ],
+          "oracle_calls": 45,
+          "totals": {
+            "certified": 6,
+            "hypotheses": 24,
+            "selected_truth": 9
+          }
+        },
+        "minimax_witness": {
+          "by_calls": [
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            },
+            {
+              "certified": 3,
+              "hypotheses": 3,
+              "selected_truth": 3
+            },
+            {
+              "certified": 12,
+              "hypotheses": 21,
+              "selected_truth": 21
+            }
+          ],
+          "oracle_calls": 45,
+          "totals": {
+            "certified": 15,
+            "hypotheses": 24,
+            "selected_truth": 24
+          }
+        },
+        "prior_witness": {
+          "by_calls": [
+            {
+              "certified": 0,
+              "hypotheses": 0,
+              "selected_truth": 0
+            },
+            {
+              "certified": 3,
+              "hypotheses": 3,
+              "selected_truth": 3
+            },
+            {
+              "certified": 12,
+              "hypotheses": 21,
+              "selected_truth": 21
+            }
+          ],
+          "oracle_calls": 45,
+          "totals": {
+            "certified": 15,
+            "hypotheses": 24,
+            "selected_truth": 24
+          }
+        }
+      },
+      "hypotheses": 24,
+      "roots": 3
+    }
+  },
+  "call_limit": 2,
+  "dev_sha256": "745a1fa3b51c92b08d3ea3ff8bbaefd5b784b5acd0ea47d387717b58950ec6aa",
+  "development_roots": 48,
+  "fabric_id": "2115",
+  "identical_witness_arm_root_metrics": 24,
+  "identified_roots": 24,
+  "independent_score_sha256": "f2559b13bbf107ac00a987291ce0aa2b8076f69bd2ae51c3877a22b2dcadb34c",
+  "schema": "x13_witness_headroom_v1",
+  "sealed_result_sha256": "042ccbc8b0d8022bf887d70a9eefd14681aca03d3893092055ccb0ca522486e5",
+  "source_revision": "683fb9d4947fa01248d704d3dffb227b7d98e2ec",
+  "train_sha256": "1e71b29118e6f988c60ddd31d5366ecf2a87ae1bb7b19186c45fda823509e68e",
+  "training_rows": 384
+}

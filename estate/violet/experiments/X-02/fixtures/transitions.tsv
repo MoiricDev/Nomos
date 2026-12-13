@@ -1,0 +1,12 @@
+0	0	arm	0	1	0
+0	0	clear	0	0	0
+0	0	pulse	0	0	0
+0	1	arm	0	1	0
+0	1	clear	0	0	0
+0	1	pulse	1	0	1
+1	0	arm	1	1	1
+1	0	clear	1	0	1
+1	0	pulse	1	0	1
+1	1	arm	1	1	1
+1	1	clear	1	0	1
+1	1	pulse	0	0	0

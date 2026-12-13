@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -eu
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+mkdir "$1"
+python3 -B "$here/release.py" "$1/first"
+python3 -B "$here/release.py" "$1/repeat"
+diff -r "$1/first" "$1/repeat"
+python3 -B "$here/../terra/check-release.py" "$1/first" "$1/repeat"
+cat "$1/first/audit.json"

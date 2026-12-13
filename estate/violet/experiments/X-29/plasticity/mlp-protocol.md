@@ -1,0 +1,5 @@
+# TTT-MLP sibling
+
+Apply the [frozen TTT-Linear protocol](protocol.md) to the released TTT-MLP-125M-Base-Books-2k checkpoint. The same eight article IDs, tokenizer, CPU environment, sequence lengths, targets, shared author modeling file, entire-model learning-rate ablation, restore and causality checks apply. Checkpoint bytes and config are sibling-specific and fixed in [its manifest](mlp-inputs.json). This is the sibling's own paired ablation. The two released fits differ in serialized parameters and their trained weights. The design leaves architecture superiority and continual learning open. [Official release](https://huggingface.co/RetentionLabs/TTT-MLP-125M-Base-Books-2k/tree/41ae5c79b155272d054b8b28ed3a558ebc25797d)
+
+The release's verified configuration sets the native base rate to 0.1. The first worker stopped at the Linear-specific 1.0 validation before producing predictions. The retried bridge reads the loaded model's configured rate and the independent reader checks it against the locked MLP value. The native-versus-zero intervention and all scoring conditions are the same.

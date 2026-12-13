@@ -1,0 +1,11 @@
+    let mut depth = 0;
+    let mut group = String::new();
+    let mut groups = Vec::new();
+    for token in paren_string.chars().filter(|token| !token.is_whitespace()) {
+        group.push(token);
+        depth += if token == '(' { 1 } else { -1 };
+        if depth == 0 {
+            groups.push(std::mem::take(&mut group));
+        }
+    }
+    groups

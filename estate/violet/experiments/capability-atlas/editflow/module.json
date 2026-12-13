@@ -1,0 +1,123 @@
+{
+  "schema": "violet/capability-atlas-supplement/v1",
+  "module": "editflow-text8",
+  "original_module_id": null,
+  "kind": "learned-checkpoint",
+  "bundle": "martenlienen/edit-flows",
+  "design": "Variable-length discrete flow matching with a time-conditioned Llama backbone and learned insertion, substitution, and deletion rates.",
+  "input": "A sequence of Text8 SentencePiece token IDs with BOS and a scalar flow time.",
+  "output": "Three log rate vectors and two token logit matrices, used to apply native variable-length edits.",
+  "implementation": "https://github.com/martenlienen/edit-flows/tree/8ca7a94f3b978d160fc21db7d676df9d7763a87b",
+  "checkpoints": [
+    {
+      "name": "text8.ckpt",
+      "repository": "https://huggingface.co/martenlienen/edit-flows",
+      "revision": "52495c170d6107825bc6e2a8d29e113006d47789",
+      "url": "https://huggingface.co/martenlienen/edit-flows/resolve/52495c170d6107825bc6e2a8d29e113006d47789/text8.ckpt",
+      "license": "MIT",
+      "bytes": 2887183269,
+      "sha256": "be50975bf28ac929f43df15d288faa61a899a199c3bbe528fbbc5142192fabb2",
+      "parameters": 180408323,
+      "tensor_count": 122,
+      "tensor_manifest": "experiments/capability-atlas/editflow/tensors.json",
+      "tensor_manifest_sha256": "961c35c28aec70b604905cc5faec8e1f7f11ff9335b53e027409e5125253becd",
+      "selection": "EMA"
+    }
+  ],
+  "result_sha256": "1dd4be48a9d77dbc3f1b1cccd2368900ce9e508b012d800f308a28c1f1cc6835",
+  "observations": [
+    {
+      "capability": "Rank contextual insertions, substitutions and deletions",
+      "site": "LlamaWithHead.forward / lambda_head and Q_head",
+      "observation": "Exact Text8 restoration at top one / top five was 11/15 of 18 for learned rates and 4/6 for the training-only bigram control.",
+      "limitation": "Public Text8 split, one synthetic corruption per 127-token excerpt, one late flow time, 18 cases.",
+      "tensors": [
+        "ema_model.ema_model.lambda_head.2.weight",
+        "ema_model.ema_model.lambda_head.2.bias"
+      ],
+      "bindings": [
+        {
+          "native_path": "ema_model.ema_model.lambda_head.2.weight",
+          "shape": [
+            3,
+            4096
+          ],
+          "dtype": "float32",
+          "sha256": "fd5ff227a24d8714697ba82229e4e27d8d8a8c065fcab42235b8f093ae1ab108"
+        },
+        {
+          "native_path": "ema_model.ema_model.lambda_head.2.bias",
+          "shape": [
+            3
+          ],
+          "dtype": "float32",
+          "sha256": "5369cb79c98abb6e1adc18368bbb8e0a4042a1b83901de8219422e2e8fbc3548"
+        }
+      ],
+      "evidence": "experiments/capability-atlas/editflow/result.json",
+      "evidence_kind": "task_performance"
+    },
+    {
+      "capability": "Separate learned insertion and deletion log-rate channels",
+      "site": "lambda_head.2 weight and bias rows 0 and 2",
+      "observation": "An exact parameter-row swap permuted insertion and deletion log rates (max absolute error 1.91e-06) and left token logits unchanged. Restored outputs were bitwise identical. Swapped recovery was 5/6 at top one / top five.",
+      "limitation": "Direct intervention at two rows measures channel behavior in the released checkpoint.",
+      "tensors": [
+        "ema_model.ema_model.lambda_head.2.weight",
+        "ema_model.ema_model.lambda_head.2.bias"
+      ],
+      "bindings": [
+        {
+          "native_path": "ema_model.ema_model.lambda_head.2.weight",
+          "shape": [
+            3,
+            4096
+          ],
+          "dtype": "float32",
+          "sha256": "fd5ff227a24d8714697ba82229e4e27d8d8a8c065fcab42235b8f093ae1ab108"
+        },
+        {
+          "native_path": "ema_model.ema_model.lambda_head.2.bias",
+          "shape": [
+            3
+          ],
+          "dtype": "float32",
+          "sha256": "5369cb79c98abb6e1adc18368bbb8e0a4042a1b83901de8219422e2e8fbc3548"
+        }
+      ],
+      "evidence": "experiments/capability-atlas/editflow/result.json",
+      "evidence_kind": "weight_intervention"
+    },
+    {
+      "capability": "Sample a length-changing sequence with a learned edit process",
+      "site": "EditFlow.sample_flow_euler / LogRate.sample_euler_ops / Operations.apply",
+      "observation": "A native 100-step trajectory went from 100 to 129 tokens including BOS, with 25 length changes.",
+      "limitation": "One seed from unconstrained uniform noise. Trajectory and attempted masks establish execution.",
+      "tensors": [
+        "ema_model.ema_model.lambda_head.2.weight",
+        "ema_model.ema_model.lambda_head.2.bias"
+      ],
+      "bindings": [
+        {
+          "native_path": "ema_model.ema_model.lambda_head.2.weight",
+          "shape": [
+            3,
+            4096
+          ],
+          "dtype": "float32",
+          "sha256": "fd5ff227a24d8714697ba82229e4e27d8d8a8c065fcab42235b8f093ae1ab108"
+        },
+        {
+          "native_path": "ema_model.ema_model.lambda_head.2.bias",
+          "shape": [
+            3
+          ],
+          "dtype": "float32",
+          "sha256": "5369cb79c98abb6e1adc18368bbb8e0a4042a1b83901de8219422e2e8fbc3548"
+        }
+      ],
+      "evidence": "experiments/capability-atlas/editflow/result.json",
+      "evidence_kind": "task_performance"
+    }
+  ]
+}

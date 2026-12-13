@@ -1,0 +1,11 @@
+case_id	root_id
+dev-baseline	root-baseline
+dev-duplicate-replay	root-duplicate-replay
+dev-valid-correction	root-valid-correction
+dev-stale-reassertion	root-stale-reassertion
+dev-shuffled-binding	root-shuffled-binding
+dev-unrelated-target-control	root-shuffled-binding
+dev-wrong-source-correction	root-wrong-source-correction
+dev-conflicting-event-id	root-conflicting-event-id
+dev-two-relation-action	root-two-relation-action
+dev-competing-choice-tie	root-competing-choice-tie

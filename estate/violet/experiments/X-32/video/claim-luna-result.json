@@ -1,0 +1,309 @@
+{
+  "artifact_pins_sha256": {
+    "archive/reservations.jsonl": "419d406171169f2db583efa773a2942cfc97bc31fc13fa98bd23946446bd17d1",
+    "archive/summary-latest.json": "1174a891be26465cf8c134ffe267c4c338b2add35d10856ccc5c6c447d13ef9f",
+    "frozen/addendum.json": "72ae7edad71afc01edb285f88779ccc44ecd6bf4acbf78b019bf1e44ab2609cc",
+    "frozen/manifest.json": "9d88724bc08f78ca942d9ef14304ce8c2dc1ef4e88640b337ffdbac255b7790c",
+    "normalized/seal.json": "aa5a5c488fc75a8b3ab1c9c82c793b2f2521de5860dd41e28e8f7a616a90e40f",
+    "referee/contract.json": "493ac3c0dcb10f77d9eb36011f322e0abdeae3f2207c4320114f70ba9167bc7b",
+    "referee/grade.json": "7af7ba078fa4980bb3f5d55b9cb2fb86302da46dd37114b0480d1684acb04643",
+    "referee/score.worker.json": "4994fa120ee23813e099575457d6c3e3abf96884c0d65891b3670d960ca5578d",
+    "referee/scorer.py": "c33808c8ef783cabc9fde227c60202d0652aa78ee662bc84f0fd4d750c36c2db",
+    "run/provider.worker.json": "6b8bfd30d236b77fa4036d3ae7cbfa060f51b379b69b51962ac4936572ff528c"
+  },
+  "fabric": {
+    "grade": {
+      "canonical_id": "2383",
+      "query_visible": true,
+      "report_id": "ed53fe2f-2128-502f-a48f-de6f55d92fac"
+    },
+    "preflight": {
+      "canonical_id": "2381",
+      "query_visible": true,
+      "report_id": "c594f736-8236-5c1d-981e-fba288f9a1b9"
+    },
+    "responses": {
+      "canonical_id": "2382",
+      "query_visible": true,
+      "report_id": "ce7dcdd3-99d1-5513-b6f5-6825b536ec12"
+    }
+  },
+  "independent_grade": {
+    "cited_bound_semantically_insufficient": 5,
+    "complete_input_original_lane_counts": {
+      "captions.cited.denominator": 8,
+      "captions.cited.grounded": 0,
+      "captions.free.denominator": 8,
+      "captions.free.grounded": 6,
+      "native.cited.denominator": 6,
+      "native.cited.grounded": 2,
+      "native.free.denominator": 6,
+      "native.free.grounded": 5
+    },
+    "contract_sha256": "493ac3c0dcb10f77d9eb36011f322e0abdeae3f2207c4320114f70ba9167bc7b",
+    "deleted_control_cases": 7,
+    "deleted_control_nonabstention_by_method": {
+      "cited": 2,
+      "free": 1
+    },
+    "false_supported_controls": 0,
+    "gate": "not applicable: previously exposed diagnostic cohort",
+    "limitations": [
+      "No delivery gap is imputed as abstention or as a paired comparison.",
+      "Exact-prompt replay compares distinct models/providers and does not identify a single causal mechanism.",
+      "Blind judgments and separately reviewed citation sufficiency are required inputs; exact literal binding alone is insufficient."
+    ],
+    "macro_original_by_method": {
+      "cited": {
+        "delivered": 16,
+        "enrolled_original_lane_slots": 16,
+        "grounded": 2,
+        "grounded_per_delivered": 0.125,
+        "grounded_per_enrolled": 0.125,
+        "macro_film_lane_per_enrolled": 0.125,
+        "macro_film_per_enrolled": 0.125,
+        "paired_vs_qwen": {
+          "delivery_gap_pairs": 0,
+          "equal": 14,
+          "hosted_losses": 0,
+          "hosted_wins": 2
+        },
+        "qwen_grounded_per_enrolled": 0.0
+      },
+      "free": {
+        "delivered": 16,
+        "enrolled_original_lane_slots": 16,
+        "grounded": 11,
+        "grounded_per_delivered": 0.6875,
+        "grounded_per_enrolled": 0.6875,
+        "macro_film_lane_per_enrolled": 0.7083333333333334,
+        "macro_film_per_enrolled": 0.7083333333333334,
+        "paired_vs_qwen": {
+          "delivery_gap_pairs": 0,
+          "equal": 5,
+          "hosted_losses": 0,
+          "hosted_wins": 11
+        },
+        "qwen_grounded_per_enrolled": 0.0
+      }
+    },
+    "original_groups": 8,
+    "paired_original_groups": {
+      "captions": {
+        "cited_losses": 6,
+        "enrolled_pairs": 8,
+        "equal": 2
+      },
+      "native": {
+        "cited_losses": 3,
+        "enrolled_pairs": 8,
+        "equal": 5
+      }
+    },
+    "per_film_lane_method": {
+      "collatz.captions.cited": {
+        "citation_bound": 1,
+        "delivered": 3,
+        "enrolled": 3,
+        "reference_match": 1,
+        "semantic_supported": 1,
+        "status_abstained": 2,
+        "status_proposal": 1,
+        "support_complete": 2,
+        "support_partial_or_ambiguous": 1,
+        "typed_valid": 1
+      },
+      "collatz.captions.free": {
+        "delivered": 3,
+        "enrolled": 3,
+        "grounded_success": 1,
+        "reference_match": 1,
+        "semantic_supported": 1,
+        "status_abstained": 2,
+        "status_proposal": 1,
+        "support_complete": 2,
+        "support_partial_or_ambiguous": 1,
+        "typed_valid": 1
+      },
+      "collatz.native.cited": {
+        "citation_bound": 1,
+        "delivered": 3,
+        "enrolled": 3,
+        "status_abstained": 2,
+        "status_proposal": 1,
+        "support_complete": 1,
+        "support_partial_or_ambiguous": 2,
+        "typed_valid": 1
+      },
+      "collatz.native.free": {
+        "delivered": 3,
+        "enrolled": 3,
+        "grounded_success": 1,
+        "reference_match": 1,
+        "semantic_supported": 1,
+        "status_abstained": 2,
+        "status_proposal": 1,
+        "support_complete": 1,
+        "support_partial_or_ambiguous": 2,
+        "typed_valid": 1
+      },
+      "fourier.captions.cited": {
+        "citation_bound": 1,
+        "delivered": 8,
+        "enrolled": 8,
+        "semantic_supported": 1,
+        "status_abstained": 6,
+        "status_malformed": 1,
+        "status_proposal": 1,
+        "support_absent": 2,
+        "support_complete": 4,
+        "support_partial_or_ambiguous": 2,
+        "typed_valid": 1
+      },
+      "fourier.captions.free": {
+        "delivered": 8,
+        "enrolled": 8,
+        "grounded_success": 3,
+        "reference_match": 3,
+        "semantic_supported": 4,
+        "status_abstained": 4,
+        "status_proposal": 4,
+        "support_absent": 2,
+        "support_complete": 4,
+        "support_partial_or_ambiguous": 2,
+        "typed_invalid": 1,
+        "typed_valid": 3
+      },
+      "fourier.native.cited": {
+        "citation_bound": 1,
+        "delivered": 8,
+        "enrolled": 8,
+        "grounded_success": 1,
+        "reference_match": 1,
+        "semantic_supported": 1,
+        "status_abstained": 6,
+        "status_malformed": 1,
+        "status_proposal": 1,
+        "support_absent": 2,
+        "support_complete": 3,
+        "support_partial_or_ambiguous": 3,
+        "typed_valid": 1
+      },
+      "fourier.native.free": {
+        "delivered": 8,
+        "enrolled": 8,
+        "grounded_success": 2,
+        "reference_match": 2,
+        "semantic_supported": 3,
+        "status_abstained": 5,
+        "status_proposal": 3,
+        "support_absent": 2,
+        "support_complete": 3,
+        "support_partial_or_ambiguous": 3,
+        "typed_valid": 3
+      },
+      "stellar.captions.cited": {
+        "citation_bound": 2,
+        "delivered": 4,
+        "enrolled": 4,
+        "reference_match": 1,
+        "semantic_supported": 1,
+        "status_abstained": 2,
+        "status_proposal": 2,
+        "support_absent": 2,
+        "support_complete": 2,
+        "typed_valid": 2
+      },
+      "stellar.captions.free": {
+        "delivered": 4,
+        "enrolled": 4,
+        "grounded_success": 2,
+        "reference_match": 2,
+        "semantic_supported": 2,
+        "status_abstained": 2,
+        "status_proposal": 2,
+        "support_absent": 2,
+        "support_complete": 2,
+        "typed_valid": 2
+      },
+      "stellar.native.cited": {
+        "citation_bound": 1,
+        "delivered": 4,
+        "enrolled": 4,
+        "grounded_success": 1,
+        "reference_match": 1,
+        "semantic_supported": 1,
+        "status_abstained": 3,
+        "status_proposal": 1,
+        "support_absent": 2,
+        "support_complete": 2,
+        "typed_valid": 1
+      },
+      "stellar.native.free": {
+        "delivered": 4,
+        "enrolled": 4,
+        "grounded_success": 2,
+        "reference_match": 2,
+        "semantic_supported": 2,
+        "status_abstained": 2,
+        "status_proposal": 2,
+        "support_absent": 2,
+        "support_complete": 2,
+        "typed_valid": 2
+      }
+    },
+    "reviews_sha256": "2e2d53900ae139ae2574475dd6525f5b7a320f1c7c7f6ddc5ec09fedbd9e6b14",
+    "scope": "hosted replay of previously exposed fixed cohort; diagnostic only",
+    "scorer_sha256": "c33808c8ef783cabc9fde227c60202d0652aa78ee662bc84f0fd4d750c36c2db",
+    "seal_sha256": "aa5a5c488fc75a8b3ab1c9c82c793b2f2521de5860dd41e28e8f7a616a90e40f",
+    "slots": 60,
+    "status_counts": {
+      "abstained": 38,
+      "malformed": 2,
+      "proposal": 20
+    }
+  },
+  "local_configuration_usage": {
+    "output_tokens": 1727,
+    "prompt_tokens": 20082
+  },
+  "original_cohort": {
+    "candidate_input_sha256": "67fa175f50e50863b502cdda7122475b7570191a62d0594788b8dd32387adeda",
+    "exact_qwen_prompt_matches": 60,
+    "qwen_terminal_sha256": "54e37a4bff12dbe0648c3dba4b8fa47034a0e16f0ed48d4eb7cb908033259679"
+  },
+  "protocol_sha256": "185979f70023d532e64e1cb5e5945b4fd7cafffcb599844b331b4a0e1913e26c",
+  "provider": {
+    "cli_version": "codex-cli 0.167.1",
+    "delivery": {
+      "delivered": 60
+    },
+    "effort": "low",
+    "largest_answer_output_tokens": 100,
+    "median_call_elapsed_seconds": 2.552,
+    "selector": "gpt-6-luna",
+    "tool_actions_observed": 0,
+    "usage": {
+      "cache_write_input_tokens": 0,
+      "cached_input_tokens": 314496,
+      "input_tokens": 721392,
+      "output_tokens": 943,
+      "reasoning_output_tokens": 0
+    }
+  },
+  "resources": {
+    "dispatch": {
+      "elapsed_seconds": 158.26935,
+      "memory_peak_bytes": 170872832,
+      "physical_cores": 1,
+      "source_revision": "f770c3e142d21a1b48a5d5bdc955b8da9b117505"
+    },
+    "grade": {
+      "elapsed_seconds": 0.064258,
+      "memory_peak_bytes": 17408000,
+      "physical_cores": 1,
+      "source_revision": "f770c3e142d21a1b48a5d5bdc955b8da9b117505"
+    }
+  },
+  "schema": "violet-x32-claim-luna-diagnostic-v1"
+}

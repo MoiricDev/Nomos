@@ -1,0 +1,21 @@
+{
+  "study": "public Rust operator agreement and handoff",
+  "scope": "37 previously studied public HumanEvalPack Rust binary operator tasks; public native tests and constrained choices; no claims about general coding ability",
+  "candidate_revision": "832e91684e621284df9143bc8d1cb5a76be75e34",
+  "grader_revision": "888b592a630e07918ede95b7390a3937c1b11bc5",
+  "protocol_revision": "d8f46215fad359b7680db8b2a587ea61ef36aaef",
+  "candidate_sha256": "ae3d4995e00f84ace55116354cbd6c4734aa8d2133634dcc72bb83ccd9c5f808",
+  "source_audit_sha256": "409e588bce95706d70e4791ddaca125aeaec2b34b2c1c71019f0fb0af5b694a3",
+  "independent_result_sha256": "699079076d9fff5f5c386efab31ac297ba6981a39d44a66486cc5cdb4c196711",
+  "grader_worker_sha256": "0c08c86f24b9c2e6daa6b2b491b804a95db5c606d6d067612ffc69ba2d82dbcd",
+  "native_controls_sha256": "bbddcf198dcaab3d92b910344f8a3350da243bb1b5ebc876f078fc9d50762df8",
+  "native_control_replay": "Byte-identical native score output from two passed worker runs; all 37 canonical operators passed; 35 alternatives failed tests and 2 did not compile.",
+  "qwen_forced": {"passed": 31, "exact": 31, "total": 37},
+  "dcoder_forced": {"passed": 35, "exact": 35, "total": 37},
+  "agreement": {"accepted": 33, "passed": 31, "failed": 2, "deferred": 4, "qwen_failures_caught": 4, "qwen_passes_deferred": 0},
+  "disagreements": {"both_pass": 0, "only_qwen_pass": 0, "only_dcoder_pass": 4, "neither_pass": 0},
+  "retrospective_test_aware_union": {"passed": 35, "total": 37, "deployed": false},
+  "all_defer": {"accepted": 0, "selective_pass_rate": null},
+  "timing": {"whole_model_worker_seconds": 60.847582, "qwen_sandbox_seconds": 29.481044834, "dcoder_sandbox_seconds": 24.762412236, "dcoder_forward_seconds": 18.723514762},
+  "limitations": "The four handoffs remain unresolved in the deployed policy. Timing covers the recorded warm-filesystem offline invocation and is not online latency. The test-aware union cannot be used for decisions."
+}

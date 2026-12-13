@@ -1,0 +1,10 @@
+{"id":"V01","verdict":"supported","answer":["X-02","X-03"],"evidence_ids":["G-109","G-110"],"rationale":"These are all outgoing requires edges of X-06 in the frozen graph."}
+{"id":"V02","verdict":"supported","answer":true,"evidence_ids":["G-111","G-102"],"rationale":"X-07 \u2192 X-03 \u2192 X-00; X-07 \u2192 X-04 \u2192 X-00 via G-112 and G-105 is an alternative."}
+{"id":"V03","verdict":"supported","answer":true,"evidence_ids":["G-111","G-102"],"rationale":"Same query as V02, grouped by primary subject; the G-112/G-105 path is also valid."}
+{"id":"V04","verdict":"supported","answer":true,"evidence_ids":["G-132","G-129","G-127","G-125"],"rationale":"W-07 \u2192 W-05 \u2192 W-03 \u2192 W-01 \u2192 W-00. An alternative is G-132, G-130, G-128, G-126."}
+{"id":"V05","verdict":"supported","answer":["W-05","W-06","W-08"],"evidence_ids":["G-134","G-135","G-136"],"rationale":"These are all outgoing requires edges of W-09 in the frozen graph."}
+{"id":"V06","verdict":"contradicted","answer":"contradicted","evidence_ids":["C-013"],"rationale":"C-013 gives the imported assessment. S-R01 is its linked source.","allowed_evidence_sets":[["C-013"]]}
+{"id":"V07","verdict":"contradicted","answer":"contradicted","evidence_ids":["C-014"],"rationale":"C-014 gives the imported assessment. S-R05 is its linked source.","allowed_evidence_sets":[["C-014"]]}
+{"id":"V08","verdict":"supported","answer":["S-P03"],"evidence_ids":["F-03"],"rationale":"The frozen citation relation links F-03 to S-P03.","allowed_evidence_sets":[["F-03"]]}
+{"id":"V09","verdict":"unknown","answer":null,"evidence_ids":[],"rationale":"The frozen snapshot does not establish a pass; no inference of failure is justified.","allowed_evidence_sets":[]}
+{"id":"V10","verdict":"unknown","answer":null,"evidence_ids":[],"rationale":"The frozen snapshot does not establish a pass; no inference of failure is justified.","allowed_evidence_sets":[]}

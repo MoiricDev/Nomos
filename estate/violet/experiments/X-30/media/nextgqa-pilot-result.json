@@ -1,0 +1,66 @@
+{
+  "answer_only_diagnosis": {
+    "analysis": "post_run_key_free_answer_only_non_replacement",
+    "original_score_sha256": "da37cdf1f3f00b92e7ae42999a3e1f9dc6f3e0ac661759ff9db5caf14a994a08",
+    "projection_sha256": "f87907fd74bad029a970f71c413a9450cf24009f5bb1db4e1522ad9c923efaaf",
+    "schema": "violet-nextgqa-answer-projection-result-v1",
+    "scores": {
+      "question_only": {
+        "answer_correct": 2,
+        "answer_transport_admitted": 4,
+        "enrolled": 4,
+        "strict_answer_correct": 2
+      },
+      "report": {
+        "answer_correct": 1,
+        "answer_transport_admitted": 4,
+        "enrolled": 4,
+        "strict_answer_correct": 0
+      }
+    }
+  },
+  "answer_only_diagnosis_sha256": "dd3b4005ff7bc249d37c44fe23c4ae776e93d452657ba7e0964a8a1ea1d951be",
+  "commitment_sha256": "eb9a0f8f2ab33959cbac1abf6e41dff7571bbb0b7fce1fea80e0cd50eb2415bf",
+  "development_video_count": 1,
+  "eligible_questions": 4,
+  "excluded_interval": 1,
+  "fabric_ids": {
+    "candidate": "2098",
+    "observe": "2097",
+    "score": "2099",
+    "transport_projection": "2102",
+    "transport_score": "2103"
+  },
+  "frozen_score": {
+    "arms": {
+      "question_only": {
+        "cited": 0,
+        "correct": 2,
+        "enrolled": 4,
+        "localized_iop": 0,
+        "localized_iou": 0,
+        "native_grounded": 0,
+        "status_answered": 2,
+        "status_malformed": 2
+      },
+      "report": {
+        "cited": 1,
+        "correct": 0,
+        "enrolled": 4,
+        "localized_iop": 0,
+        "localized_iou": 0,
+        "native_grounded": 0,
+        "status_answered": 1,
+        "status_invalid_choice": 2,
+        "status_malformed": 1
+      }
+    },
+    "candidate_sha256": "657461f0c590ef3a59408cd63813b6b102d3e7b5d1978a3e1436596dc2765054",
+    "schema": "violet-nextgqa-pilot-score-v1",
+    "scorer_sha256": "49e73b540280e40467371b6799aba4d7e843500d71765f8337d75afcaa76ada0",
+    "single_clip_adapter_only": true
+  },
+  "frozen_score_sha256": "da37cdf1f3f00b92e7ae42999a3e1f9dc6f3e0ac661759ff9db5caf14a994a08",
+  "independent_score_sha256": "7b9e2a0ec1b3d9d4f767ee1ded616b231a206eb872812fbf8d49e8e8802d8cab",
+  "schema": "violet-nextgqa-development-summary-v1"
+}

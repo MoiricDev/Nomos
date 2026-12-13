@@ -1,0 +1,150 @@
+{
+  "schema": "violet-x45-study-rust-gpu-v1",
+  "slots": [
+    "x45-study-trainfit-x45-direct-dnf-sft1",
+    "x45-study-trainfit-x45-compact-sir-sft1",
+    "x45-study-trainfit-x44-direct-dnf-sft1",
+    "x45-study-trainfit-x45-wsp-a",
+    "x45-study-trainfit-x45-wsp-b",
+    "x45-study-sansio-train-x45-direct-dnf-sft1",
+    "x45-study-sansio-train-x45-compact-sir-sft1",
+    "x45-study-sansio-train-x44-direct-dnf-sft1",
+    "x45-study-sansio-train-x45-wsp-a",
+    "x45-study-sansio-train-x45-wsp-b",
+    "x45-study-sansio-train-x45-grad-ctrl",
+    "x45-study-trainfit-x45-grad-ctrl",
+    "x45-study-trainholdout-x45-compact-sir-sft1",
+    "x45-study-trainholdout-x45-direct-dnf-sft1",
+    "x45-study-trainholdout-x45-wsp-tuned",
+    "x45-study-trainholdout-x45-grad-ctrl",
+    "x45-study-calib-x45-compact-sir-sft1",
+    "x45-study-calib-x45-direct-dnf-sft1",
+    "x45-study-calib-x45-wsp-tuned",
+    "x45-study-calib-x45-grad-ctrl",
+    "x45-study-sansio-holdout-x45-compact-sir-sft1",
+    "x45-study-sansio-holdout-x45-direct-dnf-sft1",
+    "x45-study-sansio-holdout-x45-wsp-tuned",
+    "x45-study-sansio-holdout-x45-grad-ctrl",
+    "x45-study-sansio-holdout-x44-direct-dnf-sft1",
+    "x45-study-legacy-confirm-x45-compact-sir-sft1",
+    "x45-study-legacy-confirm-x45-direct-dnf-sft1",
+    "x45-study-legacy-confirm-x45-wsp-tuned",
+    "x45-study-legacy-confirm-x45-grad-ctrl",
+    "x45-study-legacy-confirm-x44-direct-dnf-sft1",
+    "x45-study-confirm256-x45-compact-sir-sft1",
+    "x45-study-confirm256-x45-direct-dnf-sft1",
+    "x45-study-confirm256-x45-wsp-tuned",
+    "x45-study-confirm256-x45-grad-ctrl",
+    "x45-study-confirm256-x44-direct-dnf-sft1"
+  ],
+  "binary": "/data/violet/x45-runs/bin/leonardo-flywheel",
+  "binary_sha256": "a831d30d56ae4b6ca207b4107984e0fceb168652021fa249055cacc60be6ea3d",
+  "prompts_paths": {
+    "calib_hybrid_compact_sir": "/data/violet/x45-runs/prompts_calib_hybrid_compact_sir.json",
+    "calib_hybrid_direct_dnf": "/data/violet/x45-runs/prompts_calib_hybrid_direct_dnf.json",
+    "calib_lexical_compact_sir": "/data/violet/x45-runs/prompts_calib_lexical_compact_sir.json",
+    "calib_lexical_direct_dnf": "/data/violet/x45-runs/prompts_calib_lexical_direct_dnf.json",
+    "confirm256_hybrid_compact_sir": "/data/violet/x45-runs/prompts_confirm256_hybrid_compact_sir.json",
+    "confirm256_hybrid_direct_dnf": "/data/violet/x45-runs/prompts_confirm256_hybrid_direct_dnf.json",
+    "confirm256_lexical_compact_sir": "/data/violet/x45-runs/prompts_confirm256_lexical_compact_sir.json",
+    "confirm256_lexical_direct_dnf": "/data/violet/x45-runs/prompts_confirm256_lexical_direct_dnf.json",
+    "legacy_confirm_compact_sir": "/data/violet/x45-runs/prompts_legacy_confirm_compact_sir.json",
+    "legacy_confirm_direct_dnf": "/data/violet/x45-runs/prompts_legacy_confirm_direct_dnf.json",
+    "sansio_holdout": "/data/violet/x45-runs/prompts_sansio_holdout.json",
+    "sansio_train": "/data/violet/x45-runs/prompts_sansio_train.json",
+    "trainfit_hybrid_compact_sir": "/data/violet/x45-runs/prompts_trainfit_hybrid_compact_sir.json",
+    "trainfit_hybrid_direct_dnf": "/data/violet/x45-runs/prompts_trainfit_hybrid_direct_dnf.json",
+    "trainfit_lexical_compact_sir": "/data/violet/x45-runs/prompts_trainfit_lexical_compact_sir.json",
+    "trainfit_lexical_direct_dnf": "/data/violet/x45-runs/prompts_trainfit_lexical_direct_dnf.json",
+    "trainholdout_hybrid_compact_sir": "/data/violet/x45-runs/prompts_trainholdout_hybrid_compact_sir.json",
+    "trainholdout_hybrid_direct_dnf": "/data/violet/x45-runs/prompts_trainholdout_hybrid_direct_dnf.json",
+    "trainholdout_lexical_compact_sir": "/data/violet/x45-runs/prompts_trainholdout_lexical_compact_sir.json",
+    "trainholdout_lexical_direct_dnf": "/data/violet/x45-runs/prompts_trainholdout_lexical_direct_dnf.json"
+  },
+  "prompts_sha256": {
+    "calib_hybrid_compact_sir": "12ea98934a33b980450a7d065d2e1ab5b66eac077f41d7cfbd530ee002b7c997",
+    "calib_hybrid_direct_dnf": "120d7e77e26e87074ae8a17e7f27f40784bfb12775c975815b90694b73d476fd",
+    "calib_lexical_compact_sir": "f369a92a33fbf734782a001194b5a7a6f9bfb2c88adfde8cb19bc1b3dbf388ea",
+    "calib_lexical_direct_dnf": "90cd31d47e69c6af4895a0097b536cf717c56acb1a67f528db747f556cf9c8cf",
+    "confirm256_hybrid_compact_sir": "b31eb85a50f0720e0cc89c430099f25d43fff6172d84b72450dbaf9b1bf1b1d3",
+    "confirm256_hybrid_direct_dnf": "f7df961d2097fd1604839725663c1127f12c206f970b241f10a67747176223a0",
+    "confirm256_lexical_compact_sir": "9e2c32509eed6f7168d30a497a155b0a6b6247c7e8f9536f1c9b0083db4b967f",
+    "confirm256_lexical_direct_dnf": "3444e2d5e978af896c310dc7b20b8323b50452c4058e11e73ac9f532c8297d64",
+    "legacy_confirm_compact_sir": "623433a925485a3e633257d96fb378291baa226bdc2f9c6e9a461fe8f6d9a0a1",
+    "legacy_confirm_direct_dnf": "e3be9d6482eb52f14d5f0fe7b9833e488e07ce1450f892f3440d1500d20e21e8",
+    "sansio_holdout": "3cdb48b6f005bb7c074415bed966795efc8bf86b5a47f0609f7cd2d7a762f62b",
+    "sansio_train": "43f485c13788157c93a103a95735312a98e1d3e6230eccf58485cb84371da58c",
+    "trainfit_hybrid_compact_sir": "14983660a195e3868dd4d2ff39cbe4153f4348af8494ad6ef4375019175991dc",
+    "trainfit_hybrid_direct_dnf": "e02211a37dc02a5db00539873494e8991cb850a74fc3e4b70325237b08cb24b6",
+    "trainfit_lexical_compact_sir": "fdba0303e37f5b44bda550c0bb3a1f897045726d2b5e7dcab9d23631fc65440a",
+    "trainfit_lexical_direct_dnf": "b9fc35b519dec83dea3c28b5facd140a08d897235ffd8be2bc1c915dca2ed832",
+    "trainholdout_hybrid_compact_sir": "c17fdfa60037c4d54d140d5db5af38e612a6ce7036891478051463592650cc67",
+    "trainholdout_hybrid_direct_dnf": "8a2891b478fabfe5d01a3ce3d521a0ef96d2cc225cd70968cfeae5ee6d8392ed",
+    "trainholdout_lexical_compact_sir": "1c2696daf9cf8c86d1c54bb9becc0130bf95417d3332922f0f0a754123c99d9c",
+    "trainholdout_lexical_direct_dnf": "627541082bf1f05731cdb1d02a0d952fb6884ed7f5c4ed5f9f7f9caf3dea0c75"
+  },
+  "checkpoints": {
+    "x45-direct-dnf-sft1": {
+      "dir": "/data/violet/x45-runs/models/violet/x45/direct-dnf-sft1-merged",
+      "weights_sha256": "b7f409ffee1e3ce9779d068bb77aacd01cb3454e776104b9aa956147eef34494",
+      "train_receipt_sha256": "057d86cb094b8ae795fcf8d4024785914b006d9d5811347bc9d9828ac42ce91d",
+      "uqff_file": "/data/violet/x45-runs/models/violet/x45/direct-dnf-sft1-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "78f02345453757360986090bebe60dee95ebcd072eda830465cdad6cd25b0450",
+      "representation": "direct_dnf"
+    },
+    "x45-compact-sir-sft1": {
+      "dir": "/data/violet/x45-runs/models/violet/x45/compact-sir-sft1-merged",
+      "weights_sha256": "d99232ced29f6c20bef5835c5c88dc0383f8a06a3ac2f264c2c0b1488de70fa8",
+      "train_receipt_sha256": "4239fe6bfa7f9a91e1d85042d45d5c4cef42468ff7150b3af1a9a64d1d856e16",
+      "uqff_file": "/data/violet/x45-runs/models/violet/x45/compact-sir-sft1-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "2123b518afa732cbb3707f89cea8d1f0f47614400a862c85ad5210cef9d73d82",
+      "representation": "compact_sir"
+    },
+    "x44-direct-dnf-sft1": {
+      "dir": "/data/violet/x44-runs/models/violet/x44/direct-dnf-sft1-merged",
+      "weights_sha256": "98f756591bd964db37847658e907886096411461ca98f97a3214a7d61f529be5",
+      "train_receipt_sha256": "38647b83afedde360a0c5bb21b7a6a7de45f755795649c982de55504db6bbdb4",
+      "uqff_file": "/data/violet/x44-runs/models/violet/x44/direct-dnf-sft1-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "70df61c4d43c1f6f7859d75d2a72fcf743c21dcefcad73f2c48bfc223b3acedb",
+      "representation": "direct_dnf"
+    },
+    "x45-wsp-a": {
+      "dir": "/data/violet/x45-runs/models/violet/x45/wsp-a-merged",
+      "weights_sha256": "9e1aea9162bba124bde6a5b59dfde6af311a2928d575bcd5fd8f3ebddbc92fd7",
+      "train_receipt_sha256": "96ebbee56aa513cba4d79ab2fd1b1a1cbb72da0bee44f70024f138c815bc9f37",
+      "uqff_file": "/data/violet/x45-runs/models/violet/x45/wsp-a-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "0873d31c818034147d8af7c949257d9ef3e0a86062075732d6055c47205745eb",
+      "representation": "compact_sir"
+    },
+    "x45-wsp-b": {
+      "dir": "/data/violet/x45-runs/models/violet/x45/wsp-b-merged",
+      "weights_sha256": "5bd854a4e39cc2c997635ea7f8c89424008bd9e766c4f2809ba6f63927e39b1f",
+      "train_receipt_sha256": "8ff37d521057877e1e612fb7042f5a73f9333c40d6f1b5a0c652452b0bd96e69",
+      "uqff_file": "/data/violet/x45-runs/models/violet/x45/wsp-b-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "1aecd37ee4d9f9c39198819c15ee4a5362cc0e7a2137a6cda288b438352bd33c",
+      "representation": "compact_sir"
+    },
+    "x45-wsp-tuned": {
+      "dir": "/data/violet/x45-runs/models/violet/x45/wsp-b-merged",
+      "weights_sha256": "5bd854a4e39cc2c997635ea7f8c89424008bd9e766c4f2809ba6f63927e39b1f",
+      "train_receipt_sha256": "8ff37d521057877e1e612fb7042f5a73f9333c40d6f1b5a0c652452b0bd96e69",
+      "uqff_file": "/data/violet/x45-runs/models/violet/x45/wsp-b-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "1aecd37ee4d9f9c39198819c15ee4a5362cc0e7a2137a6cda288b438352bd33c",
+      "representation": "compact_sir"
+    },
+    "x45-grad-ctrl": {
+      "dir": "/data/violet/x45-runs/models/violet/x45/grad-ctrl-merged",
+      "weights_sha256": "9e394ffe2249981e218348d67f0d7ee679229ac9836880a1c41290bb35e1d758",
+      "train_receipt_sha256": "4b0b1b1091d14e5b9cccd523724ffcd3b6bc8314a50733258507a4f1bbbf081d",
+      "uqff_file": "/data/violet/x45-runs/models/violet/x45/grad-ctrl-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "0ec5c1d6241ad7465eea6fdaedac1382e792ab3d3fd41f0b8706035c462b8497",
+      "representation": "compact_sir"
+    }
+  },
+  "engines": {
+    "mistralrs-v0.9.5": {
+      "binary": "/home/kmosoti/Projects/local-inference/artifacts/engines/mistralrs-v0.9.5/mistralrs",
+      "sha256": "9452703109416f422c1bf99bf7ae3d51200445f868801ec8c5b59e5cadd34172"
+    }
+  }
+}

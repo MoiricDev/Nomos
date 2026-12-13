@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname -- "${BASH_SOURCE[0]}")/../../../.."
+umask 077
+archive=${VIOLET_X29_SPECIALISTS_ARCHIVE:-/data/violet/x29-runs/specialists}
+assets="$archive/official/input"
+fixtures="$archive/official/fixtures"
+stage=experiments/X-29/specialists/official/drive.py
+mode=${1:?expected stage, infer or score}
+shift
+worker_limit=230
+queue_wait=${VIOLET_X29_SPECIALISTS_QUEUE_WAIT:-2700}
+if [[ "$mode" == stage ]]; then
+    attempt=${1:-official-stage}
+    command=(python3 -B "$stage" stage "$assets" "$fixtures")
+else
+    task=${1:?expected wmt14 or lm1b}
+    arm=${2:?expected release, guided or no-penalties}
+    attempt=${3:-official-$mode-$task-$arm}
+    deadline=205
+    if [[ "$mode" == infer ]]; then
+        case "$task" in
+            lm1b-medium) deadline=280; worker_limit=320 ;;
+            lm1b-large) deadline=420; worker_limit=470 ;;
+        esac
+    fi
+    command=(python3 -B "$stage" "$mode" "$assets" "$fixtures" --task "$task" --arm "$arm"
+            --output "$archive/official/$attempt" --deadline "$deadline")
+    if [[ "$mode" == score ]]; then
+        candidate_attempt=${4:-official-infer-$task-$arm}
+        [[ "$candidate_attempt" =~ ^[a-z0-9][a-z0-9-]+$ ]]
+        command+=(--predictions "$archive/official/$candidate_attempt")
+    fi
+fi
+mkdir -p "$archive/workers" "$archive/logs"
+[[ "$attempt" =~ ^[a-z0-9][a-z0-9-]+$ ]]
+(
+    set -o noclobber
+    flock -w "$queue_wait" /data/violet/x29-runs/queue.lock workflow/run-cpu --physical-cores 4 \
+        --receipt "$archive/workers/$attempt.json" -- timeout --kill-after=5s "${worker_limit}s" "${command[@]}" \
+        >"$archive/logs/$attempt.log" 2>&1
+)

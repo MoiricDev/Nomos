@@ -1,0 +1,972 @@
+{
+  "archive_sha256": {
+    "answers.tsv": "7301896df0d5026793edbbbb33b9c268a7df0e991017200624516440e3e11b01",
+    "cases.tsv": "6fe0ccab1f2e189ab2ff767cadddfc33df9e808eeb075c2a1728aa751c8402ee",
+    "cases.worker.json": "f4d06101cf3dbfdff653bbbd584df50dd857a6ca8542648854cf69bf9b723f51",
+    "ebr.run.json": "36d2425fe313aef079b5b3def43eba05290cf582e359c116d56248a3fef3d0e3",
+    "ebr.stderr": "f486d36e6f2351c6e8a0bd3f2bbca5e38b30c76b50c3d4fecb08ef1e9502c47d",
+    "ebr.tsv": "437b8e03428b80f4617cc59b643254e5038baa24d45cf26c6fcc103fdd6816cb",
+    "ebr.worker.json": "98935145b832b60612c968477a08fe075fa930a0fc69ce0d1e1aed6eaecc1ca4",
+    "hrm.run.json": "e80385be6c7459429ba22e42b26288a0ba9b5d095da253b5d5061f849dbb6a72",
+    "hrm.stderr": "946fed25f4e15ce66cb874a4804f4b868f9886a0f79ca7e64e25d71b0840f716",
+    "hrm.tsv": "5513acfe214465997ec21238bf4fb4a5d03a602f630c21435473155f2e0716f6",
+    "hrm.worker.json": "089157fc899f02127e3b4698b6dfeca122dbfd52abef54a66207154ca0199664",
+    "rank-input.tsv": "e47b2f365b97c889caa0621ffc0f842dd1a3d3b867912c1e0f21bb1cf0b92c91",
+    "select.worker.json": "544041fea24445297421bdac8405a102efdab51a23492121d29a851b8662e571",
+    "selections.tsv": "0e3f464c995e3cb0dfb74a59f0662c9fb07d011a48573aeeed1266c106727f53"
+  },
+  "checkpoints": {
+    "ebr": {
+      "artifact_sha256": {
+        "/adapter/compose_native.py": "e65f3630aef7d595afefdc9fd0a4aef77029ce05d4a2372f6c2bcd2b004ff36d",
+        "/adapter/maze_codec.py": "7066fe5527ce609eb9704ee53d2e580b5dc12a0580223afaa0a2f7ef8beb0215",
+        "/adapter/native.py": "7c13d5d4f6b4c0569d7d8dfe6a84897afcb89decdfa351a3a9f14afe653f2f9c",
+        "/source/dataset/common.py": "730dc2b1d1ced9791e5c238a53b08fba7453308dda82e5a1ad28c839468377f8",
+        "/source/evaluators/common.py": "65dbd6090d720ab6713135513e644fccaac3d8a6ca900cbe44e3ad3721044835",
+        "/source/models/__init__.py": "5d8baab7b1f6bf3bce8f1f20e60b752d06a04ce0e6fbeb47c7ae3424847b3380",
+        "/source/models/attention.py": "92e09ee68ed1a97a3099f24be2d977acf425d3f418b5df2c8c4073e4acb3d62f",
+        "/source/models/energy.py": "63d7f2de8575afed4aec7babb31867fbfe2759da62a58375cec1ea9a9e284db3",
+        "/source/models/fused_attn/__init__.py": "d4173d494c47519207e98dab17045c60728ef5b0bdfedcaf0f28a26a65e15427",
+        "/source/models/fused_attn/loader.py": "a1ae22b7e0e958dc82dd0a7d33ca7ececde47539b65d1de32cbf61ad319920cc",
+        "/source/models/fused_attn/ops.py": "9293781ca43862acf9f2ac0466415b1d269d91173ecf07dc7b7bd3d736fb2ea4",
+        "/source/models/fused_attn/reference.py": "a41502d948a06f1b45019d35192e241087a4581729f1735c14a6baa9a07974bd",
+        "/source/models/fused_attn/rope_split.py": "fd217bdc351ca34d8ab38487c6fa5527ef02c8fb936d1685d2fc7d3dd10a04cb",
+        "/source/models/fused_attn/rope_split_triton.py": "75ce08d23b1dcf24b25bdbedfeb1513d96828a355ea3e4a39bec096db74119fa",
+        "/source/models/fused_attn/triton_kernels.py": "2b616d61fb3552954330559695f03a26dcdb6b1f962b7837308a972ddffbdde1",
+        "/source/models/layers.py": "f1b09f350a21e3ef3d5389ac69fc7858479f8e890084c6d9ba93f245858915c5",
+        "/source/models/losses.py": "8329ca8561dfbdbbea6c9d069113e335266cb19c9709eec8a7f3ea5f571f3099",
+        "/source/models/sxm.py": "4028ba0eb2da908fb5a00b0ea59dbfcc66312a5ad52ba0572333aae66b746742",
+        "/source/utils/checkpoint.py": "d9d223528e82f8a1eda2a704cf491f62db0ff5da5f90180f605de7e7078b559b",
+        "/source/utils/config.py": "a147718d3f8839c0365d3e4e9c700300bf861ca2d7a69767517a19a919657104",
+        "/source/utils/runtime.py": "676627e62e91db7c14e52c05458c2be564e6f7b9a0638446236ee0d9fc4abcbf",
+        "/weights/checkpoint": "812d1092870f30a7becc169a3526ec43b0c48a532107f69cd3cca2c8feb87cde"
+      },
+      "checkpoint_revision": "da0172a51409281079094bb5f6d19b5bdc1c44bb",
+      "implementation_revision": "5036bda850a3db12f0db381935d1a4cbbfda9c30"
+    },
+    "hrm": {
+      "artifact_sha256": {
+        "/adapter/compose_native.py": "e65f3630aef7d595afefdc9fd0a4aef77029ce05d4a2372f6c2bcd2b004ff36d",
+        "/adapter/flash_attn_interface.py": "a532494c021561c62b789c27de76f5847be2e90dc98b0016d4c6df494856036f",
+        "/adapter/maze_codec.py": "7066fe5527ce609eb9704ee53d2e580b5dc12a0580223afaa0a2f7ef8beb0215",
+        "/adapter/native.py": "7c13d5d4f6b4c0569d7d8dfe6a84897afcb89decdfa351a3a9f14afe653f2f9c",
+        "/source/models/common.py": "fa749ad9b68ac0852f9cda157baa3a9c2ff8abaee973751b32b7cd010a4cf859",
+        "/source/models/hrm/hrm_act_v1.py": "b9c5195fc14c6f451569434905cd16849d6c56ff7723f5844604b48065ebfd39",
+        "/source/models/layers.py": "43a990635a8e9b04d9459f3715f66dd67ff53d2b0d8c354fb7c9bbde0f1cf561",
+        "/source/models/sparse_embedding.py": "e827a577d2f8bc1e2e56ef0b5151a269a424fc33c8da38cfc63f6ea6f5814ec6",
+        "/weights/checkpoint": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe",
+        "/weights/config.yaml": "5625aef093abea8b1ec5e3abb1fddf84d76429bfb179083b11310c60d815353d"
+      },
+      "checkpoint_revision": "0091ad91ff3f32b3562a5ac25a9bd06ad9154b2e",
+      "implementation_revision": "ac15626f8db096a63c775b84c9dc868776a6feda"
+    }
+  },
+  "counts": {
+    "breadth_first_search": {
+      "abstentions": 0,
+      "exact": 0,
+      "shortest": 12,
+      "structural": 12
+    },
+    "constraint_rule": {
+      "abstentions": 1,
+      "exact": 9,
+      "shortest": 9,
+      "structural": 11
+    },
+    "ebr_only": {
+      "abstentions": 0,
+      "exact": 5,
+      "shortest": 5,
+      "structural": 5
+    },
+    "gated_ebr": {
+      "abstentions": 1,
+      "exact": 9,
+      "shortest": 9,
+      "structural": 11
+    },
+    "hrm_update_4": {
+      "abstentions": 0,
+      "exact": 9,
+      "shortest": 9,
+      "structural": 11
+    },
+    "oracle": {
+      "exact": 9,
+      "shortest": 9,
+      "structural": 11
+    },
+    "update_1": {
+      "exact": 1,
+      "shortest": 1,
+      "structural": 1
+    },
+    "update_2": {
+      "exact": 9,
+      "shortest": 9,
+      "structural": 10
+    },
+    "update_3": {
+      "exact": 9,
+      "shortest": 9,
+      "structural": 10
+    },
+    "update_4": {
+      "exact": 9,
+      "shortest": 9,
+      "structural": 11
+    }
+  },
+  "data": {
+    "revision": "549754de3d67eebe57b6b22c7d226b9412d55b07",
+    "sha256": "5120d52088fb3f8036e62e90103808a79ba58847d8601f9451f40991b0903a62",
+    "split": "test",
+    "zero_based_rows": [
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139
+    ]
+  },
+  "denominator": 12,
+  "endpoint": "exact native grid equality",
+  "gated_ebr_against": {
+    "breadth_first_search": {
+      "losses": 0,
+      "ties": 3,
+      "wins": 9
+    },
+    "constraint_rule": {
+      "losses": 0,
+      "ties": 12,
+      "wins": 0
+    },
+    "ebr_only": {
+      "losses": 0,
+      "ties": 8,
+      "wins": 4
+    },
+    "hrm_update_4": {
+      "losses": 0,
+      "ties": 12,
+      "wins": 0
+    }
+  },
+  "incremental_energy_value_detected": false,
+  "per_case": [
+    {
+      "energy_by_update": [
+        3713.9560546875,
+        3713.995849609375,
+        3713.995849609375,
+        3713.995849609375
+      ],
+      "id": "maze_hard-000128",
+      "picked_update": {
+        "constraint_rule": 4,
+        "ebr_only": 1,
+        "gated_ebr": 4,
+        "hrm_update_4": 4
+      },
+      "proposal_grades": [
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      ],
+      "selection_grades": {
+        "breadth_first_search": {
+          "exact": false,
+          "shortest": true,
+          "structural": true
+        },
+        "constraint_rule": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "ebr_only": {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        "gated_ebr": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "hrm_update_4": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      },
+      "shortest_path_edges": 120
+    },
+    {
+      "energy_by_update": [
+        3690.7333984375,
+        3690.39013671875,
+        3690.39013671875,
+        3690.39013671875
+      ],
+      "id": "maze_hard-000129",
+      "picked_update": {
+        "constraint_rule": 4,
+        "ebr_only": 2,
+        "gated_ebr": 4,
+        "hrm_update_4": 4
+      },
+      "proposal_grades": [
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      ],
+      "selection_grades": {
+        "breadth_first_search": {
+          "exact": false,
+          "shortest": true,
+          "structural": true
+        },
+        "constraint_rule": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "ebr_only": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "gated_ebr": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "hrm_update_4": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      },
+      "shortest_path_edges": 112
+    },
+    {
+      "energy_by_update": [
+        3746.206298828125,
+        3746.52001953125,
+        3746.52001953125,
+        3746.52001953125
+      ],
+      "id": "maze_hard-000130",
+      "picked_update": {
+        "constraint_rule": 4,
+        "ebr_only": 1,
+        "gated_ebr": 4,
+        "hrm_update_4": 4
+      },
+      "proposal_grades": [
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      ],
+      "selection_grades": {
+        "breadth_first_search": {
+          "exact": false,
+          "shortest": true,
+          "structural": true
+        },
+        "constraint_rule": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "ebr_only": {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        "gated_ebr": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "hrm_update_4": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      },
+      "shortest_path_edges": 121
+    },
+    {
+      "energy_by_update": [
+        3892.8955078125,
+        3892.8955078125,
+        3892.8955078125,
+        3892.8955078125
+      ],
+      "id": "maze_hard-000131",
+      "picked_update": {
+        "constraint_rule": 4,
+        "ebr_only": 1,
+        "gated_ebr": 4,
+        "hrm_update_4": 4
+      },
+      "proposal_grades": [
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      ],
+      "selection_grades": {
+        "breadth_first_search": {
+          "exact": false,
+          "shortest": true,
+          "structural": true
+        },
+        "constraint_rule": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "ebr_only": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "gated_ebr": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "hrm_update_4": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      },
+      "shortest_path_edges": 112
+    },
+    {
+      "energy_by_update": [
+        3848.568115234375,
+        3849.3330078125,
+        3849.387451171875,
+        3849.387451171875
+      ],
+      "id": "maze_hard-000132",
+      "picked_update": {
+        "constraint_rule": 4,
+        "ebr_only": 1,
+        "gated_ebr": 4,
+        "hrm_update_4": 4
+      },
+      "proposal_grades": [
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": true
+        },
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": true
+        }
+      ],
+      "selection_grades": {
+        "breadth_first_search": {
+          "exact": false,
+          "shortest": true,
+          "structural": true
+        },
+        "constraint_rule": {
+          "exact": false,
+          "shortest": false,
+          "structural": true
+        },
+        "ebr_only": {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        "gated_ebr": {
+          "exact": false,
+          "shortest": false,
+          "structural": true
+        },
+        "hrm_update_4": {
+          "exact": false,
+          "shortest": false,
+          "structural": true
+        }
+      },
+      "shortest_path_edges": 112
+    },
+    {
+      "energy_by_update": [
+        3859.763916015625,
+        3860.45166015625,
+        3860.45166015625,
+        3860.45166015625
+      ],
+      "id": "maze_hard-000133",
+      "picked_update": {
+        "constraint_rule": 4,
+        "ebr_only": 1,
+        "gated_ebr": 4,
+        "hrm_update_4": 4
+      },
+      "proposal_grades": [
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      ],
+      "selection_grades": {
+        "breadth_first_search": {
+          "exact": false,
+          "shortest": true,
+          "structural": true
+        },
+        "constraint_rule": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "ebr_only": {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        "gated_ebr": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "hrm_update_4": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      },
+      "shortest_path_edges": 112
+    },
+    {
+      "energy_by_update": [
+        3695.880615234375,
+        3695.79931640625,
+        3695.79931640625,
+        3695.79931640625
+      ],
+      "id": "maze_hard-000134",
+      "picked_update": {
+        "constraint_rule": 4,
+        "ebr_only": 2,
+        "gated_ebr": 4,
+        "hrm_update_4": 4
+      },
+      "proposal_grades": [
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      ],
+      "selection_grades": {
+        "breadth_first_search": {
+          "exact": false,
+          "shortest": true,
+          "structural": true
+        },
+        "constraint_rule": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "ebr_only": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "gated_ebr": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "hrm_update_4": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      },
+      "shortest_path_edges": 110
+    },
+    {
+      "energy_by_update": [
+        3770.96826171875,
+        3771.02001953125,
+        3771.02001953125,
+        3771.02001953125
+      ],
+      "id": "maze_hard-000135",
+      "picked_update": {
+        "constraint_rule": 4,
+        "ebr_only": 1,
+        "gated_ebr": 4,
+        "hrm_update_4": 4
+      },
+      "proposal_grades": [
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      ],
+      "selection_grades": {
+        "breadth_first_search": {
+          "exact": false,
+          "shortest": true,
+          "structural": true
+        },
+        "constraint_rule": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "ebr_only": {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        "gated_ebr": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "hrm_update_4": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      },
+      "shortest_path_edges": 109
+    },
+    {
+      "energy_by_update": [
+        4105.45947265625,
+        4105.3642578125,
+        4105.083984375,
+        4105.025390625
+      ],
+      "id": "maze_hard-000136",
+      "picked_update": {
+        "constraint_rule": null,
+        "ebr_only": 4,
+        "gated_ebr": null,
+        "hrm_update_4": 4
+      },
+      "proposal_grades": [
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        }
+      ],
+      "selection_grades": {
+        "breadth_first_search": {
+          "exact": false,
+          "shortest": true,
+          "structural": true
+        },
+        "constraint_rule": {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        "ebr_only": {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        "gated_ebr": {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        "hrm_update_4": {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        }
+      },
+      "shortest_path_edges": 110
+    },
+    {
+      "energy_by_update": [
+        3786.149658203125,
+        3785.63134765625,
+        3785.63134765625,
+        3785.63134765625
+      ],
+      "id": "maze_hard-000137",
+      "picked_update": {
+        "constraint_rule": 4,
+        "ebr_only": 2,
+        "gated_ebr": 4,
+        "hrm_update_4": 4
+      },
+      "proposal_grades": [
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      ],
+      "selection_grades": {
+        "breadth_first_search": {
+          "exact": false,
+          "shortest": true,
+          "structural": true
+        },
+        "constraint_rule": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "ebr_only": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "gated_ebr": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "hrm_update_4": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      },
+      "shortest_path_edges": 110
+    },
+    {
+      "energy_by_update": [
+        3870.7607421875,
+        3870.14453125,
+        3869.922607421875,
+        3870.084228515625
+      ],
+      "id": "maze_hard-000138",
+      "picked_update": {
+        "constraint_rule": 4,
+        "ebr_only": 3,
+        "gated_ebr": 4,
+        "hrm_update_4": 4
+      },
+      "proposal_grades": [
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": true
+        },
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": true
+        }
+      ],
+      "selection_grades": {
+        "breadth_first_search": {
+          "exact": false,
+          "shortest": true,
+          "structural": true
+        },
+        "constraint_rule": {
+          "exact": false,
+          "shortest": false,
+          "structural": true
+        },
+        "ebr_only": {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        "gated_ebr": {
+          "exact": false,
+          "shortest": false,
+          "structural": true
+        },
+        "hrm_update_4": {
+          "exact": false,
+          "shortest": false,
+          "structural": true
+        }
+      },
+      "shortest_path_edges": 109
+    },
+    {
+      "energy_by_update": [
+        3845.328369140625,
+        3844.803466796875,
+        3844.803466796875,
+        3844.803466796875
+      ],
+      "id": "maze_hard-000139",
+      "picked_update": {
+        "constraint_rule": 4,
+        "ebr_only": 2,
+        "gated_ebr": 4,
+        "hrm_update_4": 4
+      },
+      "proposal_grades": [
+        {
+          "exact": false,
+          "shortest": false,
+          "structural": false
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      ],
+      "selection_grades": {
+        "breadth_first_search": {
+          "exact": false,
+          "shortest": true,
+          "structural": true
+        },
+        "constraint_rule": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "ebr_only": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "gated_ebr": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        },
+        "hrm_update_4": {
+          "exact": true,
+          "shortest": true,
+          "structural": true
+        }
+      },
+      "shortest_path_edges": 112
+    }
+  ],
+  "protocol": "6be66588aef05fe65486a5550d9d02b7a5b10521265984558539d6985a1f5af8",
+  "scorer_sha256": "fd28cf343bb50a50bdfff5c9997cf059ceec06dc71859b69aae72590756810b7",
+  "variation": {
+    "with_distinct_grids": 11,
+    "with_distinct_structurally_legal_grids": 1,
+    "with_exact_and_inexact_proposals": 8,
+    "with_exact_and_inexact_structurally_legal_proposals": 0
+  },
+  "worker_cost": {
+    "ebr": {
+      "elapsed_seconds": 5.917854,
+      "memory_peak_bytes": 294588416,
+      "source_revision": "e5b9a50bed964a9beb8ffc79301ef176bfdcd84d"
+    },
+    "hrm": {
+      "elapsed_seconds": 134.919317,
+      "memory_peak_bytes": 585166848,
+      "source_revision": "e5b9a50bed964a9beb8ffc79301ef176bfdcd84d"
+    },
+    "select": {
+      "elapsed_seconds": 0.001346,
+      "memory_peak_bytes": 9891840,
+      "source_revision": "e5b9a50bed964a9beb8ffc79301ef176bfdcd84d"
+    }
+  }
+}

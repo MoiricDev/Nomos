@@ -1,0 +1,71 @@
+{
+  "$schema": "https://raw.githubusercontent.com/allient/iced-mcp/main/crates/iced-mcp-server/schema/flow.v1.json",
+  "launch": {
+    "command": "cargo run -p infra-ui --features agent --target-dir target -- --mock"
+  },
+  "fixture": "mock-edge-cases",
+  "steps": [
+    {
+      "action": "press_key",
+      "args": {
+        "keys": "Ctrl+k"
+      }
+    },
+    {
+      "action": "expect",
+      "args": {
+        "id": "green-infra-palette-input",
+        "visible": true,
+        "focused": true
+      }
+    },
+    {
+      "action": "type_text",
+      "args": {
+        "id": "green-infra-palette-input",
+        "text": "node-vcs",
+        "submit": true
+      }
+    },
+    {
+      "action": "expect_query",
+      "args": {
+        "name": "selected_target",
+        "contains": "gcp.vm/node-vcs"
+      }
+    },
+    {
+      "action": "click",
+      "args": {
+        "text": "2  Overview"
+      }
+    },
+    {
+      "action": "expect",
+      "args": {
+        "id": "green-infra-center-pane",
+        "visible": true
+      }
+    },
+    {
+      "action": "expect",
+      "args": {
+        "text": "38 ms",
+        "visible": true,
+        "fits": true
+      }
+    },
+    {
+      "action": "run_app_action",
+      "args": {
+        "name": "toggle_theme"
+      }
+    },
+    {
+      "action": "expect_no_diagnostics",
+      "args": {
+        "kinds": ["overlap", "clipped", "text_overflow", "duplicate_id"]
+      }
+    }
+  ]
+}

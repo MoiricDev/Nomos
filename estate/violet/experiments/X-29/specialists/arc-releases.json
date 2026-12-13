@@ -1,0 +1,52 @@
+{
+  "schema": "violet-x29-arc-release-metadata-v1",
+  "releases": {
+    "hrm": {
+      "release_repository": "sapientinc/HRM-checkpoint-ARC-2",
+      "release_revision": "ee2c595e8b9dd061a448f6f65fca997bd2227c74",
+      "checkpoint_path": "checkpoint",
+      "checkpoint_advertised_sha256": "58719e51da6cd7712eb4197f908fbfdc88403ee48c42a3a92bab9f9c968df64d",
+      "checkpoint_bytes": 2250983821,
+      "config_sha256": "de419db6554dfd2202ebcabe6f9b963d51c0c39ce23438f5f7b3546f5536a0dd",
+      "reviewed_builder_revision": "ac15626f8db096a63c775b84c9dc868776a6feda",
+      "arc2_data_submodule_revision": "f3283f727488ad98fe575ea6a5ac981e4a188e49",
+      "identified_gap": "The release omits the generated identifiers.json. The builder shuffles filesystem traversal order, which is unspecified.",
+      "observed_tensor_metadata": {
+        "checkpoint_zip_entry": "step_181776/data.pkl",
+        "prefix_bytes": 16384,
+        "prefix_sha256": "a235610b98757312b66daaad289f70fd30d4eea625e6ae0b7ba3238865c6c344",
+        "tensor": "_orig_mod.model.inner.puzzle_emb.weights",
+        "shape": [
+          1045829,
+          512
+        ],
+        "stored_elements": 535464448
+      },
+      "full_weights_downloaded": false,
+      "native_arc_score_status": "unmeasured"
+    },
+    "trm": {
+      "release_repository": "arcprize/trm_arc_prize_verification",
+      "release_revision": "55ced5dd59de74c52f53d47aa2898232b5a15b7a",
+      "checkpoint_path": "arc_v2_public/step_723914",
+      "checkpoint_advertised_sha256": "8d7036b97e7ea38c7dd29d01216bfcfc4e212af3024d5233fe40dd3059e8f4a9",
+      "checkpoint_bytes": 2467988810,
+      "config_sha256": "9ae234d5892f2ffe7e89177710eaef4dc2fb5c3dc989b1a72f4cc88a84f750ac",
+      "reviewed_builder_revision": "c01103738605ba39d1430519b1ee0c62f4c707f8",
+      "identified_gap": "The release omits the generated identifiers.json. The ordered challenge JSON and builder recipe exist, and row parity remains unverified.",
+      "observed_tensor_metadata": {
+        "checkpoint_zip_entry": "step_723914/data.pkl",
+        "prefix_bytes": 16384,
+        "prefix_sha256": "a764ab518fbdea3d601c56930fd6b26e3906acd746750a5004f53065a91a7010",
+        "tensor": "_orig_mod.model.inner.puzzle_emb.weights",
+        "shape": [
+          1191730,
+          512
+        ],
+        "stored_elements": 610165760
+      },
+      "full_weights_downloaded": false,
+      "native_arc_score_status": "unmeasured"
+    }
+  }
+}

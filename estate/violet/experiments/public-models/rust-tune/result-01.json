@@ -1,0 +1,293 @@
+{
+  "study": "X-24",
+  "name": "Qwen final RMS normalization weight surgery",
+  "scope": "One selected BF16 parameter in one model, on binary Rust operator completion. Public tasks may have appeared in pretraining.",
+  "run_dir": "/data/violet/public-models/rust-tune-01",
+  "inputs": {
+    "published_parquet_sha256": "02570ed6a11d8801d26a9aae0db87cdc0fc6f4a7eb68adb3a9e37fb4f752da57",
+    "train": "e7ae5af4ef5c386551213d655a0a4ded830bbc64dd7361c9d1956e652f36559b",
+    "heldout": "646fa0c2dd3c18cda02c41f6c9c941876e0a7ada76196204e1e934ebe7df22f8",
+    "calibration_functions": 73,
+    "heldout_functions": 37,
+    "qualifying_functions": 155
+  },
+  "preregistration": {
+    "protocol_sha256": "d90e8a437950f49bcd557bd2493c88e4d842b0bc13af306418d73913cdd9307b",
+    "signed_decision_sha256": "083f7c597f0027a17a658150a200aee6bb7923d5744db1df0c30c9dea992aa4c",
+    "model_source_revision": "dbb34e5f94f1153fc20a200cd9541bcafd1ca5e4",
+    "native_grader_sha256": "db69232a7462e67dfdd0eb175c013f0b09615aa29bf24edf0b4b27a516e82104"
+  },
+  "base": {
+    "unique_weights": 494032768,
+    "tensors": 290,
+    "scales_read_as_text": 896,
+    "median": 7.03125,
+    "min": -0.06591796875,
+    "max": 17.125,
+    "source_sha256": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44",
+    "calibration_correct": 59,
+    "calibration_mean_binary_loss": 0.4516571550766292,
+    "calibration_prompts_truncated": 46
+  },
+  "targeted": {
+    "tensor": "model.norm.weight",
+    "index": 718,
+    "before": 7.15625,
+    "after": 0,
+    "offset": 988097468,
+    "parent_sha256": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44",
+    "sha256": "8407f78bac2de3c2838ae8d828a728ccfb29298212c66fbacfd73e4d7ea0b685"
+  },
+  "sham": {
+    "tensor": "model.norm.weight",
+    "index": 752,
+    "before": 7.15625,
+    "after": 0,
+    "offset": 988097536,
+    "parent_sha256": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44",
+    "sha256": "6687ece8b35030e711ac97ab1920b7ba66d4fc21391e6b0e27ff0c188d26dbc5"
+  },
+  "targeted_coordinate_math": {
+    "raw_output_weights": {
+      "!=": {
+        "bf16_hex": "0xbb8d",
+        "value": -0.004302978515625
+      },
+      "+": {
+        "bf16_hex": "0x3d33",
+        "value": 0.043701171875
+      },
+      "-": {
+        "bf16_hex": "0x3c78",
+        "value": 0.01513671875
+      },
+      "==": {
+        "bf16_hex": "0x3c82",
+        "value": 0.015869140625
+      }
+    },
+    "predicted_calibration_binary_loss_gain": 0.006159810781509188,
+    "calibration_preference_flips": 0,
+    "calibration_examples": [
+      {
+        "absolute_error": 1.9154919073116616e-07,
+        "actual_first_vs_second_margin_change": 0.03503894805908203,
+        "argmax_changed": false,
+        "audit_predicted_target_margin_change": 0.03503877371855424,
+        "audit_to_native_absolute_error": 1.7434052779208287e-07,
+        "choices": [
+          "==",
+          "!="
+        ],
+        "id": "Rust/140",
+        "native_actual_target_margin_change": 0.03503894805908203,
+        "predicted_first_vs_second_margin_change": 0.0350387565098913
+      },
+      {
+        "absolute_error": 9.542691259412095e-07,
+        "actual_first_vs_second_margin_change": 0.22477149963378906,
+        "argmax_changed": false,
+        "audit_predicted_target_margin_change": 0.2247703747880223,
+        "audit_to_native_absolute_error": 1.124845766753424e-06,
+        "choices": [
+          "+",
+          "-"
+        ],
+        "id": "Rust/78",
+        "native_actual_target_margin_change": 0.22477149963378906,
+        "predicted_first_vs_second_margin_change": 0.22477054536466312
+      },
+      {
+        "absolute_error": 3.7068684832775034e-07,
+        "actual_first_vs_second_margin_change": 0.09748554229736328,
+        "argmax_changed": false,
+        "audit_predicted_target_margin_change": -0.09748526299085825,
+        "audit_to_native_absolute_error": 2.793065050354926e-07,
+        "choices": [
+          "+",
+          "-"
+        ],
+        "id": "Rust/126",
+        "native_actual_target_margin_change": -0.09748554229736328,
+        "predicted_first_vs_second_margin_change": 0.09748517161051495
+      }
+    ],
+    "heldout_max_abs_margin_error": 2.7368024575480376e-06,
+    "heldout_changed_choices": 0,
+    "calibration_activation_sign_counts": {
+      "negative": 45,
+      "positive": 28
+    }
+  },
+  "arms": {
+    "baseline": {
+      "duplicate_ids": [],
+      "exact": 31,
+      "families": {
+        "arithmetic": {
+          "exact": 5,
+          "n": 10,
+          "pass": 5
+        },
+        "comparison": {
+          "exact": 26,
+          "n": 27,
+          "pass": 26
+        }
+      },
+      "malformed_or_unknown_rows": 0,
+      "mean_restricted_log_loss": 0.3252799423200598,
+      "mean_target_margin": 1.4133472184877138,
+      "pass": 31,
+      "prediction_sha256": "ba1b58be2c689047d090e83018401b6a6ffdb418b92251f2a7def9b729102849",
+      "logits_sha256": "2195a59bd335def7ad61b5a1ba2fe7c7a8435737698ed7e880eb224e4c1be947",
+      "worker": {
+        "elapsed_seconds": 37.142612,
+        "source_revision": "dbb34e5f94f1153fc20a200cd9541bcafd1ca5e4",
+        "memory_peak_bytes": 2473803776,
+        "status": "passed"
+      }
+    },
+    "tuned": {
+      "duplicate_ids": [],
+      "exact": 31,
+      "families": {
+        "arithmetic": {
+          "exact": 5,
+          "n": 10,
+          "pass": 5
+        },
+        "comparison": {
+          "exact": 26,
+          "n": 27,
+          "pass": 26
+        }
+      },
+      "malformed_or_unknown_rows": 0,
+      "mean_restricted_log_loss": 0.33261375586445235,
+      "mean_target_margin": 1.4149685679255306,
+      "pass": 31,
+      "prediction_sha256": "ba1b58be2c689047d090e83018401b6a6ffdb418b92251f2a7def9b729102849",
+      "logits_sha256": "e72e239a6882800ffb4f19f2036f7810412b279776c1b8942c175ddadcbd78c4",
+      "worker": {
+        "elapsed_seconds": 36.893699,
+        "source_revision": "dbb34e5f94f1153fc20a200cd9541bcafd1ca5e4",
+        "memory_peak_bytes": 2472198144,
+        "status": "passed"
+      }
+    },
+    "sham": {
+      "duplicate_ids": [],
+      "exact": 31,
+      "families": {
+        "arithmetic": {
+          "exact": 5,
+          "n": 10,
+          "pass": 5
+        },
+        "comparison": {
+          "exact": 26,
+          "n": 27,
+          "pass": 26
+        }
+      },
+      "malformed_or_unknown_rows": 0,
+      "mean_restricted_log_loss": 0.32572177557378906,
+      "mean_target_margin": 1.409684774037954,
+      "pass": 31,
+      "prediction_sha256": "ba1b58be2c689047d090e83018401b6a6ffdb418b92251f2a7def9b729102849",
+      "logits_sha256": "90e78020e50849f7dea5f372b8371914e7402ea8537d014202f0876e77a50a14",
+      "worker": {
+        "elapsed_seconds": 37.0938,
+        "source_revision": "dbb34e5f94f1153fc20a200cd9541bcafd1ca5e4",
+        "memory_peak_bytes": 2472865792,
+        "status": "passed"
+      }
+    }
+  },
+  "tests": {
+    "canonical_pass": 37,
+    "alternate_pass": 0,
+    "heldout_truncated": 24,
+    "alternate_outcomes": {
+      "compile_error": 2,
+      "test_failure": 35
+    }
+  },
+  "comparisons": {
+    "tuned_minus_baseline": {
+      "wins": 0,
+      "losses": 0,
+      "both_pass": 31,
+      "both_fail": 6,
+      "families": {
+        "arithmetic": {
+          "both_fail": 5,
+          "both_pass": 5,
+          "losses": 0,
+          "wins": 0
+        },
+        "comparison": {
+          "both_fail": 1,
+          "both_pass": 26,
+          "losses": 0,
+          "wins": 0
+        }
+      },
+      "mean_log_loss_delta": 0.007333813544392578,
+      "mean_margin_delta": 0.001621349437816723,
+      "one_sided_sign_p": 1.0
+    },
+    "sham_minus_baseline": {
+      "wins": 0,
+      "losses": 0,
+      "both_pass": 31,
+      "both_fail": 6,
+      "families": {
+        "arithmetic": {
+          "both_fail": 5,
+          "both_pass": 5,
+          "losses": 0,
+          "wins": 0
+        },
+        "comparison": {
+          "both_fail": 1,
+          "both_pass": 26,
+          "losses": 0,
+          "wins": 0
+        }
+      },
+      "mean_log_loss_delta": 0.0004418332537292641,
+      "mean_margin_delta": -0.0036624444497598183,
+      "one_sided_sign_p": 1.0
+    },
+    "tuned_minus_sham": {
+      "wins": 0,
+      "losses": 0,
+      "both_pass": 31,
+      "both_fail": 6
+    }
+  },
+  "artifacts": {
+    "native_grade_sha256": "bbddcf198dcaab3d92b910344f8a3350da243bb1b5ebc876f078fc9d50762df8",
+    "calibration_audit_sha256": "cfd17e35cbf0860554a8a927047e928c973d37d6740010fd8b1abc9abe01eff5",
+    "heldout_verify_sha256": "076ab131f7c906f76b56a37620d23050a4b7b7b8ef7adb8412cacc6f488b0f09",
+    "witness_verify_sha256": "a9bcff1c34419520d426726744e9a0ed011c23beb8a6c362369931c4ddc63f9f",
+    "luna_public_spec_sha256": "a929fdff305c9ae3459fb93ce06b8043bf3181222005057acafb51b91e63a377",
+    "replayed_native_grade_sha256": "bbddcf198dcaab3d92b910344f8a3350da243bb1b5ebc876f078fc9d50762df8",
+    "grader_revision": "b19886fa5439ec8e29c85edcb4e2b90456f7eba8"
+  },
+  "decision": {
+    "mechanism": "verified on the signed examples and all 37 held-out relative score movements",
+    "coding_gain": "not observed",
+    "scope": "public binary operator completion using the frozen 256-token prompts",
+    "next_hypothesis": "Compare next-item and previous-item instructions while holding the masked expression fixed. A context-dependent sign change is a testable hypothesis."
+  },
+  "registry_variants": {
+    "tuned": "variants/qwen-coder-instruct/rust-operator-target-01",
+    "sham": "variants/qwen-coder-instruct/rust-operator-sham-01"
+  },
+  "operations": {
+    "initial_patch_attempt": "A shell quoting error stopped the first patch launcher before any mutation. The second launcher applied the signed operations unchanged. Both receipts are retained."
+  }
+}

@@ -1,0 +1,372 @@
+{
+  "cohort_sha256": "7f7ce78643f7f05d64b9541c7a0dc4c946e9491bcc2c962aec3f3d81cea6a1f7",
+  "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "dataset_revision": "28441b6024e71d4a1c1c0f6bf171c935cd5a43f2",
+  "dataset_sha256": "92dba15e4da4deb4dbae5e15ce1712c95ec5a63c3ead69886271470309d9d314",
+  "grade_sha256": "68d52cd65f59758cbf9c61aee34399bbd9be8aec0fd384ff5dc3f8738f6cfacf",
+  "grader_sha256": "4efed913b46c66b435a2c426373ad93816d258d8c02957a1bb80f9768fb93d20",
+  "grading_git_commit": "271965a1e635ee005ddaef47c9ae029fac36ac69",
+  "models": {
+    "opendcoder": {
+      "candidate_git_commit": "271965a1e635ee005ddaef47c9ae029fac36ac69",
+      "candidate_receipt_sha256": "79da940346ae664ce3a20c7babc776f0bde0a4023914531584f3f7d8a2d390d6",
+      "cases": [
+        {
+          "body_sha256": "1862f1d17145c2ce9446d8636fbe709abbca3841e9a2f9cae79cf4deab3447e0",
+          "compiled": false,
+          "generate_decode_ns": 14627075546,
+          "generated_tokens": 128,
+          "id": "HumanEval_5_intersperse",
+          "program_sha256": "ac4f3a5427ccfa2b9c5c96d16b79425dafd2fbca4562c4ebea92633a302d62b3",
+          "prompt_tokens": 93,
+          "remaining_masks": 2,
+          "status": "compile_error"
+        },
+        {
+          "body_sha256": "c1a5e1eacf978caa447db9cf8b4df17d1663b3d2d2dda5b449b5c250f9543a08",
+          "compiled": false,
+          "generate_decode_ns": 15344884618,
+          "generated_tokens": 128,
+          "id": "HumanEval_6_parse_nested_parens",
+          "program_sha256": "b4b8bb6a7eec1019b52951955b2675a498d5031c16cfd2d00635138d53552287",
+          "prompt_tokens": 105,
+          "remaining_masks": 2,
+          "status": "compile_error"
+        },
+        {
+          "body_sha256": "20d5c195982c68740a98bca67ecfe174e3d402056cf6139c6dc430a02f16220c",
+          "compiled": false,
+          "generate_decode_ns": 15866703463,
+          "generated_tokens": 128,
+          "id": "HumanEval_7_filter_by_substring",
+          "program_sha256": "1e2bfd6532ad70f12b4a5365574a37d428eac8ff87c01602a451746544e36350",
+          "prompt_tokens": 119,
+          "remaining_masks": 2,
+          "status": "compile_error"
+        },
+        {
+          "body_sha256": "ed1ed498c459646c980fd717dc8293ef5fd4dab911aeded93392068bb35419ba",
+          "compiled": false,
+          "generate_decode_ns": 15053749868,
+          "generated_tokens": 128,
+          "id": "HumanEval_8_sum_product",
+          "program_sha256": "a24fcda9a9475389e641307771ca30fcd2f0be2512601bbe9f5ae94e6dc01ba1",
+          "prompt_tokens": 103,
+          "remaining_masks": 2,
+          "status": "compile_error"
+        },
+        {
+          "body_sha256": "d656697403ed8d06661447215ab6b5cdb5be5210cdcf1ec21704f5b96a204b54",
+          "compiled": false,
+          "generate_decode_ns": 14426797284,
+          "generated_tokens": 128,
+          "id": "HumanEval_9_rolling_max",
+          "program_sha256": "f6eebc2ee6066bf4ce11077845ebed9e849a410261e4ad9e06359620e39ac073",
+          "prompt_tokens": 91,
+          "remaining_masks": 2,
+          "status": "compile_error"
+        },
+        {
+          "body_sha256": "947f7263f95cad691107cd798e9613bb8218e74163352a3cb2b15d1aaa7af50d",
+          "compiled": false,
+          "generate_decode_ns": 16103680404,
+          "generated_tokens": 128,
+          "id": "HumanEval_10_make_palindrome",
+          "program_sha256": "79a027e30c26cd03ce324c696e348f6245b9312e6d156280b466baab488c7aa3",
+          "prompt_tokens": 122,
+          "remaining_masks": 2,
+          "status": "compile_error"
+        },
+        {
+          "body_sha256": "0faa9827ede7a7b51346a2b76ebcb3d606ead48c313e5a2b5e638d2b93f7ec37",
+          "compiled": false,
+          "generate_decode_ns": 13618381190,
+          "generated_tokens": 128,
+          "id": "HumanEval_11_string_xor",
+          "program_sha256": "8445f4377ee9a9084fb6f87488ecb76f00cf9455d9f1208e9004cb345b0e8b0b",
+          "prompt_tokens": 77,
+          "remaining_masks": 2,
+          "status": "compile_error"
+        },
+        {
+          "body_sha256": "acbf9c153e85dc6925a53ccf9b12b9ec250186c392556fc7f42a110b79392ce6",
+          "compiled": false,
+          "generate_decode_ns": 16044170753,
+          "generated_tokens": 128,
+          "id": "HumanEval_12_longest",
+          "program_sha256": "6a9d86fa2bae90831dcd0a617c150b60dea8936cbe81b0e4cea0a8c02d6cd816",
+          "prompt_tokens": 123,
+          "remaining_masks": 2,
+          "status": "compile_error"
+        }
+      ],
+      "checkpoint": {
+        "files": {
+          "added_tokens.json": "8ce9ccd426d4ac0e822dca98ae1a0f94099c63c77af73c3bc0d390f8bbf41e98",
+          "config.json": "fcd627396dda21d8f93425a6c18f1be20cd6bfe219f5e939fd33ba8357d7a1d9",
+          "generation_config.json": "c269052c80cbb710726e30ad35c24172486bd1be17c64681a2230cafc5057119",
+          "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+          "model.safetensors": "59c1a005f4b672bdd3bbdab6258b283dff3b87bab5cc4bbc0d479e8388f77b6e",
+          "modeling_qwen2.py": "7194b1fbabecf0ebdadebf14b345cc64c4ca0d16166f563877d5d62f81d719b1",
+          "special_tokens_map.json": "6e57d1b59798c99b30b53fa9536e328f8af2aa5616d2c03bea5f0f83f676989b",
+          "tokenizer.json": "4f3ead5ffbb2abfb9e51757b104af5174f59c994ff3b2ca715d344dc66ee1f4e",
+          "tokenizer_config.json": "fd348836e1a0a9444e4ceca15c26169f95576ca65b570154a0a5dcc9111c2633",
+          "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        },
+        "license": "apache-2.0",
+        "repository": "fredzzp/open-dcoder-0.5B",
+        "revision": "d0d86d5b99960c05258bb1f8265dd91564dbac67"
+      },
+      "compiled": 0,
+      "decoder": {
+        "alg_temp": 0.0,
+        "algorithm": "released masked diffusion (entropy)",
+        "steps": 16,
+        "tail_tokens": 128,
+        "temperature": 0.0,
+        "top_k": 500
+      },
+      "n": 8,
+      "pass_at_1": 0,
+      "predictions_sha256": "139988b9ce43678c2ffec8d4643501dd3e173b21ecfd0d371277b43ad985f19c",
+      "sandbox_seconds": 124.660469736,
+      "statuses": {
+        "compile_error": 8
+      }
+    },
+    "qwen-coder-instruct": {
+      "candidate_git_commit": "271965a1e635ee005ddaef47c9ae029fac36ac69",
+      "candidate_receipt_sha256": "c817ebbbe0c1cc9b9cde66185428924ed9ca8603a989100e3c7dc7e8ef5afdba",
+      "cases": [
+        {
+          "body_sha256": "b0facc56f16328661f9b8e4228580922dddb23f5ca0916630a8f5977f0d985b3",
+          "compiled": false,
+          "generate_decode_ns": 4346040231,
+          "generated_tokens": 51,
+          "id": "HumanEval_5_intersperse",
+          "program_sha256": "89fea9311dbfa298749c6b05e1f496629dec155ea73ac1ec636a0a473ab69684",
+          "prompt_tokens": 157,
+          "remaining_masks": 0,
+          "status": "compile_error"
+        },
+        {
+          "body_sha256": "ec2e6d0ab517745f651b6298a7291c8d38cb9518844ea8defc2a4e710a1ffa91",
+          "compiled": false,
+          "generate_decode_ns": 10623843045,
+          "generated_tokens": 128,
+          "id": "HumanEval_6_parse_nested_parens",
+          "program_sha256": "9525e954db3036557822d590e6cb2b221ec49e0e0358d4de5c6640ecac781dea",
+          "prompt_tokens": 169,
+          "remaining_masks": 0,
+          "status": "compile_error"
+        },
+        {
+          "body_sha256": "a133cdbd311e34bd891e972c772ee49faa579d85ae46ff9f7e4ad2d97723e316",
+          "compiled": false,
+          "generate_decode_ns": 3565547044,
+          "generated_tokens": 41,
+          "id": "HumanEval_7_filter_by_substring",
+          "program_sha256": "bfd55815a89e1b6b6010b09e142ad0603c481e786af756a683c7a469eea7a9f1",
+          "prompt_tokens": 183,
+          "remaining_masks": 0,
+          "status": "compile_error"
+        },
+        {
+          "body_sha256": "6a1ec2a7a83ac3072272a4017996874340bb6380e97e4b5716a1ac207b468f36",
+          "compiled": false,
+          "generate_decode_ns": 7029875476,
+          "generated_tokens": 86,
+          "id": "HumanEval_8_sum_product",
+          "program_sha256": "b6f5a03dc2f05326fdc81f24bb5f2efc9db2308258eb6f6072769c3ad3a25992",
+          "prompt_tokens": 167,
+          "remaining_masks": 0,
+          "status": "compile_error"
+        },
+        {
+          "body_sha256": "b189949768c1106b4af21503e1af0e5fa8020a3d8b1a9dd440d858827a97acd8",
+          "compiled": false,
+          "generate_decode_ns": 10357457837,
+          "generated_tokens": 128,
+          "id": "HumanEval_9_rolling_max",
+          "program_sha256": "6f3ceee4a28621f75c5dcd8071a3ff5c477bd0735ac5b74a6b7f01ab1e2180e3",
+          "prompt_tokens": 155,
+          "remaining_masks": 0,
+          "status": "compile_error"
+        },
+        {
+          "body_sha256": "8b268f1d4a5a3dcec77d40a87304df8c5c4e41cbed189f6f7c68359f71530d5a",
+          "compiled": false,
+          "generate_decode_ns": 10476754673,
+          "generated_tokens": 128,
+          "id": "HumanEval_10_make_palindrome",
+          "program_sha256": "0c7bb38aca4fd5d986b0c984e32cd5c2d1c880c43fa947c1072092cf4a8b3c28",
+          "prompt_tokens": 186,
+          "remaining_masks": 0,
+          "status": "compile_error"
+        },
+        {
+          "body_sha256": "3ef8e4986c83c10571d71397bf5ba5a9e0a86f9f144f28fc6e0d7f744035d94f",
+          "compiled": false,
+          "generate_decode_ns": 6233915919,
+          "generated_tokens": 78,
+          "id": "HumanEval_11_string_xor",
+          "program_sha256": "f96355fb04997312213524ef139157148a794b5702897d9c42a810fe2a46bdf6",
+          "prompt_tokens": 141,
+          "remaining_masks": 0,
+          "status": "compile_error"
+        },
+        {
+          "body_sha256": "21ac94c66bda99e907e10508ba1f5b66fbaa03de6b935d8cbbc1415aba74b7ab",
+          "compiled": false,
+          "generate_decode_ns": 10113383062,
+          "generated_tokens": 128,
+          "id": "HumanEval_12_longest",
+          "program_sha256": "64030c1263ab224d840625ddbd470b8b364d8e32b8c6fae9e8fdfad2f5914eb5",
+          "prompt_tokens": 187,
+          "remaining_masks": 0,
+          "status": "compile_error"
+        }
+      ],
+      "checkpoint": {
+        "files": {
+          "config.json": "b1e58593cd31852f7da5c2fc31ddf6135b9c066c0fd9177a4bbe95717083adff",
+          "generation_config.json": "fdaccbcb02f3e1e7914ccb0f69ebe899071ffd27cf825166d823163e156870f2",
+          "model.safetensors": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44",
+          "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+          "tokenizer_config.json": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4"
+        },
+        "revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25"
+      },
+      "compiled": 0,
+      "decoder": {
+        "algorithm": "autoregressive greedy",
+        "cache": true,
+        "max_new_tokens": 128
+      },
+      "n": 8,
+      "pass_at_1": 0,
+      "predictions_sha256": "e091f08d3f55b0f5ace12ebcf273aa03aca28c930c88d7251fb4ffb861d226e6",
+      "sandbox_seconds": 66.320282008,
+      "statuses": {
+        "compile_error": 8
+      }
+    }
+  },
+  "n": 8,
+  "public_sha256": "7042ba1df7514d72e6edc827c672d71f68a8550449941b68837bf6b5dbaae656",
+  "raw_registered_result_sha256": "28182f378cbf7dbeba0576e6b7c580f72ab864a2c3bd65d0c93ff83f7d0802b3",
+  "sandbox_sha256": "376be00f4b0d9c91f8053fb43923168bc6f1f8c62fdcb6d8771b6599fc4b4f2b",
+  "schema": "violet/rust-generation-diagnostic/v1",
+  "supplemental_qwen_complete_definitions": {
+    "cases": [
+      {
+        "compiled": false,
+        "id": "HumanEval_5_intersperse",
+        "program_sha256": "f83449f408eb593f0031e3999f79f2edc855043567ead3955e25e68771c35d11",
+        "source_sha256": "b5d17656d8836beb216c4b2bc08f4c27d23223c414a34fa9862c587bf11d1047",
+        "status": "compile_error"
+      },
+      {
+        "compiled": false,
+        "id": "HumanEval_6_parse_nested_parens",
+        "program_sha256": "18efb2d9d74d172afd3c813b8683cbf182d8996bfc861ab8eaef98ad38665c7a",
+        "source_sha256": "ec2e6d0ab517745f651b6298a7291c8d38cb9518844ea8defc2a4e710a1ffa91",
+        "status": "compile_error"
+      },
+      {
+        "compiled": false,
+        "id": "HumanEval_7_filter_by_substring",
+        "program_sha256": "2c920ec3927943ff9bdc6f91c0d112e47573e0890eea3acbb4bb854308df81df",
+        "source_sha256": "b522832e6bc4a3a366165d2c17e483708d572dd9d4c6a13a8d1f898ccfa0b715",
+        "status": "compile_error"
+      },
+      {
+        "compiled": true,
+        "id": "HumanEval_8_sum_product",
+        "program_sha256": "279186d2a2a44a33c878dcdf2214c9821bfca5d76ea2f9769ed3ce7c0cb62c28",
+        "source_sha256": "990e1ef03f59259aef01aba9d2833cb4ed9889fbe073d34a4dcd97a51c595580",
+        "status": "pass"
+      },
+      {
+        "compiled": false,
+        "id": "HumanEval_9_rolling_max",
+        "program_sha256": "6745d7273b7a1b772812892b1b5b04ecb1c60635fa25f74ec61219b0d4081abc",
+        "source_sha256": "b189949768c1106b4af21503e1af0e5fa8020a3d8b1a9dd440d858827a97acd8",
+        "status": "compile_error"
+      },
+      {
+        "compiled": false,
+        "id": "HumanEval_10_make_palindrome",
+        "program_sha256": "e20df2d3489917d31426457b04ff0e586d6ba7d1569f38425c30e97f3fe6f5bc",
+        "source_sha256": "8b268f1d4a5a3dcec77d40a87304df8c5c4e41cbed189f6f7c68359f71530d5a",
+        "status": "compile_error"
+      },
+      {
+        "compiled": true,
+        "id": "HumanEval_11_string_xor",
+        "program_sha256": "bada4f74f54c6b79c1cd7ee028eb63c5dc97c05385c2b08bb18f24b1b381882c",
+        "source_sha256": "e80d34f3625055e9e23f2536b637ad2d176a2fef661328d9b72f8ae01af01cc1",
+        "status": "pass"
+      },
+      {
+        "compiled": false,
+        "id": "HumanEval_12_longest",
+        "program_sha256": "053e25a2554f7ea0695e5d164f0196b836bce4f97231d5c755ddc63f00c442df",
+        "source_sha256": "21ac94c66bda99e907e10508ba1f5b66fbaa03de6b935d8cbbc1415aba74b7ab",
+        "status": "compile_error"
+      }
+    ],
+    "compiled": 2,
+    "compiler": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "git_commit": "a75adc2d5561894fbf233e22c787224a21491977",
+    "n": 8,
+    "pass_at_1": 2,
+    "predictions_sha256": "e091f08d3f55b0f5ace12ebcf273aa03aca28c930c88d7251fb4ffb861d226e6",
+    "primary_result_sha256": "28182f378cbf7dbeba0576e6b7c580f72ab864a2c3bd65d0c93ff83f7d0802b3",
+    "raw_result_sha256": "11fc5b1b8aeafdc768595cd0399972042f76bbd97d556776b842fc7f32d46df7",
+    "replay_sha256": "e86d9536a59dc58e883aa3df227a7f09d06f4ce2a98a0a3794fe890ba8caea11",
+    "scope": "post hoc source-framing replay of unmodified emitted Qwen Rust definitions"
+  },
+  "workers": {
+    "definition-replay": {
+      "elapsed_seconds": 0.464347,
+      "memory_peak_bytes": 64561152,
+      "receipt": "definition-replay.worker.json",
+      "sha256": "5a2a6debeb50267e3d5d0ef768d33ac2e1c511d65455117a62836129e141a7c2",
+      "source_revision": "a75adc2d5561894fbf233e22c787224a21491977",
+      "status": "passed"
+    },
+    "grade": {
+      "elapsed_seconds": 0.564891,
+      "memory_peak_bytes": 61186048,
+      "receipt": "grade.worker.json",
+      "sha256": "a029832ce4586acbf6f26e6b99c4d6b2ed5af8f9fbc8094bdd7acbdfd5703217",
+      "source_revision": "271965a1e635ee005ddaef47c9ae029fac36ac69",
+      "status": "passed"
+    },
+    "opendcoder": {
+      "elapsed_seconds": 131.670635,
+      "memory_peak_bytes": 3402092544,
+      "receipt": "opendcoder.worker.json",
+      "sha256": "5443c257432869864012132d0b5506f11d53c81b7ebbb634b9e807087b0b9450",
+      "source_revision": "271965a1e635ee005ddaef47c9ae029fac36ac69",
+      "status": "passed"
+    },
+    "qwen-coder-instruct": {
+      "elapsed_seconds": 70.337045,
+      "memory_peak_bytes": 2529763328,
+      "receipt": "qwen-coder-instruct.worker.json",
+      "sha256": "2ad2bcbefa9bfb21d1de748388b1c87a9b0b63524008d00603f19dd957cada31",
+      "source_revision": "271965a1e635ee005ddaef47c9ae029fac36ac69",
+      "status": "passed"
+    },
+    "stage": {
+      "elapsed_seconds": 0.163941,
+      "memory_peak_bytes": 40243200,
+      "receipt": "stage.worker.json",
+      "sha256": "d2e756546d7760172ea2064d18534a0f643aef7bab813a25d8fd181112d310f5",
+      "source_revision": "2e142c3da59cadf942d3d5ce4b6ee3fdcc95f6b7",
+      "status": "passed"
+    }
+  }
+}

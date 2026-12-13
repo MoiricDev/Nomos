@@ -1,0 +1,30 @@
+{
+  "scope": "Requested complete episodes",
+  "episodes": [
+    {
+      "id": "DxL2HoqLbyA",
+      "creator": "Veritasium",
+      "title": "The Most Misunderstood Concept in Physics",
+      "creator_source": "https://www.veritasium.com/videos/2023/7/18/the-most-misunderstood-concept-in-physics",
+      "status": "full_source_unavailable",
+      "enrolled": false
+    },
+    {
+      "id": "pP44EPBMb8A",
+      "creator": "Kurzgesagt",
+      "title": "How to Build a Dyson Sphere",
+      "creator_source": "https://www.youtube.com/watch?v=pP44EPBMb8A",
+      "status": "full_source_unavailable",
+      "enrolled": false
+    },
+    {
+      "id": "kYB8IZa5aUE",
+      "creator": "3Blue1Brown",
+      "title": "Linear Transformations and Matrices",
+      "creator_source": "https://www.3blue1brown.com/lessons/linear-transformations/",
+      "status": "full_source_unavailable",
+      "enrolled": false
+    }
+  ],
+  "qualification": "synthetic_fixture_only"
+}

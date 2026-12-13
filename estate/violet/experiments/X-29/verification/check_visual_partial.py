@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+"""Validate completed output framing of one timed-out visual block; no labels."""
+import hashlib,json,sys
+from pathlib import Path
+S=Path('/data/violet/x29-runs/visual-control/cogent-source-release-v1');R=Path('/data/violet/x29-runs/visual-control/descriptive-96-v1');name=sys.argv[1];sha=lambda x:hashlib.sha256(x).hexdigest();manifest=(S/'manifest.json').read_bytes();assert sha(manifest)=='4d81e6b37033e79f70380f4334d8841a65d509308fffe15b3664f2dd6db9dcf2';blocks={x['id']:x for x in json.loads(manifest)['blocks']};cases=(S/name/'cases.jsonl').read_bytes();assert sha(cases)==blocks[name]['cases_sha256'];cases=[json.loads(x) for x in cases.splitlines()];result=json.loads((R/(name+'.result.json')).read_bytes());worker=json.loads((R/(name+'.worker.json')).read_bytes());raw=(R/'blocks'/name/'candidate.stdout').read_bytes();assert sha(raw)==result['raw_candidate_output_sha256'] and worker['status']=='failed' and worker['worker_exit']==124;prefix=raw[:raw.rfind(b'\n')+1];rows=[json.loads(x) for x in prefix.splitlines()];assert len(rows)<8 and [x['id'] for x in rows]==[x['id'] for x in cases[:len(rows)]]
+for x,c in zip(rows,cases):
+ assert x['question_sha256']==sha(c['question'].encode()) and x['image_sha256']==c['image_sha256'] and sha((S/name/(c['id']+'.png')).read_bytes())==c['image_sha256'];assert isinstance(x['completion'],str) and x['image_size']==[480,320] and len(x['pixel_tensor_sha256'])==64
+print(json.dumps({'block':name,'validated_complete_prefix':len(rows),'missing_in_block':8-len(rows),'primary_available':False,'raw_output_sha256':sha(raw),'scope':'source hashes and framing only; no gold or semantic grade'},sort_keys=True))

@@ -1,0 +1,12 @@
+[package]
+name = "violet-x29-statistics"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[dependencies]
+num-rational = "=0.4.2"
+num-traits = "=0.2.19"
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.145"

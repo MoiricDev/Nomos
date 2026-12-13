@@ -1,0 +1,111 @@
+{
+  "schema": "violet/kb-records-manifest/v2",
+  "as_of": "2026-11-29",
+  "shards": [
+    {
+      "path": "knowledge/records/epoch1_backfill.json",
+      "sha256": "6a9e4e4380b7fe581a8853c31aff0628f8c59de0cd11e1cd32c7961860967787",
+      "bytes": 86826
+    },
+    {
+      "path": "knowledge/records/wave1_x33_x34_x36.json",
+      "sha256": "18591c373557241e3a04f4a5aa8cfff9cbcdd4321ba64f385da59bbf5d0390b8",
+      "bytes": 27996
+    },
+    {
+      "path": "knowledge/records/wave2_x35.json",
+      "sha256": "8b0421b6fa21714e51e741a4673de850835954c78ddecb7ecfd17216a436c579",
+      "bytes": 96018
+    },
+    {
+      "path": "knowledge/records/wave3_x37_x38.json",
+      "sha256": "4303906ff99c76616e7bb55da8526753e94b29c150dd293d66f9d54845da74fc",
+      "bytes": 186445
+    },
+    {
+      "path": "knowledge/records/wave4_x39.json",
+      "sha256": "5dac7206759b52ccdf2a8d7f20884eb58d3a262b2a08203b96881aaec95e475d",
+      "bytes": 144601
+    },
+    {
+      "path": "knowledge/records/wave5_x40.json",
+      "sha256": "5455e518bb09c57cd232a89e55ff35a04ebf08bc5518feda369f1f103c623339",
+      "bytes": 6372
+    },
+    {
+      "path": "knowledge/records/wave5_kb_curation.json",
+      "sha256": "511dbd2182ce5a2739a1f50350ef293ec77eda96da141db75243f72a84aaaa20",
+      "bytes": 96707
+    },
+    {
+      "path": "knowledge/records/wave5_x40_orthogonal_consultation.json",
+      "sha256": "ac489917b7c9de23a7f627395e7bbb4758754352505e19017d12a5fb821602c4",
+      "bytes": 8235
+    },
+    {
+      "path": "knowledge/records/wave5_x42_bitemporal.json",
+      "sha256": "b226803cc83be4e9c9b2e35e278fbaa23e3c46eca78faeb7b773eb3d8b2a585f",
+      "bytes": 6309
+    },
+    {
+      "path": "knowledge/records/wave5_x43_colab_rloo.json",
+      "sha256": "bbf361bfa87a1f404a82f14e87da124fed7e54a25a90941e0e70c81d5926153a",
+      "bytes": 5653
+    },
+    {
+      "path": "knowledge/records/wave5_x44_colloquium.json",
+      "sha256": "1d3077d1e3dd8e2b00de1b11acf423f3b2bedfa1245bf86e48c8a71613953e06",
+      "bytes": 4752
+    },
+    {
+      "path": "knowledge/records/wave5_x44_study_result.json",
+      "sha256": "ebb22962f2f1110726a6b09a1206fcbcf1da6179d499eee97c6cb8a2b92d940e",
+      "bytes": 8625
+    },
+    {
+      "path": "knowledge/records/wave5_x45_wsp_study_result.json",
+      "sha256": "48896fdc718f6a16e62a2e55d596ff59b311406979f5723d53409fc0db4392c6",
+      "bytes": 8042
+    },
+    {
+      "path": "knowledge/records/wave5_storage_archive_20261126.json",
+      "sha256": "cc619deadb5df1f92cf761d656dcc632e112becbbe9281ac1247d7c33e901a17",
+      "bytes": 8419
+    },
+    {
+      "path": "knowledge/records/wave6_x46_barb_v02_preflight_result.json",
+      "sha256": "a71021388a7666336469e359c9963fba0517da1b9b6c29666b9ec134d88fbaec",
+      "bytes": 6291
+    },
+    {
+      "path": "knowledge/records/wave7_x47_v5_closeout_and_x50_revamp.json",
+      "sha256": "de27efe3b56d2c18843198eb2d98a19e8722972be9c5e386809471f5e3d29a9b",
+      "bytes": 4837
+    },
+    {
+      "path": "knowledge/records/wave7_x50_train_invariants.json",
+      "sha256": "677b1717d1539452d297b4503c8e383bde57e42eb77636e42e32dc7da85be024",
+      "bytes": 12962
+    },
+    {
+      "path": "knowledge/records/wave7_x50_frozen_controls.json",
+      "sha256": "9875364e4599d22d2a8e04322c764ebc5ac0882be74ce497de2546e6668b5cd7",
+      "bytes": 61214
+    },
+    {
+      "path": "knowledge/records/wave7_x50_recurrence_grid.json",
+      "sha256": "a43d03f9697e82a031de8b41f418b8c73b76814aeaa0e548c6805a17d555ca81",
+      "bytes": 48786
+    },
+    {
+      "path": "knowledge/records/wave7_x50_semantic_train48.json",
+      "sha256": "479468cd5513e4ba0471177bf2d92fd6e3b42f789abb89579096871e6f4295c4",
+      "bytes": 126137
+    },
+    {
+      "path": "knowledge/records/wave7_x51_holarchy.json",
+      "sha256": "d7845f0267553f3e319db3f1cf2afdfd87691971ae51bb9029d3c110732ec18f",
+      "bytes": 27252
+    }
+  ]
+}

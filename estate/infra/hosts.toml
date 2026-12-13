@@ -1,0 +1,43 @@
+# Sanitized Host Canon & Cipher References (Slice S14)
+#
+# Replaces plaintext host topology and service-account paths previously
+# tracked in private kmosoti/infra. Secret material is referenced strictly
+# by Cipher ID in the Nomos hybrid age vault (/data/nomos-vault +
+# gs://moiric-nomos-vault).
+
+[mesh]
+ula_prefix = "fd59:b69b:eb21::/48"
+interface = "wg-nomos"
+hub_machine = "e2-micro"
+hub_region = "us-central1"
+hub_ipv4_bridge = "leased-on-demand"
+
+[[hosts]]
+name = "fedora-blade"
+role = "workstation-controller"
+os = "fedora"
+mesh_role = "spoke"
+ciphers = [
+  "cipher://nomos-vault/keys/fedora-blade-wg-private",
+  "cipher://nomos-vault/keys/fedora-blade-nix-signing"
+]
+
+[[hosts]]
+name = "g15-01"
+role = "edge-gpu-node"
+os = "nixos"
+mesh_role = "spoke"
+nix_substituters = [
+  "s3://moiric-offload-cache/nix?scheme=https&endpoint=storage.googleapis.com&profile=gcs-nix-cache"
+]
+nix_trusted_public_keys = [
+  "sa-offload-worker-1:icgGRvTqniHay/u5xKqnY8V52xn+l+LFTd+7r3Xg9Xo="
+]
+sccache_gcs_bucket = "moiric-offload-cache"
+sccache_gcs_prefix = "sccache/"
+sccache_gcs_mode = "READ_ONLY"
+ciphers = [
+  "cipher://nomos-vault/keys/g15-01-wg-private",
+  "cipher://nomos-vault/credentials/gcs-nix-cache-hmac",
+  "cipher://nomos-vault/credentials/sa-g15-cache-reader-json"
+]

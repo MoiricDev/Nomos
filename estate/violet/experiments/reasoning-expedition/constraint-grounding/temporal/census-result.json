@@ -1,0 +1,157 @@
+{
+  "illustrative_witnesses": {
+    "observed": {
+      "candidate": 1,
+      "candidate_tokens": [
+        "not",
+        "globally",
+        "(",
+        "not",
+        "(",
+        "prop_1",
+        "until",
+        "next",
+        "prop_1",
+        ")",
+        ")"
+      ],
+      "family": "binary",
+      "original": 0,
+      "original_tokens": [
+        "not",
+        "globally",
+        "(",
+        "not",
+        "(",
+        "prop_1",
+        "and",
+        "next",
+        "prop_1",
+        ")",
+        ")"
+      ],
+      "row_id": 40,
+      "trace": [
+        1,
+        0,
+        1,
+        0
+      ]
+    },
+    "open": {
+      "candidate": 0,
+      "candidate_tokens": [
+        "globally",
+        "(",
+        "prop_1",
+        "and",
+        "not",
+        "prop_2",
+        "implies",
+        "next",
+        "next",
+        "prop_3",
+        ")"
+      ],
+      "family": "unary",
+      "original": 1,
+      "original_tokens": [
+        "globally",
+        "(",
+        "prop_1",
+        "and",
+        "next",
+        "prop_2",
+        "implies",
+        "next",
+        "next",
+        "prop_3",
+        ")"
+      ],
+      "row_id": 4,
+      "trace": [
+        1
+      ]
+    }
+  },
+  "inputs_sha256": "b77980a451d1f721adaf34b56871ca077cf66eecb54680c6fc89a96f31207cf9",
+  "manifest_sha256": "ea7534f511fad2d89d9ebe969e6fc6f132dc26adae00048c56983a20e471a0b4",
+  "pairs_sha256": "6b05326b9e356b909ffaf5cee66e77edc0d42ab24a55a0f7e446255ac097e4fe",
+  "schema": "violet-vltl-warehouse-mutation-census-v1",
+  "scope": "Constructed published-rule mutations with fixed canonical action grounding, four explicit states at most, and a terminal self-loop.",
+  "scorer_sha256": "4fa7408e63230488d4afc7f6554e1d9e5c9106a6c9edd903900f48d897531cc1",
+  "source_sha256": "5d03afef8441ac35464300d140d3985e852e7e098c5fa36888daa031abca786e",
+  "summary": {
+    "candidate_count": 19082,
+    "families": {
+      "binary": {
+        "agree_author_labels": 717,
+        "agree_labels_observed": 91,
+        "agree_labels_open": 695,
+        "candidates": 2892,
+        "observed_witness": 2266,
+        "open_witness": 2870
+      },
+      "roles": {
+        "agree_author_labels": 477,
+        "agree_labels_observed": 0,
+        "agree_labels_open": 117,
+        "candidates": 659,
+        "observed_witness": 182,
+        "open_witness": 299
+      },
+      "template": {
+        "agree_author_labels": 2095,
+        "agree_labels_observed": 319,
+        "agree_labels_open": 2046,
+        "candidates": 9084,
+        "observed_witness": 7308,
+        "open_witness": 9035
+      },
+      "unary": {
+        "agree_author_labels": 1460,
+        "agree_labels_observed": 306,
+        "agree_labels_open": 1460,
+        "candidates": 6447,
+        "observed_witness": 5293,
+        "open_witness": 6447
+      }
+    },
+    "original_author_trace_correct": {
+      "bad_trace_correct": 976,
+      "good_trace_correct": 976
+    },
+    "rows_with_agreeing_mutant_observed_witness": 507,
+    "rows_with_agreeing_mutant_open_witness": 838,
+    "source_rows": 976
+  },
+  "witness_sha256": "40ee733734174a1d255a31df61b2b1093bca84b3650063e941010d9115f07013",
+  "score_sha256": "addda44c5e91966dd21fcba3badf1c6bea1a1d09545ecb06432f28cc617261f9",
+  "native_inputs_sha256": {
+    "pairs-input.tsv": "26113629e621f1c96e4af92f47a2477fec1ce04f1e627f73232de715423d7526",
+    "witness-input.tsv": "6554b51f12500246db3500a6531565f8a5c7be302b452e63960960fa1274ab0a"
+  },
+  "source_revision": "fc6c3e64b7f92d778474e4d161224aa4aad078c8",
+  "executables_sha256": {
+    "trace_eval": "f6b1dadf9a1193d78728c0240c57557065ed0c79ed249452c7db5ea87a4795b7",
+    "trace_witness": "97bf78fdf60e199f2048c86438b9e8f61d254e5d6b9bee042a1b87cf2924a12e"
+  },
+  "workers": {
+    "native": {
+      "receipt_sha256": "f42493ce9416517588405c07aa4b0614ea8e5d7688487ece5e250abd42e92924",
+      "wall_seconds": 2.116818,
+      "memory_peak_bytes": 84516864,
+      "physical_cores": 1,
+      "fabric_id": "2266"
+    },
+    "independent": {
+      "receipt_sha256": "6e4fc09ed9a38af7706afb7bb0b33a070950e6492a54f27f4db8419775893fda",
+      "wall_seconds": 10.606133,
+      "memory_peak_bytes": 72744960,
+      "physical_cores": 1,
+      "fabric_id": "2267"
+    }
+  },
+  "native_replay_byte_identical": true,
+  "native_unit_tests_passed": 6
+}

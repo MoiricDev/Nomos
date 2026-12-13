@@ -1,0 +1,200 @@
+{
+  "intake_sha256": "f48646d442a76686761c051c1add5e75c198277ed56029fe46a476dbb0854d1e",
+  "lineage_review_sha256": "23d9720a7016c58cb053b056b93c4af8d0f70d58deb050f88ea2bdb3ffb8a8e2",
+  "partition": "development-only",
+  "roots": [
+    {
+      "evidence": [
+        {
+          "path": "experiments/X-00/runs/fedora-r620-cu135-20261118-v5/gate.json",
+          "sha256": "08082fc6174ef1429c76afd9dbec812d7445a393e644ed988191f821e65ecb73"
+        },
+        {
+          "path": "experiments/X-00/runs/fedora-r620-v3-ready-20261118/gate.json",
+          "sha256": "4faf1bf02ddcd3c12c20ac624840d1386f7a238aa338269f0e1f826bdeaef19e"
+        },
+        {
+          "path": "experiments/X-00/runs/unattended-v3-20261118.json",
+          "sha256": "6bf3443c0287d6d852913a3cfe6436cf7413f5c2936e6af9d0e46d34636a8c95"
+        }
+      ],
+      "evidence_group": "x00-cuda-v3-six-trial-qualification",
+      "measurement": "Six CUDA 13.5 memory-limit trials on the qualified Fedora worker",
+      "primary_study": "X-00",
+      "related_studies_to_reserve": [
+        "X-00 v3 automatic and manual gate receipts, trial replays and summaries"
+      ],
+      "root": "X-00-dev",
+      "scope": "Six automatic CUDA 13.5 worker memory-limit trials in the X-00 v3 qualification; hardware/runtime bounds only."
+    },
+    {
+      "evidence": [
+        {
+          "path": "experiments/X-08/continual-replay/protocol.md",
+          "sha256": "065787d8a287e74f36fe8c03b78daf19ae43e81d4bdbd4e0c4fd9930285db32e"
+        },
+        {
+          "path": "experiments/X-08/continual-replay/result.json",
+          "sha256": "d2ebe81a5998a3bfacc0e6ccf7b30ba90fa174b1f7555c0625e6722c428f19e0"
+        },
+        {
+          "path": "experiments/X-08/continual-replay/result.md",
+          "sha256": "7b93c0ddf309cffc50f98d1a95d0f45bbb8c9a251b3374b7b3708d85511b5b03"
+        }
+      ],
+      "evidence_group": "x08-split-mnist-five-seed-fixed-panel",
+      "measurement": "Five-fit Split MNIST class-incremental model replay",
+      "primary_study": "X-08",
+      "related_studies_to_reserve": [
+        "X-08 continual-replay primary result, rollback, and same-checkpoint prior diagnostic",
+        "X-29 plasticity local-learning eight MNIST test images (partial official-test input overlap; reserve shared records only)"
+      ],
+      "root": "X-08-dev",
+      "scope": "Five-seed fixed-order Split MNIST class-incremental replay and checkpoint/rollback comparison, designated development only for this X-14 exercise."
+    },
+    {
+      "evidence": [
+        {
+          "path": "experiments/X-10/runs/causal-loss-v1/report.json",
+          "sha256": "b3d0ceedbeef3d4dbaa36d2b15577668406ea83a2a06f5a74c1a04a425efb9ae"
+        },
+        {
+          "path": "experiments/X-10/runs/causal-loss-v1/performance.json",
+          "sha256": "54449784bee9371e81b0a72ae573701cea8d9ada32459adec197798eac3277c5"
+        },
+        {
+          "path": "experiments/X-10/runs/causal-loss-v1/verification.log",
+          "sha256": "7d50560585bf00f4dc2715ceeb06aa8c42de8e0e75216ee736bed0561436c47b"
+        }
+      ],
+      "evidence_group": "x10-causal-loss-transition-world-replay",
+      "measurement": "Scoped-completeness synthetic telemetry loss-and-reordering simulation",
+      "primary_study": "X-10",
+      "related_studies_to_reserve": [
+        "X-10 causal-loss report, decisions, performance and independent verification",
+        "X-03/X-05 uses of the same capacity-matched transition-world release where exact source rows or derived trajectories overlap"
+      ],
+      "root": "X-10-dev",
+      "scope": "Deterministic 1,134-case telemetry loss/reordering simulation over 162 released transition-world groups."
+    },
+    {
+      "evidence": [
+        {
+          "path": "experiments/X-15/runs/campaign-v1/development.json",
+          "sha256": "4652b416bcf98fa260c2072b57dcb51a466ed5d93b42a7a470fb10362a5076e8"
+        },
+        {
+          "path": "experiments/campaign-verification/x15-development-audit.md",
+          "sha256": "19c07105b956afc1fcca899cf6da260ea57aba04606dcf5b2a81e4465e9b39e8"
+        },
+        {
+          "path": "experiments/campaign-verification/x15-development-score-replay.md",
+          "sha256": "35b8313cb508e29ccc865fedd4243e6a5b703420f9deebaf89cf51ca28a93bfe"
+        }
+      ],
+      "evidence_group": "x15-generated-graph-development-grid",
+      "measurement": "Generated graph development panel for the alternating recurrence comparison",
+      "primary_study": "X-15",
+      "related_studies_to_reserve": [
+        "X-15 campaign-v1 development result, projection audit, score replay and same development prediction artifacts"
+      ],
+      "root": "X-15-dev",
+      "scope": "Frozen generated graph development panel and independent score/projection replay, excluding any confirmation panel."
+    },
+    {
+      "evidence": [
+        {
+          "path": "experiments/X-18/edits/protocol.md",
+          "sha256": "0e6e838f845a861f30445fdf6fe7b84d6ec7eba78965568232f601488cf42d8f"
+        },
+        {
+          "path": "experiments/X-18/edits/result.json",
+          "sha256": "d4fb592dd0c959907f2b11a8fdebae7f530c589612e9303c454ff86151de80d6"
+        },
+        {
+          "path": "experiments/X-18/edits/result.md",
+          "sha256": "2484e4497e5127a4dc41882da2e241e3af5b0f25198f602eae50998133b45ae3"
+        }
+      ],
+      "evidence_group": "x18-four-slot-generated-rust-repair",
+      "measurement": "Four-site generated Rust repair and exact full-domain checker",
+      "primary_study": "X-18",
+      "related_studies_to_reserve": [
+        "X-18 edits protocol, frozen predictions, native grading, diagnostics and same-result summaries"
+      ],
+      "root": "X-18-dev",
+      "scope": "X-18 generated four-slot Rust repair with native finite-domain checks; this group is designated development only for X-14."
+    },
+    {
+      "evidence": [
+        {
+          "path": "experiments/local-transfer/runs/multipl-e-conformance-20261118.md",
+          "sha256": "22abec91778909dc448661e2ba5a6602d6438cdf0da6c8205a981656f5f4da31"
+        },
+        {
+          "path": "experiments/local-transfer/runs/x22-multipl-e-v1-independent.md",
+          "sha256": "25eba38cb2c674a18155038217a57dbc571531a7eb94c06d47518c7985b6ea6e"
+        }
+      ],
+      "evidence_group": "x22-multiple-rust-ids-1-4-adapter-conformance",
+      "measurement": "Pinned MultiPL-E Rust IDs 1\u20134 and adapter conformance controls",
+      "primary_study": "X-22",
+      "related_studies_to_reserve": [
+        "X-22 MultiPL-E adapter conformance report and independent assembly/classification replay for IDs 1\u20134"
+      ],
+      "root": "X-22-dev",
+      "scope": "MultiPL-E Rust original IDs 1\u20134 and four conformance controls per task."
+    },
+    {
+      "evidence": [
+        {
+          "path": "experiments/public-models/wsp-rust/protocol.md",
+          "sha256": "850318cc5da012cba30a7b3348ad7cb045bc313114cb42392aa2629eb8a39e49"
+        },
+        {
+          "path": "experiments/public-models/wsp-rust/result-01.json",
+          "sha256": "48d98d21df9d9a6cb3998301d5bf96e5f6fda2734b4413d6b4ad9aefdb17ee3f"
+        },
+        {
+          "path": "experiments/public-models/wsp-rust/README.md",
+          "sha256": "be9646a5aa05bf4e1c2ed28f9d1c75dc2743bffa4cc70baf1f94f3f8feb0f0d0"
+        }
+      ],
+      "evidence_group": "x25-fresh-exercism-30-operator-cohort",
+      "measurement": "Fresh 30-case Exercism Rust comparison, excluding calibration and HumanEvalPack",
+      "primary_study": "X-25",
+      "related_studies_to_reserve": [
+        "X-25 fresh Exercism predictions, grader, summaries and exploratory frequency diagnostic",
+        "X-29 specialists X-25 replay using the same sealed Exercism projection and weight edit"
+      ],
+      "root": "X-25-dev",
+      "scope": "Fresh 30-case Exercism Rust masked-operator original/target/sham comparison only; excludes HumanEvalPack calibration and reuse panels."
+    },
+    {
+      "evidence": [
+        {
+          "path": "experiments/X-31/result.json",
+          "sha256": "936af11ba6514456015fdaa6be2d3961a57ffaf56830a88f16c9aba69119547d"
+        },
+        {
+          "path": "experiments/X-31/verification/README.md",
+          "sha256": "b909590d2f3a3b4cc3ccced676606ba67bb92d0d3c7b2f3e2d1bb8b8be028694"
+        },
+        {
+          "path": "experiments/X-31/qualification.md",
+          "sha256": "183a80e0cac406359f271c9aa3092a932ec10f28a70364df12fac71bd3b1ce50"
+        }
+      ],
+      "evidence_group": "x31-perception-test-native-held-64",
+      "measurement": "Native Perception Test held clips, excluding the six long films",
+      "primary_study": "X-31",
+      "related_studies_to_reserve": [
+        "X-31 native held 64-case score, four shard audits, cutoff projections and same-result aggregate summaries"
+      ],
+      "root": "X-31-dev",
+      "scope": "X-31 64 held Perception Test native multiple-choice cases only, with independent shard audits and one unavailable-evidence case; this root is development for X-14."
+    }
+  ],
+  "schema": "violet-x14-approved-development-roots-v1",
+  "source_revision": "dbeb97214ca36b8d11094e242eb65b0e9c482fde"
+}

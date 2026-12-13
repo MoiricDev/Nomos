@@ -1,0 +1,1043 @@
+{
+  "candidate_git_commit": "8862f141373a3c8fda62c1d2204b4011acff9fa4",
+  "case_ids": [
+    "38264402",
+    "39070183",
+    "38899892",
+    "39339718"
+  ],
+  "evaluator_sha256": "fa5c7498bcdce782a722d02c8b83442cdaf2af186e449da361446bf3f32c712b",
+  "host": {
+    "cpu_core_socket": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        2,
+        2,
+        0
+      ],
+      [
+        3,
+        3,
+        0
+      ],
+      [
+        4,
+        4,
+        0
+      ],
+      [
+        5,
+        5,
+        0
+      ],
+      [
+        6,
+        0,
+        0
+      ],
+      [
+        7,
+        1,
+        0
+      ],
+      [
+        8,
+        2,
+        0
+      ],
+      [
+        9,
+        3,
+        0
+      ],
+      [
+        10,
+        4,
+        0
+      ],
+      [
+        11,
+        5,
+        0
+      ]
+    ],
+    "cpu_model": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz"
+  },
+  "models": {
+    "gpt2": {
+      "checkpoint_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "checkpoint_sha256": {
+        "config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+        "model.safetensors": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+        "tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+        "tokenizer_config.json": "5e04eb606e3a1583530a42e36c2a6b6615c86f34fe77e44d9ddeb43ff940931f"
+      },
+      "forward_outcome": "regression",
+      "historical_predictions_sha256": "85f9d6e6b106f4fbba9baec0fd2898033f22fb09193a6ecd8164e798f1d5fa64",
+      "pairs": [
+        {
+          "batch": "text-gpt2-2-b4",
+          "checked_case_tier_scores": 12,
+          "forward_throughput_ratio": 0.9604674233799745,
+          "max_nll_abs_difference_by_tier": {
+            "128": 0.00011611345689743757,
+            "2048": 0.0002493936335667968,
+            "512": 7.241964340209961e-05
+          },
+          "sandbox_speedup_including_load": 0.9814731206299484,
+          "single": "text-gpt2-1-b1"
+        },
+        {
+          "batch": "text-gpt2-3-b4",
+          "checked_case_tier_scores": 12,
+          "forward_throughput_ratio": 0.9586665174476846,
+          "max_nll_abs_difference_by_tier": {
+            "128": 0.00011611345689743757,
+            "2048": 0.0002493936335667968,
+            "512": 7.241964340209961e-05
+          },
+          "sandbox_speedup_including_load": 0.9813202436282807,
+          "single": "text-gpt2-4-b1"
+        }
+      ],
+      "passes": [
+        {
+          "average_forward_logical_cpus": 5.9563123880536075,
+          "batch_size": 1,
+          "bits_per_byte": 0.9786129100768949,
+          "forward_process_cpu_ns": 14909031969,
+          "forward_utf8_bytes_per_second": 4295.5351447038265,
+          "forward_wall_ns": 2503064144,
+          "identity_sha256": "f42953cf7fd22e2260ae125794179ba9c8551104cf6647c9a73e94873fa9434f",
+          "input_sha256": "0db1bb196280cd860850922c98f25e0e22e578c91970a3f19d30262894e38595",
+          "name": "text-gpt2-1-b1",
+          "predictions_sha256": "b6e84a859319f6d09f512e3b8f198623d2b20eacfd6a0520817ffddfe8f4b100",
+          "sandbox_wall_ns_including_load": 5324008087,
+          "scored_utf8_bytes": 10752,
+          "tiers": {
+            "128": {
+              "bits_per_byte": 1.2968268634489848,
+              "forward_process_cpu_ns": 1062100572,
+              "forward_shapes": [
+                [
+                  1,
+                  34
+                ],
+                [
+                  1,
+                  23
+                ],
+                [
+                  1,
+                  25
+                ],
+                [
+                  1,
+                  27
+                ]
+              ],
+              "forward_wall_ns": 177766141,
+              "padding_positions": 0,
+              "token_lengths": [
+                34,
+                23,
+                25,
+                27
+              ],
+              "tokens": 109,
+              "utf8_bytes": 512
+            },
+            "2048": {
+              "bits_per_byte": 0.9345115304144637,
+              "forward_process_cpu_ns": 11344505391,
+              "forward_shapes": [
+                [
+                  1,
+                  435
+                ],
+                [
+                  1,
+                  437
+                ],
+                [
+                  1,
+                  432
+                ],
+                [
+                  1,
+                  426
+                ]
+              ],
+              "forward_wall_ns": 1906009769,
+              "padding_positions": 0,
+              "token_lengths": [
+                435,
+                437,
+                432,
+                426
+              ],
+              "tokens": 1730,
+              "utf8_bytes": 8192
+            },
+            "512": {
+              "bits_per_byte": 1.0754649403835976,
+              "forward_process_cpu_ns": 2502426006,
+              "forward_shapes": [
+                [
+                  1,
+                  110
+                ],
+                [
+                  1,
+                  111
+                ],
+                [
+                  1,
+                  101
+                ],
+                [
+                  1,
+                  109
+                ]
+              ],
+              "forward_wall_ns": 419288234,
+              "padding_positions": 0,
+              "token_lengths": [
+                110,
+                111,
+                101,
+                109
+              ],
+              "tokens": 431,
+              "utf8_bytes": 2048
+            }
+          },
+          "worker_elapsed_seconds": 6.636426,
+          "worker_memory_peak_bytes": 925437952,
+          "worker_sha256": "37b7cfb7992122cb10a89ffc1b3eb964829f4cac37a2b06a9cb6523bfb060671"
+        },
+        {
+          "average_forward_logical_cpus": 5.952052893745885,
+          "batch_size": 4,
+          "bits_per_byte": 0.9786129389582952,
+          "forward_process_cpu_ns": 15511583026,
+          "forward_utf8_bytes_per_second": 4125.721572471811,
+          "forward_wall_ns": 2606089580,
+          "identity_sha256": "117ed4de79e030a297ac17591531ac5ab21c5093e34abb4a0827f195a24054c3",
+          "input_sha256": "0db1bb196280cd860850922c98f25e0e22e578c91970a3f19d30262894e38595",
+          "name": "text-gpt2-2-b4",
+          "predictions_sha256": "8a9160adf0e499cf2de67846c46c58c4a36e21d6d66b10d6f938f82e38f8b8b9",
+          "sandbox_wall_ns_including_load": 5424507279,
+          "scored_utf8_bytes": 10752,
+          "tiers": {
+            "128": {
+              "bits_per_byte": 1.2968268879460023,
+              "forward_process_cpu_ns": 694237359,
+              "forward_shapes": [
+                [
+                  4,
+                  34
+                ]
+              ],
+              "forward_wall_ns": 116267531,
+              "padding_positions": 27,
+              "token_lengths": [
+                34,
+                23,
+                25,
+                27
+              ],
+              "tokens": 109,
+              "utf8_bytes": 512
+            },
+            "2048": {
+              "bits_per_byte": 0.9345115600887414,
+              "forward_process_cpu_ns": 12457694391,
+              "forward_shapes": [
+                [
+                  4,
+                  437
+                ]
+              ],
+              "forward_wall_ns": 2093198334,
+              "padding_positions": 18,
+              "token_lengths": [
+                435,
+                437,
+                432,
+                426
+              ],
+              "tokens": 1730,
+              "utf8_bytes": 8192
+            },
+            "512": {
+              "bits_per_byte": 1.0754649671895835,
+              "forward_process_cpu_ns": 2359651276,
+              "forward_shapes": [
+                [
+                  4,
+                  111
+                ]
+              ],
+              "forward_wall_ns": 396623715,
+              "padding_positions": 13,
+              "token_lengths": [
+                110,
+                111,
+                101,
+                109
+              ],
+              "tokens": 431,
+              "utf8_bytes": 2048
+            }
+          },
+          "worker_elapsed_seconds": 6.605199,
+          "worker_memory_peak_bytes": 839655424,
+          "worker_sha256": "f77affa271c7f3467acc47993d69190c2e7a44ae6b0a6f5a44310e658bd5580e"
+        },
+        {
+          "average_forward_logical_cpus": 5.957204278435603,
+          "batch_size": 4,
+          "bits_per_byte": 0.9786129389582952,
+          "forward_process_cpu_ns": 15390520821,
+          "forward_utf8_bytes_per_second": 4161.7734153832125,
+          "forward_wall_ns": 2583514028,
+          "identity_sha256": "38693c4dde667bf5c207bcd2500c72849d11c2999097a269b01b75d87257404e",
+          "input_sha256": "0db1bb196280cd860850922c98f25e0e22e578c91970a3f19d30262894e38595",
+          "name": "text-gpt2-3-b4",
+          "predictions_sha256": "62cdfc4d54a043bfd6cd87cd47e34ed11ab31b6dd71b2a3f581a8da8295b4c0d",
+          "sandbox_wall_ns_including_load": 5374485245,
+          "scored_utf8_bytes": 10752,
+          "tiers": {
+            "128": {
+              "bits_per_byte": 1.2968268879460023,
+              "forward_process_cpu_ns": 845922238,
+              "forward_shapes": [
+                [
+                  4,
+                  34
+                ]
+              ],
+              "forward_wall_ns": 142002541,
+              "padding_positions": 27,
+              "token_lengths": [
+                34,
+                23,
+                25,
+                27
+              ],
+              "tokens": 109,
+              "utf8_bytes": 512
+            },
+            "2048": {
+              "bits_per_byte": 0.9345115600887414,
+              "forward_process_cpu_ns": 12172119407,
+              "forward_shapes": [
+                [
+                  4,
+                  437
+                ]
+              ],
+              "forward_wall_ns": 2042977058,
+              "padding_positions": 18,
+              "token_lengths": [
+                435,
+                437,
+                432,
+                426
+              ],
+              "tokens": 1730,
+              "utf8_bytes": 8192
+            },
+            "512": {
+              "bits_per_byte": 1.0754649671895835,
+              "forward_process_cpu_ns": 2372479176,
+              "forward_shapes": [
+                [
+                  4,
+                  111
+                ]
+              ],
+              "forward_wall_ns": 398534429,
+              "padding_positions": 13,
+              "token_lengths": [
+                110,
+                111,
+                101,
+                109
+              ],
+              "tokens": 431,
+              "utf8_bytes": 2048
+            }
+          },
+          "worker_elapsed_seconds": 6.568632,
+          "worker_memory_peak_bytes": 843911168,
+          "worker_sha256": "444878e2252fbee4a3da5b746523527b747367d4231b4ff502bbaf05773743d4"
+        },
+        {
+          "average_forward_logical_cpus": 5.9525310711542385,
+          "batch_size": 1,
+          "bits_per_byte": 0.9786129100768949,
+          "forward_process_cpu_ns": 14742802732,
+          "forward_utf8_bytes_per_second": 4341.210775216549,
+          "forward_wall_ns": 2476728396,
+          "identity_sha256": "98f4661035223027999b7c90e4e505d78a047552feb16765113c2ee5cabb1545",
+          "input_sha256": "0db1bb196280cd860850922c98f25e0e22e578c91970a3f19d30262894e38595",
+          "name": "text-gpt2-4-b1",
+          "predictions_sha256": "965de112ddb6a9cacfaf6a39b95ad9747ab19ed9883d761009a8c9cd3d2746d8",
+          "sandbox_wall_ns_including_load": 5274091170,
+          "scored_utf8_bytes": 10752,
+          "tiers": {
+            "128": {
+              "bits_per_byte": 1.2968268634489848,
+              "forward_process_cpu_ns": 1112528719,
+              "forward_shapes": [
+                [
+                  1,
+                  34
+                ],
+                [
+                  1,
+                  23
+                ],
+                [
+                  1,
+                  25
+                ],
+                [
+                  1,
+                  27
+                ]
+              ],
+              "forward_wall_ns": 187503996,
+              "padding_positions": 0,
+              "token_lengths": [
+                34,
+                23,
+                25,
+                27
+              ],
+              "tokens": 109,
+              "utf8_bytes": 512
+            },
+            "2048": {
+              "bits_per_byte": 0.9345115304144637,
+              "forward_process_cpu_ns": 11080283843,
+              "forward_shapes": [
+                [
+                  1,
+                  435
+                ],
+                [
+                  1,
+                  437
+                ],
+                [
+                  1,
+                  432
+                ],
+                [
+                  1,
+                  426
+                ]
+              ],
+              "forward_wall_ns": 1860237164,
+              "padding_positions": 0,
+              "token_lengths": [
+                435,
+                437,
+                432,
+                426
+              ],
+              "tokens": 1730,
+              "utf8_bytes": 8192
+            },
+            "512": {
+              "bits_per_byte": 1.0754649403835976,
+              "forward_process_cpu_ns": 2549990170,
+              "forward_shapes": [
+                [
+                  1,
+                  110
+                ],
+                [
+                  1,
+                  111
+                ],
+                [
+                  1,
+                  101
+                ],
+                [
+                  1,
+                  109
+                ]
+              ],
+              "forward_wall_ns": 428987236,
+              "padding_positions": 0,
+              "token_lengths": [
+                110,
+                111,
+                101,
+                109
+              ],
+              "tokens": 431,
+              "utf8_bytes": 2048
+            }
+          },
+          "worker_elapsed_seconds": 6.518583,
+          "worker_memory_peak_bytes": 551997440,
+          "worker_sha256": "c7a89e2b6ff751f5ff2633409852ce71d5a1a074470185313f1da1f0f6cc7dd2"
+        }
+      ],
+      "runtime": {
+        "cpu_affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "inter_op_threads": 1,
+        "threads": 6,
+        "torch_version": "2.8.0+cpu",
+        "transformers_version": "4.51.3"
+      },
+      "source_hashes": {
+        "entrypoint_sha256": "cdffeffb0b348b6be31448b4df67d83ad821be78a5e1fe9bc36524b9228c5a7b",
+        "input_sha256": "0db1bb196280cd860850922c98f25e0e22e578c91970a3f19d30262894e38595",
+        "model_runner_sha256": "324da09370818e73ecc0170eb12a99b995eabd4b6cf0c80a5de949fa60a633d3",
+        "python_binary_sha256": "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5",
+        "python_package_lock_sha256": "a046e30789be08f8e27fcec0d0a3bfce1dcd4b7ebd1c377c40f855a2a8e87972",
+        "runner_sha256": "25d3cbe15f4506324c2f73973deaa8acf3ec53e990cc75c01db83827aa8b1b37",
+        "sandbox_sha256": "376be00f4b0d9c91f8053fb43923168bc6f1f8c62fdcb6d8771b6599fc4b4f2b",
+        "source_records_sha256": "dc7f9ff80ae930ac0efb834a01683848a2ecddbbcb12376a5b4f2dd6bc3ca90a"
+      },
+      "worker": {
+        "effective_limits": {
+          "available_cpus": 12,
+          "cpu.max": "max 100000",
+          "cpu.weight": "10",
+          "cpu_hierarchy": {
+            "user.slice": "max 100000",
+            "user.slice/user-1000.slice": "max 100000",
+            "user.slice/user-1000.slice/user@1000.service": "max 100000",
+            "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+            "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000"
+          },
+          "cuda_visible": "",
+          "effective_ram_bytes": 16000000000,
+          "io.weight": "default 10",
+          "memory.max": "16000000000",
+          "memory.swap.max": "0",
+          "nice": 10
+        },
+        "kernel": "7.3.4-200.fc44.x86_64",
+        "launcher_sha256": "73be17494d1d7992a046c4a1e3bd08538311580f49978b29c3a0046a5ba4bb3a",
+        "policy_sha256": "784c22fa7acf4c6d3b26165c3a145ae14b6c9e8361d02a1544a14676bfc1d6d9"
+      }
+    },
+    "mamba-130m": {
+      "checkpoint_revision": "1e76775f628fbf1350fbe4dbb3d971ba64af25a1",
+      "checkpoint_sha256": {
+        "config.json": "784825b6b6cdde47a1602278db0e66d6764169af4a8e662404701bc636a2686a",
+        "generation_config.json": "248fa733db101c19a8e3c2f311a180fdd7c769323ec2873edf7060cec9f5ee32",
+        "model.safetensors": "1a5ed29c492ef4d485df3b7c2c8109771696589855b2162ad1ba618b6067cbea",
+        "tokenizer.json": "b074ad869d4f45d1265ca5c9814f78604f3d7e187acc063b15dd232b27585fcf",
+        "tokenizer_config.json": "9d7016c33747c6309346e59bd7bf63bfc33c9d9366ecb7e514b3b84dc6b46acb"
+      },
+      "forward_outcome": "gain",
+      "historical_predictions_sha256": "e42f67d860580fa291f2ca997011878fd100a9262432e51113e4ea4de7df4778",
+      "pairs": [
+        {
+          "batch": "text-mamba-130m-1-b4",
+          "checked_case_tier_scores": 12,
+          "forward_throughput_ratio": 1.2651661353690302,
+          "max_nll_abs_difference_by_tier": {
+            "128": 0.00011642277240753174,
+            "2048": 0.00011162855662405491,
+            "512": 8.329469710588455e-05
+          },
+          "sandbox_speedup_including_load": 1.193298699442946,
+          "single": "text-mamba-130m-2-b1"
+        },
+        {
+          "batch": "text-mamba-130m-4-b4",
+          "checked_case_tier_scores": 12,
+          "forward_throughput_ratio": 1.2416763561613275,
+          "max_nll_abs_difference_by_tier": {
+            "128": 0.00011642277240753174,
+            "2048": 0.00011162855662405491,
+            "512": 8.329469710588455e-05
+          },
+          "sandbox_speedup_including_load": 1.1774452346457949,
+          "single": "text-mamba-130m-3-b1"
+        }
+      ],
+      "passes": [
+        {
+          "average_forward_logical_cpus": 5.698781348639583,
+          "batch_size": 4,
+          "bits_per_byte": 0.9771916075847576,
+          "forward_process_cpu_ns": 52485510937,
+          "forward_utf8_bytes_per_second": 1167.4326107660656,
+          "forward_wall_ns": 9209953449,
+          "identity_sha256": "481e086a6c43589cfcb2c5dad559fe95abf713eff1e47152ad6ab72363939721",
+          "input_sha256": "0db1bb196280cd860850922c98f25e0e22e578c91970a3f19d30262894e38595",
+          "name": "text-mamba-130m-1-b4",
+          "predictions_sha256": "af6c696bf4c1cb9b2874f80e91ec4012f38963b752b0ded3d0d64310aca7cc28",
+          "sandbox_wall_ns_including_load": 12186083687,
+          "scored_utf8_bytes": 10752,
+          "tiers": {
+            "128": {
+              "bits_per_byte": 1.3274917323765558,
+              "forward_process_cpu_ns": 3557456391,
+              "forward_shapes": [
+                [
+                  4,
+                  34
+                ]
+              ],
+              "forward_wall_ns": 596665750,
+              "padding_positions": 27,
+              "token_lengths": [
+                34,
+                23,
+                25,
+                27
+              ],
+              "tokens": 109,
+              "utf8_bytes": 512
+            },
+            "2048": {
+              "bits_per_byte": 0.9301479244657109,
+              "forward_process_cpu_ns": 38378767643,
+              "forward_shapes": [
+                [
+                  4,
+                  441
+                ]
+              ],
+              "forward_wall_ns": 6844781066,
+              "padding_positions": 19,
+              "token_lengths": [
+                440,
+                430,
+                434,
+                441
+              ],
+              "tokens": 1745,
+              "utf8_bytes": 8192
+            },
+            "512": {
+              "bits_per_byte": 1.077791308862995,
+              "forward_process_cpu_ns": 10549286903,
+              "forward_shapes": [
+                [
+                  4,
+                  113
+                ]
+              ],
+              "forward_wall_ns": 1768506633,
+              "padding_positions": 16,
+              "token_lengths": [
+                111,
+                112,
+                100,
+                113
+              ],
+              "tokens": 436,
+              "utf8_bytes": 2048
+            }
+          },
+          "worker_elapsed_seconds": 13.373349,
+          "worker_memory_peak_bytes": 983232512,
+          "worker_sha256": "cd3863e681d902d905e2c27804e3a43bf5150450acfbc60cfd7e99d2564c691c"
+        },
+        {
+          "average_forward_logical_cpus": 5.966426842642426,
+          "batch_size": 1,
+          "bits_per_byte": 0.9771916048442003,
+          "forward_process_cpu_ns": 69521528773,
+          "forward_utf8_bytes_per_second": 922.7504421192422,
+          "forward_wall_ns": 11652121212,
+          "identity_sha256": "3ac8a750ee5eed1d0c8e10cb34b24b66b223b179a198b0d90eda4eefcfabf22d",
+          "input_sha256": "0db1bb196280cd860850922c98f25e0e22e578c91970a3f19d30262894e38595",
+          "name": "text-mamba-130m-2-b1",
+          "predictions_sha256": "e391d8eea8236e879b5c4a0946a1f258214faebd923f7bd1c8fda4e16862f2ff",
+          "sandbox_wall_ns_including_load": 14541637815,
+          "scored_utf8_bytes": 10752,
+          "tiers": {
+            "128": {
+              "bits_per_byte": 1.327491548587418,
+              "forward_process_cpu_ns": 3795882609,
+              "forward_shapes": [
+                [
+                  1,
+                  34
+                ],
+                [
+                  1,
+                  23
+                ],
+                [
+                  1,
+                  25
+                ],
+                [
+                  1,
+                  27
+                ]
+              ],
+              "forward_wall_ns": 636202368,
+              "padding_positions": 0,
+              "token_lengths": [
+                34,
+                23,
+                25,
+                27
+              ],
+              "tokens": 109,
+              "utf8_bytes": 512
+            },
+            "2048": {
+              "bits_per_byte": 0.9301479304409164,
+              "forward_process_cpu_ns": 52944983292,
+              "forward_shapes": [
+                [
+                  1,
+                  440
+                ],
+                [
+                  1,
+                  430
+                ],
+                [
+                  1,
+                  434
+                ],
+                [
+                  1,
+                  441
+                ]
+              ],
+              "forward_wall_ns": 8873351959,
+              "padding_positions": 0,
+              "token_lengths": [
+                440,
+                430,
+                434,
+                441
+              ],
+              "tokens": 1745,
+              "utf8_bytes": 8192
+            },
+            "512": {
+              "bits_per_byte": 1.0777913165215318,
+              "forward_process_cpu_ns": 12780662872,
+              "forward_shapes": [
+                [
+                  1,
+                  111
+                ],
+                [
+                  1,
+                  112
+                ],
+                [
+                  1,
+                  100
+                ],
+                [
+                  1,
+                  113
+                ]
+              ],
+              "forward_wall_ns": 2142566885,
+              "padding_positions": 0,
+              "token_lengths": [
+                111,
+                112,
+                100,
+                113
+              ],
+              "tokens": 436,
+              "utf8_bytes": 2048
+            }
+          },
+          "worker_elapsed_seconds": 15.725018,
+          "worker_memory_peak_bytes": 537063424,
+          "worker_sha256": "614ad16a059a05423c590122c60f42a43c3e3b1d706df3937786178c1ef76987"
+        },
+        {
+          "average_forward_logical_cpus": 5.967858556796751,
+          "batch_size": 1,
+          "bits_per_byte": 0.9771916048442003,
+          "forward_process_cpu_ns": 67936522381,
+          "forward_utf8_bytes_per_second": 944.5054435200861,
+          "forward_wall_ns": 11383735344,
+          "identity_sha256": "8f11f79c503dad5b2fec125c33207c6c220052470a0b21744d692bcb5ef6acac",
+          "input_sha256": "0db1bb196280cd860850922c98f25e0e22e578c91970a3f19d30262894e38595",
+          "name": "text-mamba-130m-3-b1",
+          "predictions_sha256": "3e5e410cd1b99eaadfa8baee71ca9f49385130ff7fcff05982c9a66c7b59bfec",
+          "sandbox_wall_ns_including_load": 14289391709,
+          "scored_utf8_bytes": 10752,
+          "tiers": {
+            "128": {
+              "bits_per_byte": 1.327491548587418,
+              "forward_process_cpu_ns": 3916052383,
+              "forward_shapes": [
+                [
+                  1,
+                  34
+                ],
+                [
+                  1,
+                  23
+                ],
+                [
+                  1,
+                  25
+                ],
+                [
+                  1,
+                  27
+                ]
+              ],
+              "forward_wall_ns": 656405507,
+              "padding_positions": 0,
+              "token_lengths": [
+                34,
+                23,
+                25,
+                27
+              ],
+              "tokens": 109,
+              "utf8_bytes": 512
+            },
+            "2048": {
+              "bits_per_byte": 0.9301479304409164,
+              "forward_process_cpu_ns": 52165423564,
+              "forward_shapes": [
+                [
+                  1,
+                  440
+                ],
+                [
+                  1,
+                  430
+                ],
+                [
+                  1,
+                  434
+                ],
+                [
+                  1,
+                  441
+                ]
+              ],
+              "forward_wall_ns": 8741005987,
+              "padding_positions": 0,
+              "token_lengths": [
+                440,
+                430,
+                434,
+                441
+              ],
+              "tokens": 1745,
+              "utf8_bytes": 8192
+            },
+            "512": {
+              "bits_per_byte": 1.0777913165215318,
+              "forward_process_cpu_ns": 11855046434,
+              "forward_shapes": [
+                [
+                  1,
+                  111
+                ],
+                [
+                  1,
+                  112
+                ],
+                [
+                  1,
+                  100
+                ],
+                [
+                  1,
+                  113
+                ]
+              ],
+              "forward_wall_ns": 1986323850,
+              "padding_positions": 0,
+              "token_lengths": [
+                111,
+                112,
+                100,
+                113
+              ],
+              "tokens": 436,
+              "utf8_bytes": 2048
+            }
+          },
+          "worker_elapsed_seconds": 15.413874,
+          "worker_memory_peak_bytes": 537014272,
+          "worker_sha256": "a14f82fb091021a812562452e7a171bcd349b77daa266c17f9404f5350e1b2b3"
+        },
+        {
+          "average_forward_logical_cpus": 5.759722803697995,
+          "batch_size": 4,
+          "bits_per_byte": 0.9771916075847576,
+          "forward_process_cpu_ns": 52805354412,
+          "forward_utf8_bytes_per_second": 1172.7700774845591,
+          "forward_wall_ns": 9168037458,
+          "identity_sha256": "a952f737b8066c11539837ba6de6ffb1f33659ac92aad27039155934e59c46da",
+          "input_sha256": "0db1bb196280cd860850922c98f25e0e22e578c91970a3f19d30262894e38595",
+          "name": "text-mamba-130m-4-b4",
+          "predictions_sha256": "09a2cf5873e3651be837b1f050c028d990af8f3b653f0349e5a641e595c6df6a",
+          "sandbox_wall_ns_including_load": 12135928949,
+          "scored_utf8_bytes": 10752,
+          "tiers": {
+            "128": {
+              "bits_per_byte": 1.3274917323765558,
+              "forward_process_cpu_ns": 3432973364,
+              "forward_shapes": [
+                [
+                  4,
+                  34
+                ]
+              ],
+              "forward_wall_ns": 576046534,
+              "padding_positions": 27,
+              "token_lengths": [
+                34,
+                23,
+                25,
+                27
+              ],
+              "tokens": 109,
+              "utf8_bytes": 512
+            },
+            "2048": {
+              "bits_per_byte": 0.9301479244657109,
+              "forward_process_cpu_ns": 38588301561,
+              "forward_shapes": [
+                [
+                  4,
+                  441
+                ]
+              ],
+              "forward_wall_ns": 6782608133,
+              "padding_positions": 19,
+              "token_lengths": [
+                440,
+                430,
+                434,
+                441
+              ],
+              "tokens": 1745,
+              "utf8_bytes": 8192
+            },
+            "512": {
+              "bits_per_byte": 1.077791308862995,
+              "forward_process_cpu_ns": 10784079487,
+              "forward_shapes": [
+                [
+                  4,
+                  113
+                ]
+              ],
+              "forward_wall_ns": 1809382791,
+              "padding_positions": 16,
+              "token_lengths": [
+                111,
+                112,
+                100,
+                113
+              ],
+              "tokens": 436,
+              "utf8_bytes": 2048
+            }
+          },
+          "worker_elapsed_seconds": 13.273161,
+          "worker_memory_peak_bytes": 984330240,
+          "worker_sha256": "347ac3ea37d518a7ae9ca7479a26dabf369f3c574ff7ce0defa900e05cd9b0cb"
+        }
+      ],
+      "runtime": {
+        "cpu_affinity": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "inter_op_threads": 1,
+        "threads": 6,
+        "torch_version": "2.8.0+cpu",
+        "transformers_version": "4.51.3"
+      },
+      "source_hashes": {
+        "entrypoint_sha256": "cdffeffb0b348b6be31448b4df67d83ad821be78a5e1fe9bc36524b9228c5a7b",
+        "input_sha256": "0db1bb196280cd860850922c98f25e0e22e578c91970a3f19d30262894e38595",
+        "model_runner_sha256": "324da09370818e73ecc0170eb12a99b995eabd4b6cf0c80a5de949fa60a633d3",
+        "python_binary_sha256": "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5",
+        "python_package_lock_sha256": "a046e30789be08f8e27fcec0d0a3bfce1dcd4b7ebd1c377c40f855a2a8e87972",
+        "runner_sha256": "25d3cbe15f4506324c2f73973deaa8acf3ec53e990cc75c01db83827aa8b1b37",
+        "sandbox_sha256": "376be00f4b0d9c91f8053fb43923168bc6f1f8c62fdcb6d8771b6599fc4b4f2b",
+        "source_records_sha256": "dc7f9ff80ae930ac0efb834a01683848a2ecddbbcb12376a5b4f2dd6bc3ca90a"
+      },
+      "worker": {
+        "effective_limits": {
+          "available_cpus": 12,
+          "cpu.max": "max 100000",
+          "cpu.weight": "10",
+          "cpu_hierarchy": {
+            "user.slice": "max 100000",
+            "user.slice/user-1000.slice": "max 100000",
+            "user.slice/user-1000.slice/user@1000.service": "max 100000",
+            "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+            "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000"
+          },
+          "cuda_visible": "",
+          "effective_ram_bytes": 16000000000,
+          "io.weight": "default 10",
+          "memory.max": "16000000000",
+          "memory.swap.max": "0",
+          "nice": 10
+        },
+        "kernel": "7.3.4-200.fc44.x86_64",
+        "launcher_sha256": "73be17494d1d7992a046c4a1e3bd08538311580f49978b29c3a0046a5ba4bb3a",
+        "policy_sha256": "784c22fa7acf4c6d3b26165c3a145ae14b6c9e8361d02a1544a14676bfc1d6d9"
+      }
+    }
+  },
+  "protocol": {
+    "git_commit": "4a34c062df9c642d9c10bbd2010dcb10c6ad91b4",
+    "sha256": "ad8ae0577b97365cdc3d809a32a38379460c4202fdcfc29d539cd7dcb3cb69e5"
+  },
+  "source_sha256": "dc7f9ff80ae930ac0efb834a01683848a2ecddbbcb12376a5b4f2dd6bc3ca90a"
+}

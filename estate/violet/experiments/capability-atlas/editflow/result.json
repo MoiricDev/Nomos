@@ -1,0 +1,258 @@
+{
+  "schema": "violet/capability-atlas-editflow/v1",
+  "study": "X-27 supplementary",
+  "module": "editflow-text8",
+  "scope": "18 synthetic one-edit corruptions of held-out public Text8 and one unconditioned native Euler trajectory.",
+  "status": "completed",
+  "protocol_revision": "2391579e48e99d5ed64c2ca4291be9568ef5791a",
+  "source_revision": "dd5f9f5fd0840101ba943a9d1e59d48f1b080d41",
+  "source_sha256": {
+    "protocol.md": "b9d7ee228fd0c9f814f039359db48ad483879689bce8c13e3cd6648cad94b73d",
+    "fixtures.py": "17767104e316d942ca0984f83de245eb8b8af043990d760d1423a8470ebc383f",
+    "native.py": "0975edf10964946ae0d6d02aafa98e77e65de5d748ca32428d035efe53e3ddee",
+    "grade.rs": "c8b655296c638cc8b9eb8aede19fe8d9bab5f061bdfe5a223c20a98b186a122d",
+    "run_editflow.py": "dfc41e31ec3eb3d3d607fd605c2f2870d580c44dde8f12e5629915843869ed6d"
+  },
+  "implementation": {
+    "repository": "https://github.com/martenlienen/edit-flows",
+    "revision": "8ca7a94f3b978d160fc21db7d676df9d7763a87b",
+    "license": "MIT",
+    "study": "https://proceedings.nips.cc/paper_files/paper/2025/hash/cb43f46154e750746602faaffd65fbbb-Abstract-Conference.html",
+    "architecture": {
+      "vocab_size": 1024,
+      "hidden_size": 1024,
+      "num_hidden_layers": 12,
+      "num_attention_heads": 16,
+      "max_seq_len": 128,
+      "max_log_lambda": 10.0
+    },
+    "checkpoint_step": 100000
+  },
+  "weights": {
+    "name": "text8.ckpt",
+    "repository": "https://huggingface.co/martenlienen/edit-flows",
+    "revision": "52495c170d6107825bc6e2a8d29e113006d47789",
+    "url": "https://huggingface.co/martenlienen/edit-flows/resolve/52495c170d6107825bc6e2a8d29e113006d47789/text8.ckpt",
+    "license": "MIT",
+    "bytes": 2887183269,
+    "sha256": "be50975bf28ac929f43df15d288faa61a899a199c3bbe528fbbc5142192fabb2",
+    "parameters": 180408323,
+    "tensor_count": 122,
+    "tensor_manifest": "experiments/capability-atlas/editflow/tensors.json",
+    "tensor_manifest_sha256": "961c35c28aec70b604905cc5faec8e1f7f11ff9335b53e027409e5125253becd",
+    "selection": "EMA"
+  },
+  "data": {
+    "bytes": 100000000,
+    "text8_sha256": "6e890197040d37d85beb962ae1f041ff1d9a9ca8d20c7d99c85027eebf51dca7",
+    "tokenizer_sha256": "d66b4e9d398d7973fd3de588f236fbea18a6324a010d16b29d69b06d7a643ea8",
+    "chunks": 23855,
+    "test_first_chunk_zero_based": 22662,
+    "cases": 18,
+    "source": "https://mattmahoney.net/dc/text8.zip",
+    "zip_sha256": "a6640522afe85d1963ad56c05b0ede0a0c000dddc9671758a6cc09b7a38e5232"
+  },
+  "scores": {
+    "full": {
+      "all": {
+        "cases": 18,
+        "top1": 11,
+        "top5": 15,
+        "top1_type": 15
+      },
+      "ins": {
+        "cases": 6,
+        "top1": 2,
+        "top5": 3,
+        "top1_type": 5
+      },
+      "sub": {
+        "cases": 6,
+        "top1": 5,
+        "top5": 6,
+        "top1_type": 6
+      },
+      "del": {
+        "cases": 6,
+        "top1": 4,
+        "top5": 6,
+        "top1_type": 4
+      }
+    },
+    "swap": {
+      "all": {
+        "cases": 18,
+        "top1": 5,
+        "top5": 6,
+        "top1_type": 6
+      },
+      "ins": {
+        "cases": 6,
+        "top1": 0,
+        "top5": 0,
+        "top1_type": 0
+      },
+      "sub": {
+        "cases": 6,
+        "top1": 5,
+        "top5": 6,
+        "top1_type": 6
+      },
+      "del": {
+        "cases": 6,
+        "top1": 0,
+        "top5": 0,
+        "top1_type": 0
+      }
+    },
+    "bigram": {
+      "all": {
+        "cases": 18,
+        "top1": 4,
+        "top5": 6,
+        "top1_type": 6
+      },
+      "ins": {
+        "cases": 6,
+        "top1": 0,
+        "top5": 0,
+        "top1_type": 0
+      },
+      "sub": {
+        "cases": 6,
+        "top1": 0,
+        "top5": 1,
+        "top1_type": 0
+      },
+      "del": {
+        "cases": 6,
+        "top1": 4,
+        "top5": 5,
+        "top1_type": 6
+      }
+    },
+    "no_op": {
+      "all": {
+        "cases": 18,
+        "top1": 0
+      }
+    }
+  },
+  "paired_restoration_full_vs_control": {
+    "top1": {
+      "bigram": {
+        "full_only": 8,
+        "control_only": 1,
+        "equal": 9
+      },
+      "swap": {
+        "full_only": 6,
+        "control_only": 0,
+        "equal": 12
+      }
+    },
+    "top5": {
+      "bigram": {
+        "full_only": 9,
+        "control_only": 0,
+        "equal": 9
+      },
+      "swap": {
+        "full_only": 9,
+        "control_only": 0,
+        "equal": 9
+      }
+    }
+  },
+  "candidate_actions": {
+    "min": 258566,
+    "max": 262654,
+    "total_per_arm": 4690980
+  },
+  "intervention": {
+    "tensors": {
+      "ema_model.ema_model.lambda_head.2.weight": {
+        "shape": [
+          3,
+          4096
+        ],
+        "dtype": "torch.float32",
+        "original_sha256": "fd5ff227a24d8714697ba82229e4e27d8d8a8c065fcab42235b8f093ae1ab108",
+        "swapped_sha256": "7695e8cea946862bfe135670dc45858055d09bce7c891ac49bee1e21abe71eba",
+        "restored_sha256": "fd5ff227a24d8714697ba82229e4e27d8d8a8c065fcab42235b8f093ae1ab108"
+      },
+      "ema_model.ema_model.lambda_head.2.bias": {
+        "shape": [
+          3
+        ],
+        "dtype": "torch.float32",
+        "original_sha256": "5369cb79c98abb6e1adc18368bbb8e0a4042a1b83901de8219422e2e8fbc3548",
+        "swapped_sha256": "2d142b2fc7eb2d664d0b6430c21802060d9071c61b748719a271253114a3fa37",
+        "restored_sha256": "5369cb79c98abb6e1adc18368bbb8e0a4042a1b83901de8219422e2e8fbc3548"
+      }
+    },
+    "log_rate_max_abs_error_vs_permutation": 1.9073486328125e-06,
+    "symbol_logits_max_abs_error": 0.0,
+    "restored_outputs_bit_equal": true,
+    "output_sha256": {
+      "full": "13d2b8fcdc7cba1c2a2362ec91aaf49831d342013db32ab089ca75eb702a74df",
+      "swap": "8daced3b6921a3474b3e11055077e62087294abb41dd3dfb55c5b361a35ab867",
+      "restored": "13d2b8fcdc7cba1c2a2362ec91aaf49831d342013db32ab089ca75eb702a74df"
+    }
+  },
+  "native_sampling": {
+    "seed": 55,
+    "steps": 100,
+    "forward_wall_seconds": 24.21013962199504,
+    "start_length": 100,
+    "end_length": 129,
+    "min_length": 100,
+    "max_length": 129,
+    "length_changes": 25,
+    "attempted_edits": {
+      "ins": 29,
+      "sub": 117,
+      "del": 1
+    }
+  },
+  "worker": {
+    "torch": "2.13.0+cpu",
+    "sentencepiece": "0.2.1",
+    "cpu_threads": 6,
+    "inter_op_threads": 1,
+    "precision": "FP32",
+    "wall_seconds": 61.278039,
+    "cpu": {
+      "usage_usec_before": 35203,
+      "usage_usec_after": 262508677,
+      "elapsed_seconds": 61.278039,
+      "usage_usec": 262473474,
+      "core_equivalents": 4.28332
+    },
+    "memory_peak_bytes": 2937053184,
+    "load_wall_seconds": 2.5051381119992584,
+    "native_forward_wall_seconds": {
+      "full": 5.093337134007015,
+      "swap": 5.1277969849907095,
+      "restore": 4.809526778000873
+    }
+  },
+  "archive": "/data/violet/public-models/capability-atlas-01/editflow",
+  "archive_sha256": {
+    "text8-01.worker.json": "60fbd389c34ff21b607218d662dd812845984eb6ea6c95afc0e5a74bb247f47c",
+    "text8-01.log": "9183593e8ab36d5d058e743617cd89876873cb162cc54fad4cce3723555f8c59",
+    "runtime.requirements.txt": "cd0ae122b19995136d984fee66fc298a5e56966d0f882576d00c5bf3b81aea29",
+    "model.api.json": "65c9097432e173e80bb3a6b71938c3544a726a5e1d75b2b19d6ff01cdff7f2b1",
+    "text8.checkpoint-tensors.json": "68ede5305f695011365cb0de6924c4404ea8fbfb9b03b5382580496c956e3b87",
+    "text8-01/readback.json": "599fa645248bd1267f37e6aa64d61defd41cf42374f0c4efae7844e8d22ddb59",
+    "text8-01/fixture.json": "fdbe5210a0f887bca674e1dcf66571ceb2d955c688605494d0ceb58dfffcc1ba",
+    "text8-01/cases.jsonl": "4c321c642c6fe32c44987680c736af2a4762860aa9af5f9d8ef8bbc092c1ffbe",
+    "text8-01/targets.tsv": "732c1a6f8dad3c8a3739e40a72b9ad72c826287e366690f0148dbddce95a946c",
+    "text8-01/bigram.npy": "22c196f608fb9f4ebc97d77bc588c545344582caec821ad676ef51d09949e7b2",
+    "text8-01/native/model.json": "0bcf5e39102e8a759e27a4332d7ea1e2b250339270b012316ba5251e86481df8",
+    "text8-01/native/predictions.tsv": "ee05f294027cbd36c74717ffc9e99f9f4b0238f062bab570000d01675b5bc103",
+    "text8-01/grades.tsv": "ec806dfc782af57099783a3ca4556f37342caa30c2e9de9ade6805ac1a9a05f5",
+    "text8-01/native/trajectory.jsonl": "b0108b10b9cc4f3dd781754b4e8ec8717d8f2c4820acef5a975c6d912372f8e9",
+    "text8-01/native/sample.txt": "88a45bae68a5d9feffc9ad34ef8aeee209c2637c90aa7b9d395086ce939c26bc"
+  }
+}

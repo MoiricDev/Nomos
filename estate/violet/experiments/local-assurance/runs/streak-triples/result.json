@@ -1,0 +1,55 @@
+{
+  "verdict": "bounded proof passed",
+  "property": "exact longest contiguous streak",
+  "lengths": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "values": "all i64",
+  "threshold": "all u64",
+  "kani": "0.68.0",
+  "cbmc": "6.11.0",
+  "proof_compiler": "1.100.0-nightly (8925ea358 2026-08-20)",
+  "runtime_toolchain": "1.100.0",
+  "unwind": 5,
+  "failed_checks": 0,
+  "total_checks": 113,
+  "proof_source_revision": "de2a4831fbf689ef88c1674a688ae3ebfe87a7e3",
+  "worker_source_revision": "e507800d22998eca6c2bd7452029acefb49fcb00",
+  "reference_sha256": "a2d924b7b571e505c7e2972a3cd5fb66202f2d4e5f075b7e099ec569f930becb",
+  "harness_sha256": "e8f71c9d6f0e2f6400159b4ddf10da323504a795aa9d7336f430f4fef3a2fa3a",
+  "log_sha256": "342c193451ccd4abc86412a2d81b85635f234b9274eb52b16806343c206a7108",
+  "worker_sha256": "29b5f991b4bf6c2d84a4d368f9074b9cb806a5874c1b0afb4fc79b766e6eaa9c",
+  "memory_peak_bytes": 462671872,
+  "elapsed_seconds": 5.420023,
+  "attempts": [
+    "Initial proof tool invocation failed before checking: a cached nightly symlink referenced a retired mount.",
+    "A private Kani installation view using the same build and matching installed nightly completed the proof."
+  ],
+  "diagnostics": [
+    "Kani warned about caller_location and a foreign function. Reachability checks passed in this harness."
+  ],
+  "limits": [
+    "Unbounded slice lengths, compiler equivalence, sandbox behavior and model accuracy are outside this claim."
+  ],
+  "fabrico11y": {
+    "setup": {
+      "custody_evidence": "spindle_receipt",
+      "local_custody": true,
+      "query_visible": true,
+      "receipt_sha256": "149997188b268c63bd8e6503b4ef5b62787e4b7057c77c790644220ca4884144",
+      "run_id": "4133f9fd-436f-5b8c-a2fb-d82e5baea919",
+      "status": "reported"
+    },
+    "proof": {
+      "custody_evidence": "spindle_receipt",
+      "local_custody": true,
+      "query_visible": true,
+      "receipt_sha256": "29b5f991b4bf6c2d84a4d368f9074b9cb806a5874c1b0afb4fc79b766e6eaa9c",
+      "run_id": "5c3b1961-d63b-55a6-99f2-31a8d0b211e2",
+      "status": "reported"
+    }
+  }
+}

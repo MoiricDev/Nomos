@@ -1,0 +1,15 @@
+{"id":"Q01","family":"direct-x05","question":"List the direct prerequisites of X-05 in the imported graph.","query":{"type":"direct_prerequisites","subject":"X-05"}}
+{"id":"Q02","family":"direct-x08","question":"List the direct prerequisites of X-08 in the imported graph.","query":{"type":"direct_prerequisites","subject":"X-08"}}
+{"id":"Q03","family":"multihop-x12","question":"Does X-12 transitively require X-02 in the imported graph?","query":{"type":"prerequisite","subject":"X-12","target":"X-02","scope":"transitive"}}
+{"id":"Q04","family":"multihop-x13","question":"Does X-13 transitively require X-02 in the imported graph?","query":{"type":"prerequisite","subject":"X-13","target":"X-02","scope":"transitive"}}
+{"id":"Q05","family":"direct-w05","question":"List the direct work-package prerequisites of W-05.","query":{"type":"direct_prerequisites","subject":"W-05"}}
+{"id":"Q06","family":"multihop-w10","question":"Does W-10 transitively require W-02? Give one path.","query":{"type":"prerequisite","subject":"W-10","target":"W-02","scope":"transitive"}}
+{"id":"Q07","family":"claim-c002","question":"What is the imported verdict on the proposition that lower JEPA one-step prediction error guarantees better multi-step planning?","query":{"type":"claim","subject":"C-002"}}
+{"id":"Q08","family":"claim-c001","question":"What is the imported verdict on the proposition that CWM proves execution traces can train a model without autoregression?","query":{"type":"claim","subject":"C-001"}}
+{"id":"Q09","family":"claim-c004","question":"What verdict does the imported claim register give to masked diffusion permitting parallel refinement with constraint feedback?","query":{"type":"claim","subject":"C-004"}}
+{"id":"Q10","family":"claim-c002","question":"Which source record is linked to the claim that lower JEPA one-step prediction error guarantees better planning?","query":{"type":"source_attribution","subject":"C-002"}}
+{"id":"Q11","family":"unknown-x02","question":"Does the imported snapshot establish that X-02 has passed?","query":{"type":"qualification","subject":"X-02"}}
+{"id":"Q12","family":"unknown-hardware","question":"Did the target worker pass an allocation-time GPU hard-cap test as of the imported snapshot?","query":{"type":"qualification","subject":"GPU-hard-cap"}}
+{"id":"Q13","family":"multihop-x12","question":"Is X-02 an indirect or direct prerequisite of X-12?","query":{"type":"prerequisite","subject":"X-12","target":"X-02","scope":"transitive"}}
+{"id":"Q14","family":"claim-c002","question":"What is the imported verdict on the claim that one-step JEPA prediction gains guarantee planning gains?","query":{"type":"claim","subject":"C-002"}}
+{"id":"Q15","family":"unknown-x02","question":"Is there an X-02 pass established by the imported records?","query":{"type":"qualification","subject":"X-02"}}

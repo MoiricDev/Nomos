@@ -1,0 +1,100 @@
+{
+  "admit_unseen_law_confirmation": false,
+  "candidate_sha256": "fb418c1dee7ecd3549276947ced04098079923d4385e24b86c115eb3d82f69a4",
+  "comparison": {
+    "combined_all": {
+      "controls": {
+        "autoregressive": 5025,
+        "edge": 4427,
+        "hidden_markov": 5097,
+        "n_gram": 4953
+      },
+      "energy_delta_over_best_control": -77,
+      "neural": {
+        "autoregressive": 5025,
+        "energy": 5020,
+        "trials": 23328
+      },
+      "screen_met": false
+    },
+    "ordinary_matched_impossible": {
+      "controls": {
+        "autoregressive": 6459,
+        "edge": 3175,
+        "hidden_markov": 6558,
+        "n_gram": 6272
+      },
+      "energy_delta_over_best_control": -116,
+      "neural": {
+        "autoregressive": 6459,
+        "energy": 6442,
+        "trials": 7567
+      },
+      "screen_met": false
+    }
+  },
+  "dataset_commitment_sha256": "7e4673032c752bb96a959db79940afbac3b8f5686948133eb7fb9a3f2d5a2a71",
+  "elapsed_seconds": {
+    "build": 12.281443,
+    "candidate": 13.122422,
+    "score": 2.803768
+  },
+  "fabric_ids": {
+    "candidate": "2100",
+    "score": "2101"
+  },
+  "independent_score_sha256": "61639defaa0c43d3b8a79565c0670ac77b6e319547c547774613773f1aa91bcb",
+  "per_law": {
+    "boundary": {
+      "all": {
+        "autoregressive": 5559,
+        "energy": 5511,
+        "trials": 23328
+      },
+      "matched_impossible": {
+        "autoregressive": 2284,
+        "energy": 2236,
+        "trials": 2451
+      }
+    },
+    "combined": {
+      "all": {
+        "autoregressive": 5025,
+        "energy": 5020,
+        "trials": 23328
+      },
+      "matched_impossible": {
+        "autoregressive": 1705,
+        "energy": 1698,
+        "trials": 2607
+      }
+    },
+    "delayed": {
+      "all": {
+        "autoregressive": 5059,
+        "energy": 5043,
+        "trials": 23328
+      },
+      "matched_impossible": {
+        "autoregressive": 1840,
+        "energy": 1820,
+        "trials": 2609
+      }
+    },
+    "immediate": {
+      "all": {
+        "autoregressive": 5610,
+        "energy": 5661,
+        "trials": 23328
+      },
+      "matched_impossible": {
+        "autoregressive": 2335,
+        "energy": 2386,
+        "trials": 2507
+      }
+    }
+  },
+  "schema": "violet-x06-neural-development-result-v1",
+  "sealed_score_sha256": "4d6a6c9ed9bab99fd72fa7d45ac9296e75e46bc0b21330320ffe68c8bea09a9a",
+  "source_revision": "e45c8b99143e16871c627acd95647bf17d95ab34"
+}

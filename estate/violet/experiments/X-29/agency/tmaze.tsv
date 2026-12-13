@@ -1,0 +1,5 @@
+# id reward_probability punishment_probability cue_validity reward_utility punishment_utility horizon hidden_reward_location seed max_actions
+det-left	1.0	1.0	1.0	2.0	-3.0	2	0	0	10
+det-right	1.0	1.0	1.0	2.0	-3.0	2	1	0	10
+noisy-left	0.7	0.6	0.95	3.0	-4.0	3	0	0	10
+noisy-right	0.7	0.6	0.95	3.0	-4.0	3	1	0	10

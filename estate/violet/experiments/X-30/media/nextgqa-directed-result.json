@@ -1,0 +1,534 @@
+{
+  "cohort_commitment_sha256": "1bf52affb314d5e0ddfd642f412ee7a21e0e258438c0e115458e5aefd81418da",
+  "direct_correct_only_image_review": {
+    "correct_direct_cases_reviewed": 1,
+    "requires_motion_or_intent_unseen": 1,
+    "supported": 0
+  },
+  "fabric_ids": {
+    "answer": "2119",
+    "gpu": "2118",
+    "panel-replay": "2121",
+    "project": "2116",
+    "score": "2120",
+    "window-budget": "2117"
+  },
+  "gpu_device_sampled_peak_bytes": 3468602848,
+  "native": {
+    "architecture_comparison": {
+      "arms": {
+        "direct": {
+          "text_answer_requests": 0,
+          "text_citation_requests": 0,
+          "usable_reports_per_case": [],
+          "vision_requests": 24,
+          "vision_windows_per_case": 4
+        },
+        "generic": {
+          "text_answer_requests": 6,
+          "text_citation_requests": 0,
+          "usable_reports_per_case": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "vision_requests": 8,
+          "vision_windows_per_case": 4
+        },
+        "question_only": {
+          "text_answer_requests": 6,
+          "text_citation_requests": 0,
+          "usable_reports_per_case": [],
+          "vision_requests": 0,
+          "vision_windows_per_case": 0
+        },
+        "targeted": {
+          "text_answer_requests": 6,
+          "text_citation_requests": 3,
+          "usable_reports_per_case": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "vision_requests": 24,
+          "vision_windows_per_case": 4
+        }
+      },
+      "direct_aggregation": "Unique plurality of decoded window replies, citing the earliest winning window",
+      "text_budget": {
+        "max_input_tokens": 1500,
+        "max_new_tokens": 16
+      },
+      "text_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "vision_evaluation_passes_per_group": [
+        "cold",
+        "warm"
+      ],
+      "vision_revision": "d039ab0d4b9311b617e8ffec1d06c8464364aeb3",
+      "vision_weights_sha256": "74dea5904032e5ae99a2e0eef5179e6ac0f1dedc3ab0c7c2a5d4d387c843203e"
+    },
+    "arms": {
+      "direct": {
+        "abstained": 0,
+        "answers": {
+          "answered": 6
+        },
+        "citations": {
+          "cited": 6
+        },
+        "cited": 6,
+        "correct": 1,
+        "decoded": 6,
+        "enrolled": 6,
+        "iop_at_0_5": 0,
+        "iou_at_0_5": 0,
+        "joint_answer_iop_at_0_5": 0,
+        "joint_answer_iou_at_0_5": 0,
+        "positive_overlap": 4
+      },
+      "generic": {
+        "abstained": 5,
+        "answers": {
+          "abstained": 5,
+          "invalid_answer": 1
+        },
+        "citations": {
+          "not_requested": 6
+        },
+        "cited": 0,
+        "correct": 0,
+        "decoded": 0,
+        "enrolled": 6,
+        "iop_at_0_5": 0,
+        "iou_at_0_5": 0,
+        "joint_answer_iop_at_0_5": 0,
+        "joint_answer_iou_at_0_5": 0,
+        "positive_overlap": 0
+      },
+      "question_only": {
+        "abstained": 4,
+        "answers": {
+          "abstained": 4,
+          "answered": 1,
+          "invalid_answer": 1
+        },
+        "citations": {
+          "not_requested": 6
+        },
+        "cited": 0,
+        "correct": 0,
+        "decoded": 1,
+        "enrolled": 6,
+        "iop_at_0_5": 0,
+        "iou_at_0_5": 0,
+        "joint_answer_iop_at_0_5": 0,
+        "joint_answer_iou_at_0_5": 0,
+        "positive_overlap": 0
+      },
+      "targeted": {
+        "abstained": 2,
+        "answers": {
+          "abstained": 2,
+          "answered": 3,
+          "invalid_answer": 1
+        },
+        "citations": {
+          "invalid_citation": 3,
+          "not_requested": 3
+        },
+        "cited": 0,
+        "correct": 0,
+        "decoded": 3,
+        "enrolled": 6,
+        "iop_at_0_5": 0,
+        "iou_at_0_5": 0,
+        "joint_answer_iop_at_0_5": 0,
+        "joint_answer_iou_at_0_5": 0,
+        "positive_overlap": 0
+      }
+    },
+    "terminal_sha256": "da01d13097cf6be744115ea3bbccfb4ad84d16a9624e0b5972c96087a760da83"
+  },
+  "panel_anchor_timing": {
+    "full_iop": 0,
+    "full_iou": 0,
+    "single_iop": 6,
+    "single_iou": 6,
+    "single_or_adjacent_iop": 6,
+    "single_or_adjacent_iou": 6
+  },
+  "private_receipt_sha256": {
+    "review-v1/independent-report-review.json": "16a49e6bfd73bac72e7d82347bfa0ba314900f4d8812022782b4afb1123f7e3c",
+    "score.json": "b255bb8d615ad93eb727e0f77da76025bacc9b8f259df084c2d48e66785e284c",
+    "scorer/direct-pixel-conditional-review.json": "18f272f9223790585fb9dae97dc5a13cab68eccba0ed3df15a289dfacd1c4d1c",
+    "scorer/independent-score.json": "adc14dd9ff3647d7578b24e6ad9657d8ed320174044427c01fa6b99ef704463d",
+    "scorer/panel-anchor-headroom.json": "d1be1836bc476fd04e1a487c5ae29196a9ae120e10e6809403da4c4b628f33a3",
+    "scorer/review-blinding-breach.json": "bb084c52f5e9baf7ea3656494f5d5424e0e5d85a27e416533d24056f8be864db",
+    "scorer/window-budget-independent.json": "cd2ee29c7dd6ac2ec5ff8f62454d4f83d5ff4cbf3337a25c8a31d4bab14650d7"
+  },
+  "projection": {
+    "contact_bytes": 2529453,
+    "contact_sheets": 8,
+    "decoded_frames": {
+      "11871253306": 392,
+      "3562017845": 320
+    },
+    "manifest_sha256": "2194b11dd83df3f7c2469a2262fc78a84f3f55c0ce36ab4bb3ea3c82c738dac7",
+    "schema": "violet-nextgqa-directed-projection-cost-v1",
+    "seconds": 2.7714575650170445,
+    "vision_requests": 56
+  },
+  "report_sufficiency": {
+    "generic": {
+      "any_sufficient": 0,
+      "any_sufficient_with_interval_iop_or_iou_ge_0_5": 0,
+      "any_sufficient_with_source_compatible_visual_content": 0,
+      "cases": 6
+    },
+    "targeted": {
+      "any_sufficient": 0,
+      "any_sufficient_with_interval_iop_or_iou_ge_0_5": 0,
+      "any_sufficient_with_source_compatible_visual_content": 0,
+      "cases": 6
+    }
+  },
+  "schema": "violet-nextgqa-directed-development-summary-v1",
+  "scope": "two disjoint official validation videos, six questions, geometry and content diagnostics",
+  "window_budget": {
+    "calibration_choice": "quarters",
+    "eligible_clock_range_ms": [
+      32000,
+      58000
+    ],
+    "hash_split": "SHA-256 of domain, NUL, and ASCII video id. First byte <192 calibrates.",
+    "input_sha256": {
+      "locations": "4feb23e53102cb2d4779e857ff8f9fd9b552fc38435621406b2ed9b0bf76204b",
+      "questions": "ac5a1eb1d6dee9cd84ab7f9c94ab345b2404646f24b79ac182cd2aa9e2d424c1"
+    },
+    "partitions": {
+      "audit": {
+        "eligible": 318,
+        "schedules": {
+          "centered_eighths": {
+            "any_iop": 167,
+            "any_iou": 82,
+            "uniform_window_expected_hits": {
+              "iop": [
+                121,
+                2
+              ],
+              "iou": [
+                22,
+                1
+              ]
+            },
+            "windows": 216
+          },
+          "centered_seven_fortieths": {
+            "any_iop": 146,
+            "any_iou": 91,
+            "uniform_window_expected_hits": {
+              "iop": [
+                55,
+                1
+              ],
+              "iou": [
+                103,
+                4
+              ]
+            },
+            "windows": 216
+          },
+          "halves_and_eighths": {
+            "any_iop": 100,
+            "any_iou": 79,
+            "uniform_window_expected_hits": {
+              "iop": [
+                87,
+                2
+              ],
+              "iou": [
+                83,
+                4
+              ]
+            },
+            "windows": 216
+          },
+          "halves_and_quarters": {
+            "any_iop": 87,
+            "any_iou": 76,
+            "uniform_window_expected_hits": {
+              "iop": [
+                161,
+                4
+              ],
+              "iou": [
+                101,
+                4
+              ]
+            },
+            "windows": 216
+          },
+          "overlapping_fifths": {
+            "any_iop": 93,
+            "any_iou": 88,
+            "uniform_window_expected_hits": {
+              "iop": [
+                85,
+                2
+              ],
+              "iou": [
+                117,
+                4
+              ]
+            },
+            "windows": 216
+          },
+          "quarters": {
+            "any_iop": 129,
+            "any_iou": 92,
+            "uniform_window_expected_hits": {
+              "iop": [
+                99,
+                2
+              ],
+              "iou": [
+                105,
+                4
+              ]
+            },
+            "windows": 216
+          }
+        },
+        "videos": 54
+      },
+      "calibration": {
+        "eligible": 743,
+        "schedules": {
+          "centered_eighths": {
+            "any_iop": 416,
+            "any_iou": 206,
+            "uniform_window_expected_hits": {
+              "iop": [
+                145,
+                1
+              ],
+              "iou": [
+                215,
+                4
+              ]
+            },
+            "windows": 508
+          },
+          "centered_seven_fortieths": {
+            "any_iop": 373,
+            "any_iou": 213,
+            "uniform_window_expected_hits": {
+              "iop": [
+                265,
+                2
+              ],
+              "iou": [
+                223,
+                4
+              ]
+            },
+            "windows": 508
+          },
+          "halves_and_eighths": {
+            "any_iop": 256,
+            "any_iou": 193,
+            "uniform_window_expected_hits": {
+              "iop": [
+                445,
+                4
+              ],
+              "iou": [
+                99,
+                2
+              ]
+            },
+            "windows": 508
+          },
+          "halves_and_quarters": {
+            "any_iop": 202,
+            "any_iou": 178,
+            "uniform_window_expected_hits": {
+              "iop": [
+                195,
+                2
+              ],
+              "iou": [
+                233,
+                4
+              ]
+            },
+            "windows": 508
+          },
+          "overlapping_fifths": {
+            "any_iop": 194,
+            "any_iou": 176,
+            "uniform_window_expected_hits": {
+              "iop": [
+                373,
+                4
+              ],
+              "iou": [
+                215,
+                4
+              ]
+            },
+            "windows": 508
+          },
+          "quarters": {
+            "any_iop": 315,
+            "any_iou": 235,
+            "uniform_window_expected_hits": {
+              "iop": [
+                116,
+                1
+              ],
+              "iou": [
+                247,
+                4
+              ]
+            },
+            "windows": 508
+          }
+        },
+        "videos": 127
+      }
+    },
+    "relative_intervals_in_eightieths": {
+      "centered_eighths": [
+        [
+          5,
+          15
+        ],
+        [
+          25,
+          35
+        ],
+        [
+          45,
+          55
+        ],
+        [
+          65,
+          75
+        ]
+      ],
+      "centered_seven_fortieths": [
+        [
+          3,
+          17
+        ],
+        [
+          23,
+          37
+        ],
+        [
+          43,
+          57
+        ],
+        [
+          63,
+          77
+        ]
+      ],
+      "halves_and_eighths": [
+        [
+          0,
+          40
+        ],
+        [
+          15,
+          25
+        ],
+        [
+          40,
+          80
+        ],
+        [
+          55,
+          65
+        ]
+      ],
+      "halves_and_quarters": [
+        [
+          0,
+          40
+        ],
+        [
+          10,
+          30
+        ],
+        [
+          40,
+          80
+        ],
+        [
+          50,
+          70
+        ]
+      ],
+      "overlapping_fifths": [
+        [
+          0,
+          32
+        ],
+        [
+          16,
+          48
+        ],
+        [
+          32,
+          64
+        ],
+        [
+          48,
+          80
+        ]
+      ],
+      "quarters": [
+        [
+          0,
+          20
+        ],
+        [
+          20,
+          40
+        ],
+        [
+          40,
+          60
+        ],
+        [
+          60,
+          80
+        ]
+      ]
+    },
+    "schema": "violet-nextgqa-four-contact-window-audit-v1",
+    "selection": "max any_iou, then any_iop, then name",
+    "study_clip_exclusions": [
+      "11871253306",
+      "3562017845",
+      "6413546609"
+    ]
+  },
+  "worker_wall_seconds": {
+    "answer": 84.936836,
+    "gpu": 301.331015,
+    "panel-replay": 0.033586,
+    "project": 2.866529,
+    "score": 0.11785,
+    "window-budget": 1.201729
+  }
+}

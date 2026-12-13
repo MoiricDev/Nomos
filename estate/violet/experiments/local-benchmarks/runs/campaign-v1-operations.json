@@ -1,0 +1,26 @@
+{
+  "scope": "Accounted campaign worker receipts through the independent development decisions.",
+  "snapshot_utc": "2026-11-18T22:19:12.745552+00:00",
+  "worker_seconds_by_phase": {
+    "qualification": 160.099325,
+    "x15-development": 64.577841,
+    "x16-development": 357.606646,
+    "x15-confirmation": 0.0,
+    "x16-confirmation": 0.0,
+    "x22-qualification": 46.910244
+  },
+  "worker_seconds": 629.194056,
+  "worker_attempt_receipts": 60,
+  "measured_peak_host_memory_bytes": 534822912,
+  "configured_host_cap_bytes": 16000000000,
+  "execution_backend": "Fedora CPU",
+  "report_counts": {
+    "query_visible": 19,
+    "pending_query": 0,
+    "pending_custody": 39
+  },
+  "non_reporting_index_maintenance_receipts": 2,
+  "public_reporting_follow_up": "https://github.com/kmosoti/FabricO11y/issues/185",
+  "reporting_detail": "The installed adapter reached the active generation limit. Pending receipts and their exact metadata remain in the private reporting archive.",
+  "reporting_index_sha256": "27c7f39d574eed8c67306353f3377c881ef89335690beb5b3f84a6b271a46494"
+}

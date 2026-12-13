@@ -1,0 +1,44 @@
+[
+  {
+    "path": "scheduler/scheduler_config.json",
+    "bytes": 310,
+    "sha256": "265b971d5a725e033ede706220f19bbdd4573804cc9b86deb470108674708742",
+    "url": "https://huggingface.co/facebook/DiT-XL-2-256/resolve/eab87f77abd5aef071a632f08807fbaab0b704d0/scheduler/scheduler_config.json"
+  },
+  {
+    "path": "transformer/config.json",
+    "bytes": 602,
+    "sha256": "26f9e069aa6d89fbb1f97acce3dba1628a41b3030879c98c0407562595c84bc4",
+    "url": "https://huggingface.co/facebook/DiT-XL-2-256/resolve/eab87f77abd5aef071a632f08807fbaab0b704d0/transformer/config.json"
+  },
+  {
+    "path": "transformer/diffusion_pytorch_model.bin",
+    "bytes": 2999533581,
+    "sha256": "e592d64df5a579691e65d2b245641a00bb070b652e2c5ca775cce20a729ce9d9",
+    "url": "https://huggingface.co/facebook/DiT-XL-2-256/resolve/eab87f77abd5aef071a632f08807fbaab0b704d0/transformer/diffusion_pytorch_model.bin"
+  },
+  {
+    "path": "vae/config.json",
+    "bytes": 601,
+    "sha256": "44b0169010f4a071272f69d03ead58b0661415bb9c88702a5e0ac631b80f7ee2",
+    "url": "https://huggingface.co/facebook/DiT-XL-2-256/resolve/eab87f77abd5aef071a632f08807fbaab0b704d0/vae/config.json"
+  },
+  {
+    "path": "vae/diffusion_pytorch_model.bin",
+    "bytes": 334711857,
+    "sha256": "4ec99ed96663e2418dba665762930f9eae8884e6b0a223fd53507931e8446eba",
+    "url": "https://huggingface.co/facebook/DiT-XL-2-256/resolve/eab87f77abd5aef071a632f08807fbaab0b704d0/vae/diffusion_pytorch_model.bin"
+  },
+  {
+    "path": "imagenette2-320.tgz",
+    "bytes": 341663724,
+    "sha256": "569b4497c98db6dd29f335d1f109cf315fe127053cedf69010d047f0188e158c",
+    "url": "https://s3.amazonaws.com/fast-ai-imageclas/imagenette2-320.tgz"
+  },
+  {
+    "path": "imagenet_class_index.json",
+    "bytes": 35363,
+    "sha256": "a1e7a966a1f601d39e4b43e119b3e7dd4a2ad3ea08cf69847cbaf021013767bc",
+    "url": "https://s3.amazonaws.com/deep-learning-models/image-models/imagenet_class_index.json"
+  }
+]

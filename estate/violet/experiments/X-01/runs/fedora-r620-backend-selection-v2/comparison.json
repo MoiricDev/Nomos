@@ -1,0 +1,51 @@
+{
+  "protocol": "backend-selection-v1",
+  "blocks": [
+    {
+      "order": [
+        "burn",
+        "candle"
+      ],
+      "measurements": {
+        "burn": {
+          "cold_train_ns": 616341461,
+          "warmed_median_train_ns": 30171415.5,
+          "worker_elapsed_seconds": 2.643446,
+          "host_peak_bytes": 68628480,
+          "kernel_device_peak_bytes": 121613792
+        },
+        "candle": {
+          "cold_train_ns": 74428634,
+          "warmed_median_train_ns": 6033200.0,
+          "worker_elapsed_seconds": 2.845666,
+          "host_peak_bytes": 311242752,
+          "kernel_device_peak_bytes": 159362528
+        }
+      }
+    },
+    {
+      "order": [
+        "candle",
+        "burn"
+      ],
+      "measurements": {
+        "candle": {
+          "cold_train_ns": 74936610,
+          "warmed_median_train_ns": 5719686.5,
+          "worker_elapsed_seconds": 2.800627,
+          "host_peak_bytes": 310439936,
+          "kernel_device_peak_bytes": 159362528
+        },
+        "burn": {
+          "cold_train_ns": 461427402,
+          "warmed_median_train_ns": 29666326.0,
+          "worker_elapsed_seconds": 2.426035,
+          "host_peak_bytes": 57421824,
+          "kernel_device_peak_bytes": 121613792
+        }
+      }
+    }
+  ],
+  "preferred_backend": "candle",
+  "criterion": "warmed_median_train_ns"
+}

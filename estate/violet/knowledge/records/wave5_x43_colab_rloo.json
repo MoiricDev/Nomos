@@ -1,0 +1,92 @@
+{
+  "schema": "violet/kb-records-shard/v2",
+  "shard_id": "wave5-x43-colab-rloo-v1",
+  "attempts": [],
+  "metric_cells": [],
+  "analyses": [
+    {
+      "analysis_id": "AN-X43-RLOO-VS-VERIFIER-SFT",
+      "study": "X-43",
+      "challenger_arm": "x43-arm2-rloo",
+      "control_arm": "x43-arm1-verifier-sft",
+      "cohort_id": "x41-confirm-96-rewrites-24-controls",
+      "cluster_unit": "primary rewrite root",
+      "n_clusters": 96,
+      "budget_id": "colab-a100-5120-vcalls-blade-q8_0-3584MiB",
+      "estimand": "On untouched sealed X41Confirm (N=120: 96 primary compositional rewrites + 24 controls) from identical theta0-warm256 init on identical 1,280 unseen Split::Train v3 prompts (5,120 exact binary {0,1} quotient verifier calls each, Q8_0 UQFF on fedora-blade <=1,968 MiB VRAM, 0 B retained, 0 errors), direct online RLOO (arm2-rloo: 48/96=50.0% groundable, 72/120 overall, 24/24 controls, 45 wrong admissions, 1 malformed, 0 timeouts, p95=1,644.2 ms) LOST to matched arm1-verifier-sft (60/96=62.5% groundable, 84/120 overall, 24/24 controls, 33 wrong admissions, 0 malformed, 0 timeouts, p95=1,894.7 ms) by -12.50 pp (9W/21L/66T, 95% CI [-22.92%, -2.08%], arm1>arm2 one-sided p=0.0214) and also suffered legacy forgetting on untouched legacy Confirm (conditional_precondition 12/16 vs 16/16, 56/64=87.5% vs 59/64=92.2%). Pure on-policy RLOO received zero gradient on 244/1,280 (19.1%) all_fail prompts (32 optimizer steps vs 320 for Verifier-SFT). Gate 3 RLOO hypothesis refuted (not_promoted).",
+      "point_delta": -0.125,
+      "ci95_low": -0.22916666666666666,
+      "ci95_high": -0.020833333333333332,
+      "p_value": 0.991937599144881,
+      "multiplicity_family": "x43-confirm-gate3",
+      "canonical_status": "tested",
+      "disposition": "not_promoted"
+    },
+    {
+      "analysis_id": "AN-X43-SFT1-V3-UPGRADE",
+      "study": "X-43",
+      "challenger_arm": "x43-theta0-sft1",
+      "control_arm": "x39-15b-full",
+      "cohort_id": "x41-confirm-96-rewrites-24-controls",
+      "cluster_unit": "primary rewrite root",
+      "n_clusters": 96,
+      "budget_id": "colab-a100-0.655CU-blade-q8_0-3584MiB",
+      "estimand": "On untouched sealed X41Confirm (N=120: 96 primary compositional rewrites + 24 controls), 1-epoch diversified Split::Train v3 SFT (theta0-sft1, N=1,536 Z3+Varisat-verified train clusters including 512 legacy replay, 0.655 CU on A100, Q8_0 UQFF on Blade 1,967.9 MiB VRAM, 0 B retained, 0 errors) scored 66/96 (68.75%) groundable (90/120=75.0% overall, 12/12 exact contra, 12/12 exact ambig, 28 wrong admissions, 1 malformed, 0 timeouts, p95=1,416.6 ms) vs incumbent x39-15b-full 29/96 (30.21% groundable, 53/120 overall, 58 wrong admissions, p95=1,619.3 ms): +38.54 pp paired gain (38W/1L/57T, 95% CI [+28.12%, +48.96%], exact one-sided p=7.28e-11), beating arm2-rloo by +18.75 pp (22W/4L, p=2.67e-4) at 10.4x lower CU cost, while matching incumbent x39-15b-full identically at 60/64 (93.75%) across every stratum of untouched sealed legacy Confirm (16/16 boundary, 16/16 conditional, 8/12 rewrite, 10/10 contra, 10/10 ambig, 4 wrong admissions, 0 malformed, 0 timeouts). Promoted as scoped supervised 1.5B incumbent upgrade.",
+      "point_delta": 0.3854166666666667,
+      "ci95_low": 0.28125,
+      "ci95_high": 0.4895833333333333,
+      "p_value": 7.27595761418347e-11,
+      "multiplicity_family": "x43-confirm-gate3",
+      "canonical_status": "tested",
+      "disposition": "promoted"
+    }
+  ],
+  "epistemic_lineage": [
+    {
+      "edge_id": "EL-1078",
+      "seq_order": 1078,
+      "as_of": "2026-11-26",
+      "actor": "Sol",
+      "source_id": "AN-X43-SFT1-V3-UPGRADE",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS",
+      "target_kind": "analysis",
+      "target_disposition": "scoped_only",
+      "reason": "Upgrades the 1.5B Q8_0 UQFF Leonardo formal proposer from x39-15b-full to diversified Split::Train v3 1-ep SFT (theta0-sft1, +38.54 pp on untouched X41Confirm, p=7.28e-11, exact 60/64 legacy Confirm parity, 0.655 CU) while refuting online RLOO (arm2-rloo) under matched 5,120-verifier-call budgets (not_promoted; -12.50 pp vs arm1-verifier-sft and -18.75 pp vs theta0-sft1).",
+      "reopen_trigger": "Verified 1.5B capacity saturation on the remaining 30/96 X41Confirm residual after Split::Train archetype error analysis, or domains where verifiable gold target synthesis is infeasible.",
+      "evidence_path": "experiments/X-43/result.md"
+    }
+  ],
+  "support_groups": [
+    {
+      "group_id": "SG-AN-X43-RLOO-VS-VERIFIER-SFT",
+      "record_id": "AN-X43-RLOO-VS-VERIFIER-SFT",
+      "rationale": "Matched-initialization Colab A100 5,120-verifier-call RLOO vs Verifier-SFT run (17.67 CU total, Active assignments: 0) scored on untouched X41Confirm (N=120) and legacy Confirm (N=64) on fedora-blade Q8_0 UQFF."
+    },
+    {
+      "group_id": "SG-AN-X43-SFT1-V3-UPGRADE",
+      "record_id": "AN-X43-SFT1-V3-UPGRADE",
+      "rationale": "Diversified Split::Train v3 1-ep SFT (theta0-sft1, 0.655 CU) vs incumbent x39-15b-full scored on untouched X41Confirm (N=120) and legacy Confirm (N=64) under strict terminal-state Z3+Varisat evaluation."
+    }
+  ],
+  "support_group_members": [
+    {
+      "group_id": "SG-AN-X43-RLOO-VS-VERIFIER-SFT",
+      "premise_id": "V-X43-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X43-RLOO-VS-VERIFIER-SFT",
+      "premise_id": "V-X43-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X43-SFT1-V3-UPGRADE",
+      "premise_id": "V-X43-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X43-SFT1-V3-UPGRADE",
+      "premise_id": "V-X43-RESULT"
+    }
+  ],
+  "storage_bundles": []
+}

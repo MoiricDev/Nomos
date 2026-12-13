@@ -1,0 +1,11 @@
+[package]
+name = "x54-colab-bundle"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[profile.colab]
+inherits = "release"
+strip = "symbols"
+lto = false

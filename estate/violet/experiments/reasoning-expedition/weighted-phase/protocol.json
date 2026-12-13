@@ -1,0 +1,22 @@
+{
+  "schema": "violet-dense-signed-cut-v1",
+  "arms": ["fixed_phase", "adaptive_phase", "anneal", "adaptive_discrete"],
+  "variants": [0, 1, 2],
+  "search_reserve_ns": 25000000,
+  "step_cap": 100000000,
+  "stages": {
+    "tune": {
+      "vertices": 80,
+      "graph_list_sha256": "033fe9be774eeea6e72b7cf36b13eebeef09c7e9bbb28c1bd77d45471d0e7167",
+      "seeds": [101, 102],
+      "deadline_ns": 200000000
+    },
+    "evaluate": {
+      "vertices": 100,
+      "graph_list_sha256": "a6cb54710f3e125a9ff806e30551b6d183d9110a883951ccd03ebe6766af7aea",
+      "seeds": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008],
+      "deadline_ns": 1000000000
+    }
+  },
+  "paired_gain": 8
+}

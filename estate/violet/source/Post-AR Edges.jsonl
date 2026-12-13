@@ -1,0 +1,179 @@
+{"id": "G-001", "source": "LAB", "predicate": "studies", "target": "P-TES", "rationale": "Independent research track; does not absorb project runtime", "source_ids": "S-R01", "epistemic": "user_requested"}
+{"id": "G-002", "source": "LAB", "predicate": "studies", "target": "P-MET", "rationale": "Independent research track; does not absorb project runtime", "source_ids": "S-R02", "epistemic": "user_requested"}
+{"id": "G-003", "source": "LAB", "predicate": "studies", "target": "P-CEG", "rationale": "Independent research track; does not absorb project runtime", "source_ids": "S-R04", "epistemic": "user_requested"}
+{"id": "G-004", "source": "LAB", "predicate": "studies", "target": "P-FAB", "rationale": "Independent research track; does not absorb project runtime", "source_ids": "S-R03", "epistemic": "user_requested"}
+{"id": "G-005", "source": "LAB", "predicate": "studies", "target": "P-NOM", "rationale": "Independent research track; does not absorb project runtime", "source_ids": "S-R05", "epistemic": "user_requested"}
+{"id": "G-006", "source": "LAB", "predicate": "must_satisfy", "target": "R-NO-CODE", "rationale": "Only create research KB, graph, protocol and plan; no new repository or codebase in this step.", "source_ids": "S-U01", "epistemic": "user_requested"}
+{"id": "G-007", "source": "LAB", "predicate": "must_satisfy", "target": "R-MONOREPO", "rationale": "Single new research workspace proposed; independent production repositories remain unchanged.", "source_ids": "S-U01", "epistemic": "user_requested"}
+{"id": "G-008", "source": "LAB", "predicate": "must_satisfy", "target": "R-GPU-PRIMARY", "rationale": "RTX 3060 Laptop GPU should be a first-class training and inference backend.", "source_ids": "S-U01", "epistemic": "user_requested"}
+{"id": "G-009", "source": "LAB", "predicate": "must_satisfy", "target": "R-4GIB", "rationale": "Treat 4,294,967,296 bytes as a hard target including context, allocator, kernels, activations and training state.", "source_ids": "S-U01", "epistemic": "user_requested"}
+{"id": "G-010", "source": "LAB", "predicate": "must_satisfy", "target": "R-RUST", "rationale": "Rust Edition 2024, pinned Rust 1.100.x, preferably native Rust model/training stack; no Python runtime dependency in proposed system.", "source_ids": "S-U01", "epistemic": "user_requested"}
+{"id": "G-011", "source": "LAB", "predicate": "must_satisfy", "target": "R-CPU-REF", "rationale": "CPU backend must remain a reference for differential testing, not the primary performance target.", "source_ids": "S-U01", "epistemic": "user_requested"}
+{"id": "G-012", "source": "LAB", "predicate": "must_satisfy", "target": "R-REPRO", "rationale": "Seeded datasets, fixed splits, toolchain lock, metadata, source hashes, change provenance and replication.", "source_ids": "S-U01", "epistemic": "user_requested"}
+{"id": "G-013", "source": "LAB", "predicate": "must_satisfy", "target": "R-NO-HOST-CHANGES", "rationale": "Keep all initial action simulations in reversible test worlds; never deploy a proposed plan.", "source_ids": "S-U01", "epistemic": "user_requested"}
+{"id": "G-014", "source": "LAB", "predicate": "must_satisfy", "target": "R-INTEGRATION-OPTIONAL", "rationale": "No pairwise integration until independent component experimental gate passes.", "source_ids": "S-U01", "epistemic": "user_requested"}
+{"id": "G-015", "source": "LAB", "predicate": "must_satisfy", "target": "R-HUMAN-GATE", "rationale": "Human authorization required before any production release or deployment outside simulated world.", "source_ids": "S-U01", "epistemic": "user_requested"}
+{"id": "G-016", "source": "HW-GPU", "predicate": "constrained_by", "target": "R-GPU-PRIMARY", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-017", "source": "HW-GPU", "predicate": "constrained_by", "target": "R-4GIB", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-018", "source": "HW-GPU", "predicate": "constrained_by", "target": "R-RUST", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-019", "source": "HW-GPU", "predicate": "constrained_by", "target": "R-CPU-REF", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-020", "source": "HW-ENFORCE", "predicate": "supports", "target": "R-4GIB", "rationale": "Conditional on the real laptop and kernel/driver", "source_ids": "S-T03;S-T04", "epistemic": "conditional"}
+{"id": "G-021", "source": "HW-BACKEND", "predicate": "depends_on", "target": "HW-DEVICE-Q", "rationale": "Need observed MPS and CUDA support before claiming hard cap", "source_ids": "S-T03;S-T04", "epistemic": "conditional"}
+{"id": "G-022", "source": "P-TES", "predicate": "may_evaluate", "target": "A-AR", "rationale": "Experimental candidate; not an adopted model architecture", "source_ids": "S-P01", "epistemic": "proposed"}
+{"id": "G-023", "source": "P-TES", "predicate": "may_evaluate", "target": "A-CLASSICAL", "rationale": "Experimental candidate; not an adopted model architecture", "source_ids": "S-R01", "epistemic": "proposed"}
+{"id": "G-024", "source": "P-TES", "predicate": "may_evaluate", "target": "A-JEPA", "rationale": "Experimental candidate; not an adopted model architecture", "source_ids": "S-P02;S-P05;S-P11", "epistemic": "proposed"}
+{"id": "G-025", "source": "P-TES", "predicate": "may_evaluate", "target": "A-MASK", "rationale": "Experimental candidate; not an adopted model architecture", "source_ids": "S-P06;S-P07", "epistemic": "proposed"}
+{"id": "G-026", "source": "P-TES", "predicate": "may_evaluate", "target": "A-DFM", "rationale": "Experimental candidate; not an adopted model architecture", "source_ids": "S-P07", "epistemic": "proposed"}
+{"id": "G-027", "source": "P-TES", "predicate": "may_evaluate", "target": "A-EBM", "rationale": "Experimental candidate; not an adopted model architecture", "source_ids": "S-U01", "epistemic": "proposed"}
+{"id": "G-028", "source": "P-TES", "predicate": "may_evaluate", "target": "A-SSM", "rationale": "Experimental candidate; not an adopted model architecture", "source_ids": "S-U02", "epistemic": "proposed"}
+{"id": "G-029", "source": "P-TES", "predicate": "may_evaluate", "target": "A-GRAPH", "rationale": "Experimental candidate; not an adopted model architecture", "source_ids": "S-P08", "epistemic": "proposed"}
+{"id": "G-030", "source": "P-TES", "predicate": "may_evaluate", "target": "A-HYBRID", "rationale": "Experimental candidate; not an adopted model architecture", "source_ids": "S-P02;S-P06", "epistemic": "proposed"}
+{"id": "G-031", "source": "P-TES", "predicate": "may_evaluate", "target": "A-REPLAY", "rationale": "Experimental candidate; not an adopted model architecture", "source_ids": "S-R01;S-P04", "epistemic": "proposed"}
+{"id": "G-032", "source": "A-JEPA", "predicate": "contains_or_explores", "target": "M-ENC", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-033", "source": "A-JEPA", "predicate": "contains_or_explores", "target": "M-PRED", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-034", "source": "A-JEPA", "predicate": "contains_or_explores", "target": "M-SIG", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-035", "source": "A-MASK", "predicate": "contains_or_explores", "target": "M-MASK", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-036", "source": "A-HYBRID", "predicate": "contains_or_explores", "target": "M-PRED", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-037", "source": "A-HYBRID", "predicate": "contains_or_explores", "target": "M-MASK", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-038", "source": "A-HYBRID", "predicate": "contains_or_explores", "target": "M-DEC", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-039", "source": "A-REPLAY", "predicate": "contains_or_explores", "target": "M-EVIDENCE", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-040", "source": "P-CEG", "predicate": "contains_or_explores", "target": "M-EXACT", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-041", "source": "P-CEG", "predicate": "contains_or_explores", "target": "M-COUNTER", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-042", "source": "P-FAB", "predicate": "contains_or_explores", "target": "M-STREAM", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-043", "source": "P-NOM", "predicate": "contains_or_explores", "target": "M-RECON", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-044", "source": "P-MET", "predicate": "contains_or_explores", "target": "M-AUTH", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-045", "source": "P-MET", "predicate": "contains_or_explores", "target": "M-SYNTH", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-046", "source": "P-MET", "predicate": "may_emit", "target": "I-TASK", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-047", "source": "I-TASK", "predicate": "may_be_consumed_by", "target": "LAB", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-048", "source": "P-TES", "predicate": "may_emit", "target": "I-CAND", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-049", "source": "I-CAND", "predicate": "may_be_consumed_by", "target": "P-CEG", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-050", "source": "P-CEG", "predicate": "may_emit", "target": "I-ASSR", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-051", "source": "I-ASSR", "predicate": "may_be_consumed_by", "target": "P-MET", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-052", "source": "P-FAB", "predicate": "may_emit", "target": "I-EVID", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-053", "source": "I-EVID", "predicate": "may_be_consumed_by", "target": "LAB", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-054", "source": "P-NOM", "predicate": "may_emit", "target": "I-RECON", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-055", "source": "I-RECON", "predicate": "may_be_consumed_by", "target": "LAB", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-056", "source": "LAB", "predicate": "may_emit", "target": "I-EXPR", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-057", "source": "I-EXPR", "predicate": "may_be_consumed_by", "target": "LAB", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-058", "source": "P-TES", "predicate": "may_emit", "target": "I-LEARN", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-059", "source": "I-LEARN", "predicate": "may_be_consumed_by", "target": "LAB", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-060", "source": "H-001", "predicate": "concerns", "target": "P-TES", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-061", "source": "H-001", "predicate": "concerns", "target": "A-JEPA", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-062", "source": "H-002", "predicate": "concerns", "target": "P-TES", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-063", "source": "H-002", "predicate": "concerns", "target": "A-MASK", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-064", "source": "H-003", "predicate": "concerns", "target": "P-TES", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-065", "source": "H-003", "predicate": "concerns", "target": "A-HYBRID", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-066", "source": "H-004", "predicate": "concerns", "target": "P-TES", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-067", "source": "H-004", "predicate": "concerns", "target": "A-EBM", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-068", "source": "H-005", "predicate": "concerns", "target": "P-TES", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-069", "source": "H-005", "predicate": "concerns", "target": "A-REPLAY", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-070", "source": "H-006", "predicate": "concerns", "target": "P-FAB", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-071", "source": "H-006", "predicate": "concerns", "target": "M-STREAM", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-072", "source": "H-007", "predicate": "concerns", "target": "P-CEG", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-073", "source": "H-007", "predicate": "concerns", "target": "P-MET", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-074", "source": "H-008", "predicate": "concerns", "target": "P-NOM", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-075", "source": "H-008", "predicate": "concerns", "target": "P-CEG", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-076", "source": "H-009", "predicate": "concerns", "target": "P-TES", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-077", "source": "H-010", "predicate": "concerns", "target": "HW-ENFORCE", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-078", "source": "X-00", "predicate": "tests", "target": "H-010", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-079", "source": "X-03", "predicate": "tests", "target": "H-001", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-080", "source": "X-04", "predicate": "tests", "target": "H-002", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-081", "source": "X-05", "predicate": "tests", "target": "H-002", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-082", "source": "X-06", "predicate": "tests", "target": "H-004", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-083", "source": "X-07", "predicate": "tests", "target": "H-003", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-084", "source": "X-08", "predicate": "tests", "target": "H-005", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-085", "source": "X-09", "predicate": "tests", "target": "H-007", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-086", "source": "X-10", "predicate": "tests", "target": "H-006", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-087", "source": "X-11", "predicate": "tests", "target": "H-008", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-088", "source": "X-12", "predicate": "tests", "target": "H-007", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-089", "source": "X-13", "predicate": "tests", "target": "H-009", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-090", "source": "X-03", "predicate": "evaluates", "target": "P-TES", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-091", "source": "X-04", "predicate": "evaluates", "target": "P-TES", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-092", "source": "X-05", "predicate": "evaluates", "target": "P-TES", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-093", "source": "X-06", "predicate": "evaluates", "target": "P-TES", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-094", "source": "X-07", "predicate": "evaluates", "target": "P-TES", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-095", "source": "X-08", "predicate": "evaluates", "target": "P-TES", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-096", "source": "X-09", "predicate": "evaluates", "target": "P-CEG", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-097", "source": "X-10", "predicate": "evaluates", "target": "P-FAB", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-098", "source": "X-11", "predicate": "evaluates", "target": "P-NOM", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-099", "source": "X-12", "predicate": "evaluates", "target": "P-MET", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-100", "source": "X-13", "predicate": "evaluates", "target": "LAB", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-101", "source": "X-01", "predicate": "requires", "target": "X-00", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-102", "source": "X-03", "predicate": "requires", "target": "X-00", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-103", "source": "X-03", "predicate": "requires", "target": "X-01", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-104", "source": "X-03", "predicate": "requires", "target": "X-02", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-105", "source": "X-04", "predicate": "requires", "target": "X-00", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-106", "source": "X-04", "predicate": "requires", "target": "X-01", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-107", "source": "X-04", "predicate": "requires", "target": "X-02", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-108", "source": "X-05", "predicate": "requires", "target": "X-04", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-109", "source": "X-06", "predicate": "requires", "target": "X-02", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-110", "source": "X-06", "predicate": "requires", "target": "X-03", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-111", "source": "X-07", "predicate": "requires", "target": "X-03", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-112", "source": "X-07", "predicate": "requires", "target": "X-04", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-113", "source": "X-08", "predicate": "requires", "target": "X-02", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-114", "source": "X-08", "predicate": "requires", "target": "X-03", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-115", "source": "X-09", "predicate": "requires", "target": "X-02", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-116", "source": "X-10", "predicate": "requires", "target": "X-02", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-117", "source": "X-11", "predicate": "requires", "target": "X-02", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-118", "source": "X-12", "predicate": "requires", "target": "X-09", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-119", "source": "X-13", "predicate": "requires", "target": "X-03", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-120", "source": "X-13", "predicate": "requires", "target": "X-04", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-121", "source": "X-13", "predicate": "requires", "target": "X-09", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-122", "source": "X-13", "predicate": "requires", "target": "X-10", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-123", "source": "X-13", "predicate": "requires", "target": "X-11", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-124", "source": "X-13", "predicate": "requires", "target": "X-12", "rationale": "Dependency must pass or be explicitly waived with reason", "source_ids": null, "epistemic": "proposed"}
+{"id": "G-125", "source": "W-01", "predicate": "requires", "target": "W-00", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-126", "source": "W-02", "predicate": "requires", "target": "W-00", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-127", "source": "W-03", "predicate": "requires", "target": "W-01", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-128", "source": "W-04", "predicate": "requires", "target": "W-02", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-129", "source": "W-05", "predicate": "requires", "target": "W-03", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-130", "source": "W-05", "predicate": "requires", "target": "W-04", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-131", "source": "W-06", "predicate": "requires", "target": "W-02", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-132", "source": "W-07", "predicate": "requires", "target": "W-05", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-133", "source": "W-08", "predicate": "requires", "target": "W-06", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-134", "source": "W-09", "predicate": "requires", "target": "W-05", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-135", "source": "W-09", "predicate": "requires", "target": "W-06", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-136", "source": "W-09", "predicate": "requires", "target": "W-08", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-137", "source": "W-10", "predicate": "requires", "target": "W-09", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-138", "source": "S-P01", "predicate": "evidence_for_assessment", "target": "C-001", "rationale": "Meta calls CWM a dense decoder-only language model; execution traces enrich its training but not its factorization.", "source_ids": "S-P01", "epistemic": "evidence_based"}
+{"id": "G-139", "source": "S-P05", "predicate": "evidence_for_assessment", "target": "C-002", "rationale": "Controlled experiments show large one-step gains with flat or negative planning gains.", "source_ids": "S-P05", "epistemic": "evidence_based"}
+{"id": "G-140", "source": "S-P02", "predicate": "evidence_for_assessment", "target": "C-003", "rationale": "LeJEPA motivates regularization; code-specific invariance and retained slow features must still be measured.", "source_ids": "S-P02", "epistemic": "evidence_based"}
+{"id": "G-141", "source": "S-P06", "predicate": "evidence_for_assessment", "target": "C-004", "rationale": "CDC constructs code using iterative partially masked states and inserts constraint-aware feedback.", "source_ids": "S-P06", "epistemic": "evidence_based"}
+{"id": "G-142", "source": "S-P06", "predicate": "evidence_for_assessment", "target": "C-005", "rationale": "Different GPU, batch, prompt, model and decoding schedules; cannot transfer absolute rates.", "source_ids": "S-P06", "epistemic": "evidence_based"}
+{"id": "G-143", "source": "S-P07", "predicate": "evidence_for_assessment", "target": "C-005", "rationale": "Different GPU, batch, prompt, model and decoding schedules; cannot transfer absolute rates.", "source_ids": "S-P07", "epistemic": "evidence_based"}
+{"id": "G-144", "source": "S-P08", "predicate": "evidence_for_assessment", "target": "C-006", "rationale": "Soundness is relative to specified properties, abstraction, bounds and trusted checker.", "source_ids": "S-P08", "epistemic": "evidence_based"}
+{"id": "G-145", "source": "S-P09", "predicate": "evidence_for_assessment", "target": "C-006", "rationale": "Soundness is relative to specified properties, abstraction, bounds and trusted checker.", "source_ids": "S-P09", "epistemic": "evidence_based"}
+{"id": "G-146", "source": "S-P10", "predicate": "evidence_for_assessment", "target": "C-007", "rationale": "Source-local completeness does not imply real-world exhaustiveness or causal identification.", "source_ids": "S-P10", "epistemic": "evidence_based"}
+{"id": "G-147", "source": "S-R03", "predicate": "evidence_for_assessment", "target": "C-008", "rationale": "Unvetted anomalies can reflect gaps, instrumentation bias or distribution shift; online update can cause regressions.", "source_ids": "S-R03", "epistemic": "evidence_based"}
+{"id": "G-148", "source": "S-P04", "predicate": "evidence_for_assessment", "target": "C-008", "rationale": "Unvetted anomalies can reflect gaps, instrumentation bias or distribution shift; online update can cause regressions.", "source_ids": "S-P04", "epistemic": "evidence_based"}
+{"id": "G-149", "source": "S-U01", "predicate": "evidence_for_assessment", "target": "C-009", "rationale": "User has explicitly designated Tesseract as the trainable model and surrounding system.", "source_ids": "S-U01", "epistemic": "evidence_based"}
+{"id": "G-150", "source": "S-R01", "predicate": "evidence_for_assessment", "target": "C-009", "rationale": "User has explicitly designated Tesseract as the trainable model and surrounding system.", "source_ids": "S-R01", "epistemic": "evidence_based"}
+{"id": "G-151", "source": "S-R05", "predicate": "evidence_for_assessment", "target": "C-010", "rationale": "Nomos has first-class Canon/Cell/Loom/Warp/Substrate and event/invariant semantics.", "source_ids": "S-R05", "epistemic": "evidence_based"}
+{"id": "G-152", "source": "S-T03", "predicate": "evidence_for_assessment", "target": "C-011", "rationale": "Driver/runtime allocations and caching mean library-level estimates and NVML polling alone cannot enforce an allocation ceiling.", "source_ids": "S-T03", "epistemic": "evidence_based"}
+{"id": "G-153", "source": "S-T04", "predicate": "evidence_for_assessment", "target": "C-011", "rationale": "Driver/runtime allocations and caching mean library-level estimates and NVML polling alone cannot enforce an allocation ceiling.", "source_ids": "S-T04", "epistemic": "evidence_based"}
+{"id": "G-154", "source": "S-T05", "predicate": "evidence_for_assessment", "target": "C-011", "rationale": "Driver/runtime allocations and caching mean library-level estimates and NVML polling alone cannot enforce an allocation ceiling.", "source_ids": "S-T05", "epistemic": "evidence_based"}
+{"id": "G-155", "source": "S-T03", "predicate": "evidence_for_assessment", "target": "C-012", "rationale": "NVIDIA documents these controls but hardware/driver/kernel/permission compatibility must be established locally.", "source_ids": "S-T03", "epistemic": "evidence_based"}
+{"id": "G-156", "source": "S-T04", "predicate": "evidence_for_assessment", "target": "C-012", "rationale": "NVIDIA documents these controls but hardware/driver/kernel/permission compatibility must be established locally.", "source_ids": "S-T04", "epistemic": "evidence_based"}
+{"id": "G-157", "source": "S-R01", "predicate": "evidence_for_assessment", "target": "C-013", "rationale": "Current workshop supports bounded persistent transition learning and macros, not open-ended ontology invention.", "source_ids": "S-R01", "epistemic": "evidence_based"}
+{"id": "G-158", "source": "S-R05", "predicate": "evidence_for_assessment", "target": "C-014", "rationale": "Current project specification states unknown evidence does not imply noncompliance and Indeterminate contributes no Plan actions.", "source_ids": "S-R05", "epistemic": "evidence_based"}
+{"id": "G-159", "source": "S-R03", "predicate": "evidence_for_assessment", "target": "C-015", "rationale": "Graph proximity and ordering aid attribution but causal conclusions need interventions or defensible assumptions.", "source_ids": "S-R03", "epistemic": "evidence_based"}
+{"id": "G-160", "source": "S-P10", "predicate": "evidence_for_assessment", "target": "C-015", "rationale": "Graph proximity and ordering aid attribution but causal conclusions need interventions or defensible assumptions.", "source_ids": "S-P10", "epistemic": "evidence_based"}
+{"id": "G-161", "source": "S-T01", "predicate": "evidence_for_assessment", "target": "C-016", "rationale": "Rust GPU backends exist, but ABI/toolchain, numerical parity, memory and performance are target-dependent.", "source_ids": "S-T01", "epistemic": "evidence_based"}
+{"id": "G-162", "source": "S-T02", "predicate": "evidence_for_assessment", "target": "C-016", "rationale": "Rust GPU backends exist, but ABI/toolchain, numerical parity, memory and performance are target-dependent.", "source_ids": "S-T02", "epistemic": "evidence_based"}
+{"id": "G-163", "source": "C-001", "predicate": "corrects_or_constrains", "target": "P-TES", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-164", "source": "C-005", "predicate": "corrects_or_constrains", "target": "HW-GPU", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-165", "source": "C-009", "predicate": "corrects_or_constrains", "target": "P-TES", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-166", "source": "C-010", "predicate": "corrects_or_constrains", "target": "P-NOM", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-167", "source": "C-014", "predicate": "corrects_or_constrains", "target": "P-NOM", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-168", "source": "X-03", "predicate": "must_challenge", "target": "K-001", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-169", "source": "X-06", "predicate": "must_challenge", "target": "K-002", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-170", "source": "X-04", "predicate": "must_challenge", "target": "K-003", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-171", "source": "X-02", "predicate": "must_challenge", "target": "K-004", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-172", "source": "X-00", "predicate": "must_challenge", "target": "K-005", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-173", "source": "X-09", "predicate": "must_challenge", "target": "K-006", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-174", "source": "X-10", "predicate": "must_challenge", "target": "K-007", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-175", "source": "X-12", "predicate": "must_challenge", "target": "K-008", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-176", "source": "X-08", "predicate": "must_challenge", "target": "K-009", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-177", "source": "X-04", "predicate": "must_challenge", "target": "K-010", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-178", "source": "X-13", "predicate": "must_challenge", "target": "K-011", "rationale": null, "source_ids": null, "epistemic": "proposed"}
+{"id": "G-179", "source": "X-07", "predicate": "must_challenge", "target": "K-012", "rationale": null, "source_ids": null, "epistemic": "proposed"}

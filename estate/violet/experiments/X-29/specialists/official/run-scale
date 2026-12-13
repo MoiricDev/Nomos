@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# Extend an admitted Small CPU run using the same published tokenizer and scorer.
+set -euo pipefail
+cd "$(dirname -- "${BASH_SOURCE[0]}")/../../../.."
+umask 077
+archive=${VIOLET_X29_SPECIALISTS_ARCHIVE:-/data/violet/x29-runs/specialists}
+assets="$archive/official/input"
+stage="$archive/official/download"
+runner=experiments/X-29/specialists/official/run
+exec {scale_lock}>"$archive/official/scale.lock"
+if ! flock -n "$scale_lock"; then
+    printf 'An LM1B scale launcher already owns admission\n'
+    exit 0
+fi
+
+passed_receipt() {
+    local stem="$archive/workers/$1" receipt
+    for receipt in "$stem.json" "$stem"-retry*.json; do
+        if [[ -f "$receipt" ]] && jq -e '.status == "passed" and .service_exit == 0' "$receipt" >/dev/null; then
+            printf '%s\n' "$receipt"
+            return
+        fi
+    done
+    return 1
+}
+
+for arm in release no-penalties; do
+    if ! passed_receipt "official-score-lm1b-$arm" >/dev/null; then
+        printf 'LM1B scale extension requires a passing Small %s score\n' "$arm" >&2
+        exit 2
+    fi
+done
+base=("$(passed_receipt official-infer-lm1b-release)" "$(passed_receipt official-infer-lm1b-no-penalties)")
+peak=$(jq -ser 'map(.memory_peak_bytes) | max' "${base[@]}")
+limit=$(jq -ser 'map(.effective.effective_ram_bytes) | min' "${base[@]}")
+mkdir -p "$stage"
+
+fetch() {
+    local size=$1 expected=$2 file=$3
+    if [[ ! -f "$assets/$file" ]]; then
+        local subpath="${size}/generator.pt"
+        local release=d342ce8aaea58830eef3b8ad473664673e41f692
+        local source="https://huggingface.co/hazyresearch/ncm-checkpoints/resolve/$release/lm1b/$subpath?download=true"
+        curl -fLsS --retry 2 --connect-timeout 15 --max-time 500 --output "$stage/$file.part" "$source" || return
+        printf '%s  %s\n' "$expected" "$stage/$file.part" | sha256sum --check || return
+        mv -T "$stage/$file.part" "$assets/$file" || return
+    fi
+    printf '%s  %s\n' "$expected" "$assets/$file" | sha256sum --check
+}
+
+for size in medium large; do
+    case "$size" in
+        medium)
+            new_bytes=1268014283
+            sha=5aa4621472c2e658ab343e50d98abc808e4c2c6dd26eaf8535897b6a540c1604
+            ;;
+        large)
+            new_bytes=2901184267
+            sha=ec34d6c56a81f428303b2fa3a8e1615ceee81b7dec7f59380427f46808ec224c
+            ;;
+    esac
+    asset="lm1b-$size-generator.pt"
+    free=$(df --output=avail -B1 "$assets" | tail -n 1)
+    # Three extra container-byte equivalents cover a larger file cache, retained
+    # state dictionary, and loaded model. The worker enforces the actual ceiling.
+    estimated=$((peak + 3 * (new_bytes - 390138443)))
+    required=$new_bytes
+    [[ ! -f "$assets/$asset" ]] || required=0
+    admitted=true
+    if ((estimated >= limit || free <= required + 5000000000)); then
+        admitted=false
+    fi
+    gate="$archive/official/scale-$size-admission.json"
+    if [[ -f "$gate" ]] && ! jq -e --argjson current "$admitted" '.admitted == $current' "$gate" >/dev/null; then
+        gate="$archive/official/scale-$size-$(date -u +%Y%m%dT%H%M%S%NZ)-admission.json"
+    fi
+    if [[ ! -f "$gate" ]]; then
+        (
+            set -o noclobber
+            printf '{"admitted":%s,"small_worker_peak_bytes":%s,"estimate_bytes":%s,"worker_cap_bytes":%s,"workspace_free_bytes":%s,"generator_bytes":%s}\n' \
+                "$admitted" "$peak" "$estimated" "$limit" "$free" "$new_bytes" > "$gate"
+        )
+    fi
+    if [[ "$admitted" == false ]]; then
+        printf 'LM1B %s missed the measured memory or disk gate\n' "$size" >&2
+        continue
+    fi
+    if ! fetch "$size" "$sha" "$asset"; then
+        printf 'LM1B %s pinned weight staging failed\n' "$size" >&2
+        continue
+    fi
+    for arm in release no-penalties; do
+        task="lm1b-$size"
+        infer="official-infer-$task-$arm"
+        score="official-score-$task-$arm"
+        if passed_receipt "$score" >/dev/null; then
+            continue
+        fi
+        if ! candidate=$(passed_receipt "$infer"); then
+            "$runner" infer "$task" "$arm" || continue
+            candidate=$(passed_receipt "$infer")
+        fi
+        "$runner" score "$task" "$arm" "$score" "$(basename "$candidate" .json)" ||
+            printf 'LM1B %s %s grading failed\n' "$size" "$arm" >&2
+    done
+done

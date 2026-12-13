@@ -1,0 +1,123 @@
+{
+  "schema": "violet/kb-records-shard/v2",
+  "shard_id": "wave5-x42-bitemporal-v1",
+  "attempts": [],
+  "metric_cells": [],
+  "analyses": [
+    {
+      "analysis_id": "AN-X42-DIRECT-KV-TIE",
+      "study": "X-42",
+      "challenger_arm": "two_clock_support_graph",
+      "control_arm": "bitemporal_kv_journal",
+      "cohort_id": "x42-confirm-direct-one-relation",
+      "cluster_unit": "primary query",
+      "n_clusters": 96,
+      "budget_id": "blade-4KiB-read-32KiB-state-5ms-0CU",
+      "estimand": "On Confirm direct_one_relation (N=96 primary + 96 controls across backdated correction, previous corrected, swap, restore, heavy >4.5 KiB irrelevant chatter, Imagined/unauthorized quarantine, encoder_hash rotation, and as_of_t < tau_corr; both Typed and Raw streams), TwoClockStore and BitemporalKvJournal tie at 96/96 (100.0%) primary and 96/96 (100.0%) control (+0.00 pp, 0W/0L/96T, exact two-sided binomial p=1.0), vs 48/96 (50.0%) for unindexed NaiveRawTail4KiB; KV is faster per read (p95=9-10 us vs 224-225 us <= 5,000 us) with 0 parity or budget failures (max read 172 B, max durable 2,511 B KV / 3,078 B Graph). Retain BitemporalKvJournal for flat single-relation state.",
+      "point_delta": 0.0,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": 1.0,
+      "multiplicity_family": "x42-confirm-gate2",
+      "canonical_status": "tested",
+      "disposition": "not_promoted"
+    },
+    {
+      "analysis_id": "AN-X42-DAG-PROVENANCE-WIN",
+      "study": "X-42",
+      "challenger_arm": "two_clock_support_graph",
+      "control_arm": "bitemporal_kv_journal",
+      "cohort_id": "x42-confirm-support-dependency-dag",
+      "cluster_unit": "primary query",
+      "n_clusters": 96,
+      "budget_id": "blade-4KiB-read-32KiB-state-5ms-0CU",
+      "estimand": "On Confirm support_dependency_dag (N=96 primary + 96 controls across last_support_collapse, historical_diamond_survival, backdated_support_repair, zero-group [] vs [[]] foundation, and no_future_lt_tau_corr_sup; both Typed and Raw streams), TwoClockStore scores 96/96 (100.0%) primary and 96/96 (100.0%) control (0 parity failures across SQLite WAL restart, duplicate delivery, full recompute, and temporal SQL/Rust closure including 12- and 20-barrier alternating-group DAGs; max read 155 B, max durable 2,849 B, read p95=176-186 us <= 5,000 us) vs BitemporalKvJournal 48/96 (50.0%) primary and 72/96 (75.0%) control (+50.00 pp, 48W/0L/48T, exact two-sided binomial p=7.105e-15). Promoted for multi-premise and disjunctive temporal support provenance.",
+      "point_delta": 0.5,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": 7.105427357601022e-15,
+      "multiplicity_family": "x42-confirm-gate2",
+      "canonical_status": "tested",
+      "disposition": "promoted"
+    },
+    {
+      "analysis_id": "AN-X42-LONGMEM-DEV-TIE",
+      "study": "X-42",
+      "challenger_arm": "two_clock_support_graph",
+      "control_arm": "bitemporal_kv_journal",
+      "cohort_id": "x29-longmem-dev-6",
+      "cluster_unit": "longmem conversation",
+      "n_clusters": 6,
+      "budget_id": "blade-4KiB-read-32KiB-state-5ms-0CU",
+      "estimand": "On N=6 public normalized LongMemEval dev conversations (475,448-516,105 B raw haystacks) using a 100% question-agnostic TF-IDF turn indexer + English relative-time parser under question_date clamping, <= 3,605 B visible read, and <= 9,339 B durable state, BitemporalKvJournal and TwoClockStore tie at 5/6 (83.3%) answer-session hits, 4/6 all-sessions hits, 3/6 answer-span hits (vs 1/6 naive 4 KiB raw tail), and 1/2 relative-order preservation (0.00 pp, p=1.0). Retain BitemporalKvJournal for flat conversational state; dev-003/dev-005 gaps localize to lexical TF-IDF recall and 260 B turn clipping.",
+      "point_delta": 0.0,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": 1.0,
+      "multiplicity_family": "x42-confirm-gate2",
+      "canonical_status": "bounded",
+      "disposition": "scoped_only"
+    }
+  ],
+  "epistemic_lineage": [
+    {
+      "edge_id": "EL-1077",
+      "seq_order": 1077,
+      "as_of": "2026-11-25",
+      "actor": "Sol",
+      "source_id": "AN-X42-DAG-PROVENANCE-WIN",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "AN-X40-SCHEMA-8BARRIER-AUDIT",
+      "target_kind": "analysis",
+      "target_disposition": "scoped_only",
+      "reason": "Extends X-40 arbitrary-depth positive-support closure from static KB tables to bitemporal (I_V x I_T) assertions and support links with SQLite WITH RECURSIVE parity across 12 and 20 barriers plus restart, duplicate, and recompute checks, while scoping single-relation and LongMemEval conversational state to BitemporalKvJournal.",
+      "reopen_trigger": "Multi-party attack/contradiction arbitration beyond bounded authority and valid/transaction intervals.",
+      "evidence_path": "experiments/X-42/result.md"
+    }
+  ],
+  "support_groups": [
+    {
+      "group_id": "SG-AN-X42-DIRECT-KV-TIE",
+      "record_id": "AN-X42-DIRECT-KV-TIE",
+      "rationale": "Measured X-42 Confirm direct_one_relation Typed and Raw cohorts under identical admission and 4 KiB / 32 KiB / 5 ms budgets."
+    },
+    {
+      "group_id": "SG-AN-X42-DAG-PROVENANCE-WIN",
+      "record_id": "AN-X42-DAG-PROVENANCE-WIN",
+      "rationale": "Measured X-42 Confirm support_dependency_dag Typed and Raw cohorts plus 12/20-barrier SQL/Rust parity and crash/duplicate/recompute checks."
+    },
+    {
+      "group_id": "SG-AN-X42-LONGMEM-DEV-TIE",
+      "record_id": "AN-X42-LONGMEM-DEV-TIE",
+      "rationale": "Measured X-42 generic question-agnostic LongMemEval public-dev run under question_date and 4 KiB / 32 KiB budgets."
+    }
+  ],
+  "support_group_members": [
+    {
+      "group_id": "SG-AN-X42-DIRECT-KV-TIE",
+      "premise_id": "V-X42-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X42-DIRECT-KV-TIE",
+      "premise_id": "V-X42-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X42-DAG-PROVENANCE-WIN",
+      "premise_id": "V-X42-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X42-DAG-PROVENANCE-WIN",
+      "premise_id": "V-X42-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X42-LONGMEM-DEV-TIE",
+      "premise_id": "V-X42-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X42-LONGMEM-DEV-TIE",
+      "premise_id": "V-X42-RESULT"
+    }
+  ],
+  "storage_bundles": []
+}

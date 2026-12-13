@@ -1,0 +1,18 @@
+# Rust operator proposal and review decision
+
+The bidirectional critic identified four failed Qwen repairs for handoff among 37 previously used HumanEvalPack functions. Agreement still admitted two failing repairs. Open-dCoder alone passed the same 31 agreed repairs plus all four disagreements and made exactly the same two errors. Retain the composition as a demonstrated review interface. The stronger standalone comparison gives no performance case for routinely running both models on these inputs. [Frozen protocol](protocol.md)
+
+| Policy | Automatic coverage | Passing automatic repairs | Failing automatic repairs | Handed off | Pass rate among automatic repairs |
+|---|---:|---:|---:|---:|---:|
+| Accept Qwen's proposed operator | 37/37 | 31 | 6 | 0 | 83.8% |
+| Accept Open-dCoder's proposed operator | 37/37 | 35 | 2 | 0 | 94.6% |
+| Accept agreement and hand off conflicts | 33/37 | 31 | 2 | 4 | 93.9% |
+| Hand off every request | 0/37 | 0 | 0 | 37 | Undefined |
+
+The review rule met its registered screening criterion against Qwen. It caught 4/6 failed proposals and handed off zero passing Qwen proposals. Its accepted set passed more often than a uniformly selected 33-case subset would in expectation (93.9% versus 83.8%). Of all 37 requests, 31 were resolved successfully by the two-model rule, two failed and four remained unresolved. Relative to accepting the critic on every request, the handoff policy surrendered four successful repairs for the same number of automatic failures. On this cohort, a retrospective test-aware oracle would also pass 35. Both models’ exact published-operator counts equaled their executable pass counts.
+
+The live causal proposer reproduced all frozen X-24 operator choices. The critic received the same masked Rust gap with a bidirectional native readout. Thirteen contexts reached the truncation rule. A one-case diagnostic measured a suffix-dependent logit change of 3.193 under bidirectional attention and zero under the causal control. This confirms that the critic could use the suffix on that case. The native forward time was 18.724 s over the 37 critic calls. The critic sandbox took 24.762 s and Qwen’s sandbox took 29.481 s, including setup. The complete candidate worker took 60.848 s and peaked at 3.287 GB. Reusing frozen Qwen decisions incurs only the new critic and coordination cost. [Inference procedure](../../inference-cpu/composition/models_run.md)
+
+Independent grading bound all 37 functions and tests to the public Parquet source. After the predictions froze, the grader joined each choice to the pre-existing native test outcome for that exact inserted operator. The original isolated Rust execution and independent replay produced identical score bytes. This finite lookup covers both legal alternatives for each gap and avoids recompiling them in the new grading pass. Public test coverage and reuse of this development cohort limit any generalization to new repairs. [Independent grader](../../inference-cpu/composition/grade/src/main.rs)
+
+The source-only projection SHA-256 is `646fa0c2dd3c18cda02c41f6c9c941876e0a7ada76196204e1e934ebe7df22f8`. Candidate revision `832e91684e621284df9143bc8d1cb5a76be75e34` produced decision digest `ae3d4995e00f84ace55116354cbd6c4734aa8d2133634dcc72bb83ccd9c5f808`. The independent result digest is `699079076d9fff5f5c386efab31ac297ba6981a39d44a66486cc5cdb4c196711`. The native score and replay digest is `bbddcf198dcaab3d92b910344f8a3350da243bb1b5ebc876f078fc9d50762df8`. Raw outputs and grading evidence reside under `/data/violet/public-models/inference-cpu-01`, in `composition-models` and `composition-grade/result-03.json`.

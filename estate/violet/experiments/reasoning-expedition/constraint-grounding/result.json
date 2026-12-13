@@ -1,0 +1,54 @@
+{
+  "schema": "violet-unicode18-grounding-qualification-v1",
+  "source_sha256": "b0cf047ee94485bbdc846de2b902f5f8a815f6b674f9d04223cddadd91c9df31",
+  "source_rows": 853,
+  "distinct_inputs": 851,
+  "distinct_internal_offsets": 1351,
+  "distinct_total_offsets": 3053,
+  "reference_mismatches": 0,
+  "stale_indic_mismatches": 10,
+  "legacy_profile_differences": 83,
+  "sha256": {
+    "inputs.txt": "ed6467746fc0e1e6f676b5cb40bf44cdd9bc8d72fb658ddea78f2435466052cd",
+    "extended.txt": "5100a9ebc70b86e78097396c2b052e553e2b40130d314c1f142fb1b2912ab633",
+    "legacy.txt": "2e0ec33cb51edb74578c0b7f5c216d755c2d9379e64e8bf8ca211400c2e11a5d",
+    "stale-indic.txt": "6864f08193bd72e9163d0592397f9d0c3fadc21373cfcd4cb7d1a8ff4ea249f4",
+    "witnesses.json": "097cf2ccc0febfd3f54b924d246965e7c30f6575726a7af384c322b7f80fbd49",
+    "reference": "52dc3126a3644ace3d9886e29e81c25e8edbba573b00d5be88e078abb5631a76",
+    "extended.score.json": "73c96e7f277cfdbbda961f7dc935fcfc35902c52c98a861201f5b1e57c1f9c22",
+    "legacy.score.json": "1bd94c6548215b7ae0f42e6e3d3fde874c90537808aeff9b6254ae5d46d86d45",
+    "stale-indic.score.json": "c64b9c2f3262753127c0376cb0b065fd597e0bae8bda30052a01e63337c7845a",
+    "reference.worker.json": "e936787188e653e386cba66a2cd768a748e4280be1352199e295e01b7396bc47",
+    "score.worker.json": "eca2baa9947cdccb19fc650bc6cc4fc07a434383eb7cdc7808d011835514e493",
+    "qualification.json": "4618a230af2fa6003197a8143abbc5893680385999d23f7a7b93f85f3c141feb",
+    "replay.json": "d07787b7d47a6c1822f9b8beb204cab3598f3be553fa23d67224970912b15145",
+    "replay.worker.json": "e78a37f2d196e46dfb03e0cfb6af8427a962be34a778685c7724435be856ad10"
+  },
+  "study": "X-13",
+  "date": "2026-11-22",
+  "disposition": "oracle_and_controls_qualified",
+  "model_comparison_executed": false,
+  "reference_revision": "f6077fc5b460959396cc6b4782be5ff4c4af7acf",
+  "reference_source_sha256": "9e2cca66457a536495a2322012cdc44b9315fa0480a46f1c2c6f4e6729e7bae2",
+  "affected_test_groups": {
+    "extended": {},
+    "stale_indic": {
+      "9.3": 10
+    },
+    "legacy": {
+      "9.1": 39,
+      "9.2": 13,
+      "9.3": 31
+    }
+  },
+  "replay": {
+    "exact": true,
+    "compared_files": 5,
+    "retired_executable_bytes": 4530800
+  },
+  "fabric011y_canonical_ids": {
+    "reference": "2246",
+    "score": "2247",
+    "replay": "2248"
+  }
+}

@@ -1,0 +1,84 @@
+#!/usr/bin/python3 -B
+"""Review follow-up measurements against their existing, visible predictions."""
+import argparse
+import math
+from pathlib import Path
+import re
+from archive import digest, locked, read
+from coordinator import PROTOCOL, publish, record_path, review, save_record
+
+STUDIES = ("source-attribution", "selector-data")
+
+
+def counts(value):
+    if value is None or isinstance(value, bool):
+        return True
+    if isinstance(value, (float, int)):
+        return math.isfinite(value)
+    return (isinstance(value, dict) and bool(value)
+            and all(re.fullmatch(r"[a-zA-Z0-9_.-]{1,96}", k) and counts(v) for k, v in value.items()))
+
+
+def register(archive):
+    decision = record_path(archive, "dev-02", "decision")
+    action = read(decision)["decision"]
+    total = read(record_path(archive, "dev-02", "observation"))["both_blocks"]
+    g, u = (total["aggregate"][key] for key in ("grammar-8", "grammar-8-unary"))
+    if u["covered"] - u["first"] >= read(PROTOCOL)["development_gate"]["minimum_covered_misselected_for_data_study"]:
+        publish(archive, save_record(archive, "selector-data", "prediction", {
+            "protocol_sha256": digest(PROTOCOL.read_bytes()), "trigger": {"grammar_8_unary_covered": u["covered"],
+                "grammar_8_unary_first": u["first"], "public_same_pool_first": g["first"], "cases": total["cases"]},
+            "assumption": "Diversifying matched-size training examples improves ranking when syntax features distinguish plausible repairs.",
+            "prediction": "A diverse 512-example fit improves first fixes over the original 512-example fit on the same frozen grammar pools.",
+            "rival": "The features, model capacity, or ambiguous public examples dominate any effect of this sampling rule.",
+            "controls": ["Identical fitter, seed and regularization, 512 labels, matching width quotas, same frozen proposals.",
+                "Check fit on a small labeled subset and compare the number of available feature types.",
+                "Record invalid outputs, ties, losses and rescues against the original fit."],
+            "scope": "Supplemental analysis on reused development cases. This result cannot reopen the primary nomination."}))
+    publish(archive, save_record(archive, "source-attribution", "prediction", {
+        "protocol_sha256": digest(PROTOCOL.read_bytes()), "previous_decision_sha256": digest(decision.read_bytes()),
+        "assumption": action["assumption"], "rival": action["rival_explanation"], "prediction": action["next_test"],
+        "expected_observations": action["predicted_observations"],
+        "scope": "Archived 32 development cases, same frozen mixed masks, no new proposals or holdout. A mask shared by both sources is not external-only."}))
+
+
+def close(archive, measurements):
+    prior = record_path(archive, "dev-02", "decision")
+    tests, observations = {}, {}
+    for study in STUDIES:
+        prediction = record_path(archive, study, "prediction")
+        publish(archive, prediction)
+        tests[study] = read(prediction)
+        entry = measurements[study]
+        summary = entry["counts"]
+        if not counts(summary) or not entry["artifacts"]:
+            raise ValueError("follow-up requires numeric measurements and original artifacts")
+        evidence = {k: digest(Path(v).read_bytes()) for k, v in entry["artifacts"].items()}
+        packet = save_record(archive, study, "observation", {
+            "prediction_sha256": digest(prediction.read_bytes()), "counts": summary, "artifact_sha256": evidence})
+        publish(archive, packet)
+        observations[study] = read(packet)
+    joint = "development-followups"
+    pred = save_record(archive, joint, "prediction", {"previous_decision_sha256": digest(prior.read_bytes()),
+             "tests": tests, "scope": "Two previously registered tests on frozen development outputs."})
+    publish(archive, pred)
+    packet = save_record(archive, joint, "observation", {
+        "prediction_sha256": digest(pred.read_bytes()), "findings": observations,
+        "scope": "Retrospective development diagnostics. The primary nomination is closed."})
+    publish(archive, packet)
+    publish(archive, review(archive, joint, packet))
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("archive", type=Path)
+    p.add_argument("measurements", type=Path, nargs="?")
+    p.add_argument("--register", action="store_true")
+    args = p.parse_args()
+    with locked(args.archive):
+        if args.register and args.measurements is None:
+            register(args.archive)
+        elif args.measurements and not args.register:
+            close(args.archive, read(args.measurements))
+        else:
+            p.error("choose --register or supply a measurement file")

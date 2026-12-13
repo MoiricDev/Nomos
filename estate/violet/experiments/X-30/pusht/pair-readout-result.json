@@ -1,0 +1,274 @@
+{
+  "artifact_pins_sha256": {
+    "candidate/projection.json": "94ac2424351e86581a2dbfff07a7369c5ea75e3a76c41e49fd738b06dde95973",
+    "disjoint.json": "135658021edb3fe1408a45aa19d0144e0572ac2f72fd3a9bfec69b2e6b74ade2",
+    "key/control-readback.json": "d638e37a044c525ac190476fa17e45766f59e8566adc5d895fbb713bd3d7c964",
+    "key/grade.json": "7f087ac7e2a741ced0d55cf80a0963c7fb2ca97aa9f2b32f92da47ad16cca43f",
+    "key/manifest.json": "a5d7f19ec4f337bfbf8efc5144ef05811d88a5c4dde9f367565303de0f6b4b7b",
+    "referee/control_readback.py": "8957e747a6cde3addc49291b1097ea38ea6236d4ea0b4505b20489c04d067ca7",
+    "referee/disjoint.py": "64847d2095daaf3a03b608bb9c9e5882e8b7695dcfca7b0e2e622776ff416a3a",
+    "referee/grade.py": "47b31626f96ae4da92fcf85eaf6d871e1efd685cfea5d2340216fb60619faa09",
+    "referee/stage.py": "11d93641f2dc641a9f49df114e15f2209493bbe0d9a1d22b1cdd7f63c5eb26c6",
+    "run/candidate.sh": "4c09739713caa87ae4020747be7ab0a9c4a82b7f99ae57f6fa63a84ae45e0c1e",
+    "run/fit.sha256": "ed75bc3babe06ccefbe89cfa718f23454ee6a94f54a65b88327e11f58548b858",
+    "run/held.sha256": "ba018f6620667969ec5cb914989f33f96e65f131e4ed0bd343fec32297a3b541",
+    "run/models.tsv": "32cfc5642892eff8c9edcd92f36eb7e5965856d3f2012432fa7b12dc5a2bc035",
+    "run/projections.sha256": "3b7ee95c965d2dba1153dc9ab40e00ba97b27c4c5a888131ba993bba9ae03739"
+  },
+  "candidate_inputs_sha256": {
+    "candidate.jsonl": "f0a08de87f290b1d101305e08cd9312125d2199f36a21314d383ea54b5654dac",
+    "fit.tsv": "6770705b5df6f8e17b53f3d24d68bf7a67f032619f399d1b31a9421a12b6aaa9",
+    "pixel.tsv": "1186aa65c4b7db415801dceefd703ac9cfbe8e6ebc10e968bed0578aada9be8d"
+  },
+  "candidate_revision": "31ab90f13da52a6ad27712ecd6a3667b418fa1bf",
+  "descriptive_control_readback": {
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 30542,
+    "comparisons": {
+      "current_residual": {
+        "overall": {
+          "equal": 44,
+          "losses": 9,
+          "mean_delta": 0.008172619215085428,
+          "paired_95_percentile": [
+            -0.0005556665263928401,
+            0.018227532263809344
+          ],
+          "wins": 11
+        },
+        "stratum_mean_deltas": [
+          0.0020544615828525844,
+          0.014290776847318273
+        ]
+      },
+      "geometry_calibrator": {
+        "overall": {
+          "equal": 46,
+          "losses": 6,
+          "mean_delta": 0.009885915817313075,
+          "paired_95_percentile": [
+            0.001283687784085843,
+            0.020066044808752768
+          ],
+          "wins": 12
+        },
+        "stratum_mean_deltas": [
+          0.003658600371740422,
+          0.01611323126288573
+        ]
+      }
+    },
+    "grade_sha256": "7f087ac7e2a741ced0d55cf80a0963c7fb2ca97aa9f2b32f92da47ad16cca43f",
+    "roots": 64,
+    "scope": "descriptive controls versus pixel; no promotion",
+    "script_sha256": "8957e747a6cde3addc49291b1097ea38ea6236d4ea0b4505b20489c04d067ca7"
+  },
+  "enrollment": {
+    "cold_repeats_per_stratum": 2,
+    "strata": [
+      32,
+      32
+    ],
+    "stratum_median_iou_gap": [
+      0.16920150544220014,
+      0.1752625102787256
+    ],
+    "stratum_min_contact_movers": [
+      2,
+      2
+    ]
+  },
+  "fabric": {
+    "control_readback": "2365",
+    "enrollment": "2360",
+    "fit": "2361",
+    "grade": "2363",
+    "held": "2362",
+    "payload_disjointness": "2364"
+  },
+  "fit_artifact_bytes": 3408,
+  "formerly_held_roots_used_for_this_fit": 32,
+  "held_roots": 64,
+  "held_stage_wall_seconds": {
+    "compile": 0.81,
+    "forecast": 10.19,
+    "geometry": 1.27,
+    "ridge": 0.01
+  },
+  "historical_input_pins": {
+    "calibration": {
+      "candidate": "a04a9b1851ca603bcb8e554fa59b0fbd9d1606ebe073498940c34d2a7282ade6",
+      "forecast": "b0325faeb1ffcd1d4e948f1217cefa3eca968416c88512dd8ea1ca90d97857dc",
+      "geometry": "eed98fed7f6a2148cdefc440cd74a41f8e511cdfa0e2e2e5c1665bfdded2679c",
+      "seal": "db786cd101d361dc830bb8239e870f96f88f43e75b65a4d9816c11e842281db4"
+    },
+    "fit": {
+      "candidate": "f6407e2f1bbb7f22fcbe4199ccd1a7d3b3933a9df0ffbf31095113936af6fd1b",
+      "forecast": "224ded21134408b217dc5077012fae7e6c498d1a8bdea2b903f3e34ac02d3a24",
+      "geometry": "a6c35af208bcc7ec9f25089aa07d13ceb4251efdff1115a75792a2108d5a704c",
+      "seal": "0f802b68c43a7a6b7ad041e54ba247bdf8ad51bb09b8b0ea2a21bd4e62cd6098"
+    },
+    "held": {
+      "candidate": "9e28f868eced82aeee76c8bc2c3ae0a87e8634404c9e20b09878e5dd2404e568",
+      "forecast": "f215041b0000d09d8e8c3e0f964543718ac137d22834ac0aa8bc63dd066ffafd",
+      "geometry": "d9a0079942426380add2b94dfe904b3d24e569cf0e89ba3780f394afd635113b",
+      "seal": "e966135912e1af4bf864c2bf8b6a2723fc39426e323f2cca8a275dcd32d214d2"
+    }
+  },
+  "historical_roots": 160,
+  "independent_grade": {
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 30542,
+    "deltas": {
+      "current_residual": {
+        "mean": -4.817879677120789e-05,
+        "paired_95_percentile": [
+          -0.004319566087070503,
+          0.00420908029370803
+        ]
+      },
+      "geometry_calibrator": {
+        "mean": -0.0017614753989988545,
+        "paired_95_percentile": [
+          -0.005266459119526317,
+          0.0012217182860138937
+        ]
+      },
+      "pixel": {
+        "mean": 0.00812444041831422,
+        "paired_95_percentile": [
+          -0.0005353519530225694,
+          0.018347627929724192
+        ]
+      }
+    },
+    "exact_minus_pixel_headroom": 0.018125309486568986,
+    "forecast_overrides_pixel": {
+      "count": 22,
+      "improved_count": 12,
+      "mean_delta_if_worsened": -0.027055969824965685,
+      "mean_improvement_if_improved": 0.06587699041848058,
+      "mean_override_delta": 0.02363473576236864,
+      "tied_outcome_count": 0,
+      "worsened_count": 10
+    },
+    "grader_sha256": "47b31626f96ae4da92fcf85eaf6d871e1efd685cfea5d2340216fb60619faa09",
+    "manifest_sha256": "a5d7f19ec4f337bfbf8efc5144ef05811d88a5c4dde9f367565303de0f6b4b7b",
+    "max_polygon_iou_error": 0.0,
+    "means": {
+      "current_residual": 0.2858676859337198,
+      "exact": 0.2958203762052034,
+      "forecast_residual": 0.2858195071369486,
+      "geometry_calibrator": 0.2875809825359475,
+      "pixel": 0.2776950667186344
+    },
+    "opposite_order": {
+      "current_residual": {
+        "correct": 55,
+        "credit": 55.0,
+        "incorrect": 9,
+        "prediction_ties": 0
+      },
+      "forecast_residual": {
+        "correct": 57,
+        "credit": 57.0,
+        "incorrect": 7,
+        "prediction_ties": 0
+      },
+      "geometry_calibrator": {
+        "correct": 56,
+        "credit": 56.0,
+        "incorrect": 8,
+        "prediction_ties": 0
+      },
+      "pixel": {
+        "correct": 51,
+        "credit": 51.0,
+        "incorrect": 13,
+        "prediction_ties": 0
+      }
+    },
+    "opposite_order_physical_ties": 0,
+    "physical_gate": false,
+    "roots": 64,
+    "scope": "prospective fixed two-stratum physical action comparison",
+    "seal_sha256": "ba018f6620667969ec5cb914989f33f96e65f131e4ed0bd343fec32297a3b541",
+    "stratum_means": {
+      "current_residual": [
+        0.2749363736585985,
+        0.2967989982088411
+      ],
+      "exact": [
+        0.28484181547461496,
+        0.3067989369357919
+      ],
+      "forecast_residual": [
+        0.27186554098214133,
+        0.2997734732917559
+      ],
+      "geometry_calibrator": [
+        0.27654051244748634,
+        0.2986214526244086
+      ],
+      "pixel": [
+        0.27288191207574597,
+        0.28250822136152287
+      ]
+    },
+    "stratum_roots": [
+      32,
+      32
+    ]
+  },
+  "independent_payload_disjointness": {
+    "canonicalization": "JSON sorted keys, compact separators, UTF-8, finite numbers, excluding id",
+    "fresh_duplicate_rows": 0,
+    "fresh_payloads_with_historical_match": 0,
+    "fresh_rows": 64,
+    "fresh_unique_payloads": 64,
+    "historical_rows": 160,
+    "historical_unique_payloads": 160,
+    "inputs_sha256": {
+      "/data/violet/pusht-goal-readout-v1/development-candidate/calibration/candidate.jsonl": "a04a9b1851ca603bcb8e554fa59b0fbd9d1606ebe073498940c34d2a7282ade6",
+      "/data/violet/pusht-goal-readout-v1/development-candidate/fit/candidate.jsonl": "f6407e2f1bbb7f22fcbe4199ccd1a7d3b3933a9df0ffbf31095113936af6fd1b",
+      "/data/violet/pusht-goal-readout-v1/held-candidate/candidate.jsonl": "9e28f868eced82aeee76c8bc2c3ae0a87e8634404c9e20b09878e5dd2404e568",
+      "/data/violet/pusht-pair-readout-v1/candidate/candidate.jsonl": "f0a08de87f290b1d101305e08cd9312125d2199f36a21314d383ea54b5654dac"
+    },
+    "script_sha256": "64847d2095daaf3a03b608bb9c9e5882e8b7695dcfca7b0e2e622776ff416a3a"
+  },
+  "protocol_sha256": "63a42ac3cc377fd50f8ee15c2967fc09be2efa51d44b8f696d29d69cd09c866e",
+  "runtime": {
+    "control_readback": {
+      "elapsed_seconds": 0.11568,
+      "memory_peak_bytes": 17133568,
+      "physical_cores": 1,
+      "status": "passed"
+    },
+    "enrollment": {
+      "elapsed_seconds": 13.239649,
+      "memory_peak_bytes": 91672576,
+      "physical_cores": 4,
+      "status": "passed"
+    },
+    "fit": {
+      "elapsed_seconds": 2.11532,
+      "memory_peak_bytes": 85524480,
+      "physical_cores": 1,
+      "status": "passed"
+    },
+    "grade": {
+      "elapsed_seconds": 0.400991,
+      "memory_peak_bytes": 31199232,
+      "physical_cores": 1,
+      "status": "passed"
+    },
+    "held": {
+      "elapsed_seconds": 12.671973,
+      "memory_peak_bytes": 396496896,
+      "physical_cores": 4,
+      "status": "passed"
+    }
+  },
+  "schema": "violet-pusht-pair-readout-v1",
+  "scope": "Two fixed 32-root native PushT strata and four legal 40-action branches."
+}

@@ -1,0 +1,301 @@
+{
+  "schema": "violet-vltl-warehouse-binding-v1",
+  "publisher_revision": "383baea8210b93fe9fa7d14edd4757e5b3464e82",
+  "marked_span_findings": {
+    "independent_evaluator_sha256": "4fa7408e63230488d4afc7f6554e1d9e5c9106a6c9edd903900f48d897531cc1",
+    "native_sha256": {
+      "aliases.tsv": "957c37e95fb13b17ffa4dd832a5d65ca18cd91ad720c2c6ed7cecf42e8c21feb",
+      "canonical.tsv": "aa764ff01a6fdf86b31ec11b26af23e449ef825c3ea7f131bf8252374f6aea52",
+      "joint.tsv": "957c37e95fb13b17ffa4dd832a5d65ca18cd91ad720c2c6ed7cecf42e8c21feb",
+      "lexicon.tsv": "3f47d5fc6eeced1a25310a21c4cceb49600ca0eec01505b0b90bbd6cf10ca178",
+      "spans.tsv": "3f60cedb19fbc616d9b579386c5e6b17da76c0a7a3542e2c91bebd3a88087e7b",
+      "traces.tsv": "13c6d6f64e030244507816134e217f0fe97966a00b172106e084e1bf3798405f"
+    },
+    "schema": "violet-vltl-warehouse-binding-independent-grade-v1",
+    "scope": "author-marked spans and publisher lexicon, deterministic set-valued binding, finite author-trace adjudication; no language span extraction",
+    "scorer_sha256": "ce43464dc3c4e0a917734215728e8de5c41a037b2deaf7b4d8826db3a8ad84b9",
+    "source_pins": {
+      "object_names.txt": "afe3e9c13ab76f1b02d49147ce2e902c71ed4a3405a8a3123d9e9e5f414ce7c6",
+      "scenarios.yaml": "dd673ddc824b774c82c90bd1827787bb568d77c7c80bd13d664d8a613d7f4838",
+      "warehouse": "5d03afef8441ac35464300d140d3985e852e7e098c5fa36888daa031abca786e",
+      "warehouse_actions.txt": "07b8b8b58edfd4fb3d2a4e8853f51128bc89fa9c56a90e00cfbf79b0d2c2a670"
+    },
+    "summary": {
+      "arms": {
+        "aliases": {
+          "roles": {
+            "ambiguous": 17,
+            "empty": 0,
+            "gold_covered": 1588,
+            "roles": 1588,
+            "unique": 1571,
+            "unique_correct": 1571,
+            "unique_wrong": 0
+          },
+          "rows": {
+            "full_commitment": 959,
+            "full_correct": 959,
+            "gold_all_covered": 976,
+            "rows": 976
+          }
+        },
+        "canonical": {
+          "roles": {
+            "ambiguous": 0,
+            "empty": 1415,
+            "gold_covered": 173,
+            "roles": 1588,
+            "unique": 173,
+            "unique_correct": 173,
+            "unique_wrong": 0
+          },
+          "rows": {
+            "full_commitment": 42,
+            "full_correct": 42,
+            "gold_all_covered": 42,
+            "rows": 976
+          }
+        },
+        "joint": {
+          "roles": {
+            "ambiguous": 17,
+            "empty": 0,
+            "gold_covered": 1588,
+            "roles": 1588,
+            "unique": 1571,
+            "unique_correct": 1571,
+            "unique_wrong": 0
+          },
+          "rows": {
+            "full_commitment": 959,
+            "full_correct": 959,
+            "gold_all_covered": 976,
+            "rows": 976
+          }
+        }
+      },
+      "lexicon_collisions": {
+        "action": {
+          "collision_surfaces": 0,
+          "examples": {}
+        },
+        "item": {
+          "collision_surfaces": 7,
+          "examples": {
+            "bag": [
+              "backpack",
+              "suitcase"
+            ],
+            "cooking device": [
+              "microwave",
+              "oven"
+            ],
+            "dog": [
+              "dog",
+              "hot_dog"
+            ],
+            "grazing animal": [
+              "cow",
+              "sheep"
+            ],
+            "seat": [
+              "chair",
+              "sofa"
+            ]
+          }
+        }
+      },
+      "observation_conflict_groups": 0,
+      "observation_conflicting_rows": 0,
+      "observation_unique_groups": 701,
+      "source_roles": 1588,
+      "source_rows": 976,
+      "trace_adjudication": {
+        "assignments": 993,
+        "distinct_assignment_traces": 1986,
+        "gold_retained": 976,
+        "multiple_rows_gold_retained": 17,
+        "multiple_rows_unique_after": 15,
+        "multiple_rows_unique_correct": 15,
+        "rows": 976,
+        "rows_with_multiple_assignments": 17,
+        "unique_after_trace": 974,
+        "unique_correct": 974,
+        "unique_wrong": 0
+      },
+      "trace_example": [
+        {
+          "assignment_count_after": 1,
+          "assignment_count_before": 2,
+          "gold_retained": true,
+          "source_row_id": 1220
+        }
+      ]
+    }
+  },
+  "whole_instruction_findings": {
+    "input_sha256": "5c5bdd0cb0ce2c1c1869670ef5c133c78e9709b59bb24752298307f466410a95",
+    "native_sha256": {
+      "scan-all.tsv": "2bacdec95c245e9d2733cd21baa166f90ae102595fbbddbfa475e73ebec0b80a",
+      "scan-longest.tsv": "06afe0cda9fc1d50bbacc7abb6d7e36416808e0f38493eb12052dcf54cd8ae61"
+    },
+    "representative_failures": {
+      "all": {
+        "author_intervals": [
+          [
+            4,
+            8
+          ],
+          [
+            9,
+            11
+          ]
+        ],
+        "predicted_intervals": [
+          [
+            4,
+            7
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            9,
+            11
+          ]
+        ],
+        "sentence": "Our agent must eventually collect the train cart or remain still.",
+        "source_row_id": 200
+      }
+    },
+    "schema": "violet-vltl-warehouse-raw-scan-grade-v1",
+    "scope": "publisher whole instructions, exact lexicon phrase scans, author role spans; no model inference",
+    "scorer_sha256": "1c0e89d7aef82d26e239e22ddee159eab3b98c39b2cfeb29c076b52dd6f916dd",
+    "source_pins": {
+      "object_names.txt": "afe3e9c13ab76f1b02d49147ce2e902c71ed4a3405a8a3123d9e9e5f414ce7c6",
+      "scenarios.yaml": "dd673ddc824b774c82c90bd1827787bb568d77c7c80bd13d664d8a613d7f4838",
+      "warehouse": "5d03afef8441ac35464300d140d3985e852e7e098c5fa36888daa031abca786e",
+      "warehouse_actions.txt": "07b8b8b58edfd4fb3d2a4e8853f51128bc89fa9c56a90e00cfbf79b0d2c2a670"
+    },
+    "summary": {
+      "all": {
+        "duplicate_observation_groups_inconsistent": 0,
+        "exact_boundary_matches": 1608,
+        "exact_instruction_span_set": 961,
+        "full_correct_binding": 961,
+        "predicted_intervals": 1623,
+        "reference_intervals": 1608,
+        "reference_spans_ambiguous": 17,
+        "reference_spans_missing": 0,
+        "reference_spans_unique_correct": 1591,
+        "reference_spans_with_gold_in_set": 1608,
+        "reference_spans_wrong_singleton": 0,
+        "source_rows": 976,
+        "unique_groups_exact_span_set": 686,
+        "unique_observation_groups": 701
+      },
+      "longest": {
+        "duplicate_observation_groups_inconsistent": 0,
+        "exact_boundary_matches": 1608,
+        "exact_instruction_span_set": 976,
+        "full_correct_binding": 976,
+        "predicted_intervals": 1608,
+        "reference_intervals": 1608,
+        "reference_spans_ambiguous": 17,
+        "reference_spans_missing": 0,
+        "reference_spans_unique_correct": 1591,
+        "reference_spans_with_gold_in_set": 1608,
+        "reference_spans_wrong_singleton": 0,
+        "source_rows": 976,
+        "unique_groups_exact_span_set": 701,
+        "unique_observation_groups": 701
+      }
+    }
+  },
+  "marked_score_sha256": "3cd8577732fadfb15690490012fc08ed660155f072ac7f91733508c4547c77b6",
+  "whole_instruction_score_sha256": "9c2140798407b4e11209a97c33d175b200468ae270815b7c56a9661a135169af",
+  "descoped_observations": {
+    "groups": 701,
+    "full_unique_correct": {
+      "canonical": 8,
+      "aliases": 684,
+      "joint": 684,
+      "trace_filtered": 699
+    },
+    "group_rule": "Every released row sharing both the original tokens and tag sequence supplies a unique correct binding."
+  },
+  "remaining_trace_ambiguities": [
+    {
+      "source_row_id": 4904,
+      "possible_bindings": [
+        {
+          "prop_1": "deliver(microwave,shelf)",
+          "prop_2": "deliver(laptop,loading_dock)"
+        },
+        {
+          "prop_1": "deliver(oven,shelf)",
+          "prop_2": "deliver(laptop,loading_dock)"
+        }
+      ]
+    },
+    {
+      "source_row_id": 6922,
+      "possible_bindings": [
+        {
+          "prop_1": "search(hair-drier)",
+          "prop_2": "deliver(backpack,loading_dock)"
+        },
+        {
+          "prop_1": "search(hair-drier)",
+          "prop_2": "deliver(suitcase,loading_dock)"
+        }
+      ]
+    }
+  ],
+  "native": {
+    "marked_tests_passed": 2,
+    "raw_tests_passed": 3,
+    "existing_mode_replay_byte_identical": true,
+    "new_mode_replay_byte_identical": true,
+    "yaml_version": "6.0.3",
+    "marked_executable_sha256": "0f38b6da49feaf60301f067feafa5c24d392c54842fd4fae7a7579fd6c8fc9f5",
+    "scan_executable_sha256": "90db648ae35ec2ada706406c167b3972b341b0d216cff0d5fbc139d82c20c20b",
+    "trace_exec_sha256": "f6b1dadf9a1193d78728c0240c57557065ed0c79ed249452c7db5ea87a4795b7",
+    "trace_queries_sha256": "97e63c1ad2590aa0355d2380e1e17123824ad244f3d0c3c4da1103477b6769b0"
+  },
+  "workers": {
+    "marked_native": {
+      "source_revision": "0c027db78fb007267ff7664447fa5e8b98c88827",
+      "worker_sha256": "0a280d210aa680149857d10b05b9cccedf00f86f0c21e7c5c43a96f781055a96",
+      "elapsed_seconds": 2.803232,
+      "memory_peak_bytes": 75919360,
+      "physical_cores": 1,
+      "fabric_id": "2287"
+    },
+    "marked_independent": {
+      "source_revision": "0c027db78fb007267ff7664447fa5e8b98c88827",
+      "worker_sha256": "29717086e741f788f447cad4efcc569574a63c003df0ad1a6e8c05be3abc88ee",
+      "elapsed_seconds": 0.264152,
+      "memory_peak_bytes": 42074112,
+      "physical_cores": 1,
+      "fabric_id": "2288"
+    },
+    "whole_native": {
+      "source_revision": "a58092fb4c7834d888a6fe80fc1c5a90fec756b4",
+      "worker_sha256": "4d43d954754498c864ec88e3f9d48410bb982a1a7a78211707f9f0bee6506097",
+      "elapsed_seconds": 2.467443,
+      "memory_peak_bytes": 89411584,
+      "physical_cores": 1,
+      "fabric_id": "2289"
+    },
+    "whole_independent": {
+      "source_revision": "a58092fb4c7834d888a6fe80fc1c5a90fec756b4",
+      "worker_sha256": "a8beebc4727ebebbb62239d9983c38320aa83734b731a15d817011b8f837ade8",
+      "elapsed_seconds": 0.402286,
+      "memory_peak_bytes": 37564416,
+      "physical_cores": 1,
+      "fabric_id": "2290"
+    }
+  }
+}

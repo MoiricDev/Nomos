@@ -1,0 +1,33 @@
+# H3 native environment admission
+
+The native adapters expose public LongMemEval histories and ScienceWorld observations. Development fixtures qualify the interfaces and measure scoped local policies. Keep benchmark labels, official gold actions, and independent custody manifests outside candidate processes. Run local compilation and execution through the bounded Fedora worker with the campaign queue lock.
+
+## Source staging
+
+[Source and runtime digests](source-manifest.json) bind the cleaned S file and official QA evaluator, as well as ScienceWorld's JAR, wrapper, task definitions, and runtime. The ScienceWorld JAR reports version 1.3.0. The Fedora setup uses the pinned upstream Python wrapper with Py4J 0.10.9.9 and OpenJDK 25.0.5. Generate the wrapper's version module from the JAR manifest as the upstream build does. Keep dependencies and releases in the public-source staging archive.
+
+ScienceWorld's inventory command enumerated the run-time train, development, and test variation IDs for all 30 task templates in the pinned JAR. It generates no gold paths and records no task states. The development episode plan uses native dev indices 14 for `boil` and 150 for `find-plant`.
+
+## LongMemEval
+
+`project_longmem.py` verifies the exact released source digest and projects custodian-selected development IDs. It preserves message text and chronological order with stable ordering at equal timestamps. The input file is trusted staging material. It contains history and question and is kept outside candidate mounts.
+
+Build the Rust 1.100.0 pager with the checked-in lockfile. Pass it the answer-free staging projection and a fresh output path. Each `root-*/flat` or `root-*/structured` directory holds one JSON array file per serialized page. Deliver the same ordered page sequence once per arm. The flat array's fields are session ordinal, turn ordinal, timestamp, speaker, opaque source ID, and original content. The structured object carries the same fields and values. The larger of the two serialized page sizes sets each common boundary. Keep up to 4 KiB for the bounded state read and 1 KiB for the outer instructions and request envelope. The caller checks the entire request against 32 KiB. The first phase opens page files only. After ingestion and restart, the second phase opens a separate question-only file. `admission.json` records per-root page counts and canonical ordered-record digests.
+
+The pinned official evaluator scores text through an OpenAI-compatible completion model under the source question-type and abstention rubric. QA correctness requires a separately qualified independent blind scorer and the frozen comparison. Page admission and reset checks establish interface behavior.
+
+The bounded development admission reconstructed 2,942 chronological turns across six independently selected histories in both representations. Page counts were 23, 21, 22, 22, 23, and 22 in committed input order. The largest paired page occupied 27,646 bytes within the 27,648-byte page allowance. The first two histories require 44 ingestion calls and two reset queries per arm. The admission manifest SHA-256 is `a11c7a92c4c9f33234d5388c9aa96db9d5a28beeefe96dc59178a40a342b89bc`. The worker peaked at 46,592,000 host bytes.
+
+The approved original 60-root local descriptive release passed the same pager and independent readback. Both encodings reconstructed 29,848 ordered turns with identical boundaries over 1,332 pages. Each complete arm has 1,332 ingestion requests and 60 separate queries. The largest page occupied 27,648 bytes. Custody found zero exact session overlap with the six development histories and eight shared-session components within the 60 roots. The answer-free release SHA-256 is `07e66b380b70142fabcfac9b9635bb839a3685aaa2754397ea2e03b23d615914`, the page admission SHA-256 is `318eebcd2e15b0ea10d976faab4084afa39f40eb7d6da1b4ff29e34002705770`, and the position-to-alias routing SHA-256 is `4db6a019207a5c0d28703b78a34ea96ff90f3c0c401b6a7cd163ca61fac5634e`. Admission used 347,566,080 peak host bytes.
+
+## ScienceWorld
+
+`scienceworld_bridge.py` starts the exact JAR with no simplifications or gold-path generation. Before each action it emits step, public task instruction, exact latest observation, previous action, and observed reward, in an array or object. It receives one UTF-8 JSON line of the form `{"action":"look around"}`. The bridge charges each submitted attempt and limits the request to 32 KiB, reply to 8 KiB, step count to 50, and call duration to 120 seconds within the episode limit. The trusted host retains raw native scores and trajectories. The candidate receives observations and responds through pipes inside its offline sandbox.
+
+`run_scienceworld.py` runs the two reserved development variations in each flat/structured representation and each local observation policy. It supports a passive read-only floor or a matched parser with history disabled. It pins the bridge and candidate revisions, hashes the preserved trajectories, and checks equal reset observations within each pair. These are development comparisons using scoped policies.
+
+The first bounded run used the passive floor and the observation heuristic. All eight episodes reached the 50-action cap with equal paired reset observations and no successful completion. The final raw scores stayed at their reset values of 0 for `boil` and 8 for `find-plant`. The heuristic's submitted actions were `look around` and `inventory`. The comparison digest is `83d1ecb233571e15fc58c2a48dab71fd8b8275f9c89cc2b27b8fc193bad61612`. The driver took 43.67 seconds and the worker peaked at 430,739,456 host bytes.
+
+The matched-parser comparison used the same public parser and action ranking with history enabled or disabled. Reset observations agreed and all eight episodes again reached the 50-action cap with their initial scores and no completion. The comparison digest is `69a63871014e513d093611c28cc8c68883266c31f380fa4dc3acb2ff357c1a16`. The driver took 43.52 seconds and the worker peaked at 365,989,888 host bytes.
+
+For a future registered scored run, apply the prospectively approved SW-v1 endpoint. The pinned simulator emits raw `-100` for terminal task failure. Preserve that value and count terminal failures separately. Map the corroborated failure sentinel to progress zero and success zero. For native scores in `[0,100]`, progress is the final score divided by 100. A successful completion requires the simulator's goal-completion flag and no failure. Quarantine any unexpected score or uncorroborated sentinel. Preserve the original raw development diagnostics.

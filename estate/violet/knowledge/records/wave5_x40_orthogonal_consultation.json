@@ -1,0 +1,207 @@
+{
+  "schema": "violet/kb-records-shard/v2",
+  "shard_id": "wave5-x40-orthogonal-consultation-v1",
+  "attempts": [],
+  "metric_cells": [],
+  "analyses": [
+    {
+      "analysis_id": "AN-X40-ORTHO-ADMISSION",
+      "study": "X-40",
+      "challenger_arm": "source-bound typed admission and directional replay",
+      "control_arm": "same frozen proposals with matched cheaper admission",
+      "cohort_id": "prospective-independent-grounding-and-correction",
+      "cluster_unit": "independent world root",
+      "n_clusters": 0,
+      "budget_id": "prospective-matched",
+      "estimand": "H1: incremental integrity and correct coverage conditional on an adequate frame and independently observed source.",
+      "point_delta": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": "x40-orthogonal-consultation",
+      "canonical_status": "unknown",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X40-ORTHO-ECONOMY",
+      "study": "X-40",
+      "challenger_arm": "trigger-specific plastic donor",
+      "control_arm": "strongest matched retrieval or symbolic incumbent",
+      "cohort_id": "prospective-continual-world",
+      "cluster_unit": "independent world root",
+      "n_clusters": 0,
+      "budget_id": "prospective-matched",
+      "estimand": "H2: donor gain and cost after ordered X-41, X-42 and conditional X-43 dispositions.",
+      "point_delta": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": "x40-orthogonal-consultation",
+      "canonical_status": "unknown",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X40-ORTHO-INTEGRITY",
+      "study": "X-40",
+      "challenger_arm": "hard evidence admission and version-bound derived state",
+      "control_arm": "same proposed updates ranked by utility alone",
+      "cohort_id": "prospective-independent-semantic-interventions",
+      "cluster_unit": "independent world root",
+      "n_clusters": 0,
+      "budget_id": "prospective-matched",
+      "estimand": "H3: unsupported admission, incorrect correction, or stale-coordinate use under controlled interventions.",
+      "point_delta": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": "x40-orthogonal-consultation",
+      "canonical_status": "unknown",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X41-MENU3-EARLY-STOP",
+      "study": "X-41",
+      "challenger_arm": "x39-15b-full-k1-menu3",
+      "control_arm": "x39-15b-full-k1-greedy",
+      "cohort_id": "x41-dev-19-rewrite-roots",
+      "cluster_unit": "primary rewrite root",
+      "n_clusters": 19,
+      "budget_id": "blade-2500ms-3584MiB-0CU",
+      "estimand": "Phase-1 early-stop gate on 19 disjoint unseen primary rewrite roots (clean zero-OOM r2, max_seqs=3, prefix_cache_n=0, 2,351.92 MiB peak VRAM, 0 B final): k1_greedy=5/19 (26.3%); menu3 Vote/LexCov/WitnessJudge/Dialogic all=5/19 (+0.0 pp, 0W/0L/19T, p=1.0), 0/14 recoverable K1 misses in 3-draft menu (14.59% 95% Clopper-Pearson UB; 13/19 wrong unanimity/singleton collapse) and batched menu3 p95=3,552.1 ms > 2,500 ms; retired before x41-confirm while k1_greedy kept 64/64 (100.0%) parity on legacy dev.",
+      "point_delta": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "p_value": 1.0,
+      "multiplicity_family": "x41-phase1-early-stop",
+      "canonical_status": "refuted",
+      "disposition": "scoped_only"
+    }
+  ],
+  "epistemic_lineage": [
+    {
+      "edge_id": "EL-1073",
+      "seq_order": 1073,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X40-ORTHO-ADMISSION",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "AN-X40-BOOLPROJ-SIGNED-EQ-AUDIT",
+      "target_kind": "analysis",
+      "target_disposition": "scoped_only",
+      "reason": "Separates the historical projection counterexample, the later finite-domain repair, and the independent semantic binding obligation.",
+      "reopen_trigger": "A replayable discrepancy in the bound domain or an independently witnessed source mismatch.",
+      "evidence_path": "experiments/X-40/orthogonal-substrate-pi.md"
+    },
+    {
+      "edge_id": "EL-1074",
+      "seq_order": 1074,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X40-ORTHO-ECONOMY",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "V-D-X40-ASTRA-CHARTER",
+      "target_kind": "node",
+      "target_disposition": "scoped_only",
+      "reason": "Defines a prospective donor comparison after documented charter dispositions and a mechanism-specific residual.",
+      "reopen_trigger": "A documented post-gate residual passes the X-44 opening rule.",
+      "evidence_path": "experiments/X-40/orthogonal-substrate-pi.md"
+    },
+    {
+      "edge_id": "EL-1075",
+      "seq_order": 1075,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X40-ORTHO-INTEGRITY",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "AN-X40-RLOO-REWARD-CONJUNCTION-GAMING",
+      "target_kind": "analysis",
+      "target_disposition": "scoped_only",
+      "reason": "Extends the question about scalar proxy incentives to update priority while preserving the original reward counterexample.",
+      "reopen_trigger": "A frozen comparison can separate hard source admission from scalar prioritization.",
+      "evidence_path": "experiments/X-40/orthogonal-substrate-pi.md"
+    },
+    {
+      "edge_id": "EL-1076",
+      "seq_order": 1076,
+      "as_of": "2026-11-25",
+      "actor": "Sol",
+      "source_id": "X-42",
+      "source_kind": "node",
+      "relation": "waives_prerequisite",
+      "target_id": "X-41",
+      "target_kind": "node",
+      "target_disposition": "scoped_only",
+      "reason": "Study X-40 charter permits advancing to independent Gate 2 (X-42 bitemporal support/memory) after Study X-41 Phase-1 early-stop retirement.",
+      "reopen_trigger": "Fresh post-X-43 checkpoint with non-unanimous menu diversity.",
+      "evidence_path": "experiments/X-41/result.md"
+    }
+  ],
+  "support_groups": [
+    {
+      "group_id": "SG-AN-X40-ORTHO-ADMISSION",
+      "record_id": "AN-X40-ORTHO-ADMISSION",
+      "rationale": "The PI formulation and existing semantic insufficiency finding motivate this comparison."
+    },
+    {
+      "group_id": "SG-AN-X40-ORTHO-ECONOMY",
+      "record_id": "AN-X40-ORTHO-ECONOMY",
+      "rationale": "The proposal, charter and measured incumbent define the deferred comparison."
+    },
+    {
+      "group_id": "SG-AN-X40-ORTHO-INTEGRITY",
+      "record_id": "AN-X40-ORTHO-INTEGRITY",
+      "rationale": "The original hard-gate concession, PI counterexamples and prior reward audit define the risk."
+    },
+    {
+      "group_id": "SG-AN-X41-MENU3-EARLY-STOP",
+      "record_id": "AN-X41-MENU3-EARLY-STOP",
+      "rationale": "Measured X-41 Phase-1 clean zero-OOM r2 run (0/14 recoverable K1 misses, 14.59% 95% UB, 13/19 wrong unanimity, p95=3,552.1 ms > 2,500 ms) plus 64/64 legacy parity retire frozen menu selection before x41-confirm."
+    }
+  ],
+  "support_group_members": [
+    {
+      "group_id": "SG-AN-X40-ORTHO-ADMISSION",
+      "premise_id": "V-X40-ORTHO-PI"
+    },
+    {
+      "group_id": "SG-AN-X40-ORTHO-ADMISSION",
+      "premise_id": "F-185"
+    },
+    {
+      "group_id": "SG-AN-X40-ORTHO-ECONOMY",
+      "premise_id": "V-X40-ORTHO-BRIEF"
+    },
+    {
+      "group_id": "SG-AN-X40-ORTHO-ECONOMY",
+      "premise_id": "V-X40-CHARTER"
+    },
+    {
+      "group_id": "SG-AN-X40-ORTHO-ECONOMY",
+      "premise_id": "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS"
+    },
+    {
+      "group_id": "SG-AN-X40-ORTHO-INTEGRITY",
+      "premise_id": "V-X40-ORTHO-BRIEF"
+    },
+    {
+      "group_id": "SG-AN-X40-ORTHO-INTEGRITY",
+      "premise_id": "V-X40-ORTHO-PI"
+    },
+    {
+      "group_id": "SG-AN-X40-ORTHO-INTEGRITY",
+      "premise_id": "AN-X40-RLOO-REWARD-CONJUNCTION-GAMING"
+    },
+    {
+      "group_id": "SG-AN-X41-MENU3-EARLY-STOP",
+      "premise_id": "V-X41-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X41-MENU3-EARLY-STOP",
+      "premise_id": "V-X41-RESULT"
+    }
+  ],
+  "storage_bundles": []
+}

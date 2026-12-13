@@ -1,0 +1,51 @@
+{
+  "schema": "violet-model-manifest-v1",
+  "id": "rwkv7-g1d-1.5b-q4_k_m",
+  "group": "group4_rwkv7_recurrent",
+  "architecture": "rwkv7",
+  "parameters": "1.5B",
+  "upstream_repo": "shoumenchougou/RWKV7-G1d-1.5B-GGUF",
+  "upstream_revision": "911daae2388f182feba67abfd3c3d27c801d56f4",
+  "base_model": "BlinkDL/rwkv7-g1 (rwkv7-g1d-1.5b-20260212-ctx8192)",
+  "license": "Apache-2.0",
+  "quantization": "GGUF Q4_K_M",
+  "tokenizer": {
+    "family": "RWKV World v20230424 (65,536 trie vocab)",
+    "file": "rwkv_vocab_v20230424.txt",
+    "sha256": "e6dee3d4e31b4d5c40ac99508ac6c701ceef4bed681bf2167ce9a908552bca89",
+    "bytes": 1093733,
+    "llguidance_compatible": true
+  },
+  "local_dir": "/data/violet/models/rwkv7-g1d-1.5b-q4_k_m",
+  "primary_weight": {
+    "file": "rwkv7-g1d-1.5b-Q4_K_M.gguf",
+    "bytes": 990052512,
+    "sha256": "1d4641d9c8be3333f01e357aeb803e11008896cdf2b1dce74f5fd042023b28d3"
+  },
+  "auxiliary_files": {
+    "rwkv_vocab_v20230424.txt": {
+      "bytes": 1093733,
+      "sha256": "e6dee3d4e31b4d5c40ac99508ac6c701ceef4bed681bf2167ce9a908552bca89"
+    }
+  },
+  "runtime": {
+    "engine": "llama-b12110-gpu",
+    "engine_binary": "/home/kmosoti/Projects/local-inference/artifacts/engines/llama-b12110-gpu/llama-server",
+    "engine_binary_sha256": "831e456e593724d6f7ef5017446c3cd382dee54709ebecf3abba888b5030ca45",
+    "constrained_backend": "llama.cpp json_schema/GBNF + llguidance-1.9.1 RWKV-World toktrie parity"
+  },
+  "measured_footprint": {
+    "status": "metered_under_3584_mib_gpu_gate",
+    "peak_vram_bytes": 1185619680,
+    "peak_vram_mib": 1130.7,
+    "worker_sampled_vram_peak_bytes": 1185619680,
+    "worker_final_vram_bytes": 0,
+    "peak_ram_bytes": 1383112704,
+    "worker_cgroup_ram_peak_bytes": 1506607104,
+    "cold_load_ms": 784.89,
+    "gpu_slot_receipt": "/data/violet/x35-runs/dev-rwkv7-15b/receipt.json",
+    "gpu_slot_receipt_sha256": "20102935044ef82b78f9ca713b0938da4707db735be3077a9915f21858fd51bc",
+    "gpu_worker_receipt": "/data/violet/x35-runs/worker-v2-dev-rwkv7-15b.json",
+    "gpu_worker_receipt_sha256": "32ab410130eee6c898e609ef26dd3fd497334b841a8821b25ba9e1a4f9714e45"
+  }
+}

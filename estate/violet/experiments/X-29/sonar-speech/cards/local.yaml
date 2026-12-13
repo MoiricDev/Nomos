@@ -1,0 +1,8 @@
+name: x29_sonar_speech_eng
+base: sonar_speech_encoder_eng
+checkpoint: file:///weights/sonar_speech_encoder_eng.pt
+---
+name: x29_sonar_decoder
+base: text_sonar_basic_decoder
+checkpoint: file:///weights/sonar_text_decoder.pt
+tokenizer: file:///weights/sentencepiece.source.256000.model

@@ -1,0 +1,225 @@
+{
+  "schema": "violet-x32-result-v1",
+  "study": "X-32",
+  "release": "experimental",
+  "engineering_lifecycle_complete": true,
+  "native_rust": {
+    "aggregates": {
+      "all": {
+        "cases": 12,
+        "lifecycle": {
+          "accepted": 3,
+          "rejected": 9
+        },
+        "standalone": {
+          "opendcoder": {
+            "fail": 12
+          },
+          "qwen-coder-instruct": {
+            "fail": 9,
+            "pass": 3
+          }
+        },
+        "standalone_compiled": {
+          "opendcoder": 0,
+          "qwen-coder-instruct": 6
+        },
+        "stateless": {
+          "accepted": 3,
+          "rejected": 9
+        }
+      },
+      "function": {
+        "cases": 8,
+        "lifecycle": {
+          "accepted": 2,
+          "rejected": 6
+        },
+        "standalone": {
+          "opendcoder": {
+            "fail": 8
+          },
+          "qwen-coder-instruct": {
+            "fail": 6,
+            "pass": 2
+          }
+        },
+        "standalone_compiled": {
+          "opendcoder": 0,
+          "qwen-coder-instruct": 2
+        },
+        "stateless": {
+          "accepted": 2,
+          "rejected": 6
+        }
+      },
+      "program": {
+        "cases": 4,
+        "lifecycle": {
+          "accepted": 1,
+          "rejected": 3
+        },
+        "standalone": {
+          "opendcoder": {
+            "fail": 4
+          },
+          "qwen-coder-instruct": {
+            "fail": 3,
+            "pass": 1
+          }
+        },
+        "standalone_compiled": {
+          "opendcoder": 0,
+          "qwen-coder-instruct": 4
+        },
+        "stateless": {
+          "accepted": 1,
+          "rejected": 3
+        }
+      }
+    },
+    "same_selection_and_verdicts": true,
+    "quality_gain_against_stateless": false,
+    "result_sha256": "dbeb9099a7c01d0e3ad8160888d68abd4f1eb2acff1975d691467000ef6c7dc0",
+    "independent_archive_audit_sha256": "5c5fb8f30d639de447395227988994626669f4efebf86b71850e918f0e805abb",
+    "fabric": {
+      "canonical_id": "2012",
+      "record_id": "violet.x32.verification.x32-coding-comparison-01",
+      "record_sha256": "ce226288207982c921664369bac232d9f7b4a18aa09074e92afcc167bfd5885d"
+    }
+  },
+  "video": {
+    "films": {
+      "collatz": {
+        "video_id": "094y1Z2wpJg",
+        "cutoff_ms": 43310,
+        "semantically_observed_through_ms": 60000,
+        "coverage_counts": {
+          "expected_speech_chunks": 6,
+          "ordered_reversed_diagnostics": 0,
+          "planned_movie_windows": 0,
+          "projected": 2,
+          "speech_chunks": 6,
+          "vision_windows": 2,
+          "windows": 2
+        },
+        "transfers_enrolled": 8,
+        "local_flat_grounded": 0,
+        "local_checked_grounded": 0,
+        "hosted_luna_low_grounded": 2,
+        "observation_fabric": {
+          "canonical_id": "2015",
+          "record_id": "violet.x32.publisher.x32-video-collatz-observe-01",
+          "record_sha256": "8627d5a0eea2677d52ecfde54bfc8b2e0a00789b7c295c3d2b601f4b4ecb3527"
+        },
+        "comparison_fabric": {
+          "canonical_id": "2014",
+          "record_id": "violet.x32.publisher.x32-video-collatz-compare-01",
+          "record_sha256": "676f34f7137afc8101b50588df857c5a42d4f22891a4caa5860a9388dd24e031"
+        }
+      },
+      "stellar": {
+        "video_id": "v3y8AIEX_dU",
+        "cutoff_ms": 391830,
+        "semantically_observed_through_ms": 420000,
+        "coverage_counts": {
+          "expected_speech_chunks": 42,
+          "ordered_reversed_diagnostics": 0,
+          "planned_movie_windows": 0,
+          "projected": 14,
+          "speech_chunks": 42,
+          "vision_windows": 14,
+          "windows": 14
+        },
+        "transfers_enrolled": 8,
+        "local_flat_grounded": 2,
+        "local_checked_grounded": 2,
+        "hosted_luna_low_grounded": 7,
+        "observation_fabric": {
+          "canonical_id": "2016",
+          "record_id": "violet.x32.publisher.x32-video-stellar-observe-01",
+          "record_sha256": "6a7304955004ae157f56cb8e5c4c9de00ba660e65c762efbde1c316666743880"
+        },
+        "comparison_fabric": {
+          "canonical_id": "2017",
+          "record_id": "violet.x32.publisher.x32-video-stellar-compare-01",
+          "record_sha256": "771d06aebc51c73473601b0e9afcbd0b8a65d9748a89ad4c37fb60545776044e"
+        }
+      },
+      "fourier": {
+        "video_id": "spUNpyF58BY",
+        "cutoff_ms": 495880,
+        "semantically_observed_through_ms": 510000,
+        "coverage_counts": {
+          "expected_speech_chunks": 51,
+          "ordered_reversed_diagnostics": 0,
+          "planned_movie_windows": 0,
+          "projected": 17,
+          "speech_chunks": 51,
+          "vision_windows": 17,
+          "windows": 17
+        },
+        "transfers_enrolled": 8,
+        "local_flat_grounded": 0,
+        "local_checked_grounded": 0,
+        "hosted_luna_low_grounded": 8,
+        "observation_fabric": {
+          "canonical_id": "2018",
+          "record_id": "violet.x32.publisher.x32-video-fourier-observe-01",
+          "record_sha256": "dac59465140e936ebe4fe9a13a96fe6702cabb1c0ff13c46a51466ce6ad8f697"
+        },
+        "comparison_fabric": {
+          "canonical_id": "2019",
+          "record_id": "violet.x32.publisher.x32-video-fourier-compare-01",
+          "record_sha256": "d65ed7d193a88b9e4473fcdb2b0b54293a95443d6095dfc4b36452b51b5f6f2f"
+        }
+      }
+    },
+    "fresh_claims": {
+      "verified": 0,
+      "rejected": 10,
+      "unresolved": 1
+    },
+    "equal_local_prompt_and_response_pairs": 24,
+    "controls_enrolled": 10,
+    "false_verified_controls": 0,
+    "local_advancement": false,
+    "local_score_sha256": "ff36dc3891ee303f93ee8f1130914bfe0e95501f1396b465fc88f89323551fd3",
+    "hosted_score_sha256": "4ff14ec3cbc10339a45160af1645c2191a0b5528657058883a6ca9cdadd4231e",
+    "hosted_binding_sha256": "f042ed82eec2c16eb8a24c5c9f57fb5e5992efd2e601ea3fca054f3f0c492fc9",
+    "hosted_deliveries": 24,
+    "exact_hosted_prompt_matches": 24,
+    "source_qualification": "Timed creator captions; hosted is a separate model comparison."
+  },
+  "legacy_lifecycle": {
+    "artifact_sha256": "95c1309f044eecb622b46ceccfd0f8b72ce2c4e955d2685795721988ba72e7d7",
+    "historical_snapshot_equal": true,
+    "dependent_cases_invalidated": 3,
+    "unrelated_case_stayed_accepted": true,
+    "fabric": {
+      "canonical_id": "2020",
+      "record_id": "violet.x32.publisher.x32-video-legacy-lifecycle-01",
+      "record_sha256": "c82c4852b93e13ff046402ef5e00eb7c2c977918e17a106a4ca23da258f49ad3"
+    }
+  },
+  "host_timing": {
+    "scope": "synthetic matched lifecycle trace with no model or verifier execution",
+    "pairs": 3,
+    "historical_positions_per_pair": 109,
+    "baseline_median_host_seconds": 44.872,
+    "coalesced_median_host_seconds": 27.996,
+    "host_reduction_percent": 37.61,
+    "artifact_sha256": "49be7116553f8a6ad35cd912d918ba3e135c34cf94aeca28e470065d69a47a10",
+    "bench_fabric": {
+      "canonical_id": "2021",
+      "record_id": "violet.x32.verification.x32-host-timing-01",
+      "record_sha256": "b30ee24d7d1ef37fb527ca468d3809eab32e27f5fd9d895fcd67150fb9900a04"
+    },
+    "released_archive_replay_sha256": "c54dad1219123acd881d2fefd3dd62ffb552031ebddf54730ce6314cb0909229",
+    "released_archive_replay_fabric": {
+      "canonical_id": "2022",
+      "record_id": "violet.x32.verification.x32-final-replay-01",
+      "record_sha256": "259f40106802c1ed3dc0832c89818d3316d1224ca84541ab03978b4c69ee7950"
+    }
+  }
+}

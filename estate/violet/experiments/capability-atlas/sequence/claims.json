@@ -1,0 +1,90 @@
+[
+  {
+    "module": "gpt2",
+    "capability": "Teacher-forced prediction on matched UTF-8 prefixes",
+    "site": "Released GPT-2 tokenizer, eager causal attention and vocabulary head",
+    "tensors": [],
+    "evidence_kind": "task_performance",
+    "observation": "Eight articles and 6,656 UTF-8 bytes yielded 1,493 native tokens and 1.012102 bits per byte. Canonical baseline calls took 1.663 seconds wall and 9.752 seconds process CPU.",
+    "limitation": "One released checkpoint per architecture and a stored-order public article panel. Pretraining overlap is unknown.",
+    "result": "experiments/capability-atlas/sequence/result.json"
+  },
+  {
+    "module": "gpt2",
+    "capability": "Sequence likelihood contribution of the middle attention projection",
+    "site": "Sixth attention block, merged attention heads projected to the residual stream",
+    "tensors": [
+      "h.5.attn.c_proj.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Zeroing 589,824 FP32 values increased loss by 0.014434 bits per byte on 6,656 prefix bytes, with 8/8 paired increases. Zeroed minus sham was −0.012431 with 2/8 increases. Exact restoration reproduced baseline scores.",
+    "limitation": "One whole-matrix ablation and one equal-norm additive sham. The edit leaves individual weight meanings unresolved. The projection bias and separate feed-forward branch remained active.",
+    "result": "experiments/capability-atlas/sequence/result.json"
+  },
+  {
+    "module": "gpt2",
+    "capability": "Late-suffix prediction with rotated early context",
+    "site": "Matched suffix following the causal input context in GPT-2",
+    "tensors": [],
+    "evidence_kind": "architecture_control",
+    "observation": "Rotating the early chunks raised baseline loss by 0.072661 bits per byte on 3,353 matched suffix bytes, with 8/8 paired increases. Within GPT-2 the 750 suffix token IDs and positions were held fixed.",
+    "limitation": "Rotation changes early order, proximity and the joins. This estimates sensitivity to that perturbation for the tested suffixes.",
+    "result": "experiments/capability-atlas/sequence/result.json"
+  },
+  {
+    "module": "mamba-130m",
+    "capability": "Teacher-forced prediction on matched UTF-8 prefixes",
+    "site": "Released Mamba tokenizer, sequential selective scan and vocabulary head",
+    "tensors": [],
+    "evidence_kind": "task_performance",
+    "observation": "Eight articles and 6,656 UTF-8 bytes yielded 1,511 native tokens and 0.965627 bits per byte. Canonical baseline calls took 7.305 seconds wall and 43.552 seconds process CPU.",
+    "limitation": "One released checkpoint per architecture and a stored-order public article panel. Pretraining overlap is unknown.",
+    "result": "experiments/capability-atlas/sequence/result.json"
+  },
+  {
+    "module": "mamba-130m",
+    "capability": "Sequence likelihood contribution of the middle gated scan projection",
+    "site": "Twelfth mixer block, gated selective scan projected to the residual stream",
+    "tensors": [
+      "backbone.layers.11.mixer.out_proj.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Zeroing 1,179,648 FP32 values increased loss by 0.035251 bits per byte on 6,656 prefix bytes, with 8/8 paired increases. Zeroed minus sham was +0.008608 with 6/8 paired increases. The lane’s descriptive thresholds passed, and exact restoration reproduced baseline scores. The sham contrast missed the atlas-wide +0.01 effect floor and Holm significance requirement.",
+    "limitation": "One whole-matrix ablation and one equal-norm additive sham. The edit leaves individual weight meanings unresolved. The selected projection is bias-free.",
+    "result": "experiments/capability-atlas/sequence/result.json"
+  },
+  {
+    "module": "mamba-130m",
+    "capability": "Late-suffix prediction with rotated early context",
+    "site": "Matched suffix following the causal input context in Mamba",
+    "tensors": [],
+    "evidence_kind": "architecture_control",
+    "observation": "Rotating the early chunks raised baseline loss by 0.078636 bits per byte on 3,353 matched suffix bytes, with 8/8 paired increases. Within Mamba the 759 suffix token IDs and positions were held fixed.",
+    "limitation": "Rotation changes early order, proximity and the joins. This estimates sensitivity to that perturbation for the tested suffixes.",
+    "result": "experiments/capability-atlas/sequence/result.json"
+  },
+  {
+    "module": "gpt2",
+    "capability": "Projection-versus-sham transfer to Wikipedia article prefixes",
+    "site": "Sixth attention block, merged attention heads projected to the residual stream",
+    "tensors": [
+      "h.5.attn.c_proj.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Sham minus zeroed was +0.012130 bits per byte over 16 WikiText-2 articles and 4,096 scored UTF-8 bytes, with 13 positive, 0 tied and 3 negative cases. It met the preregistered descriptive rule of a positive weighted difference and at least 12/16 positive article signs. The four matrix hashes matched the XSum interventions.",
+    "limitation": "One named projection and one equal-norm sham on a different benchmark source at a single 256-byte prefix length. Pretraining overlap is unknown.",
+    "result": "experiments/capability-atlas/sequence/transfer/result.json"
+  },
+  {
+    "module": "mamba-130m",
+    "capability": "Projection-versus-sham transfer to Wikipedia article prefixes",
+    "site": "Twelfth mixer block, gated selective scan projected to the residual stream",
+    "tensors": [
+      "backbone.layers.11.mixer.out_proj.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Zeroed minus sham was +0.003074 bits per byte over 16 WikiText-2 articles and 4,096 scored UTF-8 bytes, with 9 positive, 0 tied and 7 negative cases. The weighted difference preserved the XSum sign and the 9/16 count fell below the preregistered 12/16 threshold. The four matrix hashes matched the XSum interventions.",
+    "limitation": "One named projection and one equal-norm sham on a different benchmark source at a single 256-byte prefix length. Pretraining overlap is unknown.",
+    "result": "experiments/capability-atlas/sequence/transfer/result.json"
+  }
+]

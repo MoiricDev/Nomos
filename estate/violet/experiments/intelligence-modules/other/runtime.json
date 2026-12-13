@@ -1,0 +1,363 @@
+{
+  "modules": [
+    {
+      "archive_relative_path": "other/dfm-trace/predictions.jsonl",
+      "checkpoint_id": null,
+      "entrypoint_sha256": "f8d24bef9e296dd7e15ec863ccaead3c4387f86e9c1cf273599915e5a1996d7c",
+      "module_id": "dfm-oracle",
+      "observed_trace": {
+        "max_mass_or_kernel_error_tv": 2.740863092043355e-16,
+        "observed_example": {
+          "case": "correlated-64",
+          "first": {
+            "both_masked_coordinate_kernels": [
+              [
+                0.0078125,
+                0.0078125,
+                0.984375
+              ],
+              [
+                0.00859375,
+                0.00703125,
+                0.984375
+              ]
+            ],
+            "mass_after": [
+              6.7138671875e-05,
+              5.4931640625e-05,
+              0.0076904296875,
+              6.7138671875e-05,
+              5.4931640625e-05,
+              0.0076904296875,
+              0.008459472656250001,
+              0.00692138671875,
+              0.968994140625
+            ],
+            "mass_before": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "reveal_probability": 0.015625,
+            "step": 1
+          },
+          "last": {
+            "both_masked_coordinate_kernels": [
+              [
+                0.5,
+                0.5,
+                0.0
+              ],
+              [
+                0.55,
+                0.45,
+                0.0
+              ]
+            ],
+            "mass_after": [
+              0.4472656250000002,
+              0.05273437499999996,
+              0.0,
+              0.10273437499999996,
+              0.39726562499999984,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "mass_before": [
+              0.43335571289062524,
+              0.05114135742187496,
+              0.0076904296875000035,
+              0.09959106445312496,
+              0.38490600585937484,
+              0.0076904296875000035,
+              0.00845947265625,
+              0.006921386718749999,
+              0.00024414062500000005
+            ],
+            "reveal_probability": 1.0,
+            "step": 64
+          },
+          "middle": {
+            "both_masked_coordinate_kernels": [
+              [
+                0.015151515151515152,
+                0.015151515151515152,
+                0.9696969696969697
+              ],
+              [
+                0.01666666666666667,
+                0.013636363636363637,
+                0.9696969696969697
+              ]
+            ],
+            "mass_after": [
+              0.11113281249999997,
+              0.013867187500000005,
+              0.125,
+              0.026367187500000007,
+              0.0986328125,
+              0.125,
+              0.13749999999999998,
+              0.11249999999999996,
+              0.25
+            ],
+            "mass_before": [
+              0.10425415039062498,
+              0.013055419921875006,
+              0.1248779296875,
+              0.02478637695312501,
+              0.092523193359375,
+              0.1248779296875,
+              0.13736572265624997,
+              0.11239013671874996,
+              0.265869140625
+            ],
+            "reveal_probability": 0.030303030303030304,
+            "step": 32
+          },
+          "target": [
+            0.45,
+            0.05,
+            0.1,
+            0.4
+          ]
+        },
+        "sample_lane_steps": 8552448,
+        "steps_checked": 261
+      },
+      "operations": [
+        {
+          "inputs": {
+            "source": "two masked coordinates",
+            "states": 9,
+            "target_support": 4
+          },
+          "operation": "coordinate_transition",
+          "outputs": {
+            "coordinate_kernel_dimensions": [
+              2,
+              3
+            ],
+            "recorded_kernel_state": "both coordinates masked"
+          },
+          "status": "measured"
+        },
+        {
+          "inputs": {
+            "enumerated_joint_kernel_dimensions": [
+              9,
+              9
+            ]
+          },
+          "operation": "dfm exact mass update",
+          "outputs": {
+            "states": 9,
+            "steps": 261
+          },
+          "status": "measured"
+        },
+        {
+          "inputs": {
+            "cases": 15,
+            "drawn_sites_per_step": 2,
+            "draws_per_case": 32768
+          },
+          "operation": "SplitMix64::uniform and categorical draws",
+          "outputs": {
+            "sample_lane_steps": 8552448,
+            "terminal_samples": 491520
+          },
+          "status": "measured"
+        }
+      ],
+      "predictions_sha256": "7b336fd2cb57da75fb99e9f5c1dbd0cb92b5a0916b5c85a73ee1376dc7e7073d",
+      "source": "experiments/intelligence-modules/other/controls/src/main.rs",
+      "source_revision": "9cfabd38776c0312aac4dd4e88d402eca475868f",
+      "status": "measured"
+    },
+    {
+      "archive_relative_path": "other/control/predictions.jsonl",
+      "checkpoint_id": null,
+      "entrypoint_sha256": "aa12f58d8e0004cc998cd1e16a6cf05f42c93ca9b60d5e71814caca19322b8ea",
+      "module_id": "memory-replay",
+      "operations": [
+        {
+          "inputs": {
+            "journal_events": 7,
+            "typed_cases": 7
+          },
+          "operation": "memory",
+          "outputs": {
+            "exact_reconstructions_or_unknown": 7,
+            "observed_conflict_indices": [
+              4,
+              6
+            ],
+            "observed_idempotent_indices": [
+              2
+            ]
+          },
+          "status": "measured"
+        }
+      ],
+      "predictions_sha256": "5f5d6fee5737e9d909d298c73aa56d91d5b2d70709d55274af3cd4ea5bd5a44d",
+      "source": "experiments/intelligence-modules/other/controls/src/main.rs",
+      "source_revision": "3116e221d4ac40a845a093f28136ef83c797bb1b",
+      "status": "measured"
+    },
+    {
+      "archive_relative_path": "other/control/predictions.jsonl",
+      "checkpoint_id": null,
+      "entrypoint_sha256": "aa12f58d8e0004cc998cd1e16a6cf05f42c93ca9b60d5e71814caca19322b8ea",
+      "module_id": "typed-admission",
+      "operations": [
+        {
+          "inputs": {
+            "checked_fields": [
+              "principal",
+              "resource",
+              "revision",
+              "operation"
+            ],
+            "invalid_requests": 11,
+            "typed_cases": 13,
+            "valid_requests": 2
+          },
+          "operation": "admission",
+          "outputs": {
+            "allowed": 2,
+            "exact_decisions": 13,
+            "invalid_allowed": 0,
+            "simulated": true
+          },
+          "status": "measured"
+        }
+      ],
+      "predictions_sha256": "5f5d6fee5737e9d909d298c73aa56d91d5b2d70709d55274af3cd4ea5bd5a44d",
+      "source": "experiments/intelligence-modules/other/controls/src/main.rs",
+      "source_revision": "3116e221d4ac40a845a093f28136ef83c797bb1b",
+      "status": "measured"
+    },
+    {
+      "archive_relative_path": "other/gpt2/predictions.jsonl",
+      "checkpoint_id": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "entrypoint_sha256": "6a6d0d3dd8132e82510ace2cff4038d8e5552824f28433eba9dd675cf4738549",
+      "module_id": "gpt2",
+      "operations": [
+        {
+          "inputs": {
+            "backend": "Transformers PyTorch eager attention",
+            "batch": 1,
+            "paired_articles": 9,
+            "precision": "FP32",
+            "prefix_byte_caps": [
+              128,
+              512,
+              2048
+            ]
+          },
+          "operation": "teacher-forced forward and cross_entropy",
+          "outputs": {
+            "128": {
+              "bits_per_byte": 1.3425594489074446,
+              "max_forward_ms": 92.068435,
+              "median_forward_ms": 43.950544,
+              "min_forward_ms": 36.364974,
+              "scored_tokens": 265,
+              "total_nll_nats": 1072.041173849444,
+              "utf8_bytes": 1152
+            },
+            "2048": {
+              "bits_per_byte": 0.9442875896259451,
+              "max_forward_ms": 491.90398,
+              "median_forward_ms": 439.70095,
+              "min_forward_ms": 413.871318,
+              "scored_tokens": 3996,
+              "total_nll_nats": 12064.30212809264,
+              "utf8_bytes": 18432
+            },
+            "512": {
+              "bits_per_byte": 1.1050857660514573,
+              "max_forward_ms": 125.375614,
+              "median_forward_ms": 99.865369,
+              "min_forward_ms": 92.533433,
+              "scored_tokens": 1010,
+              "total_nll_nats": 3529.668478535401,
+              "utf8_bytes": 4608
+            }
+          },
+          "status": "measured"
+        }
+      ],
+      "predictions_sha256": "85f9d6e6b106f4fbba9baec0fd2898033f22fb09193a6ecd8164e798f1d5fa64",
+      "source": "experiments/intelligence-modules/other/text_bridge.py",
+      "source_revision": "9e6c6aec6e78fca0a217714775c953d214f067d3",
+      "status": "measured"
+    },
+    {
+      "archive_relative_path": "other/mamba-130m/predictions.jsonl",
+      "checkpoint_id": "1e76775f628fbf1350fbe4dbb3d971ba64af25a1",
+      "entrypoint_sha256": "6a6d0d3dd8132e82510ace2cff4038d8e5552824f28433eba9dd675cf4738549",
+      "module_id": "mamba-130m",
+      "operations": [
+        {
+          "inputs": {
+            "backend": "Transformers PyTorch sequential selective scan",
+            "batch": 1,
+            "paired_articles": 9,
+            "precision": "FP32",
+            "prefix_byte_caps": [
+              128,
+              512,
+              2048
+            ]
+          },
+          "operation": "teacher-forced forward and cross_entropy",
+          "outputs": {
+            "128": {
+              "bits_per_byte": 1.3448483600144894,
+              "max_forward_ms": 189.78553,
+              "median_forward_ms": 173.8159,
+              "min_forward_ms": 123.670346,
+              "scored_tokens": 269,
+              "total_nll_nats": 1073.8688820764655,
+              "utf8_bytes": 1152
+            },
+            "2048": {
+              "bits_per_byte": 0.9365347296014279,
+              "max_forward_ms": 2503.206712,
+              "median_forward_ms": 2081.523745,
+              "min_forward_ms": 2008.370282,
+              "scored_tokens": 4030,
+              "total_nll_nats": 11965.250899716719,
+              "utf8_bytes": 18432
+            },
+            "512": {
+              "bits_per_byte": 1.0935911463234214,
+              "max_forward_ms": 577.200934,
+              "median_forward_ms": 476.610787,
+              "min_forward_ms": 391.644498,
+              "scored_tokens": 1028,
+              "total_nll_nats": 3492.9544078513063,
+              "utf8_bytes": 4608
+            }
+          },
+          "status": "measured"
+        }
+      ],
+      "predictions_sha256": "e42f67d860580fa291f2ca997011878fd100a9262432e51113e4ea4de7df4778",
+      "source": "experiments/intelligence-modules/other/text_bridge.py",
+      "source_revision": "9e6c6aec6e78fca0a217714775c953d214f067d3",
+      "status": "measured"
+    }
+  ],
+  "study": "X-26"
+}

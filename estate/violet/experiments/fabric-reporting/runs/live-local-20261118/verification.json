@@ -1,0 +1,18 @@
+{
+  "passed": {
+    "receipt_sha256": "f507044fb2ab8a44d07e275efa4c349ff0265bd11658156e50b8ba568b740dc9",
+    "run_id": "9ce5347e-d034-55ce-b8b4-c11133a43139",
+    "custody_evidence": "spindle_receipt",
+    "local_custody": true,
+    "query_visible": true,
+    "projected_rows": 1
+  },
+  "interrupted": {
+    "receipt_sha256": "6f0be7f1a31862b51dafdbccfb9c23efa3d1665eea83d86bfcac12c13981a4d5",
+    "run_id": "94508996-f63a-5c5e-8c22-e0d2d0040ab1",
+    "custody_evidence": "spindle_receipt",
+    "local_custody": true,
+    "query_visible": true,
+    "projected_rows": 1
+  }
+}

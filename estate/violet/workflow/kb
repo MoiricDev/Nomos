@@ -1,0 +1,1349 @@
+#!/usr/bin/env python3
+"""Violet Knowledge Base CLI (Study X-33)."""
+
+from __future__ import annotations
+
+import argparse
+from datetime import date, datetime, timezone
+from hashlib import sha256
+import html
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import sys
+import tempfile
+
+DEFAULT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DB_REL = Path("knowledge") / "violet.sqlite3"
+DEFAULT_ATLAS_OUTPUT = Path("/data/violet/atlas/index.html")
+DEFAULT_AMEND_SHARD = Path("knowledge") / "records" / "amendments.json"
+
+
+def _resolve_root(root_arg: str | None) -> Path:
+    return Path(root_arg).resolve() if root_arg else DEFAULT_ROOT
+
+
+def _resolve_db(root: Path, db_arg: str | None) -> Path:
+    if db_arg:
+        p = Path(db_arg)
+        return p if p.is_absolute() else (Path.cwd() / p).resolve()
+    return (root / DEFAULT_DB_REL).resolve()
+
+
+def _connect(db_path: Path) -> sqlite3.Connection:
+    if not db_path.is_file():
+        raise FileNotFoundError(f"KB SQLite database not found: {db_path}")
+    conn = sqlite3.connect(str(db_path))
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def _rows_to_dicts(rows) -> list[dict]:
+    return [dict(r) for r in rows]
+
+
+def _resolve_git_sha_pure(root: Path) -> str:
+    """Resolve current HEAD commit SHA using filesystem reads only (no git CLI)."""
+    git_dir = root / ".git"
+    if git_dir.is_file():
+        line = git_dir.read_text(encoding="utf-8", errors="replace").strip()
+        if line.startswith("gitdir:"):
+            candidate = Path(line.split(":", 1)[1].strip())
+            git_dir = candidate if candidate.is_absolute() else (root / candidate).resolve()
+    head_file = git_dir / "HEAD"
+    if not head_file.is_file():
+        return "unrecorded:no-git-head"
+    head = head_file.read_text(encoding="utf-8", errors="replace").strip()
+    if not head.startswith("ref: "):
+        return head[:40] if head else "unrecorded:empty-head"
+    ref_rel = head[5:].strip()
+    ref_file = git_dir / ref_rel
+    if ref_file.is_file():
+        return ref_file.read_text(encoding="utf-8", errors="replace").strip()[:40]
+    packed = git_dir / "packed-refs"
+    if packed.is_file():
+        for raw_line in packed.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or line.startswith("^"):
+                continue
+            parts = line.split(" ", 1)
+            if len(parts) == 2 and parts[1].strip() == ref_rel:
+                return parts[0].strip()[:40]
+    return f"unrecorded:{ref_rel}"
+
+
+def _format_fts_query(raw_query: str) -> str:
+    """Quote hyphenated/punctuated FTS5 tokens safely while preserving explicit boolean ops."""
+    tokens = re.findall(r'"(?:[^"]|"")*"|\S+', raw_query.strip())
+    if not tokens:
+        raise ValueError("Search query must not be empty")
+    out: list[str] = []
+    for tok in tokens:
+        if tok.startswith('"') and tok.endswith('"') and len(tok) >= 2:
+            out.append(tok)
+        elif tok in {"AND", "OR", "NOT"}:
+            out.append(tok)
+        elif re.fullmatch(r"[A-Za-z0-9_]+", tok):
+            out.append(tok)
+        else:
+            escaped = tok.replace('"', '""')
+            out.append(f'"{escaped}"')
+    return " ".join(out)
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=str(path.parent))
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_path, path)
+    except Exception:
+        if tmp_path.exists():
+            tmp_path.unlink()
+        raise
+
+
+def _load_build_module(root: Path):
+    build_path = root / "knowledge" / "build.py"
+    if not build_path.is_file():
+        raise FileNotFoundError(f"Builder script missing: {build_path}")
+    spec = importlib.util.spec_from_file_location("violet_kb_build_dynamic", str(build_path))
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Cannot load module spec for {build_path}")
+    mod = importlib.util.module_from_spec(spec)
+    # Ensure knowledge/ is on sys.path so `import snapshot` works even for temp roots
+    kb_dir = str((root / "knowledge").resolve())
+    inserted = False
+    if kb_dir not in sys.path:
+        sys.path.insert(0, kb_dir)
+        inserted = True
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        if inserted and sys.path and sys.path[0] == kb_dir:
+            sys.path.pop(0)
+    return mod
+
+
+def _stale_report(conn: sqlite3.Connection) -> dict:
+    rows = _rows_to_dicts(
+        conn.execute(
+            """
+            SELECT record_id, kind, origin, support_status,
+                   total_groups, surviving_groups, collapsed_groups, is_live, detail
+            FROM needs_review
+            ORDER BY CASE support_status
+                         WHEN 'collapsed_support' THEN 1
+                         WHEN 'surviving_alternate' THEN 2
+                         ELSE 3
+                     END,
+                     record_id
+            """
+        )
+    )
+    counts = {
+        "collapsed_support": sum(1 for r in rows if r["support_status"] == "collapsed_support"),
+        "surviving_alternate": sum(1 for r in rows if r["support_status"] == "surviving_alternate"),
+        "stale_or_contested": sum(1 for r in rows if r["support_status"] == "stale_or_contested"),
+    }
+    return {"counts": counts, "total": len(rows), "items": rows}
+
+
+def _print_json(payload: dict) -> None:
+    print(json.dumps(payload, indent=2))
+
+
+def cmd_brief(args: argparse.Namespace) -> int:
+    root = _resolve_root(getattr(args, "root", None))
+    db_path = _resolve_db(root, getattr(args, "db", None))
+    with _connect(db_path) as conn:
+        meta = dict(conn.execute("SELECT key, value FROM metadata").fetchall())
+        counts = {
+            "total_records": conn.execute("SELECT COUNT(*) FROM records").fetchone()[0],
+            "live_records": conn.execute("SELECT COUNT(*) FROM live_records").fetchone()[0],
+            "revoked_records": conn.execute("SELECT COUNT(*) FROM revoked_records").fetchone()[0],
+            "collapsed_records": conn.execute("SELECT COUNT(*) FROM collapsed_records").fetchone()[0],
+            "attempts": conn.execute("SELECT COUNT(*) FROM attempts").fetchone()[0],
+            "metric_cells": conn.execute("SELECT COUNT(*) FROM metric_cells").fetchone()[0],
+            "analyses": conn.execute("SELECT COUNT(*) FROM analyses").fetchone()[0],
+            "lineage_edges": conn.execute("SELECT COUNT(*) FROM epistemic_lineage").fetchone()[0],
+            "support_groups": conn.execute("SELECT COUNT(*) FROM effective_support_groups").fetchone()[0],
+        }
+        frontier = _rows_to_dicts(conn.execute("SELECT * FROM active_frontier ORDER BY position"))
+        stale = _stale_report(conn)
+        dead_ends = _rows_to_dicts(
+            conn.execute(
+                """
+                SELECT record_id, study, disposition, relation, seq_order, reason, reopen_trigger
+                FROM dead_end_registry
+                ORDER BY CASE WHEN seq_order IS NULL THEN 1 ELSE 0 END, seq_order DESC, study, record_id
+                LIMIT 10
+                """
+            )
+        )
+        bundles = _rows_to_dicts(
+            conn.execute(
+                """
+                SELECT tier, custody_class, status, COUNT(*) AS bundle_count,
+                       SUM(exclusive_bytes) AS total_bytes
+                FROM storage_bundles
+                GROUP BY tier, custody_class, status
+                ORDER BY tier, custody_class, status
+                """
+            )
+        )
+
+    payload = {
+        "database": str(db_path),
+        "review_date": meta.get("review_date"),
+        "counts": counts,
+        "active_frontier": frontier,
+        "needs_review": stale,
+        "recent_dead_ends": dead_ends,
+        "storage_summary": bundles,
+    }
+    if getattr(args, "json", False):
+        _print_json(payload)
+        return 0
+
+    print(f"Violet KB Brief (review_date={payload['review_date']}, db={db_path})")
+    print(
+        f"  Records: {counts['live_records']}/{counts['total_records']} live | "
+        f"{counts['revoked_records']} revoked | {counts['collapsed_records']} collapsed | "
+        f"{counts['analyses']} analyses ({counts['metric_cells']} metric cells) | "
+        f"{counts['lineage_edges']} lineage edges | {counts['support_groups']} support groups"
+    )
+    print(f"\nActive Frontier ({len(frontier)} studies):")
+    for row in frontier:
+        ram_gib = row["ram_bytes"] / 1e9 if row["ram_bytes"] else 0.0
+        vram_gib = row["vram_bytes"] / 1e9 if row["vram_bytes"] else 0.0
+        prereq = "ok" if row["prerequisites_satisfied"] else "prereqs-pending"
+        print(
+            f"  #{row['position']} {row['study']} [{row['current_position']}; {prereq}] "
+            f"owner={row['owner']} model={row['model']} policy={row['policy_revision']} "
+            f"({ram_gib:.1f} GB RAM / {vram_gib:.1f} GB VRAM) -> {row['next_decision']}"
+        )
+    print(
+        f"\nNeeds Review ({stale['total']} items: "
+        f"collapsed={stale['counts']['collapsed_support']}, "
+        f"surviving_alt={stale['counts']['surviving_alternate']}, "
+        f"stale_or_contested={stale['counts']['stale_or_contested']}):"
+    )
+    for item in stale["items"][:8]:
+        print(
+            f"  {item['record_id']} [{item['support_status']}] "
+            f"(groups {item['surviving_groups']}/{item['total_groups']} surviving): {item['detail']}"
+        )
+    print(f"\nStorage Summary ({len(bundles)} buckets):")
+    for b in bundles:
+        gib = (b["total_bytes"] or 0) / (1024 ** 3)
+        print(
+            f"  tier={b['tier']} custody={b['custody_class']} status={b['status']} "
+            f"bundles={b['bundle_count']} size={gib:.2f} GiB"
+        )
+    return 0
+
+
+def cmd_search(args: argparse.Namespace) -> int:
+    root = _resolve_root(getattr(args, "root", None))
+    db_path = _resolve_db(root, getattr(args, "db", None))
+    include_superseded = bool(getattr(args, "include_superseded", False))
+    limit = int(getattr(args, "limit", 25))
+    query_text = " ".join(args.query).strip()
+    if not query_text:
+        print("Error: search query cannot be empty", file=sys.stderr)
+        return 2
+
+    with _connect(db_path) as conn:
+        fts_expr = _format_fts_query(query_text)
+        fts_table = "historical_search" if include_superseded else "search"
+        an_table = "analyses" if include_superseded else "effective_analyses"
+        base_sql = f"""
+            SELECT
+                s.id,
+                s.kind,
+                r.origin,
+                s.body,
+                bm25({fts_table}) AS score,
+                CASE WHEN lr.id IS NOT NULL THEN 1 ELSE 0 END AS is_live,
+                CASE WHEN rr.id IS NOT NULL THEN 1 ELSE 0 END AS is_revoked,
+                CASE WHEN cr.id IS NOT NULL THEN 1 ELSE 0 END AS is_collapsed,
+                COALESCE(
+                    (SELECT group_concat(el.relation || '<-' || el.source_id || ' (' || el.target_disposition || ')', '; ')
+                     FROM epistemic_lineage el WHERE el.target_id = s.id),
+                    (SELECT 'analysis:' || a.disposition FROM {an_table} a WHERE a.analysis_id = s.id),
+                    ''
+                ) AS epistemic_note
+            FROM {fts_table} s
+            JOIN records r ON r.id = s.id
+            LEFT JOIN live_records lr ON lr.id = s.id
+            LEFT JOIN revoked_records rr ON rr.id = s.id
+            LEFT JOIN collapsed_records cr ON cr.id = s.id
+            WHERE {fts_table} MATCH ?
+        """
+        active_sql = " AND lr.id IS NOT NULL" if not include_superseded else ""
+        order_sql = f" ORDER BY CASE WHEN lower(s.id) = lower(?) THEN 0 ELSE 1 END, bm25({fts_table}), s.id LIMIT ?"
+
+        try:
+            results = _rows_to_dicts(
+                conn.execute(base_sql + active_sql + order_sql, (fts_expr, query_text, limit))
+            )
+            match_expr = fts_expr
+            raw_tokens = re.findall(r'"(?:[^"]|"")*"|\S+', query_text)
+            if (
+                len(results) < limit
+                and len(raw_tokens) >= 2
+                and not any(t in {"AND", "OR", "NOT"} or (t.startswith('"') and t.endswith('"')) for t in raw_tokens)
+            ):
+                disj_terms = [
+                    tok if re.fullmatch(r"[A-Za-z0-9_]+", tok) else '"' + tok.replace('"', '""') + '"'
+                    for tok in raw_tokens
+                ]
+                or_expr = " OR ".join(disj_terms)
+                seen_ids = {r["id"] for r in results}
+                extra = _rows_to_dicts(
+                    conn.execute(base_sql + active_sql + order_sql, (or_expr, query_text, limit + len(seen_ids)))
+                )
+                for row in extra:
+                    if row["id"] not in seen_ids and len(results) < limit:
+                        results.append(row)
+                        seen_ids.add(row["id"])
+                if extra:
+                    match_expr = or_expr
+            suppressed_count = (
+                0
+                if include_superseded
+                else conn.execute(
+                    f"SELECT COUNT(*) FROM {fts_table} s LEFT JOIN live_records lr ON lr.id = s.id WHERE {fts_table} MATCH ? AND lr.id IS NULL",
+                    (match_expr,),
+                ).fetchone()[0]
+            )
+        except sqlite3.OperationalError:
+            fallback_expr = '"' + query_text.replace('"', '""') + '"'
+            results = _rows_to_dicts(
+                conn.execute(base_sql + active_sql + order_sql, (fallback_expr, query_text, limit))
+            )
+            suppressed_count = (
+                0
+                if include_superseded
+                else conn.execute(
+                    f"SELECT COUNT(*) FROM {fts_table} s LEFT JOIN live_records lr ON lr.id = s.id WHERE {fts_table} MATCH ? AND lr.id IS NULL",
+                    (fallback_expr,),
+                ).fetchone()[0]
+            )
+
+    payload = {
+        "query": query_text,
+        "fts_expression": fts_expr,
+        "include_superseded": include_superseded,
+        "suppressed_count": suppressed_count,
+        "count": len(results),
+        "results": results,
+    }
+    if getattr(args, "json", False):
+        _print_json(payload)
+        return 0
+
+    mode = "all (including superseded/collapsed)" if include_superseded else "active-only"
+    print(f"Search '{query_text}' [{mode}] -> {len(results)} results (suppressed={suppressed_count})")
+    for row in results:
+        if row["is_live"]:
+            tag = "LIVE"
+        elif row["is_revoked"]:
+            tag = "REVOKED/SUPERSEDED"
+        else:
+            tag = "COLLAPSED"
+        note = f" | {row['epistemic_note']}" if row["epistemic_note"] else ""
+        body_snippet = row["body"].replace("\n", " ")
+        if len(body_snippet) > 160:
+            body_snippet = body_snippet[:157] + "..."
+        print(f"  [{tag}] {row['id']} ({row['kind']}){note}")
+        print(f"      {body_snippet}")
+    return 0
+
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    root = _resolve_root(getattr(args, "root", None))
+    db_path = _resolve_db(root, getattr(args, "db", None))
+    target = getattr(args, "target", None)
+
+    with _connect(db_path) as conn:
+        if target:
+            analyses = _rows_to_dicts(
+                conn.execute(
+                    """
+                    SELECT a.*, CASE WHEN lr.id IS NOT NULL THEN 1 ELSE 0 END AS is_live
+                    FROM effective_analyses a
+                    LEFT JOIN live_records lr ON lr.id = a.analysis_id
+                    WHERE a.study = ? OR a.analysis_id = ?
+                    ORDER BY a.study, a.analysis_id
+                    """,
+                    (target, target),
+                )
+            )
+            cells = _rows_to_dicts(
+                conn.execute(
+                    """
+                    SELECT mc.*, at.study, at.policy_revision, at.receipt_path
+                    FROM metric_cells mc
+                    JOIN attempts at ON at.attempt_id = mc.attempt_id
+                    WHERE at.study = ? OR EXISTS (
+                        SELECT 1 FROM analyses a
+                        WHERE a.analysis_id = ? AND a.study = at.study
+                    )
+                    ORDER BY at.study, mc.attempt_id, mc.cohort_id, mc.stratum_id, mc.arm_id, mc.metric_id
+                    """,
+                    (target, target),
+                )
+            )
+        else:
+            analyses = _rows_to_dicts(
+                conn.execute(
+                    """
+                    SELECT a.*, CASE WHEN lr.id IS NOT NULL THEN 1 ELSE 0 END AS is_live
+                    FROM effective_analyses a
+                    LEFT JOIN live_records lr ON lr.id = a.analysis_id
+                    ORDER BY a.study, a.analysis_id
+                    """
+                )
+            )
+            cells = []
+
+    payload = {"target": target, "analyses": analyses, "metric_cells": cells}
+    if getattr(args, "json", False):
+        _print_json(payload)
+        return 0
+
+    if not analyses and not cells:
+        print(f"No analyses matched target: {target}")
+        return 1
+
+    print(f"Analyses ({len(analyses)} matched):")
+    for a in analyses:
+        delta = f"{a['point_delta']:+.4g}" if a["point_delta"] is not None else "n/a"
+        low = f"{a['ci95_low']:.4g}" if a["ci95_low"] is not None else "n/a"
+        high = f"{a['ci95_high']:.4g}" if a["ci95_high"] is not None else "n/a"
+        ci = f" CI95=[{low}, {high}]" if (a["ci95_low"] is not None or a["ci95_high"] is not None) else ""
+        pv = f" p={a['p_value']:.4g}" if a["p_value"] is not None else ""
+        fam = f" fam={a['multiplicity_family']}" if a["multiplicity_family"] else ""
+        live_tag = "live" if a["is_live"] else "non-live"
+        print(
+            f"  {a['analysis_id']} [{a['study']}; {a['canonical_status']}/{a['disposition']}; {live_tag}] "
+            f"{a['challenger_arm']} vs {a['control_arm']} | cohort={a['cohort_id']} "
+            f"(n={a['n_clusters']} {a['cluster_unit']}, budget={a['budget_id']}) "
+            f"delta={delta}{ci}{pv}{fam}"
+        )
+        print(f"      estimand: {a['estimand']}")
+    if cells:
+        print(f"\nMetric Cells ({len(cells)}):")
+        for c in cells:
+            denom = f"/{c['denominator']}" if c["denominator"] is not None else ""
+            print(
+                f"  [{c['attempt_id']}] {c['arm_id']} | cohort={c['cohort_id']} stratum={c['stratum_id']} "
+                f"budget={c['budget_id']} | {c['metric_id']}={c['value']}{denom}"
+            )
+    return 0
+
+
+def cmd_why(args: argparse.Namespace) -> int:
+    root = _resolve_root(getattr(args, "root", None))
+    db_path = _resolve_db(root, getattr(args, "db", None))
+    record_id = args.record_id
+
+    with _connect(db_path) as conn:
+        rec = conn.execute("SELECT * FROM records WHERE id = ?", (record_id,)).fetchone()
+        if rec is None:
+            print(f"Unknown record ID: {record_id}", file=sys.stderr)
+            return 1
+
+        is_live = conn.execute("SELECT 1 FROM live_records WHERE id = ?", (record_id,)).fetchone() is not None
+        is_revoked = conn.execute("SELECT 1 FROM revoked_records WHERE id = ?", (record_id,)).fetchone() is not None
+        is_collapsed = conn.execute("SELECT 1 FROM collapsed_records WHERE id = ?", (record_id,)).fetchone() is not None
+        review_row = conn.execute("SELECT * FROM needs_review WHERE record_id = ?", (record_id,)).fetchone()
+        search_row = conn.execute("SELECT body FROM search WHERE id = ?", (record_id,)).fetchone()
+
+        groups = []
+        for sg in conn.execute("SELECT group_id, rationale FROM effective_support_groups WHERE record_id = ? ORDER BY group_id", (record_id,)):
+            members = []
+            group_surviving = True
+            for m in conn.execute(
+                """
+                SELECT sgm.premise_id,
+                       CASE WHEN lr.id IS NOT NULL THEN 1 ELSE 0 END AS premise_live,
+                       CASE WHEN cr.id IS NOT NULL THEN 1 ELSE 0 END AS premise_collapsed
+                FROM support_group_members sgm
+                LEFT JOIN live_records lr ON lr.id = sgm.premise_id
+                LEFT JOIN collapsed_records cr ON cr.id = sgm.premise_id
+                WHERE sgm.group_id = ?
+                ORDER BY sgm.premise_id
+                """,
+                (sg["group_id"],),
+            ):
+                md = dict(m)
+                if md["premise_live"] == 0:
+                    group_surviving = False
+                members.append(md)
+            groups.append(
+                {
+                    "group_id": sg["group_id"],
+                    "rationale": sg["rationale"],
+                    "surviving": group_surviving,
+                    "members": members,
+                }
+            )
+
+        incoming_lineage = _rows_to_dicts(
+            conn.execute(
+                "SELECT * FROM epistemic_lineage WHERE target_id = ? ORDER BY seq_order",
+                (record_id,),
+            )
+        )
+        outgoing_lineage = _rows_to_dicts(
+            conn.execute(
+                "SELECT * FROM epistemic_lineage WHERE source_id = ? ORDER BY seq_order",
+                (record_id,),
+            )
+        )
+        dead_end = _rows_to_dicts(
+            conn.execute("SELECT * FROM dead_end_registry WHERE record_id = ?", (record_id,))
+        )
+        links = _rows_to_dicts(
+            conn.execute("SELECT * FROM edges WHERE source = ? OR target = ? ORDER BY id", (record_id, record_id))
+        )
+
+    payload = {
+        "record": dict(rec),
+        "is_live": is_live,
+        "is_revoked": is_revoked,
+        "is_collapsed": is_collapsed,
+        "summary": search_row["body"] if search_row else None,
+        "needs_review": dict(review_row) if review_row else None,
+        "support_groups": groups,
+        "incoming_lineage": incoming_lineage,
+        "outgoing_lineage": outgoing_lineage,
+        "dead_end_entries": dead_end,
+        "links": links,
+    }
+    if getattr(args, "json", False):
+        _print_json(payload)
+        return 0
+
+    state = "LIVE" if is_live else ("REVOKED" if is_revoked else "COLLAPSED_SUPPORT")
+    print(f"Why {record_id} [{rec['kind']}; state={state}; origin={rec['origin']}]")
+    if payload["summary"]:
+        print(f"  Summary: {payload['summary']}")
+    if review_row:
+        print(
+            f"  Needs review: {review_row['support_status']} "
+            f"(groups {review_row['surviving_groups']}/{review_row['total_groups']} surviving) — {review_row['detail']}"
+        )
+    print(f"\n  Support Groups ({len(groups)}):")
+    if not groups:
+        print("    (none registered; authorized root if unrevoked)")
+    for g in groups:
+        g_status = "SURVIVING" if g["surviving"] else "COLLAPSED"
+        prem_str = ", ".join(
+            f"{m['premise_id']}({'live' if m['premise_live'] else 'revoked/collapsed'})"
+            for m in g["members"]
+        ) or "foundation (empty premise set)"
+        print(f"    {g['group_id']} [{g_status}]: {prem_str} — {g['rationale']}")
+    if incoming_lineage:
+        print(f"\n  Incoming Lineage ({len(incoming_lineage)}):")
+        for e in incoming_lineage:
+            print(
+                f"    #{e['seq_order']} [{e['as_of']} {e['actor']}] {e['source_id']} "
+                f"--{e['relation']} ({e['target_disposition']})--> {e['target_id']}: {e['reason']}"
+            )
+    if outgoing_lineage:
+        print(f"\n  Outgoing Lineage ({len(outgoing_lineage)}):")
+        for e in outgoing_lineage:
+            print(
+                f"    #{e['seq_order']} [{e['as_of']} {e['actor']}] {e['source_id']} "
+                f"--{e['relation']} ({e['target_disposition']})--> {e['target_id']}: {e['reason']}"
+            )
+    if dead_end:
+        print(f"\n  Dead-End Registry:")
+        for d in dead_end:
+            print(f"    disposition={d['disposition']} | reopen_trigger={d['reopen_trigger']}")
+    if links:
+        print(f"\n  Graph Links ({len(links)}):")
+        for lk in links:
+            print(f"    {lk['id']}: {lk['source']} --{lk['predicate']}--> {lk['target']} ({lk['epistemic']})")
+    return 0
+
+
+def cmd_stale(args: argparse.Namespace) -> int:
+    root = _resolve_root(getattr(args, "root", None))
+    db_path = _resolve_db(root, getattr(args, "db", None))
+    with _connect(db_path) as conn:
+        report = _stale_report(conn)
+
+    if getattr(args, "json", False):
+        _print_json(report)
+        return 0
+
+    print(
+        f"Stale & Contested Report ({report['total']} items: "
+        f"collapsed_support={report['counts']['collapsed_support']}, "
+        f"surviving_alternate={report['counts']['surviving_alternate']}, "
+        f"stale_or_contested={report['counts']['stale_or_contested']})"
+    )
+    for item in report["items"]:
+        live_tag = "live" if item["is_live"] else "non-live"
+        print(
+            f"  [{item['support_status']}] {item['record_id']} ({item['kind']}; {live_tag}; "
+            f"groups={item['surviving_groups']}/{item['total_groups']} surviving, "
+            f"{item['collapsed_groups']} collapsed) :: {item['detail']}"
+        )
+    return 0
+
+
+def cmd_dead_ends(args: argparse.Namespace) -> int:
+    root = _resolve_root(getattr(args, "root", None))
+    db_path = _resolve_db(root, getattr(args, "db", None))
+    study = getattr(args, "study", None)
+
+    with _connect(db_path) as conn:
+        if study:
+            rows = _rows_to_dicts(
+                conn.execute(
+                    """
+                    SELECT * FROM dead_end_registry
+                    WHERE study = ?
+                    ORDER BY CASE WHEN seq_order IS NULL THEN 1 ELSE 0 END, seq_order, record_id
+                    """,
+                    (study,),
+                )
+            )
+        else:
+            rows = _rows_to_dicts(
+                conn.execute(
+                    """
+                    SELECT * FROM dead_end_registry
+                    ORDER BY CASE WHEN seq_order IS NULL THEN 1 ELSE 0 END, seq_order, study, record_id
+                    """
+                )
+            )
+
+    payload = {"study": study, "count": len(rows), "dead_ends": rows}
+    if getattr(args, "json", False):
+        _print_json(payload)
+        return 0
+
+    print(f"Dead-End Registry ({len(rows)} entries):")
+    for r in rows:
+        seq = f"#{r['seq_order']} " if r["seq_order"] is not None else ""
+        st = r["study"] or "-"
+        ev = f" [{r['evidence_path']}]" if r["evidence_path"] else ""
+        print(f"  {seq}{r['record_id']} (study={st}, {r['relation']}/{r['disposition']}, as_of={r['as_of']}){ev}")
+        print(f"      reason: {r['reason']}")
+        print(f"      reopen_trigger: {r['reopen_trigger']}")
+    return 0
+
+
+def _infer_record_kind(conn: sqlite3.Connection, rec_id: str, fallback: str) -> str:
+    row = conn.execute("SELECT kind FROM records WHERE id = ?", (rec_id,)).fetchone()
+    if row is None:
+        return fallback
+    kind = row["kind"]
+    if kind == "node":
+        node_row = conn.execute("SELECT type FROM nodes WHERE id = ?", (rec_id,)).fetchone()
+        if node_row:
+            nt = node_row["type"].lower()
+            if nt in {"decision", "claim", "experiment", "source", "hypothesis"}:
+                return nt
+    return kind
+
+
+def cmd_revise(args: argparse.Namespace, mode: str) -> int:
+    """Handle `supersede` and `amend` atomically across shard JSON, manifest, and SQLite DB."""
+    root = _resolve_root(getattr(args, "root", None))
+    db_path = _resolve_db(root, getattr(args, "db", None))
+    manifest_rel = Path("knowledge") / "records" / "manifest.json"
+    manifest_path = (root / manifest_rel).resolve()
+
+    shard_arg = getattr(args, "shard", None)
+    if shard_arg:
+        shard_rel = Path(shard_arg)
+        if shard_rel.is_absolute():
+            shard_rel = shard_rel.relative_to(root)
+    else:
+        shard_rel = DEFAULT_AMEND_SHARD
+    shard_rel_posix = shard_rel.as_posix()
+    if not shard_rel_posix.startswith("knowledge/records/"):
+        print(f"Shard path must reside under knowledge/records/: {shard_rel_posix}", file=sys.stderr)
+        return 2
+    shard_path = (root / shard_rel).resolve()
+
+    with _connect(db_path) as conn:
+        target_id = args.target_id
+        target_exists = conn.execute("SELECT 1 FROM records WHERE id = ?", (target_id,)).fetchone() is not None
+        if not target_exists:
+            print(f"Target record does not exist in KB: {target_id}", file=sys.stderr)
+            return 1
+
+        max_seq = conn.execute("SELECT COALESCE(MAX(seq_order), 0) FROM epistemic_lineage").fetchone()[0]
+        seq_order = int(args.seq_order) if getattr(args, "seq_order", None) is not None else (int(max_seq) + 1)
+
+        if mode == "supersede":
+            relation = "supersedes"
+            disposition = getattr(args, "disposition", None) or "superseded"
+            source_id = getattr(args, "by", None)
+            if not source_id:
+                print("--by <source_id> is required for supersede", file=sys.stderr)
+                return 2
+        else:
+            disposition = getattr(args, "disposition", None)
+            relation = getattr(args, "relation", None)
+            if relation is None:
+                if disposition in {"superseded", "falsified", "invalidated_methodology", "retracted"}:
+                    relation = "invalidates"
+                else:
+                    relation = "refines"
+            if disposition is None:
+                disposition = (
+                    "invalidated_methodology"
+                    if relation == "invalidates"
+                    else ("falsified" if relation == "falsifies" else ("superseded" if relation == "supersedes" else "scoped_only"))
+                )
+            source_id = getattr(args, "by", None) or f"AMEND-{seq_order:03d}"
+
+        edge_id = getattr(args, "edge_id", None) or f"EL-AMEND-{seq_order:03d}"
+        as_of = getattr(args, "as_of", None) or date.today().isoformat()
+        target_kind = getattr(args, "target_kind", None) or _infer_record_kind(conn, target_id, "finding")
+        source_kind = getattr(args, "source_kind", None) or _infer_record_kind(conn, source_id, "analysis")
+        reason = args.reason
+        reopen_trigger = getattr(args, "reopen_trigger", None) or "Fresh prospective evidence clearing registered gate."
+        evidence_path = getattr(args, "evidence", None)
+        actor = getattr(args, "actor", None) or "Sol"
+
+    new_edge = {
+        "edge_id": edge_id,
+        "seq_order": seq_order,
+        "as_of": as_of,
+        "actor": actor,
+        "source_id": source_id,
+        "source_kind": source_kind,
+        "relation": relation,
+        "target_id": target_id,
+        "target_kind": target_kind,
+        "target_disposition": disposition,
+        "reason": reason,
+        "reopen_trigger": reopen_trigger,
+        "evidence_path": evidence_path,
+    }
+
+    orig_manifest_bytes = manifest_path.read_bytes() if manifest_path.is_file() else None
+    orig_shard_bytes = shard_path.read_bytes() if shard_path.is_file() else None
+
+    try:
+        if orig_shard_bytes is not None:
+            shard_obj = json.loads(orig_shard_bytes.decode("utf-8"))
+        else:
+            shard_obj = {
+                "schema": "violet/kb-records-shard/v2",
+                "shard_id": shard_rel.stem,
+                "attempts": [],
+                "metric_cells": [],
+                "analyses": [],
+                "epistemic_lineage": [],
+                "support_groups": [],
+                "support_group_members": [],
+                "storage_bundles": [],
+            }
+        shard_obj.setdefault("epistemic_lineage", []).append(new_edge)
+        new_shard_text = json.dumps(shard_obj, indent=2) + "\n"
+        new_shard_bytes = new_shard_text.encode("utf-8")
+        _atomic_write_text(shard_path, new_shard_text)
+
+        manifest_obj = json.loads(orig_manifest_bytes.decode("utf-8"))
+        manifest_entry = {
+            "path": shard_rel_posix,
+            "sha256": sha256(new_shard_bytes).hexdigest(),
+            "bytes": len(new_shard_bytes),
+        }
+        shards_list = manifest_obj.get("shards", [])
+        replaced = False
+        for idx, entry in enumerate(shards_list):
+            p = entry["path"] if isinstance(entry, dict) else entry
+            if p == shard_rel_posix:
+                shards_list[idx] = manifest_entry
+                replaced = True
+                break
+        if not replaced:
+            shards_list.append(manifest_entry)
+        manifest_obj["shards"] = shards_list
+        _atomic_write_text(manifest_path, json.dumps(manifest_obj, indent=2) + "\n")
+
+        # Atomically rebuild DB into a sibling temp file, validate integrity, and swap in
+        build_mod = _load_build_module(root)
+        fd, tmp_db_name = tempfile.mkstemp(prefix=f".{db_path.name}.", dir=str(db_path.parent))
+        os.close(fd)
+        tmp_db_path = Path(tmp_db_name)
+        try:
+            with sqlite3.connect(str(tmp_db_path)) as tmp_conn:
+                build_mod.populate(tmp_conn, root=root)
+                build_mod.check_integrity(tmp_conn)
+            os.replace(tmp_db_path, db_path)
+        except Exception:
+            if tmp_db_path.exists():
+                tmp_db_path.unlink()
+            raise
+    except Exception:
+        # Roll back manifest + shard files if rebuild or integrity check fails (e.g., cycle detection)
+        if orig_manifest_bytes is not None:
+            _atomic_write_text(manifest_path, orig_manifest_bytes.decode("utf-8"))
+        if orig_shard_bytes is not None:
+            _atomic_write_text(shard_path, orig_shard_bytes.decode("utf-8"))
+        elif shard_path.exists():
+            shard_path.unlink()
+        raise
+
+    with _connect(db_path) as conn:
+        stale = _stale_report(conn)
+
+    payload = {
+        "action": mode,
+        "edge": new_edge,
+        "shard": shard_rel_posix,
+        "database": str(db_path),
+        "stale_report": stale,
+    }
+    if getattr(args, "json", False):
+        _print_json(payload)
+        return 0
+
+    print(
+        f"Recorded {edge_id} (seq_order={seq_order}): {source_id} --{relation} ({disposition})--> {target_id}\n"
+        f"Atomically updated {shard_rel_posix}, manifest.json, and {db_path}."
+    )
+    print(
+        f"Updated Stale Report ({stale['total']} items: "
+        f"collapsed={stale['counts']['collapsed_support']}, "
+        f"surviving_alt={stale['counts']['surviving_alternate']}, "
+        f"stale_or_contested={stale['counts']['stale_or_contested']}):"
+    )
+    for item in stale["items"]:
+        print(
+            f"  [{item['support_status']}] {item['record_id']} "
+            f"(groups={item['surviving_groups']}/{item['total_groups']}) :: {item['detail']}"
+        )
+    return 0
+
+
+def _safe_json_for_script(obj: object) -> str:
+    """Serialize JSON safely for inline <script type="application/json"> tags."""
+    raw = json.dumps(obj, ensure_ascii=True)
+    return (
+        raw.replace("&", "\\u0026")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
+def cmd_atlas(args: argparse.Namespace) -> int:
+    root = _resolve_root(getattr(args, "root", None))
+    db_path = _resolve_db(root, getattr(args, "db", None))
+    out_arg = getattr(args, "output", None)
+    stream_stdout = out_arg == "-"
+    out_path = None if stream_stdout else (Path(out_arg).resolve() if out_arg else DEFAULT_ATLAS_OUTPUT)
+    git_sha = getattr(args, "git_sha", None) or _resolve_git_sha_pure(root)
+    generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    with _connect(db_path) as conn:
+        meta = dict(conn.execute("SELECT key, value FROM metadata").fetchall())
+        counts = {
+            "total_records": conn.execute("SELECT COUNT(*) FROM records").fetchone()[0],
+            "live_records": conn.execute("SELECT COUNT(*) FROM live_records").fetchone()[0],
+            "revoked_records": conn.execute("SELECT COUNT(*) FROM revoked_records").fetchone()[0],
+            "collapsed_records": conn.execute("SELECT COUNT(*) FROM collapsed_records").fetchone()[0],
+            "experiments": conn.execute("SELECT COUNT(*) FROM experiments").fetchone()[0],
+            "analyses": conn.execute("SELECT COUNT(*) FROM analyses").fetchone()[0],
+            "metric_cells": conn.execute("SELECT COUNT(*) FROM metric_cells").fetchone()[0],
+            "lineage_edges": conn.execute("SELECT COUNT(*) FROM epistemic_lineage").fetchone()[0],
+            "support_groups": conn.execute("SELECT COUNT(*) FROM effective_support_groups").fetchone()[0],
+            "storage_bundles": conn.execute("SELECT COUNT(*) FROM storage_bundles").fetchone()[0],
+        }
+        frontier = _rows_to_dicts(conn.execute("SELECT * FROM active_frontier ORDER BY position"))
+        study_plan = _rows_to_dicts(conn.execute("SELECT * FROM study_plan ORDER BY position"))
+        needs_review = _stale_report(conn)["items"]
+        dead_ends = _rows_to_dicts(
+            conn.execute(
+                """
+                SELECT * FROM dead_end_registry
+                ORDER BY CASE WHEN seq_order IS NULL THEN 1 ELSE 0 END, seq_order, study, record_id
+                """
+            )
+        )
+        analyses = _rows_to_dicts(
+            conn.execute(
+                """
+                SELECT a.*, CASE WHEN lr.id IS NOT NULL THEN 1 ELSE 0 END AS is_live
+                FROM effective_analyses a
+                LEFT JOIN live_records lr ON lr.id = a.analysis_id
+                ORDER BY a.study, a.analysis_id
+                """
+            )
+        )
+        lineage = _rows_to_dicts(conn.execute("SELECT * FROM epistemic_lineage ORDER BY seq_order"))
+        support_groups = _rows_to_dicts(
+            conn.execute(
+                """
+                SELECT sg.group_id, sg.record_id, sg.rationale,
+                       COALESCE(group_concat(sgm.premise_id, ', '), '') AS premises,
+                       CASE WHEN EXISTS (
+                           SELECT 1 FROM support_group_members m
+                           LEFT JOIN live_records lr ON lr.id = m.premise_id
+                           WHERE m.group_id = sg.group_id AND lr.id IS NULL
+                       ) THEN 0 ELSE 1 END AS group_surviving
+                FROM effective_support_groups sg
+                LEFT JOIN support_group_members sgm ON sgm.group_id = sg.group_id
+                GROUP BY sg.group_id, sg.record_id, sg.rationale
+                ORDER BY sg.record_id, sg.group_id
+                """
+            )
+        )
+        storage_bundles = _rows_to_dicts(
+            conn.execute("SELECT * FROM storage_bundles ORDER BY tier, custody_class, bundle_id")
+        )
+        records_summary = _rows_to_dicts(
+            conn.execute(
+                """
+                SELECT r.id, r.kind, r.origin,
+                       COALESCE(s.body, lr.label, n.summary, f.statement, a.estimand, e.rationale, l.reason, r.id) AS body,
+                       CASE WHEN lr.id IS NOT NULL THEN 1 ELSE 0 END AS is_live,
+                       CASE WHEN rr.id IS NOT NULL THEN 1 ELSE 0 END AS is_revoked,
+                       CASE WHEN cr.id IS NOT NULL THEN 1 ELSE 0 END AS is_collapsed
+                FROM records r
+                LEFT JOIN search s ON s.id = r.id
+                LEFT JOIN live_records lr ON lr.id = r.id
+                LEFT JOIN revoked_records rr ON rr.id = r.id
+                LEFT JOIN collapsed_records cr ON cr.id = r.id
+                LEFT JOIN effective_nodes n ON n.id = r.id
+                LEFT JOIN findings f ON f.id = r.id
+                LEFT JOIN effective_analyses a ON a.analysis_id = r.id
+                LEFT JOIN edges e ON e.id = r.id
+                LEFT JOIN epistemic_lineage l ON l.edge_id = r.id
+                ORDER BY r.kind, r.id
+                """
+            )
+        )
+
+    atlas_payload = {
+        "git_sha": git_sha,
+        "generated_at": generated_at,
+        "review_date": meta.get("review_date", ""),
+        "counts": counts,
+        "frontier": frontier,
+        "study_plan": study_plan,
+        "needs_review": needs_review,
+        "dead_ends": dead_ends,
+        "analyses": analyses,
+        "lineage": lineage,
+        "support_groups": support_groups,
+        "storage_bundles": storage_bundles,
+        "records": records_summary,
+    }
+
+    esc_title = html.escape(f"Violet Knowledge Atlas — {git_sha[:12]}", quote=True)
+    esc_sha = html.escape(git_sha, quote=True)
+    esc_rev = html.escape(str(meta.get("review_date", "unknown")), quote=True)
+    esc_gen = html.escape(generated_at, quote=True)
+    json_script = _safe_json_for_script(atlas_payload)
+
+    # Render standalone single-file HTML; all dynamic nodes constructed via textContent in JS
+    # and all server-rendered metadata escaped via html.escape(..., quote=True).
+    html_doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc_title}</title>
+<style>
+  :root {{
+    --bg: #0f111a; --panel: #171a26; --panel-2: #1f2433; --border: #2c3347;
+    --text: #e6eaf2; --muted: #9aa5be; --accent: #8b7cf6; --green: #4ade80;
+    --amber: #fbbf24; --red: #f87171; --blue: #60a5fa;
+  }}
+  * {{ box-sizing: border-box; }}
+  body {{ margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }}
+  header {{ background: var(--panel); border-bottom: 1px solid var(--border); padding: 18px 24px; }}
+  .title-row {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; }}
+  h1 {{ margin: 0; font-size: 1.35rem; letter-spacing: -0.01em; }}
+  .meta-line {{ color: var(--muted); font-size: 0.86rem; font-family: ui-monospace, monospace; }}
+  .kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 14px; }}
+  .kpi {{ background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }}
+  .kpi .num {{ font-size: 1.25rem; font-weight: 700; font-family: ui-monospace, monospace; }}
+  .kpi .lbl {{ color: var(--muted); font-size: 0.78rem; }}
+  nav.controls {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 24px; background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }}
+  input[type="search"] {{ flex: 1 1 280px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 0.92rem; }}
+  label.toggle {{ display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; color: var(--muted); cursor: pointer; }}
+  .tabs {{ display: flex; flex-wrap: wrap; gap: 6px; }}
+  button.tab {{ padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); cursor: pointer; font-size: 0.86rem; }}
+  button.tab.active {{ background: var(--accent); color: #0f111a; font-weight: 600; border-color: var(--accent); }}
+  main {{ padding: 18px 24px 48px; }}
+  section.view {{ display: none; }}
+  section.view.active {{ display: block; }}
+  table {{ width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; font-size: 0.87rem; }}
+  th, td {{ text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }}
+  th {{ background: var(--panel-2); color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }}
+  tr:last-child td {{ border-bottom: none; }}
+  .badge {{ display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.75rem; font-family: ui-monospace, monospace; font-weight: 600; }}
+  .b-live {{ background: rgba(74, 222, 128, 0.16); color: var(--green); }}
+  .b-warn {{ background: rgba(251, 191, 36, 0.16); color: var(--amber); }}
+  .b-bad {{ background: rgba(248, 113, 113, 0.16); color: var(--red); }}
+  .b-info {{ background: rgba(96, 165, 250, 0.16); color: var(--blue); }}
+  .mono {{ font-family: ui-monospace, monospace; font-size: 0.82rem; }}
+  .empty {{ color: var(--muted); padding: 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }}
+</style>
+</head>
+<body>
+<header>
+  <div class="title-row">
+    <h1>Violet Epistemic &amp; Storage Atlas</h1>
+    <div class="meta-line" data-git-sha="{esc_sha}" data-review-date="{esc_rev}" data-generated-at="{esc_gen}">
+      git_sha={esc_sha} | review_date={esc_rev} | generated_at={esc_gen}
+    </div>
+  </div>
+  <div class="kpis" id="kpi-grid"></div>
+</header>
+<nav class="controls">
+  <input type="search" id="atlas-search" placeholder="Filter records, studies, dead ends, lineage, bundles...">
+  <label class="toggle"><input type="checkbox" id="toggle-superseded"> Include superseded / collapsed</label>
+  <div class="tabs" id="tab-bar"></div>
+</nav>
+<main id="atlas-main"></main>
+<script id="atlas-data" type="application/json">{json_script}</script>
+<script>
+(function () {{
+  "use strict";
+  const data = JSON.parse(document.getElementById("atlas-data").textContent);
+  const kpiGrid = document.getElementById("kpi-grid");
+  const tabBar = document.getElementById("tab-bar");
+  const mainEl = document.getElementById("atlas-main");
+  const searchInput = document.getElementById("atlas-search");
+  const supToggle = document.getElementById("toggle-superseded");
+
+  function el(tag, className, text) {{
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }}
+
+  function badge(text, cls) {{
+    return el("span", "badge " + cls, text);
+  }}
+
+  const kpis = [
+    ["Live / Total Records", data.counts.live_records + " / " + data.counts.total_records],
+    ["Revoked / Collapsed", data.counts.revoked_records + " / " + data.counts.collapsed_records],
+    ["Studies (Frontier)", data.counts.experiments + " (" + data.frontier.length + ")"],
+    ["Analyses / Cells", data.counts.analyses + " / " + data.counts.metric_cells],
+    ["Lineage Edges", data.counts.lineage_edges],
+    ["Support Groups", data.counts.support_groups],
+    ["Needs Review", data.needs_review.length],
+    ["Dead Ends", data.dead_ends.length],
+  ];
+  for (const [label, val] of kpis) {{
+    const card = el("div", "kpi");
+    card.appendChild(el("div", "num", val));
+    card.appendChild(el("div", "lbl", label));
+    kpiGrid.appendChild(card);
+  }}
+
+  const tabs = [
+    ["frontier", "Frontier & Plan"],
+    ["review", "Needs Review"],
+    ["deadends", "Dead-End Registry"],
+    ["analyses", "Analyses & Comparisons"],
+    ["lineage", "Lineage & Hypergraph"],
+    ["storage", "Storage Tiering"],
+    ["records", "Records Index"],
+  ];
+  let activeTab = "frontier";
+
+  function makeTable(headers, rows, renderCell) {{
+    if (!rows.length) return el("div", "empty", "No matching entries.");
+    const tbl = el("table");
+    const thead = el("thead");
+    const hr = el("tr");
+    for (const h of headers) hr.appendChild(el("th", null, h));
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+    const tbody = el("tbody");
+    for (const row of rows) {{
+      const tr = el("tr");
+      renderCell(tr, row);
+      tbody.appendChild(tr);
+    }}
+    tbl.appendChild(tbody);
+    return tbl;
+  }}
+
+  function matchQuery(obj, q) {{
+    if (!q) return true;
+    return JSON.stringify(obj).toLowerCase().includes(q);
+  }}
+
+  function render() {{
+    const q = searchInput.value.trim().toLowerCase();
+    const showSup = supToggle.checked;
+    mainEl.replaceChildren();
+
+    if (activeTab === "frontier") {{
+      const sec = el("section", "view active");
+      const rows = data.study_plan.filter(r => matchQuery(r, q));
+      sec.appendChild(makeTable(
+        ["Pos", "Study", "State", "Owner / Model", "Policy & Limits", "Next Decision / Question"],
+        rows,
+        (tr, r) => {{
+          tr.appendChild(el("td", "mono", r.position));
+          tr.appendChild(el("td", "mono", r.id + " (" + r.family + ")"));
+          const stCls = r.current_position === "complete" || r.current_position === "pilot_verified" ? "b-live" : (r.current_position === "not_promoted" ? "b-warn" : "b-info");
+          const tdSt = el("td"); tdSt.appendChild(badge(r.current_position, stCls)); tr.appendChild(tdSt);
+          tr.appendChild(el("td", null, r.owner + " / " + r.model));
+          const ramGb = ((r.ram_bytes || 0) / 1e9).toFixed(1) + "G RAM";
+          const vramGb = ((r.vram_bytes || 0) / 1e9).toFixed(1) + "G VRAM";
+          tr.appendChild(el("td", "mono", r.policy_revision + " | " + ramGb + " | " + vramGb));
+          tr.appendChild(el("td", null, (r.next_decision || "") + " — " + (r.question || "")));
+        }}
+      ));
+      mainEl.appendChild(sec);
+    }} else if (activeTab === "review") {{
+      const sec = el("section", "view active");
+      const rows = data.needs_review.filter(r => matchQuery(r, q));
+      sec.appendChild(makeTable(
+        ["Record", "Support Status", "Groups (Surv/Total)", "Live?", "Detail"],
+        rows,
+        (tr, r) => {{
+          tr.appendChild(el("td", "mono", r.record_id + " (" + r.kind + ")"));
+          const cls = r.support_status === "collapsed_support" ? "b-bad" : (r.support_status === "surviving_alternate" ? "b-warn" : "b-info");
+          const tdS = el("td"); tdS.appendChild(badge(r.support_status, cls)); tr.appendChild(tdS);
+          tr.appendChild(el("td", "mono", r.surviving_groups + " / " + r.total_groups + " (collapsed=" + r.collapsed_groups + ")"));
+          tr.appendChild(el("td", "mono", r.is_live ? "yes" : "no"));
+          tr.appendChild(el("td", null, r.detail));
+        }}
+      ));
+      mainEl.appendChild(sec);
+    }} else if (activeTab === "deadends") {{
+      const sec = el("section", "view active");
+      const rows = data.dead_ends.filter(r => matchQuery(r, q));
+      sec.appendChild(makeTable(
+        ["Seq", "Record", "Study", "Disposition", "Reason", "Reopen Trigger"],
+        rows,
+        (tr, r) => {{
+          tr.appendChild(el("td", "mono", r.seq_order !== null ? "#" + r.seq_order : "-"));
+          tr.appendChild(el("td", "mono", r.record_id));
+          tr.appendChild(el("td", "mono", r.study || "-"));
+          const tdD = el("td"); tdD.appendChild(badge(r.relation + " / " + r.disposition, "b-bad")); tr.appendChild(tdD);
+          tr.appendChild(el("td", null, r.reason));
+          tr.appendChild(el("td", null, r.reopen_trigger));
+        }}
+      ));
+      mainEl.appendChild(sec);
+    }} else if (activeTab === "analyses") {{
+      const sec = el("section", "view active");
+      const rows = data.analyses.filter(r => (showSup || r.is_live) && matchQuery(r, q));
+      sec.appendChild(makeTable(
+        ["Analysis", "Study", "Arms (Challenger vs Control)", "Delta", "Status / Disposition", "Estimand"],
+        rows,
+        (tr, r) => {{
+          tr.appendChild(el("td", "mono", r.analysis_id));
+          tr.appendChild(el("td", "mono", r.study));
+          tr.appendChild(el("td", "mono", r.challenger_arm + " vs " + r.control_arm + " [" + r.cohort_id + "]"));
+          tr.appendChild(el("td", "mono", r.point_delta !== null ? Number(r.point_delta).toFixed(4) : "n/a"));
+          const tdS = el("td");
+          const cls = r.disposition === "promoted" ? "b-live" : (r.disposition === "superseded" || r.disposition === "invalidated_methodology" ? "b-bad" : "b-warn");
+          tdS.appendChild(badge(r.canonical_status + "/" + r.disposition, cls));
+          tr.appendChild(tdS);
+          tr.appendChild(el("td", null, r.estimand));
+        }}
+      ));
+      mainEl.appendChild(sec);
+    }} else if (activeTab === "lineage") {{
+      const sec = el("section", "view active");
+      const lRows = data.lineage.filter(r => matchQuery(r, q));
+      sec.appendChild(makeTable(
+        ["Seq", "Edge", "As Of / Actor", "Transition", "Reason / Reopen Trigger"],
+        lRows,
+        (tr, r) => {{
+          tr.appendChild(el("td", "mono", r.seq_order));
+          tr.appendChild(el("td", "mono", r.edge_id));
+          tr.appendChild(el("td", "mono", r.as_of + " (" + r.actor + ")"));
+          tr.appendChild(el("td", "mono", r.source_id + " --" + r.relation + " (" + r.target_disposition + ")--> " + r.target_id));
+          tr.appendChild(el("td", null, r.reason + " [Reopen: " + (r.reopen_trigger || "n/a") + "]"));
+        }}
+      ));
+      const sgHeader = el("h3", null, "Disjunctive-Conjunctive Support Groups");
+      sec.appendChild(sgHeader);
+      const sgRows = data.support_groups.filter(r => matchQuery(r, q));
+      sec.appendChild(makeTable(
+        ["Group ID", "Record", "State", "Premises (Conjunction)", "Rationale"],
+        sgRows,
+        (tr, r) => {{
+          tr.appendChild(el("td", "mono", r.group_id));
+          tr.appendChild(el("td", "mono", r.record_id));
+          const tdS = el("td"); tdS.appendChild(badge(r.group_surviving ? "SURVIVING" : "COLLAPSED", r.group_surviving ? "b-live" : "b-bad")); tr.appendChild(tdS);
+          tr.appendChild(el("td", "mono", r.premises || "(authorized foundation)"));
+          tr.appendChild(el("td", null, r.rationale));
+        }}
+      ));
+      mainEl.appendChild(sec);
+    }} else if (activeTab === "storage") {{
+      const sec = el("section", "view active");
+      const rows = data.storage_bundles.filter(r => matchQuery(r, q));
+      sec.appendChild(makeTable(
+        ["Bundle ID", "Tier / Custody", "Bytes", "Status", "Logical Path"],
+        rows,
+        (tr, r) => {{
+          tr.appendChild(el("td", "mono", r.bundle_id));
+          tr.appendChild(el("td", "mono", r.tier + " / " + r.custody_class));
+          tr.appendChild(el("td", "mono", r.exclusive_bytes + " (shared=" + r.shared_hardlink_bytes + ")"));
+          const tdS = el("td");
+          const cls = r.status.includes("blocked") ? "b-bad" : (r.status.includes("verified") || r.status.includes("retired") ? "b-live" : "b-warn");
+          tdS.appendChild(badge(r.status, cls));
+          tr.appendChild(tdS);
+          tr.appendChild(el("td", "mono", r.logical_path));
+        }}
+      ));
+      mainEl.appendChild(sec);
+    }} else if (activeTab === "records") {{
+      const sec = el("section", "view active");
+      const rows = data.records.filter(r => (showSup || r.is_live) && matchQuery(r, q)).slice(0, 250);
+      sec.appendChild(makeTable(
+        ["ID", "Kind", "State", "Summary"],
+        rows,
+        (tr, r) => {{
+          tr.appendChild(el("td", "mono", r.id));
+          tr.appendChild(el("td", "mono", r.kind));
+          const tdS = el("td");
+          const lbl = r.is_live ? "LIVE" : (r.is_revoked ? "REVOKED" : "COLLAPSED");
+          tdS.appendChild(badge(lbl, r.is_live ? "b-live" : "b-bad"));
+          tr.appendChild(tdS);
+          tr.appendChild(el("td", null, r.body));
+        }}
+      ));
+      mainEl.appendChild(sec);
+    }}
+  }}
+
+  for (const [id, label] of tabs) {{
+    const btn = el("button", "tab" + (id === activeTab ? " active" : ""), label);
+    btn.type = "button";
+    btn.addEventListener("click", () => {{
+      activeTab = id;
+      for (const b of tabBar.querySelectorAll("button.tab")) b.classList.remove("active");
+      btn.classList.add("active");
+      render();
+    }});
+    tabBar.appendChild(btn);
+  }}
+  searchInput.addEventListener("input", render);
+  supToggle.addEventListener("change", render);
+  render();
+}})();
+</script>
+</body>
+</html>
+"""
+    if stream_stdout:
+        sys.stdout.write(html_doc)
+        return 0
+    _atomic_write_text(out_path, html_doc)
+
+    payload = {
+        "output": str(out_path),
+        "bytes": len(html_doc.encode("utf-8")),
+        "git_sha": git_sha,
+        "generated_at": generated_at,
+        "counts": counts,
+    }
+    if getattr(args, "json", False):
+        _print_json(payload)
+        return 0
+
+    print(
+        f"Generated standalone Atlas at {out_path} ({payload['bytes']} B, "
+        f"git_sha={git_sha}, live_records={counts['live_records']}/{counts['total_records']})"
+    )
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--root", default=argparse.SUPPRESS, help="Violet repository root path")
+    common.add_argument("--db", default=argparse.SUPPRESS, help="SQLite DB path (default: knowledge/violet.sqlite3)")
+    common.add_argument("--json", action="store_true", default=argparse.SUPPRESS, help="Emit JSON output")
+
+    parser = argparse.ArgumentParser(description="Violet Knowledge Base CLI", parents=[common])
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_brief = sub.add_parser("brief", parents=[common], help="Morning frontier, stale, and dead-end synthesis")
+    p_brief.set_defaults(func=cmd_brief)
+
+    p_search = sub.add_parser("search", parents=[common], help="FTS5 search (active-only by default)")
+    p_search.add_argument("query", nargs="+", help="Search query")
+    p_search.add_argument("--include-superseded", action="store_true", help="Include revoked/superseded/collapsed records")
+    p_search.add_argument("--limit", type=int, default=25, help="Max results to return")
+    p_search.set_defaults(func=cmd_search)
+
+    p_compare = sub.add_parser("compare", parents=[common], help="Compare paired analyses and metric cells")
+    p_compare.add_argument("target", nargs="?", default=None, help="Study ID (e.g. X-32) or analysis ID")
+    p_compare.set_defaults(func=cmd_compare)
+
+    p_why = sub.add_parser("why", parents=[common], help="Show support hypergraph, lineage, and provenance for a record")
+    p_why.add_argument("record_id", help="Record ID (e.g. AN-X32-VIDEO-TRANSFER, C-002, F-169)")
+    p_why.set_defaults(func=cmd_why)
+
+    p_stale = sub.add_parser("stale", parents=[common], help="List collapsed, alternate-supported, and contested records")
+    p_stale.set_defaults(func=cmd_stale)
+
+    p_dead = sub.add_parser("dead-ends", parents=[common], help="Show dead-end registry with reopen triggers")
+    p_dead.add_argument("--study", default=None, help="Filter by study (e.g. X-30)")
+    p_dead.set_defaults(func=cmd_dead_ends)
+
+    for cmd_name in ("amend", "supersede"):
+        p_rev = sub.add_parser(cmd_name, parents=[common], help=f"Record an epistemic {cmd_name} edge and atomically rebuild KB")
+        p_rev.add_argument("target_id", help="Target record ID being superseded or amended")
+        p_rev.add_argument("--by", dest="by", default=None, help="Source record/decision/analysis ID driving the change")
+        p_rev.add_argument("--reason", required=True, help="Factual reason for supersession or amendment")
+        p_rev.add_argument("--reopen-trigger", default=None, help="Explicit condition to revisit or reopen")
+        p_rev.add_argument("--evidence", default=None, help="Repo-relative evidence path")
+        p_rev.add_argument("--actor", default="Sol", help="Actor attribution")
+        p_rev.add_argument("--relation", default=None, choices=["supersedes", "invalidates", "falsifies", "refines", "contradicts", "waives_prerequisite"])
+        p_rev.add_argument("--disposition", default=None, choices=["superseded", "falsified", "invalidated_methodology", "scoped_only", "retracted", "waived"])
+        p_rev.add_argument("--source-kind", default=None)
+        p_rev.add_argument("--target-kind", default=None)
+        p_rev.add_argument("--as-of", default=None, help="ISO date YYYY-MM-DD")
+        p_rev.add_argument("--seq-order", type=int, default=None, help="Explicit seq_order override")
+        p_rev.add_argument("--edge-id", default=None, help="Explicit lineage edge ID")
+        p_rev.add_argument("--shard", default=None, help="Target shard under knowledge/records/")
+        p_rev.set_defaults(func=lambda a, m=cmd_name: cmd_revise(a, m))
+
+    p_atlas = sub.add_parser("atlas", parents=[common], help="Generate standalone interactive HTML Atlas")
+    p_atlas.add_argument("--output", default=None, help=f"Output HTML path (default: {DEFAULT_ATLAS_OUTPUT})")
+    p_atlas.add_argument("--git-sha", default=None, help="Override git SHA stamp")
+    p_atlas.set_defaults(func=cmd_atlas)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

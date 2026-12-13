@@ -1,0 +1,64 @@
+{"arm": "typed", "conclusion": "passed", "evidence": ["I001", "R001"], "id": "Q01", "retrieval": ["I001", "R001"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I001", "R001"], "id": "Q01", "retrieval": ["I001", "R001", "I003", "I002", "I010", "R002", "R010", "I004"]}
+{"arm": "typed", "conclusion": "failed", "evidence": ["I002", "R002"], "id": "Q02", "retrieval": ["I002", "R002"]}
+{"arm": "bm25", "conclusion": "failed", "evidence": ["I002", "R002"], "id": "Q02", "retrieval": ["I002", "R002", "I003", "I001", "I010", "R001", "R010", "I005"]}
+{"arm": "typed", "conclusion": "unknown", "evidence": ["I003"], "id": "Q03", "retrieval": ["I003"]}
+{"arm": "bm25", "conclusion": "unknown", "evidence": ["I003"], "id": "Q03", "retrieval": ["I003", "I001", "I002", "I010", "R001", "R002", "R010", "I006"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I001", "R001"], "id": "Q04", "retrieval": ["I001", "R001"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I001", "R001"], "id": "Q04", "retrieval": ["I001", "R001", "I003", "I002", "I010", "R002", "R010", "I004"]}
+{"arm": "typed", "conclusion": "unknown", "evidence": ["I013"], "id": "Q05", "retrieval": ["I013"]}
+{"arm": "bm25", "conclusion": "unknown", "evidence": ["I013"], "id": "Q05", "retrieval": ["I013", "I014", "I015", "I022", "R014", "R015", "R022", "I016"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I014", "R014"], "id": "Q06", "retrieval": ["I014", "R014"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I014", "R014"], "id": "Q06", "retrieval": ["I014", "R014", "I013", "I015", "I022", "R015", "R022", "I017"]}
+{"arm": "typed", "conclusion": "failed", "evidence": ["I015", "R015"], "id": "Q07", "retrieval": ["I015", "R015"]}
+{"arm": "bm25", "conclusion": "failed", "evidence": ["I015", "R015"], "id": "Q07", "retrieval": ["I015", "R015", "I013", "I014", "I022", "R014", "R022", "I018"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I014", "R014"], "id": "Q08", "retrieval": ["I014", "R014"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I014", "R014"], "id": "Q08", "retrieval": ["I014", "R014", "I013", "I015", "I022", "R015", "R022", "I017"]}
+{"arm": "typed", "conclusion": "failed", "evidence": ["I025", "R025"], "id": "Q09", "retrieval": ["I025", "R025"]}
+{"arm": "bm25", "conclusion": "failed", "evidence": ["I025", "R025"], "id": "Q09", "retrieval": ["I025", "R025", "I026", "I027", "I034", "R027", "R034", "I028"]}
+{"arm": "typed", "conclusion": "unknown", "evidence": ["I026"], "id": "Q10", "retrieval": ["I026"]}
+{"arm": "bm25", "conclusion": "unknown", "evidence": ["I026"], "id": "Q10", "retrieval": ["I026", "I025", "I027", "I034", "R025", "R027", "R034", "I029"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I027", "R027"], "id": "Q11", "retrieval": ["I027", "R027"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I027", "R027"], "id": "Q11", "retrieval": ["I027", "R027", "I026", "I025", "I034", "R025", "R034", "I030"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I027", "R027"], "id": "Q12", "retrieval": ["I027", "R027"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I027", "R027"], "id": "Q12", "retrieval": ["I027", "R027", "I026", "I025", "I034", "R025", "R034", "I030"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I037", "R037"], "id": "Q13", "retrieval": ["I037", "R037"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I037", "R037"], "id": "Q13", "retrieval": ["I037", "R037", "I039", "I038", "I046", "R038", "R046", "I040"]}
+{"arm": "typed", "conclusion": "failed", "evidence": ["I038", "R038"], "id": "Q14", "retrieval": ["I038", "R038"]}
+{"arm": "bm25", "conclusion": "failed", "evidence": ["I038", "R038"], "id": "Q14", "retrieval": ["I038", "R038", "I039", "I037", "I046", "R037", "R046", "I041"]}
+{"arm": "typed", "conclusion": "unknown", "evidence": ["I039"], "id": "Q15", "retrieval": ["I039"]}
+{"arm": "bm25", "conclusion": "unknown", "evidence": ["I039"], "id": "Q15", "retrieval": ["I039", "I037", "I038", "I046", "R037", "R038", "R046", "I042"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I037", "R037"], "id": "Q16", "retrieval": ["I037", "R037"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I037", "R037"], "id": "Q16", "retrieval": ["I037", "R037", "I039", "I038", "I046", "R038", "R046", "I040"]}
+{"arm": "typed", "conclusion": "unknown", "evidence": ["I049"], "id": "Q17", "retrieval": ["I049"]}
+{"arm": "bm25", "conclusion": "unknown", "evidence": ["I049"], "id": "Q17", "retrieval": ["I049", "I050", "I051", "I058", "R050", "R051", "R058", "I052"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I050", "R050"], "id": "Q18", "retrieval": ["I050", "R050"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I050", "R050"], "id": "Q18", "retrieval": ["I050", "R050", "I049", "I051", "I058", "R051", "R058", "I053"]}
+{"arm": "typed", "conclusion": "failed", "evidence": ["I051", "R051"], "id": "Q19", "retrieval": ["I051", "R051"]}
+{"arm": "bm25", "conclusion": "failed", "evidence": ["I051", "R051"], "id": "Q19", "retrieval": ["I051", "R051", "I049", "I050", "I058", "R050", "R058", "I054"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I050", "R050"], "id": "Q20", "retrieval": ["I050", "R050"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I050", "R050"], "id": "Q20", "retrieval": ["I050", "R050", "I049", "I051", "I058", "R051", "R058", "I053"]}
+{"arm": "typed", "conclusion": "failed", "evidence": ["I061", "R061"], "id": "Q21", "retrieval": ["I061", "R061"]}
+{"arm": "bm25", "conclusion": "failed", "evidence": ["I061", "R061"], "id": "Q21", "retrieval": ["I061", "R061", "I062", "I063", "I070", "R063", "R070", "I064"]}
+{"arm": "typed", "conclusion": "unknown", "evidence": ["I062"], "id": "Q22", "retrieval": ["I062"]}
+{"arm": "bm25", "conclusion": "unknown", "evidence": ["I062"], "id": "Q22", "retrieval": ["I062", "I061", "I063", "I070", "R061", "R063", "R070", "I065"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I063", "R063"], "id": "Q23", "retrieval": ["I063", "R063"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I063", "R063"], "id": "Q23", "retrieval": ["I063", "R063", "I062", "I061", "I070", "R061", "R070", "I066"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I063", "R063"], "id": "Q24", "retrieval": ["I063", "R063"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I063", "R063"], "id": "Q24", "retrieval": ["I063", "R063", "I062", "I061", "I070", "R061", "R070", "I066"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I073", "R073"], "id": "Q25", "retrieval": ["I073", "R073"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I073", "R073"], "id": "Q25", "retrieval": ["I073", "R073", "I075", "I074", "I082", "R074", "R082", "I076"]}
+{"arm": "typed", "conclusion": "failed", "evidence": ["I074", "R074"], "id": "Q26", "retrieval": ["I074", "R074"]}
+{"arm": "bm25", "conclusion": "failed", "evidence": ["I074", "R074"], "id": "Q26", "retrieval": ["I074", "R074", "I075", "I073", "I082", "R073", "R082", "I077"]}
+{"arm": "typed", "conclusion": "unknown", "evidence": ["I075"], "id": "Q27", "retrieval": ["I075"]}
+{"arm": "bm25", "conclusion": "unknown", "evidence": ["I075"], "id": "Q27", "retrieval": ["I075", "I073", "I074", "I082", "R073", "R074", "R082", "I078"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I073", "R073"], "id": "Q28", "retrieval": ["I073", "R073"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I073", "R073"], "id": "Q28", "retrieval": ["I073", "R073", "I075", "I074", "I082", "R074", "R082", "I076"]}
+{"arm": "typed", "conclusion": "unknown", "evidence": ["I085"], "id": "Q29", "retrieval": ["I085"]}
+{"arm": "bm25", "conclusion": "unknown", "evidence": ["I085"], "id": "Q29", "retrieval": ["I085", "I086", "I087", "I094", "R086", "R087", "R094", "I088"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I086", "R086"], "id": "Q30", "retrieval": ["I086", "R086"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I086", "R086"], "id": "Q30", "retrieval": ["I086", "R086", "I085", "I087", "I094", "R087", "R094", "I089"]}
+{"arm": "typed", "conclusion": "failed", "evidence": ["I087", "R087"], "id": "Q31", "retrieval": ["I087", "R087"]}
+{"arm": "bm25", "conclusion": "failed", "evidence": ["I087", "R087"], "id": "Q31", "retrieval": ["I087", "R087", "I085", "I086", "I094", "R086", "R094", "I090"]}
+{"arm": "typed", "conclusion": "passed", "evidence": ["I086", "R086"], "id": "Q32", "retrieval": ["I086", "R086"]}
+{"arm": "bm25", "conclusion": "passed", "evidence": ["I086", "R086"], "id": "Q32", "retrieval": ["I086", "R086", "I085", "I087", "I094", "R087", "R094", "I089"]}

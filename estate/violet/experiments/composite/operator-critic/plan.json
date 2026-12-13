@@ -1,0 +1,10 @@
+{
+  "proposer": {
+    "name": "qwen-coder-instruct",
+    "command": ["python3", "-B", "experiments/inference-cpu/composition/models_adapter.py"]
+  },
+  "reviewer": {
+    "name": "opendcoder-rust-operator",
+    "command": ["python3", "-B", "experiments/inference-cpu/composition/models_adapter.py"]
+  }
+}

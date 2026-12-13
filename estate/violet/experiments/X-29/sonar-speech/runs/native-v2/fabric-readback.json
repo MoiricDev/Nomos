@@ -1,0 +1,15 @@
+{
+  "deployment": "signed isolated FabricO11y v0.1.0-alpha.2",
+  "record_id": "x29-sonar-speech-native-v2-result",
+  "report_id": "57252def-bb58-5c18-a419-9f5ee78ce830",
+  "canonical_id": "1736",
+  "source_id": "1736",
+  "record_sha256": "7c10caf10dd8595eca4c46f55bb232e21c731189b901ce32d764ba441b7bf1ce",
+  "payload_file_sha256": "d4f4fdabdc6f96b19714422e7de7a6ade31089eaaf59605793329594090f805a",
+  "receipt_sha256": "de123dee972e3e9d60848ada22667f272a24713abca61032bb98154b50f5455b",
+  "receipt_path": "/data/violet/x29-runs/telemetry/fabric-receipts/57252def-bb58-5c18-a419-9f5ee78ce830.json",
+  "query_visible": true,
+  "canonical_complete": true,
+  "canonical_truncated": false,
+  "canonical_rows": 1
+}

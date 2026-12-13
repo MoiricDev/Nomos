@@ -1,0 +1,452 @@
+{
+  "fixture_manifest_sha256": "e9a4148b32b354b4e82580e3077eba3b5c8974f77e883a2f98714fefa085e025",
+  "models": {
+    "gpt2": {
+      "candidate_commit": "5fd1b72202c0568b546758dbae3c2a39ea83adb0",
+      "cases": [
+        {
+          "baseline_bpb": 1.3303547014883266,
+          "id": "wikitext2-1",
+          "native_tokens": 54,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.3303547014883266,
+          "sham_bpb": 1.3767568203708733,
+          "signed_transfer_bpb": 0.03674691360359028,
+          "zeroed_bpb": 1.340009906767283,
+          "zeroed_minus_sham_bpb": -0.03674691360359028
+        },
+        {
+          "baseline_bpb": 1.6178814587227675,
+          "id": "wikitext2-32",
+          "native_tokens": 62,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.6178814587227675,
+          "sham_bpb": 1.6690470129971047,
+          "signed_transfer_bpb": 0.034853005214457555,
+          "zeroed_bpb": 1.6341940077826471,
+          "zeroed_minus_sham_bpb": -0.034853005214457555
+        },
+        {
+          "baseline_bpb": 1.2888423081415572,
+          "id": "wikitext2-116",
+          "native_tokens": 57,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.2888423081415572,
+          "sham_bpb": 1.3215746138469002,
+          "signed_transfer_bpb": 0.02289880094009278,
+          "zeroed_bpb": 1.2986758129068074,
+          "zeroed_minus_sham_bpb": -0.02289880094009278
+        },
+        {
+          "baseline_bpb": 1.5847241838149755,
+          "id": "wikitext2-177",
+          "native_tokens": 74,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.5847241838149755,
+          "sham_bpb": 1.6081365423427416,
+          "signed_transfer_bpb": -0.008556302534703963,
+          "zeroed_bpb": 1.6166928448774456,
+          "zeroed_minus_sham_bpb": 0.008556302534703963
+        },
+        {
+          "baseline_bpb": 1.362901700794707,
+          "id": "wikitext2-264",
+          "native_tokens": 54,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.362901700794707,
+          "sham_bpb": 1.3820849951179863,
+          "signed_transfer_bpb": 0.00570688885792725,
+          "zeroed_bpb": 1.376378106260059,
+          "zeroed_minus_sham_bpb": -0.00570688885792725
+        },
+        {
+          "baseline_bpb": 1.1146516988331838,
+          "id": "wikitext2-295",
+          "native_tokens": 47,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.1146516988331838,
+          "sham_bpb": 1.1077286041567456,
+          "signed_transfer_bpb": -0.0350387229903788,
+          "zeroed_bpb": 1.1427673271471244,
+          "zeroed_minus_sham_bpb": 0.0350387229903788
+        },
+        {
+          "baseline_bpb": 1.1037662333592024,
+          "id": "wikitext2-322",
+          "native_tokens": 59,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.1037662333592024,
+          "sham_bpb": 1.1089161920855088,
+          "signed_transfer_bpb": 0.0075486497735755,
+          "zeroed_bpb": 1.1013675423119333,
+          "zeroed_minus_sham_bpb": -0.0075486497735755
+        },
+        {
+          "baseline_bpb": 1.6431714257054981,
+          "id": "wikitext2-447",
+          "native_tokens": 69,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.6431714257054981,
+          "sham_bpb": 1.687435275989374,
+          "signed_transfer_bpb": 0.015948517899652126,
+          "zeroed_bpb": 1.671486758089722,
+          "zeroed_minus_sham_bpb": -0.015948517899652126
+        },
+        {
+          "baseline_bpb": 1.2250222838896185,
+          "id": "wikitext2-530",
+          "native_tokens": 53,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.2250222838896185,
+          "sham_bpb": 1.2740862923355856,
+          "signed_transfer_bpb": 0.01917039215389793,
+          "zeroed_bpb": 1.2549159001816876,
+          "zeroed_minus_sham_bpb": -0.01917039215389793
+        },
+        {
+          "baseline_bpb": 1.2232070036979619,
+          "id": "wikitext2-704",
+          "native_tokens": 56,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.2232070036979619,
+          "sham_bpb": 1.227482189917206,
+          "signed_transfer_bpb": -0.00772366766524879,
+          "zeroed_bpb": 1.2352058575824547,
+          "zeroed_minus_sham_bpb": 0.00772366766524879
+        },
+        {
+          "baseline_bpb": 1.3743722460482908,
+          "id": "wikitext2-734",
+          "native_tokens": 60,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.3743722460482908,
+          "sham_bpb": 1.4015973864752982,
+          "signed_transfer_bpb": 0.013526670781001116,
+          "zeroed_bpb": 1.388070715694297,
+          "zeroed_minus_sham_bpb": -0.013526670781001116
+        },
+        {
+          "baseline_bpb": 1.7065157588013362,
+          "id": "wikitext2-789",
+          "native_tokens": 77,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.7065157588013362,
+          "sham_bpb": 1.7606696915527886,
+          "signed_transfer_bpb": 0.030692409511320795,
+          "zeroed_bpb": 1.7299772820414678,
+          "zeroed_minus_sham_bpb": -0.030692409511320795
+        },
+        {
+          "baseline_bpb": 1.5600982932452359,
+          "id": "wikitext2-930",
+          "native_tokens": 62,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.5600982932452359,
+          "sham_bpb": 1.6081894010370217,
+          "signed_transfer_bpb": 0.023595335948855434,
+          "zeroed_bpb": 1.5845940650881662,
+          "zeroed_minus_sham_bpb": -0.023595335948855434
+        },
+        {
+          "baseline_bpb": 1.051719245822994,
+          "id": "wikitext2-954",
+          "native_tokens": 49,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.051719245822994,
+          "sham_bpb": 1.0705035002682548,
+          "signed_transfer_bpb": 0.018829845948806767,
+          "zeroed_bpb": 1.051673654319448,
+          "zeroed_minus_sham_bpb": -0.018829845948806767
+        },
+        {
+          "baseline_bpb": 1.4619896748105203,
+          "id": "wikitext2-991",
+          "native_tokens": 63,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.4619896748105203,
+          "sham_bpb": 1.490916271107911,
+          "signed_transfer_bpb": 0.0101433478578703,
+          "zeroed_bpb": 1.4807729232500406,
+          "zeroed_minus_sham_bpb": -0.0101433478578703
+        },
+        {
+          "baseline_bpb": 1.122103509192567,
+          "id": "wikitext2-1009",
+          "native_tokens": 53,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.122103509192567,
+          "sham_bpb": 1.187338465205428,
+          "signed_transfer_bpb": 0.00573223947717838,
+          "zeroed_bpb": 1.1816062257282496,
+          "zeroed_minus_sham_bpb": -0.00573223947717838
+        }
+      ],
+      "identity_sha256": "a5d9357e0f25095d0fcf0111c84fb81b2951a8b9609c7cb8aa6e6fa9acc239a6",
+      "max_restore_error_bpb": 0.0,
+      "native_tokens": 949,
+      "predictions_sha256": "8e42a9397767db6eb0bc5e564343a9a774e19aa3c89e64ab374fb004935caf08",
+      "prefix_bytes": 4096,
+      "prespecified_direction_replicated": true,
+      "sandbox_wall_ns": 8078946515,
+      "sham_minus_baseline_bpb": 0.031946345527374076,
+      "signed_positive_tied_negative": [
+        13,
+        0,
+        3
+      ],
+      "signed_transfer_bpb": 0.012129645298618374,
+      "weighted_states": {
+        "baseline": {
+          "bpb": 1.3607076078980465,
+          "process_cpu_ns": 7694713498,
+          "wall_ns": 1295348643
+        },
+        "restored": {
+          "bpb": 1.3607076078980465,
+          "process_cpu_ns": 7057930424,
+          "wall_ns": 1187211360
+        },
+        "sham": {
+          "bpb": 1.3926539534254205,
+          "process_cpu_ns": 7353120762,
+          "wall_ns": 1235299355
+        },
+        "zeroed": {
+          "bpb": 1.3805243081268022,
+          "process_cpu_ns": 7201838965,
+          "wall_ns": 1211821556
+        }
+      },
+      "worker_peak_bytes": 414699520,
+      "worker_seconds": 10.407633,
+      "worker_sha256": "7b4b8a0e78a4e98a0a04634aac7ec4e89a63d04a2aa5aa5e437aa36df571d95a",
+      "zeroed_minus_baseline_bpb": 0.0198167002287557,
+      "zeroed_minus_sham_bpb": -0.012129645298618374
+    },
+    "mamba-130m": {
+      "candidate_commit": "5fd1b72202c0568b546758dbae3c2a39ea83adb0",
+      "cases": [
+        {
+          "baseline_bpb": 1.191071399021715,
+          "id": "wikitext2-1",
+          "native_tokens": 54,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.191071399021715,
+          "sham_bpb": 1.218288938142142,
+          "signed_transfer_bpb": -0.004054408697705236,
+          "zeroed_bpb": 1.2142345294444368,
+          "zeroed_minus_sham_bpb": -0.004054408697705236
+        },
+        {
+          "baseline_bpb": 1.434501450994389,
+          "id": "wikitext2-32",
+          "native_tokens": 65,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.434501450994389,
+          "sham_bpb": 1.4735011381334384,
+          "signed_transfer_bpb": 0.00036560530428841886,
+          "zeroed_bpb": 1.4738667434377268,
+          "zeroed_minus_sham_bpb": 0.00036560530428841886
+        },
+        {
+          "baseline_bpb": 1.271236195462347,
+          "id": "wikitext2-116",
+          "native_tokens": 58,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.271236195462347,
+          "sham_bpb": 1.3127810476530437,
+          "signed_transfer_bpb": 0.021872827802921657,
+          "zeroed_bpb": 1.3346538754559654,
+          "zeroed_minus_sham_bpb": 0.021872827802921657
+        },
+        {
+          "baseline_bpb": 1.502400007804574,
+          "id": "wikitext2-177",
+          "native_tokens": 71,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.502400007804574,
+          "sham_bpb": 1.5508125498532863,
+          "signed_transfer_bpb": -0.03837569866160129,
+          "zeroed_bpb": 1.512436851191685,
+          "zeroed_minus_sham_bpb": -0.03837569866160129
+        },
+        {
+          "baseline_bpb": 1.4074647051847966,
+          "id": "wikitext2-264",
+          "native_tokens": 56,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.4074647051847966,
+          "sham_bpb": 1.4465635482472945,
+          "signed_transfer_bpb": 0.021805310347051465,
+          "zeroed_bpb": 1.468368858594346,
+          "zeroed_minus_sham_bpb": 0.021805310347051465
+        },
+        {
+          "baseline_bpb": 1.1544458452541386,
+          "id": "wikitext2-295",
+          "native_tokens": 47,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.1544458452541386,
+          "sham_bpb": 1.1355558537797976,
+          "signed_transfer_bpb": 0.04278544703777065,
+          "zeroed_bpb": 1.1783413008175683,
+          "zeroed_minus_sham_bpb": 0.04278544703777065
+        },
+        {
+          "baseline_bpb": 1.0628676864910203,
+          "id": "wikitext2-322",
+          "native_tokens": 59,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.0628676864910203,
+          "sham_bpb": 1.10169997169418,
+          "signed_transfer_bpb": -0.02810254878613816,
+          "zeroed_bpb": 1.0735974229080418,
+          "zeroed_minus_sham_bpb": -0.02810254878613816
+        },
+        {
+          "baseline_bpb": 1.649393876836994,
+          "id": "wikitext2-447",
+          "native_tokens": 68,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.649393876836994,
+          "sham_bpb": 1.6588183027677357,
+          "signed_transfer_bpb": 0.05773218537621139,
+          "zeroed_bpb": 1.716550488143947,
+          "zeroed_minus_sham_bpb": 0.05773218537621139
+        },
+        {
+          "baseline_bpb": 1.2466087957194893,
+          "id": "wikitext2-530",
+          "native_tokens": 59,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.2466087957194893,
+          "sham_bpb": 1.2834756888511,
+          "signed_transfer_bpb": -0.029851079246694168,
+          "zeroed_bpb": 1.253624609604406,
+          "zeroed_minus_sham_bpb": -0.029851079246694168
+        },
+        {
+          "baseline_bpb": 1.2343325172424424,
+          "id": "wikitext2-704",
+          "native_tokens": 56,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.2343325172424424,
+          "sham_bpb": 1.256601530702474,
+          "signed_transfer_bpb": -0.014524749229563483,
+          "zeroed_bpb": 1.2420767814729106,
+          "zeroed_minus_sham_bpb": -0.014524749229563483
+        },
+        {
+          "baseline_bpb": 1.4159292750376336,
+          "id": "wikitext2-734",
+          "native_tokens": 60,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.4159292750376336,
+          "sham_bpb": 1.4515248876802953,
+          "signed_transfer_bpb": 0.002581310834338213,
+          "zeroed_bpb": 1.4541061985146335,
+          "zeroed_minus_sham_bpb": 0.002581310834338213
+        },
+        {
+          "baseline_bpb": 1.6751554911320898,
+          "id": "wikitext2-789",
+          "native_tokens": 69,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.6751554911320898,
+          "sham_bpb": 1.7509814193357838,
+          "signed_transfer_bpb": -0.06148666717518436,
+          "zeroed_bpb": 1.6894947521605994,
+          "zeroed_minus_sham_bpb": -0.06148666717518436
+        },
+        {
+          "baseline_bpb": 1.4134879141811565,
+          "id": "wikitext2-930",
+          "native_tokens": 63,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.4134879141811565,
+          "sham_bpb": 1.4451402003989726,
+          "signed_transfer_bpb": -0.009768613365359835,
+          "zeroed_bpb": 1.4353715870336128,
+          "zeroed_minus_sham_bpb": -0.009768613365359835
+        },
+        {
+          "baseline_bpb": 1.1131876861899903,
+          "id": "wikitext2-954",
+          "native_tokens": 48,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.1131876861899903,
+          "sham_bpb": 1.1324172405411126,
+          "signed_transfer_bpb": 0.016654322282168454,
+          "zeroed_bpb": 1.149071562823281,
+          "zeroed_minus_sham_bpb": 0.016654322282168454
+        },
+        {
+          "baseline_bpb": 1.1593924149555748,
+          "id": "wikitext2-991",
+          "native_tokens": 63,
+          "prefix_bytes": 256,
+          "restored_bpb": 1.1593924149555748,
+          "sham_bpb": 1.1944801582382985,
+          "signed_transfer_bpb": 0.01255640182314699,
+          "zeroed_bpb": 1.2070365600614454,
+          "zeroed_minus_sham_bpb": 0.01255640182314699
+        },
+        {
+          "baseline_bpb": 0.9674370940147776,
+          "id": "wikitext2-1009",
+          "native_tokens": 58,
+          "prefix_bytes": 256,
+          "restored_bpb": 0.9674370940147776,
+          "sham_bpb": 0.9767004916244784,
+          "signed_transfer_bpb": 0.05899708276462223,
+          "zeroed_bpb": 1.0356975743891006,
+          "zeroed_minus_sham_bpb": 0.05899708276462223
+        }
+      ],
+      "identity_sha256": "edf418591e99789df92d84b8b5951f4890571cb09a84937927f8bc773ac3c8f1",
+      "max_restore_error_bpb": 0.0,
+      "native_tokens": 954,
+      "predictions_sha256": "1d2b9d057fd57199df5746b393f8547eb43e89791108ea11876f767a3fdd7849",
+      "prefix_bytes": 4096,
+      "prespecified_direction_replicated": false,
+      "sandbox_wall_ns": 21804657889,
+      "sham_minus_baseline_bpb": 0.030651913257518926,
+      "signed_positive_tied_negative": [
+        9,
+        0,
+        7
+      ],
+      "signed_transfer_bpb": 0.0030741705256420726,
+      "weighted_states": {
+        "baseline": {
+          "bpb": 1.3061820222201956,
+          "process_cpu_ns": 27566875958,
+          "wall_ns": 4618285083
+        },
+        "restored": {
+          "bpb": 1.3061820222201956,
+          "process_cpu_ns": 26778760747,
+          "wall_ns": 4486572820
+        },
+        "sham": {
+          "bpb": 1.3368339354777146,
+          "process_cpu_ns": 26795137195,
+          "wall_ns": 4490429773
+        },
+        "zeroed": {
+          "bpb": 1.3399081060033566,
+          "process_cpu_ns": 27264934867,
+          "wall_ns": 4566866126
+        }
+      },
+      "worker_peak_bytes": 485769216,
+      "worker_seconds": 23.981595,
+      "worker_sha256": "ea5350acfe827729de6d87ae70fdfc41ba4bd826262c6e0c3d4d9c2e97b2d4aa",
+      "zeroed_minus_baseline_bpb": 0.033726083783161,
+      "zeroed_minus_sham_bpb": 0.0030741705256420726
+    }
+  },
+  "protocol_commit": "c5dc93088a36f72af9eb823712106493ae612d22",
+  "verifier_source_sha256": "28614dc9c8b50a603f1f84fd192077b7a2ffbddb6beedf8ecd1e3e59ef6a41de",
+  "xsum_reference_sha256": "c248d9f033dad42ce89c19f569713532649e65dd39b84d345b635c19b4d3a0e9"
+}

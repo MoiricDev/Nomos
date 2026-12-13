@@ -1,0 +1,654 @@
+{
+  "checkout_commit": "7d5ed3d7328e082e085371b940feb78e211d1b66",
+  "digests": {
+    "arm_order": "2c0425cce3e1a8b69fada0034ff77b1f227ca1a10abf1f409b5b63c56b2fe934",
+    "binary": "51fdf43e6cc2a8e235af80faea599fc75011a8d55e2ba305a4098c1bf34e8481",
+    "candidate": "44636353e1e10175827647acf49f08d50fa72e64224bb9cc6144955a99d3e0e0",
+    "independent_grade_release_worker": "a06660220db3ef5f21c9a86be7d1044538cca243f870121668442ea15764dac1",
+    "independent_grading_worker": "f6d98393578d122fc1cf7e1883a5e91706877a79c0621f919be5a49d12613b4d",
+    "independent_integrity": "9db83a7f2399c44c86121fd7419251338185365bad96097a8dd05790e75986aa",
+    "independent_key_commitment": "2789ce9802669ed5413048c22bc7c012e5d80ec2b2d7aaed70a1c1eb7652fb9e",
+    "independent_pair_grade": "f5e9f488855fb2693b837277c412b84278512ad6d9c24d074583ad25bd061037",
+    "independent_pair_scorer": "82337eec2f7eb671dcb6b9b67ac38ab4aeea1bdddd8ffd411cd450c9bdc67fdb",
+    "independent_pair_test_worker": "09ad363233cb32e8b94988f655f538e9a0df0ea14083685f0f2de938785493ec",
+    "independent_row_grade": "7d8ca25616272c906b0f46395798a32d4c287799cdb47b27f9aeebc8a32f4af9",
+    "independent_row_scorer": "36ffe3c09b65de03dc32fa74e5d355d21fde4c0cb5ffdb4b1a8dbd6e15f2846f",
+    "inference": "2db02fd1a1055140460d9b6dd5e245989284781601268a2008ddf17a8bf15ad1",
+    "input": "138e9a09ab5e2f91946f8df6bd00f3d2df4462ae4b3601c07905d9bebc23a608",
+    "predictions": "061f2bf7a1f2cc7273c712930b83ab521bb00bab5ce60a7025ee4e545bd112d1",
+    "runner": "daec4b3c82284af9a69cc0cb0ccc03841d9348ef428083f26bed2e1f138fb564",
+    "sandbox": "376be00f4b0d9c91f8053fb43923168bc6f1f8c62fdcb6d8771b6599fc4b4f2b",
+    "worker": "52107049196e90281a84e44fbbe356ef8f9c070a5da8f5bfb1d680020718a65b"
+  },
+  "measurement": {
+    "compile_seconds": 0.370180659,
+    "max_input_bytes": 363,
+    "median_isolated_inference_us": 8929.0,
+    "memory_peak_bytes": 107958272,
+    "semantic_unit_checks_passed": 6,
+    "worker_elapsed_seconds": 3.366747
+  },
+  "overall_pairs": {
+    "flip/association": {
+      "base_correct": 25,
+      "both_correct": 22,
+      "pairs": 30,
+      "variant_correct": 27
+    },
+    "flip/causal": {
+      "base_correct": 30,
+      "both_correct": 30,
+      "pairs": 30,
+      "variant_correct": 30
+    },
+    "flip/prior": {
+      "base_correct": 23,
+      "both_correct": 0,
+      "pairs": 30,
+      "variant_correct": 7
+    },
+    "rename/association": {
+      "base_correct": 75,
+      "both_correct": 75,
+      "pairs": 80,
+      "variant_correct": 75
+    },
+    "rename/causal": {
+      "base_correct": 80,
+      "both_correct": 80,
+      "pairs": 80,
+      "variant_correct": 80
+    },
+    "rename/prior": {
+      "base_correct": 58,
+      "both_correct": 58,
+      "pairs": 80,
+      "variant_correct": 58
+    },
+    "sham/association": {
+      "base_correct": 75,
+      "both_correct": 75,
+      "pairs": 80,
+      "variant_correct": 75
+    },
+    "sham/causal": {
+      "base_correct": 80,
+      "both_correct": 80,
+      "pairs": 80,
+      "variant_correct": 80
+    },
+    "sham/prior": {
+      "base_correct": 58,
+      "both_correct": 58,
+      "pairs": 80,
+      "variant_correct": 58
+    }
+  },
+  "overall_rows": {
+    "association": {
+      "correct": 252,
+      "invalid": 0,
+      "missing": 0,
+      "questions": 270
+    },
+    "causal": {
+      "correct": 270,
+      "invalid": 0,
+      "missing": 0,
+      "questions": 270
+    },
+    "prior": {
+      "correct": 181,
+      "invalid": 0,
+      "missing": 0,
+      "questions": 270
+    }
+  },
+  "pair_grade": {
+    "actual_rows": 270,
+    "counts_pairs_base_correct_variant_correct_both_correct": {
+      "1/native/flip/association": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "1/native/flip/causal": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "1/native/flip/prior": [
+        8,
+        6,
+        2,
+        0
+      ],
+      "1/native/rename/association": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "1/native/rename/causal": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "1/native/rename/prior": [
+        20,
+        13,
+        13,
+        13
+      ],
+      "1/native/sham/association": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "1/native/sham/causal": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "1/native/sham/prior": [
+        20,
+        13,
+        13,
+        13
+      ],
+      "2/native/flip/association": [
+        8,
+        7,
+        8,
+        7
+      ],
+      "2/native/flip/causal": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "2/native/flip/prior": [
+        8,
+        7,
+        1,
+        0
+      ],
+      "2/native/rename/association": [
+        20,
+        19,
+        19,
+        19
+      ],
+      "2/native/rename/causal": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "2/native/rename/prior": [
+        20,
+        14,
+        14,
+        14
+      ],
+      "2/native/sham/association": [
+        20,
+        19,
+        19,
+        19
+      ],
+      "2/native/sham/causal": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "2/native/sham/prior": [
+        20,
+        14,
+        14,
+        14
+      ],
+      "3/factual/flip/association": [
+        8,
+        7,
+        8,
+        7
+      ],
+      "3/factual/flip/causal": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "3/factual/flip/prior": [
+        8,
+        7,
+        1,
+        0
+      ],
+      "3/factual/rename/association": [
+        20,
+        19,
+        19,
+        19
+      ],
+      "3/factual/rename/causal": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "3/factual/rename/prior": [
+        20,
+        14,
+        14,
+        14
+      ],
+      "3/factual/sham/association": [
+        20,
+        19,
+        19,
+        19
+      ],
+      "3/factual/sham/causal": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "3/factual/sham/prior": [
+        20,
+        14,
+        14,
+        14
+      ],
+      "3/population/flip/association": [
+        6,
+        3,
+        3,
+        0
+      ],
+      "3/population/flip/causal": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "3/population/flip/prior": [
+        6,
+        3,
+        3,
+        0
+      ],
+      "3/population/rename/association": [
+        20,
+        17,
+        17,
+        17
+      ],
+      "3/population/rename/causal": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "3/population/rename/prior": [
+        20,
+        17,
+        17,
+        17
+      ],
+      "3/population/sham/association": [
+        20,
+        17,
+        17,
+        17
+      ],
+      "3/population/sham/causal": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "3/population/sham/prior": [
+        20,
+        17,
+        17,
+        17
+      ]
+    },
+    "expected_rows": 270,
+    "groups": 80,
+    "scope": "finite synthetic dependent parent/transforms only; absent flips not backfilled; not official CLadder or confirmatory"
+  },
+  "record_id": "violet.x29.h2.independent-finite-scm.v1",
+  "registered_admission": false,
+  "roster": {
+    "association_first": 135,
+    "association_submissions": {
+      "no": 187,
+      "yes": 83
+    },
+    "causal_first": 135,
+    "causal_submissions": {
+      "no": 181,
+      "yes": 89
+    },
+    "independent_parents": 20,
+    "opposite_search_opportunities": 80,
+    "opposite_transform_unavailable": 50,
+    "questions": 270,
+    "topology_shapes": 10,
+    "typed_parse_successes": 270
+  },
+  "row_grade": {
+    "counts_n_correct_invalid_missing": {
+      "1/native/base/association": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "1/native/base/causal": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "1/native/base/prior": [
+        20,
+        13,
+        0,
+        0
+      ],
+      "1/native/flip/association": [
+        8,
+        8,
+        0,
+        0
+      ],
+      "1/native/flip/causal": [
+        8,
+        8,
+        0,
+        0
+      ],
+      "1/native/flip/prior": [
+        8,
+        2,
+        0,
+        0
+      ],
+      "1/native/rename/association": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "1/native/rename/causal": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "1/native/rename/prior": [
+        20,
+        13,
+        0,
+        0
+      ],
+      "1/native/sham/association": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "1/native/sham/causal": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "1/native/sham/prior": [
+        20,
+        13,
+        0,
+        0
+      ],
+      "2/native/base/association": [
+        20,
+        19,
+        0,
+        0
+      ],
+      "2/native/base/causal": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "2/native/base/prior": [
+        20,
+        14,
+        0,
+        0
+      ],
+      "2/native/flip/association": [
+        8,
+        8,
+        0,
+        0
+      ],
+      "2/native/flip/causal": [
+        8,
+        8,
+        0,
+        0
+      ],
+      "2/native/flip/prior": [
+        8,
+        1,
+        0,
+        0
+      ],
+      "2/native/rename/association": [
+        20,
+        19,
+        0,
+        0
+      ],
+      "2/native/rename/causal": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "2/native/rename/prior": [
+        20,
+        14,
+        0,
+        0
+      ],
+      "2/native/sham/association": [
+        20,
+        19,
+        0,
+        0
+      ],
+      "2/native/sham/causal": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "2/native/sham/prior": [
+        20,
+        14,
+        0,
+        0
+      ],
+      "3/factual/base/association": [
+        20,
+        19,
+        0,
+        0
+      ],
+      "3/factual/base/causal": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "3/factual/base/prior": [
+        20,
+        14,
+        0,
+        0
+      ],
+      "3/factual/flip/association": [
+        8,
+        8,
+        0,
+        0
+      ],
+      "3/factual/flip/causal": [
+        8,
+        8,
+        0,
+        0
+      ],
+      "3/factual/flip/prior": [
+        8,
+        1,
+        0,
+        0
+      ],
+      "3/factual/rename/association": [
+        20,
+        19,
+        0,
+        0
+      ],
+      "3/factual/rename/causal": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "3/factual/rename/prior": [
+        20,
+        14,
+        0,
+        0
+      ],
+      "3/factual/sham/association": [
+        20,
+        19,
+        0,
+        0
+      ],
+      "3/factual/sham/causal": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "3/factual/sham/prior": [
+        20,
+        14,
+        0,
+        0
+      ],
+      "3/population/base/association": [
+        20,
+        17,
+        0,
+        0
+      ],
+      "3/population/base/causal": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "3/population/base/prior": [
+        20,
+        17,
+        0,
+        0
+      ],
+      "3/population/flip/association": [
+        6,
+        3,
+        0,
+        0
+      ],
+      "3/population/flip/causal": [
+        6,
+        6,
+        0,
+        0
+      ],
+      "3/population/flip/prior": [
+        6,
+        3,
+        0,
+        0
+      ],
+      "3/population/rename/association": [
+        20,
+        17,
+        0,
+        0
+      ],
+      "3/population/rename/causal": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "3/population/rename/prior": [
+        20,
+        17,
+        0,
+        0
+      ],
+      "3/population/sham/association": [
+        20,
+        17,
+        0,
+        0
+      ],
+      "3/population/sham/causal": [
+        20,
+        20,
+        0,
+        0
+      ],
+      "3/population/sham/prior": [
+        20,
+        17,
+        0,
+        0
+      ]
+    },
+    "expected_rows": 270,
+    "root_estimand_groups": 80,
+    "scope": "independently enumerated finite synthetic SCMs; shared roots/transforms are dependent, not official CLadder or confirmatory inference",
+    "submitted_rows": 270,
+    "unavailable_transforms": {
+      "flip": 50
+    }
+  },
+  "rust_version": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "scope": "independently generated supplied finite SCM diagnostic",
+  "study": "X-29 H2",
+  "worker_canonical_id": "1731"
+}

@@ -1,0 +1,6 @@
+   Compiling cudarc v0.19.10
+   Compiling candle-kernels v0.11.1
+   Compiling candle-core v0.11.1
+   Compiling candle-nn v0.11.1
+   Compiling violet-model-study v0.1.0 (/home/kmosoti/Documents/Codex/2026-11-17-call-this-project-violet-can-you/violet/experiments/model-comparisons)
+    Finished `dev` profile [unoptimized] target(s) in 11.06s

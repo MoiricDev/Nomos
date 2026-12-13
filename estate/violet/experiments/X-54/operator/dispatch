@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Reserve before starting an owned VM. Concurrent dispatches share a single ledger.
+set -euo pipefail
+umask 077
+[[ $# -ge 5 ]] || { echo 'usage: dispatch JOB GPU MINUTES BUNDLE_ELF BUNDLE_SHA256 [remote args...]' >&2; exit 2; }
+job=$1 gpu=$2 minutes=$3 bundle=$(realpath "$4") digest=$5
+shift 5
+[[ $job =~ ^[a-z0-9][a-z0-9-]{0,43}$ && $minutes =~ ^[1-9][0-9]{0,2}$ && $minutes -le 720 ]]
+[[ $digest =~ ^[0-9a-f]{64}$ && $(sha256sum "$bundle" | cut -d' ' -f1) == "$digest" ]]
+case "$gpu" in l4) rate=250;; a100) rate=850;; h100) rate=2000;; g4) rate=1200;; t4) rate=150;; *) exit 2;; esac
+# Integer hundredths of a CU. Include the operator's two minutes of overhead.
+reserve=$(( ((minutes+2)*rate+59)/60 ))
+root=/data/violet/x54-runs/operator
+runner="$root/colab-xtask"
+cd /home/kmosoti/Development/colab-rust-ml
+exec 9>"$root/reserve.lock"
+flock 9
+ledger="$root/reservations.tsv"
+touch "$ledger"
+spent=$(awk -F '\t' '{s+=$2} END{print s+0}' "$ledger")
+(( spent + reserve <= 10000 && 318 + spent + reserve <= 20000 )) || { echo 'campaign reservation refused' >&2; exit 1; }
+dir="$root/$job"
+mkdir "$dir"
+printf '%s\t%d\t%s\t%s\t%d\t%s\n' "$job" "$reserve" "$digest" "$gpu" "$minutes" "$(date -u +%FT%TZ)" >> "$ledger"
+flock -u 9
+printf -v cap '%d.%02d' "$((reserve/100))" "$((reserve%100))"
+status=0
+COLAB_CLI_ASSIGN_RETRIES=1 "$runner" colab exec-bin "$bundle" --gpu "$gpu" \
+  --config "$dir/sessions.json" --session "x54-$job" --max-minutes "$minutes" \
+  --max-ccu "$cap" --no-hf-token --log-dir "$dir/operator" \
+  --download "/tmp/x54-results.tar.gz:$dir/results.tar.gz" -- "$@" > "$dir/dispatch.log" 2>&1 || status=$?
+printf '%s\n' "$status" > "$dir/exit-code"
+"$runner" colab usage > "$dir/usage-after.log"
+"$runner" colab sessions > "$dir/sessions-after.log"
+exit "$status"

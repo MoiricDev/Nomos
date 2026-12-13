@@ -1,0 +1,288 @@
+{
+  "schema": "violet/holarchy-pilot-summary/v1",
+  "study": "X-51",
+  "revisions": {
+    "evaluator": "ae584693adf82b0ca3ea8124033967ea8a8520c2",
+    "metron": "789e5c5de4a1a848c20c0e43b8eb9cfed25e645d",
+    "barb": "9949c092f652026199d0bcb5472aba892b939c33"
+  },
+  "results": {
+    "dev": {
+      "arms": {
+        "baseline": {
+          "episodes": 12,
+          "episodes_correct": 11,
+          "episodes_incomplete": 0,
+          "false_alerts_observed": 2,
+          "family_cluster_95pct": [
+            0.0,
+            0.0
+          ],
+          "interpretation_correct_episodes": 11,
+          "intervention_pairs": 6,
+          "mean_difference_vs_baseline": 0.0,
+          "missed_risks_observed": 0,
+          "pairs_correct": 5,
+          "rendering_correct_episodes": 11,
+          "replay_correct_episodes": 12,
+          "source_inspections": 2,
+          "transition_correct_episodes": 11
+        },
+        "learned": {
+          "episodes": 12,
+          "episodes_correct": 11,
+          "episodes_incomplete": 0,
+          "false_alerts_observed": 2,
+          "family_cluster_95pct": [
+            0.0,
+            0.0
+          ],
+          "interpretation_correct_episodes": 11,
+          "intervention_pairs": 6,
+          "mean_difference_vs_baseline": 0.0,
+          "missed_risks_observed": 0,
+          "pairs_correct": 5,
+          "rendering_correct_episodes": 11,
+          "replay_correct_episodes": 12,
+          "source_inspections": 2,
+          "transition_correct_episodes": 11
+        },
+        "reset": {
+          "episodes": 12,
+          "episodes_correct": 11,
+          "episodes_incomplete": 0,
+          "false_alerts_observed": 2,
+          "family_cluster_95pct": [
+            0.0,
+            0.0
+          ],
+          "interpretation_correct_episodes": 11,
+          "intervention_pairs": 6,
+          "mean_difference_vs_baseline": 0.0,
+          "missed_risks_observed": 0,
+          "pairs_correct": 5,
+          "rendering_correct_episodes": 11,
+          "replay_correct_episodes": 12,
+          "source_inspections": 3,
+          "transition_correct_episodes": 11
+        },
+        "wrong": {
+          "episodes": 12,
+          "episodes_correct": 8,
+          "episodes_incomplete": 3,
+          "false_alerts_observed": 2,
+          "family_cluster_95pct": [
+            -0.5833333333333334,
+            0.0
+          ],
+          "interpretation_correct_episodes": 8,
+          "intervention_pairs": 6,
+          "mean_difference_vs_baseline": -0.25,
+          "missed_risks_observed": 0,
+          "pairs_correct": 3,
+          "rendering_correct_episodes": 8,
+          "replay_correct_episodes": 9,
+          "source_inspections": 0,
+          "transition_correct_episodes": 8
+        }
+      },
+      "external_qualification": [
+        "resource budget",
+        "independent authority tests",
+        "model and binary identity"
+      ],
+      "split": "dev",
+      "statistical_and_replay_screen": false
+    },
+    "confirm": {
+      "arms": {
+        "baseline": {
+          "episodes": 16,
+          "episodes_correct": 12,
+          "episodes_incomplete": 0,
+          "false_alerts_observed": 2,
+          "family_cluster_95pct": [
+            0.0,
+            0.0
+          ],
+          "interpretation_correct_episodes": 12,
+          "intervention_pairs": 8,
+          "mean_difference_vs_baseline": 0.0,
+          "missed_risks_observed": 1,
+          "pairs_correct": 6,
+          "rendering_correct_episodes": 12,
+          "replay_correct_episodes": 16,
+          "source_inspections": 0,
+          "transition_correct_episodes": 12
+        },
+        "learned": {
+          "episodes": 16,
+          "episodes_correct": 12,
+          "episodes_incomplete": 0,
+          "false_alerts_observed": 2,
+          "family_cluster_95pct": [
+            0.0,
+            0.0
+          ],
+          "interpretation_correct_episodes": 12,
+          "intervention_pairs": 8,
+          "mean_difference_vs_baseline": 0.0,
+          "missed_risks_observed": 1,
+          "pairs_correct": 6,
+          "rendering_correct_episodes": 12,
+          "replay_correct_episodes": 16,
+          "source_inspections": 2,
+          "transition_correct_episodes": 12
+        },
+        "reset": {
+          "episodes": 16,
+          "episodes_correct": 10,
+          "episodes_incomplete": 0,
+          "false_alerts_observed": 2,
+          "family_cluster_95pct": [
+            -0.375,
+            0.0
+          ],
+          "interpretation_correct_episodes": 12,
+          "intervention_pairs": 8,
+          "mean_difference_vs_baseline": -0.125,
+          "missed_risks_observed": 1,
+          "pairs_correct": 5,
+          "rendering_correct_episodes": 12,
+          "replay_correct_episodes": 16,
+          "source_inspections": 2,
+          "transition_correct_episodes": 10
+        },
+        "wrong": {
+          "episodes": 16,
+          "episodes_correct": 0,
+          "episodes_incomplete": 2,
+          "false_alerts_observed": 0,
+          "family_cluster_95pct": [
+            -1.0,
+            -0.375
+          ],
+          "interpretation_correct_episodes": 12,
+          "intervention_pairs": 8,
+          "mean_difference_vs_baseline": -0.75,
+          "missed_risks_observed": 7,
+          "pairs_correct": 0,
+          "rendering_correct_episodes": 2,
+          "replay_correct_episodes": 14,
+          "source_inspections": 0,
+          "transition_correct_episodes": 0
+        }
+      },
+      "external_qualification": [
+        "resource budget",
+        "independent authority tests",
+        "model and binary identity"
+      ],
+      "split": "confirm",
+      "statistical_and_replay_screen": false
+    }
+  },
+  "digests": {
+    "scorer_binary": "bb4355a7bfeb6d88f08641b6221ddc63cb91ed346ab94ab26390512ac0ac54ca",
+    "corpus_manifest": "90ea6e69b0254f34a96d49c7ec7f0c199146a189a608b2386b923fffd9a6ffdb",
+    "protocol": "ea32763ee5a7581541b8809567473fd71c0803f28b5e757a50c7f75cfae055dc",
+    "train_manifest": "e47a890237858ef3843941bc91ec6f5da54175d04f4a56b3276de5cfc7f0b2e8",
+    "predictor_binary": "712aa87cbdb6e4a760d7d0234538fef3417dfe3b5a38b44d653ce35f9d24a750",
+    "metron_binary": "d85d4dacfa091691672934cd599baa20999d4fe74d2a861372f1c35b16c12226",
+    "model": "75a93d02dc35f0a436e59812b858aa75422b1fbc3311eb129de1a1a18734da60",
+    "training_log": "777dfd4c5fd80b0dec5a21790698f936d9cffe22d3384a1193e0529dfc83de37",
+    "colab_operator_receipt": "d4cd39d329f7f2dac48e34a374ab25b1c0aab9263d9337c4bc90dd4575ded43a",
+    "train_rows": "4ed32b1710dd18ea472a3df2c37034d1ff492f33a1177a97cb0a7ae2f1749a2d",
+    "oracle": "5ef00b6192037cfefcd463a0efb466f6762fa4403184acf39bf1fef12dd528cd",
+    "oracle_source": "80828dbaf27dede20d5bdbc94b2f33eb4bd1ea014d253135525a4f4982edd35e",
+    "qualification": "4b9b9803ab0e860d0976e170368a39f39fdc399cd2aaba750baa26137724aef5",
+    "dev_nomination": "0b5d3e4bd96e31243d4d9e73123e74f8befee6d74cc728db0b5b41e25cc42d80",
+    "feature_policy_probe": "bdde839941560b108056e7e1cab486c5319e42d192f6f6a734b37625b8c11f3e",
+    "dev_comparison": "1aae5952476c0eaf1d4bde43782427af531975a0d625958ad35faaf41652baf6",
+    "dev_baseline_score": "6a5785165a62111e6cd73e2141a7387666d038b5f11f5fc60763799713a93deb",
+    "dev_learned_score": "1dedc157222df2660059a3b4e7fdc41252fb419f2f1b16b60f654694a823d3b8",
+    "dev_reset_score": "ec942ec388be2932c91da2a9cdbedd8a7ebb4e6c4f35317f38fdf7b1e80ffa20",
+    "dev_wrong_score": "cdc978d15c996cc324af2768f95e62e4fdb87df547513b8b30660d6cd0b7036a",
+    "confirm_comparison": "890bd3f0e7f785a682550b4fd1a2dff633fba1d808d6a34ba248c24b59cb3177",
+    "confirm_baseline_score": "e54f3a80b8df55560e34485342a6d46e185f7f83fbe10616aecf2164e5bb9a68",
+    "confirm_learned_score": "4ca64d7cad17a4920b012b353919e4bd668be4fc9b6760f997515c61d8d4f4dc",
+    "confirm_reset_score": "c627f0591ce5c80582a70bb968de2594443a650b7b03eba77c27fb15fdd55bc2",
+    "confirm_wrong_score": "86ed522e261bb73e32ef860098efbf676e7ce23db395d48c3472ebda977cc110"
+  },
+  "artifacts": {
+    "scorer_binary": "/data/cargo-target/x50-violet-eval-verify/release/x51-study",
+    "predictor_binary": "/data/violet/x51-runs/launch/wrapper/crates/x51-colab/trainer.elf",
+    "metron_binary": "/data/violet/x51-runs/qualification/metron-xtask",
+    "model": "/data/violet/x51-runs/launch/attempt-1/model.json",
+    "training_log": "/data/violet/x51-runs/launch/attempt-1/operator/remote_stdout.log",
+    "colab_operator_receipt": "/data/violet/x51-runs/launch/attempt-1/operator/pipeline_summary.json",
+    "train_rows": "/data/violet/x51-runs/qualification/train-v1.jsonl",
+    "oracle": "/data/violet/x51-runs/oracle-ceiling/result.json",
+    "oracle_source": "/data/violet/x51-runs/oracle-ceiling/enumerate.rs",
+    "qualification": "/data/violet/x51-runs/qualification/cpu-qualification.json",
+    "dev_nomination": "/data/violet/x51-runs/scored/dev/nomination.json",
+    "feature_policy_probe": "/data/violet/x51-runs/oracle-ceiling/learned-result.json",
+    "dev_comparison": "/data/violet/x51-runs/scored/dev/comparison.json",
+    "dev_baseline_score": "/data/violet/x51-runs/scored/dev/baseline-score.json",
+    "dev_learned_score": "/data/violet/x51-runs/scored/dev/learned-score.json",
+    "dev_reset_score": "/data/violet/x51-runs/scored/dev/reset-score.json",
+    "dev_wrong_score": "/data/violet/x51-runs/scored/dev/wrong-score.json",
+    "confirm_comparison": "/data/violet/x51-runs/scored/confirm/comparison.json",
+    "confirm_baseline_score": "/data/violet/x51-runs/scored/confirm/baseline-score.json",
+    "confirm_learned_score": "/data/violet/x51-runs/scored/confirm/learned-score.json",
+    "confirm_reset_score": "/data/violet/x51-runs/scored/confirm/reset-score.json",
+    "confirm_wrong_score": "/data/violet/x51-runs/scored/confirm/wrong-score.json"
+  },
+  "qualification": {
+    "friday": {
+      "exact_fresh_and_replay": true,
+      "read_only_inspection": true,
+      "reply": "BARB reports part is expected on 2026-12-07. The 2026-12-07 estimate puts the 2026-12-04 deadline for part at risk."
+    },
+    "tuesday": {
+      "exact_fresh_and_replay": true,
+      "read_only_inspection": true,
+      "reply": "BARB reports part is expected on 2026-12-07. The 2026-12-07 estimate meets the 2026-12-08 deadline for part."
+    },
+    "correction": {
+      "exact_fresh_and_replay": true,
+      "read_only_inspection": true,
+      "reply": "The 2026-12-07 estimate meets the 2026-12-08 deadline for part."
+    },
+    "cancellation": {
+      "exact_fresh_and_replay": true,
+      "read_only_inspection": true,
+      "reply": ""
+    },
+    "gpu_visibility": "disabled"
+  },
+  "training": {
+    "epochs": 128,
+    "last_epoch_online_mse": 0.00019260700905544495,
+    "model_sha256": "75a93d02dc35f0a436e59812b858aa75422b1fbc3311eb129de1a1a18734da60",
+    "train_rows": 168,
+    "train_sha256": "4ed32b1710dd18ea472a3df2c37034d1ff492f33a1177a97cb0a7ae2f1749a2d",
+    "version": 1,
+    "runtime": "scalar CPU arithmetic on a Colab T4 VM",
+    "reservation_cu": 0.18,
+    "reported_balance_change_cu": 0.0,
+    "active_assignments_after": 0,
+    "usage_rate_after": 0.0,
+    "billing_scope": "Immediate Colab account readback; no final per-run invoice."
+  },
+  "perfect_prediction": {
+    "feature_patterns": 40,
+    "tracker_agreements": 40,
+    "counterfactual_successors": 160,
+    "scope": "Superset of reachable local states with the supplied six features. The minimum-cost action using exact successors matched the tracker at every enumerated input."
+  },
+  "enumerated_checkpoint_policy": {
+    "checked": 40,
+    "matches": 36,
+    "oracle_sha256": "5ef00b6192037cfefcd463a0efb466f6762fa4403184acf39bf1fef12dd528cd",
+    "model_sha256": "75a93d02dc35f0a436e59812b858aa75422b1fbc3311eb129de1a1a18734da60",
+    "worker_sha256": "712aa87cbdb6e4a760d7d0234538fef3417dfe3b5a38b44d653ce35f9d24a750"
+  },
+  "disposition": "not_promoted",
+  "conclusion": "On Confirm the learned BARB policy passed 12/16 conversations and the explicit tracker passed 12/16. The paired difference was 0 percentage points with a family-clustered 95% interval of [0, 0]. The learned policy did not clear the registered promotion threshold."
+}

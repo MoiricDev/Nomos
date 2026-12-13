@@ -1,0 +1,8 @@
+6e8ff5b9cd1b5877e91055486c62198ef57f4329e3785f84926591fdb1abce5d  experiments/X-02/families/audit.py
+3c4764320cd27011b2ac0ceddd60513baaea843ce4a08adc7ea1a53d346500ed  experiments/X-02/families/release.py
+9b269bb5963bc82407308ce759163c3fbd733ed0f7d810cd9771302abd6c6a82  experiments/X-02/families/run-release
+642a0083ec609f6c7696d5e734e5f1946590f93152ce505f8f76586af648b779  experiments/X-02/families/fixtures/worlds.json
+2607c6a19ab36d861912b7a7c968a90711f5072ae0d70064bf17e82ec462b16c  experiments/X-02/families/fixtures/reference.py
+3dee3ecc475a78c41bf25339d6ece8ca02d64e4b19a2a626a313011477d929b4  experiments/X-02/families/fixtures/luna-response.json
+77cd343f053d20c81aa39b7fcc47697e1928ed67519bdc151ea8d90ef9b02286  experiments/X-02/families/fixtures/release-protocol.md
+cc8c781babcb352d5cfb1742d9b7fa45afe206d553076b565d99dd42beabce02  experiments/X-02/terra/check-release.py

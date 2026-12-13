@@ -1,0 +1,12 @@
+/target
+
+# Never commit credentials, tokens, or local environment secrets
+.env
+.env.*
+secrets/
+credentials/
+*service-account*.json
+*credentials*.json
+*client_secret*.json
+*.pem
+*.key

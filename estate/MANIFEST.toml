@@ -1,0 +1,41 @@
+# Nomos Estate Consolidation Manifest (Slice S14, ADR 0028)
+#
+# Full upstream Git histories with original commit SHAs are preserved in
+# age-encrypted bundles mirrored at both /data/nomos-vault/archive/ and
+# gs://moiric-nomos-vault/archive/ (versioned, uniform bucket-level access,
+# public access prevention enforced, 30-day noncurrent version lifecycle).
+
+[vault]
+local_dir = "/data/nomos-vault/archive"
+gcs_bucket = "gs://moiric-nomos-vault/archive"
+recipient = "age1cukg80mtkl2xhtwmy5qhsjzf94vvz8tvtwcadqjcrzes8sd6apuqlnavac"
+restore_verified_utc = "2026-12-13T07:05:02Z"
+restore_verified_archive = "infra-refs-2026-12-12.bundle.age"
+restore_verified_refs = 257
+
+[estate.violet]
+upstream_remote = "https://github.com/kmosoti/violet.git"
+imported_commit = "7c33b31c2e87129f96d3f75cc8b437d1b4bd0933"
+path = "estate/violet"
+exclusions = ["knowledge/violet.sqlite3 (rebuildable via knowledge/build.py)"]
+redactions = ["experiments/X-34/g15-isolation-spec.md: legacy Tailscale IPv4 redacted"]
+
+[estate.green_infra]
+upstream_remote = "none (local-only repo; full history sealed in vault)"
+imported_commit = "2d16c0ccbe64ec60083fe74315779ca64e43ccaa"
+path = "estate/green-infra"
+vault_bundle = "green-infra-refs-2026-12-12.bundle.age"
+vault_bundle_raw_sha256 = "50142c7a4e9ec39a0221be1cefe59630e122db4ac156deb6ecd5fb8c39663f8e"
+vault_bundle_enc_sha256 = "923a3d0b0d43d3a876f0d45acd84dc48d26f07d9c2ace18291e82030ea061617"
+vault_worktree_enc_sha256 = "181b1e4b793bd8e8286de964200e061d04c6c302a2ac53a1be99a906d000a723"
+
+[estate.infra]
+upstream_remote = "private GitHub kmosoti/infra (pending owner confirmation before deletion)"
+imported_commit = "7c2788ccffcea25495520fee123a8269eb30af4b"
+path = "estate/infra"
+vault_bundle = "infra-refs-2026-12-12.bundle.age"
+vault_bundle_raw_sha256 = "d135c378562889cf23b5434108326d82122f1df56dd0caa01f13fefe9b5ae96d"
+vault_bundle_enc_sha256 = "1aa9d14ebeb08211f1c4dab9480729290784b698db5f82598dba6568d98ea66b"
+credential_rotations_pending = [
+  "sa-g15-cache-reader@moiric.iam.gserviceaccount.com (/etc/nix/sa-g15-cache-reader.json on g15-01)"
+]

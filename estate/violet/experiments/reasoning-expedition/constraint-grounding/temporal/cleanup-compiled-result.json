@@ -1,0 +1,128 @@
+{
+  "candidate_revision": "f3899f86f1083389e109e6277175992a06feed9b",
+  "dataset_sha256": "957a1336e7e2da8b8f758168e45b7c0c4d4e7eef1d116afafdbc7fb4b3df90fa",
+  "development_count": 376,
+  "fabric": {
+    "enrollment": "2331",
+    "grade": "2334",
+    "hosted": "2335",
+    "minimum": "2333",
+    "projection": "2332",
+    "seal": "2336",
+    "supplement": "2337"
+  },
+  "held_count": 24,
+  "independent_metrics": {
+    "deck": {
+      "correct": 11,
+      "hold": 13
+    },
+    "guarded": {
+      "correct": 2,
+      "hold": 22
+    },
+    "history": {
+      "correct": 5,
+      "hold": 16
+    },
+    "native": {
+      "correct": 15,
+      "hold": 0
+    }
+  },
+  "minimum": {
+    "formulas": 13,
+    "histories": 2930,
+    "information_lower_bound": 4,
+    "minimum_distance": 1,
+    "partitions": 48,
+    "queries": 5
+  },
+  "model_calls_delivered": 48,
+  "paired_comparisons": {
+    "deck": {
+      "losses": 8,
+      "net": -6,
+      "p_one_sided": 0.9892578125,
+      "wins": 2,
+      "wrong_admissions_baseline": 0,
+      "wrong_admissions_history": 3
+    },
+    "native": {
+      "losses": 12,
+      "net": -10,
+      "p_one_sided": 0.99908447265625,
+      "wins": 2,
+      "wrong_admissions_baseline": 9,
+      "wrong_admissions_history": 3
+    }
+  },
+  "pins_sha256": {
+    "hosted/summary-latest.json": "ccb6a8c8b75c71bd9b7b282f5338a6bcb4107026693d1c3286684c6c2293d8b4",
+    "run/minimum-check.json": "f03f740e2f4482a4666d6d1812c33a83c95ece5ef9fefb8c4c03bd5696ba01de",
+    "run/native.sha256": "114ac749684b0b03f96dfd7e5082d3b0c3ff5dc3da666825869e70cbee3d6560",
+    "run/score.json": "cccaa4ec307292a95dc7a78d12b13865f4da937b1e68a199186b6f520e3c525c",
+    "run/supplement.sha256": "191f332f3341b41c35d81ae57f08002bbe9bf2600b59e51dbf5a03e4587d74aa",
+    "scorer/grade.py": "316df4e3a822f5a231b59d7dc275995e0986b59cc46a81e82a4b28b5b48d0b2d"
+  },
+  "post_grade_probes": {
+    "all_cases": 24,
+    "diagnostic": {
+      "base_distance_0": 5,
+      "base_distance_1": 7,
+      "base_distance_2": 5,
+      "base_distance_3": 1,
+      "base_distance_4": 1,
+      "correct_decode_with_incorrect_probes": 3,
+      "deck_contains_reference": 24,
+      "guard_held_correct": 3,
+      "guard_held_wrong": 3,
+      "missing_valid_full_history_response": 5,
+      "order_sensitive_reference_pairs": 2,
+      "well_formed_but_unmatched": 11,
+      "wrong_decode_with_one_base_error": 3
+    },
+    "probes": {
+      "deck": {
+        "answered": 11,
+        "correct_bits": 22,
+        "correct_pairs": 11,
+        "order_sensitive_correct": 1
+      },
+      "history": {
+        "answered": 19,
+        "correct_bits": 26,
+        "correct_pairs": 10,
+        "order_sensitive_correct": 1
+      },
+      "native": {
+        "answered": 24,
+        "correct_bits": 37,
+        "correct_pairs": 17,
+        "order_sensitive_correct": 1
+      }
+    },
+    "scope": "Post-grade match to source on the two frozen non-decoding probes"
+  },
+  "post_grade_robustness": {
+    "distance_one_pairs_in_basis": 18,
+    "extension_history_ids": [
+      2,
+      13,
+      391
+    ],
+    "extension_minimum_distance": 2,
+    "min_distance_of_original_displayed_histories_by_case": {
+      "1": 24
+    },
+    "minimum_extra_histories": 3,
+    "scope": "Mathematical supplement over the fixed five-history basis and distinct non-basis partitions",
+    "subsets_examined_by_size": {
+      "1": 43,
+      "2": 903,
+      "3": 921
+    }
+  },
+  "promotion_gate_met": false,
+  "schema": "violet-cleanup-compiled-summary-v1"
+}

@@ -1,0 +1,247 @@
+{
+  "study": "X-28",
+  "kind": "literature and preregistration publication verification",
+  "source_revision": "051253421c24c837252752b09fa82bf77117a9be",
+  "as_of": "2026-11-20",
+  "scientific_runs": 0,
+  "work_roles": {
+    "principal_investigator": "gpt-6.2-astra xhigh, initial design, source-intake review, revisions following challenge, closing decision",
+    "research_lead": "gpt-6.2-sol high, seven parallel layer reviews and a cross-layer evidence challenge",
+    "public_protocols": "gpt-6-luna, source specifications and preregistrations",
+    "independent_review": "gpt-6.1-terra, headline and protocol review plus knowledge vault readback"
+  },
+  "documents_manifest_sha256": "503827f1c6df17dd98b5a9cd2f76c6810f9da1c06a4ea24c034134824fab9ba4",
+  "index_sha256": "ab167414d2821aaecd0ee75898291e875db72f88232ed4a193c210dc1a30661f",
+  "index_verifier_sha256": "6a23a4f0eacdc3781128b499691e7d9142c8c2b636d9d910fd1b05f08174b169",
+  "documents_indexed": 17,
+  "vault_revision": 32,
+  "independent_vault_readback": {
+    "entries": 12,
+    "cover": [
+      "seven layers",
+      "three protocols",
+      "charter",
+      "decision"
+    ],
+    "checked": "Fetched evidence slices compared byte-for-byte, and full source digests matched recorded observation hashes."
+  },
+  "vault_entries": {
+    "Notes/Temporal Intelligence/Violet reasoning expedition.md": {
+      "byte_range": [
+        0,
+        1960
+      ],
+      "evidence_id": "evd_c1266b5111ac4c7f938b7dd80f1b9bde",
+      "query": "yesterday",
+      "revision": 32,
+      "source_sha256": "d6b2b1e330a44e8f91e2390616979d0ba330d3eb9c9d3acbbb2f63db0857abb0"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/README.md": {
+      "byte_range": [
+        0,
+        5033
+      ],
+      "evidence_id": "evd_468df02d5fd24198ab6b78da615f4d56",
+      "query": "CoGenT",
+      "revision": 32,
+      "source_sha256": "31181a34d992af7658409df95b345d3dcee160ab892183c12ef70a8773bc24b7"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/architecture.md": {
+      "byte_range": [
+        8192,
+        9453
+      ],
+      "evidence_id": "evd_5a047b467c1e4b8096fb61d29e7e8cef",
+      "query": "decision charter",
+      "revision": 32,
+      "source_sha256": "1988c643739989a76f31c8d5fd5fab373b74877a29c60af1bbcb183e6dcaad52"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/causal-reasoning.md": {
+      "byte_range": [
+        8192,
+        11562
+      ],
+      "evidence_id": "evd_ba70dd65b06e47f697db08b554cbbc4a",
+      "query": "crash",
+      "revision": 32,
+      "source_sha256": "29c8367c51606ae374948eb7b2b339710c1785fc152adc9f1fb432377b48502b"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/decision-charter.md": {
+      "byte_range": [
+        8192,
+        12361
+      ],
+      "evidence_id": "evd_d4f183eb34f042f4bad5d79144582424",
+      "query": "architectural",
+      "revision": 32,
+      "source_sha256": "a4d910cd1777012dd1edc5dd92afd6dd5a2e59645a9a9108db08c4dd6141d3da"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/decision.md": {
+      "byte_range": [
+        0,
+        3834
+      ],
+      "evidence_id": "evd_0500fdbabd5a40269dbeffea0fa2de36",
+      "query": "Geiger",
+      "revision": 32,
+      "source_sha256": "88506f3bd899d49db7d85ea65d57c363bf0889d965806afd291ae8dcefc3f301"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/evidence-challenge.md": {
+      "byte_range": [
+        0,
+        8192
+      ],
+      "evidence_id": "evd_5360fa56988143868e0fae046f15a3a2",
+      "query": "Geiger",
+      "revision": 32,
+      "source_sha256": "158bd6574ef839649807daeedf471b9ce59e1506cdbbd9098ffeb1e5b1212ea7"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/layers/01-compute.md": {
+      "byte_range": [
+        0,
+        6473
+      ],
+      "evidence_id": "evd_8be99c1e0ba94d9eb1489afcf84573e8",
+      "query": "shuffled",
+      "revision": 32,
+      "source_sha256": "71991e1c35a005dcccaf7f4229b6c23a7f1b62f8df7b78950fd4d97a2b4ca1db"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/layers/02-representation.md": {
+      "byte_range": [
+        0,
+        5470
+      ],
+      "evidence_id": "evd_fcf6c0156f444fae935ff04493c43160",
+      "query": "Bolmo",
+      "revision": 32,
+      "source_sha256": "666df1825d98bf64d253a9da2b795c2520570c459e47eff911db222b4ee0bd78"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/layers/03-dynamics.md": {
+      "byte_range": [
+        0,
+        6973
+      ],
+      "evidence_id": "evd_6ad970af89d74674bd0c1d357d189394",
+      "query": "Hymba",
+      "revision": 32,
+      "source_sha256": "2342a718db5a9295715b480783d6c3cfe6b54ae39b2a5c34aac11d20e452e8d6"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/layers/04-objectives.md": {
+      "byte_range": [
+        0,
+        5976
+      ],
+      "evidence_id": "evd_3a26be32a6c44860a81d1d480c811381",
+      "query": "Kerjan",
+      "revision": 32,
+      "source_sha256": "9742484dd3557f0d0c9e62fb5669ebbcc3a01319e366037acefd1e56dd42fcb6"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/layers/05-memory.md": {
+      "byte_range": [
+        0,
+        5842
+      ],
+      "evidence_id": "evd_b533b9ac74f34913b25405e753f649bb",
+      "query": "BABILong",
+      "revision": 32,
+      "source_sha256": "d62d71a8b798d2230832255d68ec3e695287fe251c4d6f039cd327b8f7521d1f"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/layers/06-agency.md": {
+      "byte_range": [
+        0,
+        7750
+      ],
+      "evidence_id": "evd_1368518f73cd4aaaac32cf5bf3c217c0",
+      "query": "Geiger",
+      "revision": 32,
+      "source_sha256": "3b1ccd55135ca10a2d26493e76425e831b856c21f5788007eb18def63fba521f"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/layers/07-substrates.md": {
+      "byte_range": [
+        0,
+        5682
+      ],
+      "evidence_id": "evd_a18cde5d593742c48287e3d801535d77",
+      "query": "Orch",
+      "revision": 32,
+      "source_sha256": "53bc08dfe77b707d7dc7034ff2803bc0a2ac6669fbe06ec8edc0db1a1f87932a"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/planning-and-memory.md": {
+      "byte_range": [
+        8192,
+        13557
+      ],
+      "evidence_id": "evd_4e2d3e9374794befb1131181e2530488",
+      "query": "shuffled",
+      "revision": 32,
+      "source_sha256": "077881c8b27676766ac6299090be93b96962b3fc585c62cb81b01c0632ae8d0b"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/rule-transfer.md": {
+      "byte_range": [
+        0,
+        8192
+      ],
+      "evidence_id": "evd_f4cfdb98f8ac40e58b49680cdb6461ba",
+      "query": "CoGenT",
+      "revision": 32,
+      "source_sha256": "3c424073fef7c4961751e8907514b37872635b4bc433dd365b78b8b2233b4bab"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/source-pins.md": {
+      "byte_range": [
+        0,
+        3742
+      ],
+      "evidence_id": "evd_e0b85d3985374b0cb893803cd37ac6b0",
+      "query": "CoGenT",
+      "revision": 32,
+      "source_sha256": "f5f70b4dbe85658630c95b65762dc0e65b53a971996d6f570178af3c352e5285"
+    },
+    "Sources/Labs/violet/experiments/reasoning-expedition/verification.md": {
+      "byte_range": [
+        8192,
+        14703
+      ],
+      "evidence_id": "evd_18ab6d352ada42e99bd508020d6b80a6",
+      "query": "Geiger",
+      "revision": 32,
+      "source_sha256": "3da71dc386884fadeeb23c8894cee174e3d2cf41980bfd7c1c390df29ba2e994"
+    }
+  },
+  "terminal_index_checks": {
+    "build": {
+      "worker_status": "passed",
+      "service_exit": 0,
+      "command": [
+        "python3",
+        "-B",
+        "knowledge/build.py"
+      ],
+      "fabric_report": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "44c901d6dfd2e2686af6dd244513a4b94764886e055419cabe8948af3c174188",
+        "run_id": "e5abdf84-4872-5ccb-bd63-2e50afc37872",
+        "status": "reported"
+      }
+    },
+    "check": {
+      "worker_status": "passed",
+      "service_exit": 0,
+      "command": [
+        "python3",
+        "-B",
+        "knowledge/build.py",
+        "--check"
+      ],
+      "fabric_report": {
+        "custody_evidence": "spindle_receipt",
+        "local_custody": true,
+        "query_visible": true,
+        "receipt_sha256": "bde39a01b43e755bcca91f31b45b2991630402739ac55f0a15023128e62156b9",
+        "run_id": "dcfb0077-9daf-597d-91d0-262f055096f8",
+        "status": "reported"
+      }
+    }
+  }
+}

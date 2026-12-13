@@ -1,0 +1,22 @@
+{
+  "counts": {
+    "frame_7_repeated": {
+      "n": 4,
+      "top1": 0,
+      "top5": 0
+    },
+    "ordered": {
+      "n": 4,
+      "top1": 1,
+      "top5": 1
+    }
+  },
+  "paired_digest_counts": {
+    "different_features": 4,
+    "different_raw_frames": 4,
+    "different_transformed_pixels": 4,
+    "same_anchor": 4,
+    "same_source": 4
+  },
+  "scope": "four public SSv2 development clips; repeated-frame intervention changes frame content and motion together; no independent encoder rerun"
+}

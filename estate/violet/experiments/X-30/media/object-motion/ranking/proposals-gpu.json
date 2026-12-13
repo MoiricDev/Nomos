@@ -1,0 +1,6 @@
+{
+  "schema": "violet-x30-referring-gpu-v1",
+  "detector_release_sha256": "614b49d38ca19c29e13d1d957b97a9acda3b5d9f643c51d3facb5f95a34033db",
+  "manifest_sha256": "0705541be1a09d213bd927bccc03076681ab41e83e1d8b5d01e81b1096537592",
+  "image_count": 24
+}

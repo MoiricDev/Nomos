@@ -1,0 +1,30 @@
+{
+  "mechanisms": {
+    "reservoir": {
+      "actions": ["raise", "take", "reverse"],
+      "hidden": [0, 1],
+      "rule": "State (level, reverse_flag), level in 0..limit. raise adds 1, take subtracts 1, with the signs swapped when reverse_flag=1. Clamp to 0..limit. reverse toggles the flag. Under shifted dynamics, take moves 2 units instead of 1. Only level is observed.",
+      "aliases": {"raise": "fill", "take": "draw", "reverse": "invert"}
+    },
+    "escrow": {
+      "actions": ["deposit", "commit", "cancel"],
+      "hidden": [0, 1, 2],
+      "rule": "State (posted, pending), posted in 0..limit. deposit increments pending up to 2 without changing posted. commit normally adds pending to posted with saturation at limit, and sets pending to 0. Under shifted dynamics if commit would overflow it returns to the original state, retaining pending. cancel clears pending. Only posted is observed.",
+      "aliases": {"deposit": "stage", "commit": "post", "cancel": "void"}
+    },
+    "rotor": {
+      "actions": ["turn", "brake", "coast"],
+      "hidden": [0, 1, 2],
+      "rule": "State (position, speed), position in 0..limit on a ring of length limit+1. turn sets speed to (speed+1) mod 3 then advances by the new speed; brake sets speed to 0 without moving; coast advances by the current speed. Under shifted dynamics turn advances by the old speed before incrementing. Wrap positions modulo the ring length. Only position is observed.",
+      "aliases": {"turn": "nudge", "brake": "halt", "coast": "glide"}
+    }
+  },
+  "splits": {
+    "train": {"limit": 2, "templates": ["aa", "ab", "ba", "bb", "cc"], "object": "standard", "shifted": false},
+    "iid": {"limit": 3, "templates": ["aa", "ab", "ba", "bb", "cc"], "object": "standard", "shifted": false},
+    "compositional": {"limit": 4, "templates": ["ac", "bc", "ca", "cb"], "object": "standard", "shifted": false},
+    "novel_object": {"limit": 5, "templates": ["aa", "ab", "ba", "bb", "cc"], "object": "novel", "shifted": false},
+    "long_horizon": {"limit": 6, "templates": ["abccabaa", "caabcbab", "bcaacabb"], "object": "standard", "shifted": false},
+    "shifted_environment": {"limit": 7, "templates": ["aa", "ab", "ba", "bb", "cc"], "object": "standard", "shifted": true}
+  }
+}

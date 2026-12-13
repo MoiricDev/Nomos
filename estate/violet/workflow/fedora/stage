@@ -1,0 +1,75 @@
+#!/usr/bin/bash
+set -euo pipefail
+export LC_ALL=C
+umask 077
+
+if [[ $# != 1 || $EUID == 0 ]]; then
+    printf 'Run as your desktop user: %s STAGE\n' "$0" >&2
+    exit 1
+fi
+here="$(dirname "$(realpath -- "$0")")"
+mkdir -p "$1"
+cd "$1"
+stage="$PWD"
+mkdir -p keys
+nvidia=https://developer.download.nvidia.com/compute/cuda/repos/fedora44/x86_64
+fusion=https://download1.rpmfusion.org/nonfree/fedora/nvidia-driver/44/x86_64
+archive=https://ftp.muni.cz/pub/linux/rpmfusion/nonfree/fedora
+fusion_key=79bdb88f9bbf73910fd4095b6a2af96194843c65
+cuda_key=129994480ec63d2789bc98e490dfed2f73cd9b30
+fusion_cert=/etc/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-nonfree-fedora-44
+
+curl --fail --location --silent --show-error "$nvidia/73CD9B30.pub" -o keys/73CD9B30.pub.tmp
+
+init_db() {
+    local cert="$1" key="$2" db="$3" identity
+    identity="$(gpg --batch --with-colons --show-keys -- "$cert" | awk -F: '$1 == "fpr" { print tolower($10) }')"
+    [[ "$identity" == "$key" ]]
+    mkdir -p "$db"
+    rpm --dbpath "$db" --import "$cert"
+}
+
+init_db keys/73CD9B30.pub.tmp "$cuda_key" "$stage/db"
+mv keys/73CD9B30.pub.tmp keys/73CD9B30.pub
+init_db "$fusion_cert" "$fusion_key" "$stage/driver-db"
+
+verified() {
+    local hash="$1" file="$2" key="$3" db="$4" readback
+    printf '%s  %s\n' "$hash" "$file" | sha256sum --check --status || return 1
+    readback="$(rpmkeys --dbpath "$db" --checksig --verbose "$file")" || return 1
+    grep -Fq "key fingerprint: $key: OK" <<<"$readback"
+}
+
+while read -r hash file; do
+    name="${file##*/}"
+    mkdir -p "${file%/*}"
+    case "$file" in
+        driver-new/*) key="$fusion_key"; db="$stage/driver-db"; url="$fusion/${name:0:1}/$name" ;;
+        driver-old/*) key="$fusion_key"; db="$stage/driver-db"; url="$archive/updates/44/x86_64/${name:0:1}/$name" ;;
+        toolkit/*) key="$cuda_key"; db="$stage/db"; url="$nvidia/$name" ;;
+        *) exit 1 ;;
+    esac
+    if [[ -e "$file" ]] && verified "$hash" "$file" "$key" "$db"; then
+        continue
+    fi
+    if [[ "$file" == driver-old/* ]]; then
+        # The archive mirror may present a mismatched TLS identity. Accept its
+        # bytes only after both the pinned digest and RPM signature verify.
+        curl --insecure --fail --location --silent --show-error --retry 2 "$url" -o "$file.tmp"
+    else
+        curl --fail --location --silent --show-error --retry 2 "$url" -o "$file.tmp"
+    fi
+    verified "$hash" "$file.tmp" "$key" "$db"
+    mv -f "$file.tmp" "$file"
+done < <(cat "$here/driver-sha256" "$here/toolkit-sha256")
+
+native="$(mktemp -d "$stage/native.XXXXXXXX")"
+trap 'rm -rf -- "$native"' EXIT
+while read -r _ file; do
+    rpm2cpio "$file" |
+        (cd "$native"; cpio -idmu --quiet --no-absolute-filenames './usr/local/cuda-13.5/*')
+done < "$here/toolkit-sha256"
+prefix="$native/usr/local/cuda-13.5"
+"$prefix/bin/nvcc" --version
+trap - EXIT
+printf 'Extracted toolkit: %s\n' "$prefix"

@@ -1,0 +1,39 @@
+{
+  "schema": "violet-x46-study-rust-gpu-v1",
+  "binary": "/data/violet/x46-runs/bin/leonardo-flywheel",
+  "binary_sha256": "8fff786338187e4763ab1749f1cd6833df7dc1640cbe1d3c123d9a8c6d16e995",
+  "nomination_path": "/data/violet/x45-runs/x45_confirm_nomination.json",
+  "nomination_sha256": "45f4cb89fc412fe0a740efe95ad4028512192ca89240e0b380d40717fb55978a",
+  "splits": {
+    "sansio_holdout": {
+      "manifest_path": "/data/violet/x46-runs/manifests/sansio_holdout.json",
+      "manifest_sha256": "e0f55dd9698baf8ba3768f1711983b987e884dc0918efd797a4b7823cde3ba61"
+    },
+    "sansio_bench48": {
+      "manifest_path": "/data/violet/x46-runs/manifests/sansio_bench48.json",
+      "manifest_sha256": "4942d0d82c70ae0fff756aa504dc846a1ccf5bf44ded23656a47895454d76fac"
+    },
+    "legacy_confirm": {
+      "manifest_path": "/data/violet/x46-runs/manifests/legacy_confirm.json",
+      "manifest_sha256": "bb6e0654d6583928d6585508b3968b153736d226352c330baff47807f4ae2217"
+    },
+    "confirm256": {
+      "manifest_path": "/data/violet/x46-runs/manifests/confirm256.json",
+      "manifest_sha256": "1c8657c8ca98e5f5e494246ad5f1c969e7b1c43eb9f526aa8c4ce7e0eef19c4f"
+    }
+  },
+  "engines": {
+    "mistralrs-v0.9.5": {
+      "binary": "/home/kmosoti/Projects/local-inference/artifacts/engines/mistralrs-v0.9.5/mistralrs",
+      "sha256": "9452703109416f422c1bf99bf7ae3d51200445f868801ec8c5b59e5cadd34172"
+    },
+    "barb-candle-cuda": {
+      "binary": "/data/cargo-target/barb-candle-cuda/release/barb_candle",
+      "sha256": "2e0ffcfdcb905cb2762cb5e23348e764a08b9f0e2625d0f997d47d3732fecab2"
+    },
+    "barb-infer-cuda": {
+      "binary": "/data/cargo-target/barb-burn-cuda/release/barb-infer",
+      "sha256": "1e3d75cf347d042e6f628c40f0d6365fe99c9fe6ebd25805ab229ea109117c77"
+    }
+  }
+}

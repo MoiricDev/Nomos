@@ -1,0 +1,28 @@
+{
+  "longmemeval": {
+    "release": "98d7416c24c778c2fee6e6f3006e7a073259d48f",
+    "dataset": {
+      "path": "longmemeval_s_cleaned.json",
+      "bytes": 277383467,
+      "sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442"
+    },
+    "evaluator_revision": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+    "evaluator_archive_sha256": "466228f1df97704bafce005f0a5291973b2cb1f420e2dc600013346b9b82ce63",
+    "qa_evaluator_sha256": "ecce9c4c79dc89d99534ac17b383a5cbb5b9f0c69ee98adaf0684742e3d95251"
+  },
+  "scienceworld": {
+    "revision": "e8216d6044e8e39be9fcb185e3b2dfb602584b52",
+    "archive_sha256": "f69a6bb7753b96f8e6448738b597238a4bc84bc152df3509c2aad34ce6102881",
+    "jar_specification_version": "1.3.0",
+    "jar_sha256": "e77b0fee7d68abe3ca5b12e57d86e2bfe7603f20c5200da0b0f085939faeb465",
+    "wrapper_sha256": "43c802c7f9e01b5d6b09224dfdabae8077b4c1de2d56576c2f24fa9aabd9f67c",
+    "task_definitions_sha256": "cd1a6ffd0a43c269d0167de4d53ce7c42687a7b42e8b0ae228f30b3321885a79",
+    "object_types_sha256": "c8ad78fd41f79d9edd9669565990a58ec58f916f599de6c06765c2275a983e32",
+    "py4j_wheel_sha256": "c7c26e4158defb37b0bb124933163641a2ff6e3a3913f7811b0ddbe07ed61533",
+    "python_runtime": "python3-3.14.10-1.fc44.x86_64",
+    "java_runtime": "java-25-openjdk-headless-25.0.5.0.8-3.1.fc44.x86_64",
+    "generated_version_module_sha256": "ce2fcb6944ff3ac0a102db0f5db39e4694240a8852b0ec9e5df6af40f3341a81",
+    "variation_inventory_sha256": "97bc1c1a590189c6101395cfe86773cdf4a5064fcf11e704b91a21a794257f33",
+    "simplifications": ""
+  }
+}

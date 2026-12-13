@@ -1,0 +1,108 @@
+{
+  "corpus_sha256": "46504c60d56d4dcb2585d771f4c329fac8752d9a1f3cd516035c976c8101589c",
+  "questions_sha256": "0949ca964cbfebb972f0620e17765fb864a65029feb42174344a33b4e5fcfc34",
+  "key_sha256": "4612ea61eddc80ee096618fbd17915425a4920394759db60bc36c3e8fe926226",
+  "scores": {
+    "typed": {
+      "questions": 4,
+      "answers_correct": 4,
+      "evidence_supported": 4,
+      "joint_correct": 4,
+      "unsupported_claims": 0,
+      "incorrect_nonabstentions": 0,
+      "correct_abstentions": 1,
+      "incorrect_abstentions": 0,
+      "records": 6,
+      "setup_seconds": 0.01936556282453239,
+      "question_seconds": 6.826105527579784e-05,
+      "model_calls": 0,
+      "model_tokens": 0
+    },
+    "bm25": {
+      "questions": 4,
+      "answers_correct": 3,
+      "evidence_supported": 3,
+      "joint_correct": 3,
+      "unsupported_claims": 0,
+      "incorrect_nonabstentions": 0,
+      "correct_abstentions": 1,
+      "incorrect_abstentions": 1,
+      "records": 32,
+      "setup_seconds": 0.02429210999980569,
+      "question_seconds": 0.0008651718962937593,
+      "model_calls": 0,
+      "model_tokens": 0
+    }
+  },
+  "paired_by_family": {
+    "representation": {
+      "cases": 4,
+      "both": 3,
+      "typed_only": 1,
+      "bm25_only": 0,
+      "neither": 0
+    }
+  },
+  "by_item": {
+    "typed": {
+      "D-01": {
+        "answer_correct": true,
+        "evidence_supported": true,
+        "joint_correct": true,
+        "abstained": false,
+        "records": 1
+      },
+      "D-02": {
+        "answer_correct": true,
+        "evidence_supported": true,
+        "joint_correct": true,
+        "abstained": false,
+        "records": 2
+      },
+      "D-03": {
+        "answer_correct": true,
+        "evidence_supported": true,
+        "joint_correct": true,
+        "abstained": false,
+        "records": 2
+      },
+      "D-04": {
+        "answer_correct": true,
+        "evidence_supported": true,
+        "joint_correct": true,
+        "abstained": true,
+        "records": 1
+      }
+    },
+    "bm25": {
+      "D-01": {
+        "answer_correct": true,
+        "evidence_supported": true,
+        "joint_correct": true,
+        "abstained": false,
+        "records": 8
+      },
+      "D-02": {
+        "answer_correct": false,
+        "evidence_supported": false,
+        "joint_correct": false,
+        "abstained": true,
+        "records": 8
+      },
+      "D-03": {
+        "answer_correct": true,
+        "evidence_supported": true,
+        "joint_correct": true,
+        "abstained": false,
+        "records": 8
+      },
+      "D-04": {
+        "answer_correct": true,
+        "evidence_supported": true,
+        "joint_correct": true,
+        "abstained": true,
+        "records": 8
+      }
+    }
+  }
+}

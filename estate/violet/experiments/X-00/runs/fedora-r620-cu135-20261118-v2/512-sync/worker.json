@@ -1,0 +1,72 @@
+{
+  "status": "error",
+  "started_at": "2026-11-18T14:33:07+00:00",
+  "source_revision": "6eba7ed4ae23c246f0687eba1566747d3ba00c66",
+  "command": [
+    "/home/kmosoti/Documents/Codex/2026-11-17-call-this-project-violet-can-you/violet/experiments/X-00/probe/target/debug/violet-gpu-probe",
+    "sync",
+    "/home/kmosoti/Documents/Codex/2026-11-17-call-this-project-violet-can-you/violet/experiments/X-00/probe/sm86.cubin"
+  ],
+  "cwd": "/home/kmosoti/Documents/Codex/2026-11-17-call-this-project-violet-can-you/violet",
+  "policy": {
+    "revision": "fedora-shared-v2",
+    "effective_date": "2026-11-18",
+    "ram_bytes": 4000000000,
+    "vram_bytes": 2000000000,
+    "swap_bytes": 0,
+    "cpu_quota": null,
+    "max_workers": 1,
+    "cpu_weight": 10,
+    "io_weight": 10,
+    "nice": 10,
+    "gpu_qualification": "current-boot X-00 receipt required",
+    "gpu_operating_mib": 1792,
+    "gpu_driver": "620.70.06",
+    "qualification_evidence": "experiments/X-00/runs"
+  },
+  "kernel": "7.3.4-200.fc44.x86_64",
+  "policy_sha256": "25ab3b21345998bcbcb4213cdb6cb25a540324bf5fe0a033e4fec1a53079a50b",
+  "runner_sha256": "785b527c4cc600f6ed86d8ecd43293e16e4b8d58221fe12b05ae8cd4d7dcd09a",
+  "mode": "qualification",
+  "hard_mib": 512,
+  "gate": null,
+  "build_receipt": null,
+  "match_bytes": null,
+  "boot_id": "2737f000-4829-45f3-b024-36d282ef695f",
+  "toolkit": "/home/kmosoti/.cache/violet/fedora-44-r620-cu135/native.8cqmOmeV/usr/local/cuda-13.5",
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/violet.slice/violet-research.service",
+  "effective": {
+    "memory.max": "3932889088",
+    "memory.swap.max": "0",
+    "cpu.max": "max 100000",
+    "cpu.weight": "10",
+    "io.weight": "default 10",
+    "cpu_hierarchy": {
+      "user.slice/user-1000.slice/user@1000.service/violet.slice/violet-research.service": "max 100000",
+      "user.slice/user-1000.slice/user@1000.service/violet.slice": "max 100000",
+      "user.slice/user-1000.slice/user@1000.service": "max 100000",
+      "user.slice/user-1000.slice": "max 100000",
+      "user.slice": "max 100000"
+    },
+    "effective_ram_bytes": 3932889088,
+    "available_cpus": 12,
+    "nice": 10,
+    "cuda_visible": ""
+  },
+  "worker_started_at": "2026-11-18T14:33:07+00:00",
+  "gpu": {
+    "uuid": "GPU-9cfade90-dabc-1aeb-423c-1a96ba059764",
+    "bdf": "00000000:01:00.0",
+    "driver": "620.70.06",
+    "hard_mib": 512,
+    "helper_sha256": "a53bbdfdccf57638ea8b41916bad311fa80620cd56972702e4482ff43bd8cc41",
+    "observer_sha256": "edac672b46d2972c5797540279bc0c5fffdf42f019db35001cc192fc2ff9052a",
+    "probe_binary_sha256": "1eb06729d373c2909e51b74976663e425bad3c93c98008ebf795ade4cf4b3d98",
+    "cubin_sha256": "af416ed8585e9edea1cf2f14183ace918dc67e60030cd5c16743bccf19ab46c0",
+    "toolkit_version": "13.5",
+    "nvrtc_sha256": "44ebb8fb03f71db133ae4630d059051ff98f5ecfbd909badf0d21f1f21c2df8f"
+  },
+  "error": "Command '['/usr/bin/nvidia-smi', 'memory-limits', '-i', '00000000:01:00.0', '--namespace', '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/violet.slice/violet-research.service', '--set', '--soft-limit', '0', '--hard-limit', '512']' returned non-zero exit status 2.",
+  "finished_at": "2026-11-18T14:33:07+00:00",
+  "service_exit": 125
+}

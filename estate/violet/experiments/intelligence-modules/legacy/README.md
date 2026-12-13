@@ -1,0 +1,7 @@
+# Replay verified graph and Rust outputs
+
+`violet-legacy-modules` projects native fixture/prediction pairs into the survey's request and reply envelopes. It preserves the graph query order and the verified reachable sets and endpoints. It binds Rust operator completions and ranked repair pools to their original case IDs and checks that outcomes respect each case's operator or mask domain. Pool order is preserved from the archived grammar, retrieval and Open-dCoder endpoints.
+
+The Rust bridge needs the pinned 1.100.0 toolchain and the locked offline dependencies. Run `replay.py` with its compiled executable and a fresh run directory under the survey archive. The replay helper binds the input and output digests, checks the original worker receipt, and re-expresses the typed rows back into the source representation to check that the case and result payloads were preserved. The graph projection uses the byte-identical expected output from the independently replayed reference. The manifest records the original execution and typed file digests. Run `violet-modules replay MODULE REQUESTS PREDICTIONS` to exercise each module's common boundary.
+
+The original studies record candidate execution and scoring. [Graph reference verification](../../local-benchmarks/runs/public-replay-20261118/verification.json) · [Rust operator verification](../../public-models/rust-tune/result-01.json) · [Rust proposal evaluation](../../composite/runs/development-20261119/README.md)

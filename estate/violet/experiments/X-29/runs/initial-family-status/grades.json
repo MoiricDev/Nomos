@@ -1,0 +1,239 @@
+{
+  "comparisons": {
+    "h1.cogent_b.direct": {
+      "admitted": false,
+      "evidence": "The original CoGenT selector produced no roster. The replacement sensitivity predicate was frozen at 80b58901. The eligible matched images, independent template groups and graded B answers are unverified. A development-selected competent comparator and its independent grades have not been certified for this contrast.",
+      "rows": []
+    },
+    "h1.cogent_b.hosted": {
+      "admitted": false,
+      "evidence": "The original CoGenT selector produced no roster. The replacement sensitivity predicate was frozen at 80b58901. The eligible matched images, independent template groups and graded B answers are unverified. No completed matched subscription panel for this endpoint.",
+      "rows": []
+    },
+    "h1.cogent_b.operator_off": {
+      "admitted": false,
+      "evidence": "The original CoGenT selector produced no roster. The replacement sensitivity predicate was frozen at 80b58901. The eligible matched images, independent template groups and graded B answers are unverified.",
+      "rows": []
+    },
+    "h1.cogs.direct": {
+      "admitted": false,
+      "evidence": "Independent exact logical-form scores for all 21 sealed construction strata have not been released. A development-selected competent comparator and its independent grades have not been certified for this contrast.",
+      "rows": []
+    },
+    "h1.cogs.hosted": {
+      "admitted": false,
+      "evidence": "Independent exact logical-form scores for all 21 sealed construction strata have not been released. No completed matched subscription panel for this endpoint.",
+      "rows": []
+    },
+    "h1.cogs.operator_off": {
+      "admitted": false,
+      "evidence": "Independent exact logical-form scores for all 21 sealed construction strata have not been released.",
+      "rows": []
+    },
+    "h1.conceptarc.direct": {
+      "admitted": false,
+      "evidence": "Independent all-three-grid scores for the sealed two-per-concept task sample have not been released. A development-selected competent comparator and its independent grades have not been certified for this contrast.",
+      "rows": []
+    },
+    "h1.conceptarc.hosted": {
+      "admitted": false,
+      "evidence": "Independent all-three-grid scores for the sealed two-per-concept task sample have not been released. No completed matched subscription panel for this endpoint.",
+      "rows": []
+    },
+    "h1.conceptarc.operator_off": {
+      "admitted": false,
+      "evidence": "Independent all-three-grid scores for the sealed two-per-concept task sample have not been released.",
+      "rows": []
+    },
+    "h2.fresh_rung2.operator_off": {
+      "admitted": false,
+      "evidence": "No independently released paired grades and complete eligible ten-topology generated intervention roster.",
+      "rows": []
+    },
+    "h2.fresh_rung3.operator_off": {
+      "admitted": false,
+      "evidence": "No independently released paired grades and complete eligible ten-topology generated same-unit counterfactual roster.",
+      "rows": []
+    },
+    "h2.rung2.direct": {
+      "admitted": false,
+      "evidence": "The original CLadder panel reuses story templates across topology clusters. The pre-outcome story-disjoint assignment and independently graded intervention pairs have not been released. A development-selected competent comparator and its independent grades have not been certified for this contrast.",
+      "rows": []
+    },
+    "h2.rung2.hosted": {
+      "admitted": false,
+      "evidence": "The original CLadder panel reuses story templates across topology clusters. The pre-outcome story-disjoint assignment and independently graded intervention pairs have not been released. No completed matched subscription panel for this endpoint.",
+      "rows": []
+    },
+    "h2.rung2.operator_off": {
+      "admitted": false,
+      "evidence": "The original CLadder panel reuses story templates across topology clusters. The pre-outcome story-disjoint assignment and independently graded intervention pairs have not been released.",
+      "rows": []
+    },
+    "h2.rung3.direct": {
+      "admitted": false,
+      "evidence": "The original CLadder panel reuses story templates across topology clusters. The pre-outcome story-disjoint assignment and independently graded same-unit counterfactual pairs have not been released. A development-selected competent comparator and its independent grades have not been certified for this contrast.",
+      "rows": []
+    },
+    "h2.rung3.hosted": {
+      "admitted": false,
+      "evidence": "The original CLadder panel reuses story templates across topology clusters. The pre-outcome story-disjoint assignment and independently graded same-unit counterfactual pairs have not been released. No completed matched subscription panel for this endpoint.",
+      "rows": []
+    },
+    "h2.rung3.operator_off": {
+      "admitted": false,
+      "evidence": "The original CLadder panel reuses story templates across topology clusters. The pre-outcome story-disjoint assignment and independently graded same-unit counterfactual pairs have not been released.",
+      "rows": []
+    },
+    "h3.longmemeval.flat_off": {
+      "admitted": false,
+      "evidence": "Pinned long-history pagination admission is available. Independent native answer adjudications for matched confirmation roots have not been released.",
+      "rows": []
+    },
+    "h3.longmemeval.hosted": {
+      "admitted": false,
+      "evidence": "Pinned long-history pagination admission is available. Independent native answer adjudications for matched confirmation roots have not been released. No completed matched subscription panel for this endpoint.",
+      "rows": []
+    },
+    "h3.longmemeval_correction.flat_on": {
+      "admitted": false,
+      "evidence": "No independently graded correction and process-restart comparisons on held-out LongMemEval timelines.",
+      "rows": []
+    },
+    "h3.longmemeval_correction.structured_off": {
+      "admitted": false,
+      "evidence": "No independently graded correction and process-restart comparisons on held-out LongMemEval timelines.",
+      "rows": []
+    },
+    "h3.scienceworld.flat_off": {
+      "admitted": false,
+      "evidence": "Pinned simulator admission and public development are available. Independent matched confirmation trajectories with final native progress have not been released.",
+      "rows": []
+    },
+    "h3.scienceworld.hosted": {
+      "admitted": false,
+      "evidence": "Pinned simulator admission and public development are available. Independent matched confirmation trajectories with final native progress have not been released. No completed matched subscription panel for this endpoint.",
+      "rows": []
+    },
+    "h3.scienceworld_correction.flat_on": {
+      "admitted": false,
+      "evidence": "No independently graded correction and process-restart comparisons on held-out ScienceWorld goal/action trajectories.",
+      "rows": []
+    },
+    "h3.scienceworld_correction.structured_off": {
+      "admitted": false,
+      "evidence": "No independently graded correction and process-restart comparisons on held-out ScienceWorld goal/action trajectories.",
+      "rows": []
+    }
+  },
+  "gates": {
+    "h1.custody_and_blind_grading": {
+      "status": "missing",
+      "evidence": "The necessary sealed roster and independent full-lane grade receipt have not been released to the PI."
+    },
+    "h1.dependencies_and_budget": {
+      "status": "missing",
+      "evidence": "An independent complete source-dependency and matched resource audit has not been released for the native panel."
+    },
+    "h1.competent_controls": {
+      "status": "missing",
+      "evidence": "A complete endpoint-specific competence, cost and delivery record is pending."
+    },
+    "h1.four_cells": {
+      "status": "missing",
+      "evidence": "Independent native full-panel outcomes for all four frozen cells are pending."
+    },
+    "h1.shared_engine_and_raw_modality": {
+      "status": "missing",
+      "evidence": "Shared operator identity across three native tasks plus a complete matched raw-image panel has not been independently certified."
+    },
+    "h1.recoding_and_noop": {
+      "status": "missing",
+      "evidence": "Independent replay of recodings and no-op answers on each held-out native family is pending."
+    },
+    "h1.changed_rule_pairs": {
+      "status": "missing",
+      "evidence": "The independently scored changed-rule pairs across all three native domains are pending."
+    },
+    "h1.fresh_compositions": {
+      "status": "missing",
+      "evidence": "No full native-related sealed new-composition grade has been released."
+    },
+    "h2.custody_and_blind_grading": {
+      "status": "missing",
+      "evidence": "The necessary sealed roster and independent full-lane grade receipt have not been released to the PI."
+    },
+    "h2.dependencies_and_budget": {
+      "status": "missing",
+      "evidence": "An independent complete source-dependency and matched resource audit has not been released for the native panel."
+    },
+    "h2.competent_controls": {
+      "status": "missing",
+      "evidence": "A complete endpoint-specific competence, cost and delivery record is pending."
+    },
+    "h2.four_cells": {
+      "status": "missing",
+      "evidence": "Independent native full-panel outcomes for all four frozen cells are pending."
+    },
+    "h2.legal_inputs_and_parser": {
+      "status": "missing",
+      "evidence": "Local source parser work exists. Complete independent parser scoring on the permitted native prose is pending."
+    },
+    "h2.association_positive": {
+      "status": "missing",
+      "evidence": "The native held-out associational rung positive control has no released independent result."
+    },
+    "h2.rename_and_noop": {
+      "status": "missing",
+      "evidence": "Complete fresh-family renaming invariance and same-answer controls are pending."
+    },
+    "h2.changed_pairs": {
+      "status": "missing",
+      "evidence": "Independent answer-flipping pairs covering both higher rungs on the registered fresh parent set are pending."
+    },
+    "h2.operator_restore": {
+      "status": "missing",
+      "evidence": "Native downstream answer/state rescue on the complete registered H2 family has not been certified."
+    },
+    "h3.custody_and_blind_grading": {
+      "status": "missing",
+      "evidence": "The necessary sealed roster and independent full-lane grade receipt have not been released to the PI."
+    },
+    "h3.dependencies_and_budget": {
+      "status": "missing",
+      "evidence": "An independent complete source-dependency and matched resource audit has not been released for the native panel."
+    },
+    "h3.competent_controls": {
+      "status": "missing",
+      "evidence": "A complete endpoint-specific competence, cost and delivery record is pending."
+    },
+    "h3.four_cells": {
+      "status": "missing",
+      "evidence": "Independent native full-panel outcomes for all four frozen cells are pending."
+    },
+    "h3.authenticated_correction": {
+      "status": "missing",
+      "evidence": "Independent held-out native correction and subsequent action/answer evidence across both domains is pending."
+    },
+    "h3.restart_and_duplicate_replay": {
+      "status": "missing",
+      "evidence": "Process restart and idempotent replay on both native panels have not been certified."
+    },
+    "h3.identical_evidence": {
+      "status": "missing",
+      "evidence": "The held-out equal-source-ID, bytes, order, and retrieval-window native clamp is pending."
+    },
+    "h3.binding_shuffle_and_rescue": {
+      "status": "missing",
+      "evidence": "Additional native evidence on selective binding shuffle and true-state rescue is pending."
+    },
+    "h3.unrelated_facts_preserved": {
+      "status": "missing",
+      "evidence": "No independent unaffected-fact checks across both native panels have been released."
+    },
+    "h3.native_action_and_answer_scoring": {
+      "status": "missing",
+      "evidence": "No independent grade set covers ScienceWorld goal progress and LongMemEval answer correctness across the registered native panels."
+    }
+  }
+}

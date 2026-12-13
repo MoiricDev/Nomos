@@ -1,0 +1,9 @@
+# Fresh locked retrieval validation v2
+
+The v1 diagnostic exposed overlap with baseline worked examples and a question whose wording implied more detail than its Boolean key. Keep v1 results for debugging. For v2, the independent reviewer selected different primary subjects, checked the baseline worked examples and froze the fresh question and answer sets before candidate execution. The reviewer had access to the v1 diagnostic and candidate implementation; this is a fresh small follow-up rather than a preregistered confirmatory comparison.
+
+Keep the corpus, candidate policy, record cap and retrieval code byte-for-byte unchanged from `76c35f49a2341786f2ae81251d6e0ca5f24b9b45`. The SHA-256 of `retrieve.py` is `1213cc10a306c76a16b36d1b6ffef0e9afe6a578acb268e5c2ab847b68005173`. The inputs remain the structured public query and 357 frozen records. Keep the grading key outside retrieval.
+
+The stricter scorer requires every cited edge in a transitive witness to form one complete simple path. Accept complete alternative paths and reject unrelated, partial and padded citations. For a direct list verify exact outgoing-edge coverage. For claims and attribution require an exact independently approved witness and verify the verdict or normalized citation relation against the frozen database.
+
+Score qualification conclusions and support separately. The fixed answerer abstains on qualification questions. On these cases the frozen snapshot lacks a positive pass receipt, and the returned experiment nodes provide context without an exhaustive search witness. Null conclusions may score correct while their evidence score remains zero. This pilot did not challenge abstention with a positive pass receipt. The question count includes grouped paraphrases; inspect paired outcomes by subject. The results characterize these cases under the structured interface. Natural-language parsing, inference and harness adaptation are outside scope.

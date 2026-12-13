@@ -1,0 +1,8 @@
+{
+  "noaa": {"title":"Flow: Currents and Climate","video_id":"HgoANl_97kM","duration_ms":495509,"sha256":"71324dc6e5e51d435aff1537b14bf458a002924e26b70e0f5589d86717a3a44d"},
+  "nasa": {"title":"29 Days on the Edge","video_id":"uUAvXYW5bmI","duration_ms":482531,"sha256":"c1d30e8018930c765d96b94aec0704dde7ee7e258d39c8af09126a67fe7b0daf"},
+  "mit": {"title":"Problem Solving: Linear Transformations","video_id":"2uDvRUowBzg","duration_ms":646059,"sha256":"e8d42f82e74238e2d5a095aa99b658c726176d5bf35ef4080ba3af4eaf7ec52c"},
+  "veritasium": {"title":"The Most Misunderstood Concept in Physics","video_id":"DxL2HoqLbyA","duration_ms":1634313,"sha256":"45dc4abd9c4d7800312e6e409fbc2d45883732a3a854505ba969dbdf71320e27"},
+  "kurzgesagt": {"title":"How to Build a Dyson Sphere","video_id":"pP44EPBMb8A","duration_ms":468880,"sha256":"08f6d4d8bcc379836c6973661d3958be08b13791d329c3f2911d1d9828ba41b7"},
+  "3blue1brown": {"title":"Linear Transformations and Matrices","video_id":"kYB8IZa5AuE","duration_ms":658239,"sha256":"dfd4a607f64cdf29a67f5650a5c2fc8c131681330d654992da988a761848c237"}
+}

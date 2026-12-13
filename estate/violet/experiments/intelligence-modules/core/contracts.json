@@ -1,0 +1,1371 @@
+{
+  "version": 1,
+  "ports": {
+    "article": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "story": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "story_seed": {
+      "type": "object",
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        }
+      },
+      "required": [
+        "seed"
+      ],
+      "additionalProperties": false
+    },
+    "sudoku_board": {
+      "$ref": "#/$defs/sudoku_board"
+    },
+    "sudoku_solution": {
+      "$ref": "#/$defs/sudoku_solution"
+    },
+    "sudoku_grid_validity": {
+      "type": "object",
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "valid"
+      ],
+      "additionalProperties": false
+    },
+    "prontoqa_boolean": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "additionalProperties": false
+    },
+    "gsm8k_numeric": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "additionalProperties": false
+    },
+    "boolean_answer": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "additionalProperties": false
+    },
+    "numeric_answer": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "answer"
+      ],
+      "additionalProperties": false
+    },
+    "pusht_next_embedding": {
+      "type": "object",
+      "properties": {
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 10,
+            "maxItems": 10
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "history",
+        "actions"
+      ],
+      "additionalProperties": false
+    },
+    "latent_embedding": {
+      "type": "object",
+      "properties": {
+        "embedding": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 192,
+          "maxItems": 192
+        }
+      },
+      "required": [
+        "embedding"
+      ],
+      "additionalProperties": false
+    },
+    "masked_dfm": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "draws": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "target",
+        "steps",
+        "draws",
+        "seed"
+      ],
+      "additionalProperties": false
+    },
+    "dfm_endpoint": {
+      "type": "object",
+      "properties": {
+        "euler_endpoint": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "sample_counts": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 4,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "euler_endpoint",
+        "sample_counts"
+      ],
+      "additionalProperties": false
+    },
+    "text_likelihood_profile": {
+      "type": "object",
+      "properties": {
+        "measurements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "byte_limit": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tokens": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "nll_nats": {
+                "type": "number"
+              },
+              "forward_ns": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "byte_limit",
+              "bytes",
+              "tokens",
+              "nll_nats",
+              "forward_ns"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "measurements"
+      ],
+      "additionalProperties": false
+    },
+    "maze_path": {
+      "$ref": "#/$defs/maze_path"
+    },
+    "graph_coloring": {
+      "$ref": "#/$defs/graph_coloring"
+    },
+    "pencil_tokens": {
+      "$ref": "#/$defs/pencil_tokens"
+    },
+    "sudoku_readout": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/sudoku_solution"
+        },
+        {
+          "$ref": "#/$defs/abstention"
+        }
+      ]
+    },
+    "maze_readout": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/path_solution"
+        },
+        {
+          "$ref": "#/$defs/abstention"
+        }
+      ]
+    },
+    "coloring_readout": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/coloring_solution"
+        },
+        {
+          "$ref": "#/$defs/abstention"
+        }
+      ]
+    },
+    "pencil_readout": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/pencil_solution"
+        },
+        {
+          "$ref": "#/$defs/abstention"
+        }
+      ]
+    },
+    "sudoku_energy_pair": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "energy_pair"
+        },
+        "puzzle": {
+          "$ref": "#/$defs/sudoku_board"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sudoku_solution"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "kind",
+        "puzzle",
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "maze_energy_pair": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "energy_pair"
+        },
+        "puzzle": {
+          "$ref": "#/$defs/maze_path"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path_solution"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "kind",
+        "puzzle",
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "graph_energy_pair": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "energy_pair"
+        },
+        "puzzle": {
+          "$ref": "#/$defs/graph_coloring"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coloring_solution"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "kind",
+        "puzzle",
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "energy_choice": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "energy_pair"
+        },
+        "choice": {
+          "enum": [
+            0,
+            1
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "choice"
+      ],
+      "additionalProperties": false
+    },
+    "directed_graph_reachability": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "directed_graph_reachability"
+        },
+        "vertices": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "set_queries": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "endpoint_queries": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "vertices",
+        "edges",
+        "set_queries",
+        "endpoint_queries"
+      ],
+      "additionalProperties": false
+    },
+    "graph_reachability_result": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "graph_reachability_result"
+        },
+        "reachable_sets": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "uniqueItems": true
+          }
+        },
+        "reachable_endpoints": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "reachable_sets",
+        "reachable_endpoints"
+      ],
+      "additionalProperties": false
+    },
+    "rust_operator_case": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "rust_operator_case"
+        },
+        "prefix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "suffix": {
+          "type": "string"
+        },
+        "choices": {
+          "enum": [
+            [
+              "+",
+              "-"
+            ],
+            [
+              "==",
+              "!="
+            ]
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "prefix",
+        "suffix",
+        "choices"
+      ],
+      "additionalProperties": false
+    },
+    "rust_operator_prediction": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "rust_operator_prediction"
+        },
+        "operator": {
+          "enum": [
+            "+",
+            "-",
+            "==",
+            "!="
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "operator"
+      ],
+      "additionalProperties": false
+    },
+    "rust_repair_case": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "rust_repair_case"
+        },
+        "template": {
+          "type": "string",
+          "minLength": 1
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3,
+          "maxItems": 6
+        },
+        "public_examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              "y": {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              "value": {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "ast": {
+          "$ref": "#/$defs/rust_expression"
+        }
+      },
+      "required": [
+        "kind",
+        "template",
+        "choices",
+        "public_examples",
+        "ast"
+      ],
+      "additionalProperties": false
+    },
+    "rust_repair_pool": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "rust_repair_pool"
+        },
+        "pool": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[01]{3,6}$"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "pool"
+      ],
+      "additionalProperties": false
+    },
+    "memory_replay": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "memory_replay"
+        },
+        "journal": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event_id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string"
+              },
+              "value": {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              }
+            },
+            "required": [
+              "event_id",
+              "key",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "kind",
+        "journal",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "memory_state": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "memory_state"
+            },
+            "status": {
+              "const": "unknown_revision"
+            }
+          },
+          "required": [
+            "kind",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "memory_state"
+            },
+            "status": {
+              "const": "reconstructed"
+            },
+            "state": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              }
+            },
+            "duplicates": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "conflicts": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "status",
+            "state",
+            "duplicates",
+            "conflicts"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "typed_admission": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "typed_admission"
+        },
+        "grant": {
+          "type": "object",
+          "properties": {
+            "principal": {
+              "type": "string"
+            },
+            "resource": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "operations": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "read",
+                  "apply"
+                ]
+              }
+            }
+          },
+          "required": [
+            "principal",
+            "resource",
+            "revision",
+            "operations"
+          ],
+          "additionalProperties": false
+        },
+        "request": {}
+      },
+      "required": [
+        "kind",
+        "grant",
+        "request"
+      ],
+      "additionalProperties": false
+    },
+    "admission_decision": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "admission_decision"
+        },
+        "admit": {
+          "type": "boolean"
+        },
+        "reason": {
+          "enum": [
+            "allowed",
+            "malformed",
+            "principal",
+            "resource",
+            "revision",
+            "operation"
+          ]
+        },
+        "unscoped_control_admit": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "admit",
+        "reason",
+        "unscoped_control_admit"
+      ],
+      "additionalProperties": false
+    },
+    "path_solution": {
+      "$ref": "#/$defs/path_solution"
+    }
+  },
+  "modules": {
+    "ncm-xsum": {
+      "input": "article",
+      "output": "summary"
+    },
+    "luna-low-xsum": {
+      "input": "article",
+      "output": "summary"
+    },
+    "lead-sentence": {
+      "input": "article",
+      "output": "summary"
+    },
+    "ncm-tinystories": {
+      "coalesce_shards": true,
+      "input": "story_seed",
+      "output": "story"
+    },
+    "ncm-sudoku-easy": {
+      "coalesce_shards": true,
+      "input": "sudoku_board",
+      "output": "sudoku_solution"
+    },
+    "sudoku-grid-checker": {
+      "input": "sudoku_solution",
+      "output": "sudoku_grid_validity"
+    },
+    "coconut-prontoqa": {
+      "input": "prontoqa_boolean",
+      "output": "boolean_answer"
+    },
+    "codi-gpt2": {
+      "input": "gsm8k_numeric",
+      "output": "numeric_answer"
+    },
+    "lewm-pusht": {
+      "input": "pusht_next_embedding",
+      "output": "latent_embedding"
+    },
+    "mamba-130m": {
+      "input": "article",
+      "output": "text_likelihood_profile"
+    },
+    "gpt2": {
+      "input": "article",
+      "output": "text_likelihood_profile"
+    },
+    "dfm-oracle": {
+      "input": "masked_dfm",
+      "output": "dfm_endpoint"
+    },
+    "cram-sudoku-pair": {
+      "input": "sudoku_energy_pair",
+      "output": "energy_choice"
+    },
+    "cram-maze-unique-pair": {
+      "input": "maze_energy_pair",
+      "output": "energy_choice"
+    },
+    "cram-graph-pair": {
+      "input": "graph_energy_pair",
+      "output": "energy_choice"
+    },
+    "ebr-sudoku-pair": {
+      "input": "sudoku_energy_pair",
+      "output": "energy_choice"
+    },
+    "ebr-maze-hard-pair": {
+      "input": "maze_energy_pair",
+      "output": "energy_choice"
+    },
+    "ebr-graph-pair": {
+      "input": "graph_energy_pair",
+      "output": "energy_choice"
+    },
+    "trm-sudoku": {
+      "input": "sudoku_board",
+      "output": "sudoku_readout"
+    },
+    "trm-pencil": {
+      "input": "pencil_tokens",
+      "output": "pencil_readout"
+    },
+    "hrm-maze": {
+      "input": "maze_path",
+      "output": "maze_readout"
+    },
+    "coconut-prontoqa-zero": {
+      "input": "prontoqa_boolean",
+      "output": "boolean_answer"
+    },
+    "coconut-prontoqa-direct": {
+      "input": "prontoqa_boolean",
+      "output": "boolean_answer"
+    },
+    "gpt2-prontoqa": {
+      "input": "prontoqa_boolean",
+      "output": "boolean_answer"
+    },
+    "gpt2-gsm8k": {
+      "input": "gsm8k_numeric",
+      "output": "numeric_answer"
+    },
+    "graph-reachability-reference": {
+      "input": "directed_graph_reachability",
+      "output": "graph_reachability_result"
+    },
+    "qwen-coder-instruct": {
+      "input": "rust_operator_case",
+      "output": "rust_operator_prediction"
+    },
+    "opendcoder-rust-operator": {
+      "input": "rust_operator_case",
+      "output": "rust_operator_prediction"
+    },
+    "opendcoder": {
+      "input": "rust_repair_case",
+      "output": "rust_repair_pool"
+    },
+    "rust-grammar-proposals": {
+      "input": "rust_repair_case",
+      "output": "rust_repair_pool"
+    },
+    "rust-retrieval-proposals": {
+      "input": "rust_repair_case",
+      "output": "rust_repair_pool"
+    },
+    "memory-replay": {
+      "input": "memory_replay",
+      "output": "memory_state"
+    },
+    "typed-admission-control": {
+      "input": "typed_admission",
+      "output": "admission_decision"
+    },
+    "codi-gpt2-zero": {
+      "input": "gsm8k_numeric",
+      "output": "numeric_answer"
+    },
+    "lewm-pusht-persistence": {
+      "input": "pusht_next_embedding",
+      "output": "latent_embedding"
+    },
+    "lewm-pusht-shuffled": {
+      "input": "pusht_next_embedding",
+      "output": "latent_embedding"
+    },
+    "sudoku-classical": {
+      "input": "sudoku_board",
+      "output": "sudoku_solution"
+    },
+    "maze-classical": {
+      "input": "maze_path",
+      "output": "path_solution"
+    }
+  },
+  "$defs": {
+    "sudoku_board": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "sudoku_board"
+        },
+        "cells": {
+          "type": "string",
+          "pattern": "^[0-9]{81}$",
+          "minLength": 81,
+          "maxLength": 81
+        }
+      },
+      "required": [
+        "kind",
+        "cells"
+      ],
+      "additionalProperties": false
+    },
+    "sudoku_solution": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "sudoku_solution"
+        },
+        "cells": {
+          "type": "string",
+          "pattern": "^[1-9]{81}$",
+          "minLength": 81,
+          "maxLength": 81
+        }
+      },
+      "required": [
+        "kind",
+        "cells"
+      ],
+      "additionalProperties": false
+    },
+    "maze_path": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "maze_path"
+        },
+        "height": {
+          "const": 30
+        },
+        "width": {
+          "const": 30
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 899
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 899
+        },
+        "walls": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 900,
+          "maxItems": 900
+        }
+      },
+      "required": [
+        "kind",
+        "height",
+        "width",
+        "start",
+        "end",
+        "walls"
+      ],
+      "additionalProperties": false
+    },
+    "path_solution": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "path_solution"
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 899
+          },
+          "minItems": 2,
+          "maxItems": 900
+        }
+      },
+      "required": [
+        "kind",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "graph_coloring": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "graph_coloring"
+        },
+        "node_count": {
+          "const": 8
+        },
+        "color_count": {
+          "const": 3
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 7
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "maxItems": 28,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "node_count",
+        "color_count",
+        "edges"
+      ],
+      "additionalProperties": false
+    },
+    "coloring_solution": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "coloring_solution"
+        },
+        "colors": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "minItems": 8,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "kind",
+        "colors"
+      ],
+      "additionalProperties": false
+    },
+    "pencil_tokens": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "pencil_tokens"
+        },
+        "puzzle_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 100,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "kind",
+        "puzzle_id",
+        "tokens"
+      ],
+      "additionalProperties": false
+    },
+    "pencil_solution": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "pencil_solution"
+        },
+        "tokens": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 100,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "kind",
+        "tokens"
+      ],
+      "additionalProperties": false
+    },
+    "abstention": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "abstain"
+        },
+        "reason": {
+          "const": "invalid_native_output"
+        }
+      },
+      "required": [
+        "kind",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "rust_expression_operator": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "fixed": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "fixed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "slot": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "slot"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "rust_expression_comparison": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "$ref": "#/$defs/rust_expression_operator"
+        },
+        "left": {
+          "$ref": "#/$defs/rust_expression"
+        },
+        "right": {
+          "$ref": "#/$defs/rust_expression"
+        }
+      },
+      "required": [
+        "op",
+        "left",
+        "right"
+      ],
+      "additionalProperties": false
+    },
+    "rust_expression": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "enum": [
+                "x",
+                "y"
+              ]
+            }
+          },
+          "required": [
+            "node"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "const": "literal"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": -2147483648,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "node",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "const": "value_slot"
+            },
+            "slot": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "node",
+            "slot"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "const": "binary"
+            },
+            "op": {
+              "$ref": "#/$defs/rust_expression_operator"
+            },
+            "left": {
+              "$ref": "#/$defs/rust_expression"
+            },
+            "right": {
+              "$ref": "#/$defs/rust_expression"
+            }
+          },
+          "required": [
+            "node",
+            "op",
+            "left",
+            "right"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "const": "branch"
+            },
+            "test": {
+              "$ref": "#/$defs/rust_expression_comparison"
+            },
+            "then": {
+              "$ref": "#/$defs/rust_expression"
+            },
+            "else": {
+              "$ref": "#/$defs/rust_expression"
+            }
+          },
+          "required": [
+            "node",
+            "test",
+            "then",
+            "else"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

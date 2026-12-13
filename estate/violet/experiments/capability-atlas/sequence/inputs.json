@@ -1,0 +1,145 @@
+{
+  "excluded_test_ids": [
+    "38264402",
+    "34227252",
+    "38537698",
+    "36175342",
+    "39070183",
+    "38899892",
+    "39339718",
+    "34571446",
+    "36892983",
+    "37732028",
+    "32300397",
+    "32672009",
+    "38872899",
+    "37248643",
+    "38521798",
+    "29771956"
+  ],
+  "parquet_sha256": "224e9dbc6fed987759c1954603b43cb280b8d475d78893779130aa707d967ed7",
+  "projection_commit": "c051702a0cd78936592117d8dee2bfcaab378bf6",
+  "projection_source_sha256": {
+    "experiments/capability-atlas/sequence/run.py": "6cd1d7ec0571c4a1eeeb11cb28af299c45ce97bfa3b7c2b3c5a0a3d1d2a5c624"
+  },
+  "protocol_commit": "cc5f74b9b46ce4cf068dc143c1cb96ff1c4f9b8c",
+  "pyarrow_version": "26.0.1",
+  "shards": [
+    {
+      "cases": [
+        {
+          "article_bytes": 399,
+          "cap": 256,
+          "cuts": [
+            62,
+            123
+          ],
+          "id": "33826440",
+          "prefix_bytes": 256,
+          "prefix_sha256": "f57f265f3785365164280cd38c88d9565640cf8bec05ca19417587d0086a7858",
+          "suffix_sha256": "5e970e00fdd1fd07e8a3e4cddb626cdc34c52ea75106b5253394ee1097bdc282",
+          "test_row_zero_based": 38
+        },
+        {
+          "article_bytes": 676,
+          "cap": 512,
+          "cuts": [
+            127,
+            250
+          ],
+          "id": "32148941",
+          "prefix_bytes": 512,
+          "prefix_sha256": "5d2c5195940bae48765cc73852b8c03042fc4cb749b9b61bf87fdb6f29dc48fd",
+          "suffix_sha256": "77426404d1be793b1838e77be992d870c04170ac0c025925da0c1c92b9d96325",
+          "test_row_zero_based": 21
+        },
+        {
+          "article_bytes": 1084,
+          "cap": 1024,
+          "cuts": [
+            251,
+            510
+          ],
+          "id": "38781058",
+          "prefix_bytes": 1024,
+          "prefix_sha256": "094fc1435690db4d582c16989e39dd093e92fb1a3b280249f389c5cc330c9bed",
+          "suffix_sha256": "6f8457fb951a59b592cad17cfd6fb92631c3da4b34eb08fc54ed8d7cbd60c707",
+          "test_row_zero_based": 18
+        },
+        {
+          "article_bytes": 5964,
+          "cap": 1536,
+          "cuts": [
+            381,
+            765
+          ],
+          "id": "38322594",
+          "prefix_bytes": 1536,
+          "prefix_sha256": "99893c9da1fdebc7519fb7e8e2faa2c5aedb4f79bfceac74180a7394f7e2a189",
+          "suffix_sha256": "8c462be7e267bb3f135a873388b0fce5c5aea7f2065dfb6d48fea80ce553173c",
+          "test_row_zero_based": 16
+        }
+      ],
+      "name": "shard-1.jsonl",
+      "sha256": "aa2d2fb2c274823c29adef51c2588fec27457b04c5ba0fddd31fa38464c09025"
+    },
+    {
+      "cases": [
+        {
+          "article_bytes": 473,
+          "cap": 256,
+          "cuts": [
+            61,
+            125
+          ],
+          "id": "36376666",
+          "prefix_bytes": 256,
+          "prefix_sha256": "0168bb135f1244796b0895c725da520a9efd3e0e5ff22303be787ce803a2bae1",
+          "suffix_sha256": "5f58bb1f71c0c24364f231419fdbc334e9c791b5a46cadc04f779d539fcbfccd",
+          "test_row_zero_based": 47
+        },
+        {
+          "article_bytes": 755,
+          "cap": 512,
+          "cuts": [
+            123,
+            255
+          ],
+          "id": "40787080",
+          "prefix_bytes": 512,
+          "prefix_sha256": "3546ff774385b85b472f322218da6528e1320fdbb6372e953b24a471a91d17cf",
+          "suffix_sha256": "d1d71551316c6233e6d5a09e924056adbae0df3302e8a8b98ace0da91ca6ae0b",
+          "test_row_zero_based": 23
+        },
+        {
+          "article_bytes": 1163,
+          "cap": 1024,
+          "cuts": [
+            254,
+            508
+          ],
+          "id": "34911128",
+          "prefix_bytes": 1024,
+          "prefix_sha256": "fc065a9656f1f2358c4cc5422f8fb2ee9fb745aa6389b59f9ed6f7c741d9e5cc",
+          "suffix_sha256": "008d8a0f769719a760b3a9ab6fc637c4162d443b904dc2a7271114f51aea7639",
+          "test_row_zero_based": 29
+        },
+        {
+          "article_bytes": 2284,
+          "cap": 1536,
+          "cuts": [
+            381,
+            767
+          ],
+          "id": "35194738",
+          "prefix_bytes": 1536,
+          "prefix_sha256": "0ff27667b1c82077443968568e43094bbd0592af4af42c80e042be2046def691",
+          "suffix_sha256": "426e36ad44e3f4fc19b66e23ad4da1a7951ac542d2bac150c857c54fab91e3ac",
+          "test_row_zero_based": 17
+        }
+      ],
+      "name": "shard-2.jsonl",
+      "sha256": "5607e8510db9a25c1c70b4dcd5b483f1055f61f925712dc87e427a1012c0c285"
+    }
+  ]
+}

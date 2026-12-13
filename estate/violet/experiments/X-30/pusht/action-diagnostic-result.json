@@ -1,0 +1,253 @@
+{
+  "aggregate": {
+    "executed_endpoints": 128,
+    "forecast_mse_strict_wins": 32,
+    "goal_retreat_counts": {
+      "goal_block_only_endpoint_branch": 21,
+      "goal_forecast_branch": 30,
+      "goal_native_endpoint_branch": 29
+    },
+    "matrix_readback_checks": 192,
+    "means": {
+      "block_only_endpoint_top1": 0.6875,
+      "forecast_mse": 0.28024308587140623,
+      "goal_iou_block_only_endpoint": 0.3129520078120625,
+      "goal_iou_exact": 0.3359665942534375,
+      "goal_iou_forecast": 0.2572573828198437,
+      "goal_iou_native_endpoint": 0.25633259530249997,
+      "goal_iou_pixel": 0.32083230256765627,
+      "moved_push_pairs": 2.5,
+      "native_endpoint_top1": 0.9296875,
+      "opposite_order_block_only_credit": 0.96875,
+      "opposite_order_block_only_margin": 0.33381526471096873,
+      "opposite_order_native_credit": 1.0,
+      "opposite_order_native_margin": 0.9263493259725,
+      "opposite_order_polygon_iou": 0.10663732247374999,
+      "persistence_mse": 1.041023849086875,
+      "push_margin_block_only": 0.2814205775540938,
+      "push_margin_native": 0.6561185897873437,
+      "retreat_margin_block_only": 0.5982005471624687,
+      "retreat_margin_native": 1.4741015310088437,
+      "same_heading_advantage_block_only": 0.2816776208473125,
+      "same_heading_advantage_native": 0.61188553497325
+    },
+    "moved_contact_pairs": 80,
+    "opposite_order": {
+      "block_only": {
+        "all": {
+          "credit_sum": 31.0,
+          "mean_margin": 0.33381526471096873,
+          "roots": 32
+        },
+        "separated": {
+          "credit_sum": 31.0,
+          "mean_margin": 0.33381526471096873,
+          "roots": 32
+        }
+      },
+      "native": {
+        "all": {
+          "credit_sum": 32.0,
+          "mean_margin": 0.9263493259725,
+          "roots": 32
+        },
+        "separated": {
+          "credit_sum": 32.0,
+          "mean_margin": 0.9263493259725,
+          "roots": 32
+        }
+      }
+    },
+    "positive_root_counts": {
+      "push_margin_block_only": 32,
+      "push_margin_native": 32,
+      "same_heading_advantage_block_only": 32,
+      "same_heading_advantage_native": 32
+    },
+    "roots": 32,
+    "scope": "retrospective fixed four-heading by eight-orientation grid; no physical policy promotion",
+    "sensitivity": {
+      "push_margin_block_only": {
+        "leave_heading_out": [
+          0.2764065144702917,
+          0.24653222812833334,
+          0.2995143019144167,
+          0.30322926570333336
+        ],
+        "leave_orientation_out": [
+          0.2664647809733929,
+          0.26395967306260715,
+          0.280565805852,
+          0.2908912216696072,
+          0.2907175990400714,
+          0.28397503502725,
+          0.29717171507439283,
+          0.2776187897334286
+        ]
+      },
+      "push_margin_native": {
+        "leave_heading_out": [
+          0.6456642623309583,
+          0.657614908325375,
+          0.6448880125440416,
+          0.6763071759489999
+        ],
+        "leave_orientation_out": [
+          0.6153053045884642,
+          0.6323178967296785,
+          0.6601340647829642,
+          0.6709461832770715,
+          0.6786811911011071,
+          0.6623432598866071,
+          0.6808358798125357,
+          0.6483849381203214
+        ]
+      },
+      "same_heading_advantage_block_only": {
+        "leave_heading_out": [
+          0.27381957400404167,
+          0.24976575423558334,
+          0.29655608667295835,
+          0.30656906847666665
+        ],
+        "leave_orientation_out": [
+          0.26780494458025,
+          0.2608419387360714,
+          0.27830212221675,
+          0.29311615047228573,
+          0.2918231170152143,
+          0.2842115028357857,
+          0.2956852225706429,
+          0.2816359683515
+        ]
+      },
+      "same_heading_advantage_native": {
+        "leave_heading_out": [
+          0.603901650168875,
+          0.610316817025625,
+          0.5977372893327917,
+          0.6355863833657084
+        ],
+        "leave_orientation_out": [
+          0.5722023658221429,
+          0.5827791223630714,
+          0.6167475233015,
+          0.6263734653673928,
+          0.6335658197143214,
+          0.6202095874282857,
+          0.6340907262084287,
+          0.6091156695808572
+        ]
+      }
+    }
+  },
+  "archive_pins_sha256": {
+    "held_candidate": "935cb9e1a5fab578dc0abfbd89faa3229ba5ad273313a9d1a51920ac20fe5cb1",
+    "held_oracle": "6557ffad0f455cd65d86e20df3b534ccaaf8a7ef86b8201b941bbddac30bb4cf",
+    "prior_prediction": "7b79ce6552a31fe0ac287bd5462a11fca91d43937bdc9b136dab07c1aef12aec"
+  },
+  "base_commit": "3b70dda41c4a09c9a048ff45daff84f280d7f70a",
+  "diagnostic_commit": "95e3685dde38f1e41c9bbf0503e26af267720477",
+  "fabric": {
+    "endpoints": "2349",
+    "forecast": "2348",
+    "metrics-check": "2351",
+    "replay": "2347",
+    "score": "2350"
+  },
+  "pins_sha256": {
+    "job/aggregate.json": "159cb73dcdf30991f39d3bebeb6935672364a471e0155ab8969e84b896cb2919",
+    "job/endpoints.sha256": "bb516d94b348ef9e3ff4e5b945b6b8b8796c07a5afce121a2f79cec56d3d7d1e",
+    "job/forecast.sha256": "c33baf8772d422fa1f23ef5a7f46b0236b1453a4fb10e881b230a6ec385d77f2",
+    "job/readback.py": "95291e68f3d5dd1a12de2ccf29b69e18102c999c7d96711d0ebf21a6e1396990",
+    "job/score.sha256": "22742b7f2f7972542b12167c085e51a03394cbd5415dab42187e55cf04cba9a9",
+    "referee/replay-v4.py": "471114200a491c2d2c3849f191465cad10a58e2bbb08c23ff2876797d8f84bc9",
+    "stage-v1-worker.json": "d20e6cde75353645d8b46a6278bafc780c1471c2e3d2e1c319c89976c27910ca",
+    "stage-v2-worker.json": "38d68132dc5fc35fba366ec8597fac47675e373fcca21e452e8e18a6759d7686",
+    "stage-v3-worker.json": "cb0cd4712b16f68d0491a340f634d3708252956242a2cdc99aed2c6f9bd418e2",
+    "stage-v3.stderr": "ada7d560669ee93178673e5aba1d71055b44e2abcdd70a5228686c24ef5b614b",
+    "stage-v4/replay-manifest.json": "9961242edab00f01c4ed39832950f2b32fff3ace210c66cd2b0a74a12f471f55"
+  },
+  "prior_goal_cost_parity": {
+    "count": 128,
+    "max_abs_error": 0.0
+  },
+  "projection_pins_sha256": {
+    "archive-projections.json": "40162b4f4592416edf2cad6910ce8bbe88438575871b90c96f55865f8fb2452f",
+    "endpoint.jsonl": "32a6c9144abd1f39693c93304c66d01b2d39a8b64025750bd85c594c58bf5e68",
+    "forecast.jsonl": "f7678f0773b6fefb19821af883cc2c92555d2588d253d18e7fc9a1eeb8d91446",
+    "physical.tsv": "5d8a8326ad6d41865fd847adaed7d072eda1e672b283071431769cb2a92a115a"
+  },
+  "protocol_sha256": "5bf7b0a1491a2f2491210fcfa49e0b82f440b3a9bcc0e784a2b2978dced0a325",
+  "replay_checks": {
+    "action_banks_exact": 32,
+    "branches": 128,
+    "contact_counts_exact": 128,
+    "first_branch_image_diagnostics": {
+      "changed_pixels": 143,
+      "difference_bbox_xyxy": [
+        75,
+        76,
+        88,
+        88
+      ],
+      "isolated_agent_pixels": 0,
+      "isolated_iou": 0.9177168272794662,
+      "native_agent_pixels": 125,
+      "outside_support": 0,
+      "retention": 1.0,
+      "shifted_iou": 0.0,
+      "visible_iou": 0.921278254091972
+    },
+    "history_frames_exact": 384,
+    "maximum_changed_pixels": 149,
+    "maximum_iou_abs_error": 0.0,
+    "maximum_movement_abs_error": 0.0,
+    "maximum_outside_support_pixels": 0,
+    "maximum_shifted_polygon_iou": 0.0,
+    "maximum_terminal_polygon_symmetric_difference_area": 0.0,
+    "maximum_terminal_state_abs_error": 0.0,
+    "minimum_block_only_polygon_iou": 0.8756983240223464,
+    "minimum_native_visible_block_retention": 1.0,
+    "minimum_native_visible_polygon_iou": 0.8789808917197452,
+    "terminal_polygons_exact": 128,
+    "terminal_states_exact": 128
+  },
+  "replay_preflight_failures": [
+    {
+      "check": "polygon raster check with outline-only mask",
+      "revision": 1
+    },
+    {
+      "check": "visible mask retention with the pusher moved",
+      "revision": 2
+    },
+    {
+      "check": "RGB changes outside the physical pusher footprint",
+      "revision": 3
+    }
+  ],
+  "runtime": {
+    "endpoints": {
+      "elapsed_seconds": 8.005657,
+      "memory_peak_bytes": 390635520,
+      "physical_cores": 4
+    },
+    "forecast": {
+      "elapsed_seconds": 6.969982,
+      "memory_peak_bytes": 464809984,
+      "physical_cores": 4
+    },
+    "replay": {
+      "elapsed_seconds": 5.835492,
+      "memory_peak_bytes": 106700800,
+      "physical_cores": 4
+    },
+    "score": {
+      "elapsed_seconds": 0.917079,
+      "memory_peak_bytes": 59572224,
+      "physical_cores": 1
+    }
+  },
+  "schema": "violet-pusht-action-diagnostic-result-v1"
+}

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Report an immutable terminal attempt with the unit and score definitions.
+set -euo pipefail
+cd "$(dirname -- "${BASH_SOURCE[0]}")/../../.."
+study=$(pwd -P)/experiments/X-29/dynamics
+runs=/data/violet/x29-runs/dynamics
+arm=${1:?missing arm}
+attempt=${2:?missing attempt}
+seconds=${3:-0}
+revision=${4:-1}
+[[ "$attempt" =~ ^[a-z0-9][a-z0-9-]*$ && "$revision" =~ ^[0-9]+$ ]]
+digest() {
+    sha256sum "$@" | cut -d ' ' -f 1
+}
+case "$arm" in
+    ctm) files=("$runs"/inputs/ctm/*.png "$runs/inputs/ctm-key.json") ;;
+    rwkv|rwkv7|mamba2|mamba2-short|xlstm) files=("$runs/inputs/$arm-input.json" "$runs/inputs/$arm-key.json") ;;
+    cfc) files=("$runs/inputs/cfc-input.json") ;;
+    *) exit 2 ;;
+esac
+dataset_hash=$(digest "${files[@]}" | digest)
+scorer_hash=$(digest "$study/score.py" "$study/prepare.py" | digest)
+result="$runs/outputs/$attempt.json"
+extra=()
+if [[ -s "$result" && "$(jq -r .status "$runs/workers/$attempt.json")" == passed ]]; then
+    extra+=(--result-sha256 "$(digest "$result")")
+fi
+set -o noclobber
+workflow/report-run "$runs/workers/$attempt.json" --study 'X-29 native dynamics' \
+    --run-id "x29-dynamics-$attempt" --arm "$arm" --seed 0 --query-timeout "$seconds" \
+    --dataset-sha256 "$dataset_hash" --evaluator-sha256 "$scorer_hash" "${extra[@]}" \
+    > "$runs/fabric/$attempt-$revision.json"

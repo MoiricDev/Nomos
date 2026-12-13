@@ -1,0 +1,215 @@
+#!/usr/bin/python3
+"""Stage and operate the signed FabricO11y alpha.2 release in a private store."""
+
+import argparse
+from hashlib import file_digest, sha256
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import socket
+import stat
+import subprocess
+import sys
+import time
+
+
+DEFAULT_STATE = Path('/data/violet/composite-v1/fabric')
+DEFAULT_INBOX = Path('/data/tmp/fabrico11y-workstation/installed-plan/inbox')
+RPM_SHA = '14b180a38119844d2e64ecbfff30b8451d77611a58193a691a9c0c7cc5645f56'
+KEY_SHA = 'f6e3d943ef409c297b7beda518c9405d87c0576630c85a47a1fac39f1c8e4681'
+FINGERPRINT = '095824e8ab07adaa19c217337c3199e78c2fdb1a'
+TAG_REVISION = '18b8ffd51c22219e9ec7e3b5365ef1f56934a9d9'
+PACKAGE = 'fabrico11y 0.1.0 0.alpha.2.fc44 x86_64'
+MIB = 1024 * 1024
+BINARIES = ('fabric', 'fabric-adapter', 'fabric-mcp', 'fabric-query', 'fabric-server', 'spindle')
+
+
+def run(*args, **options):
+    return subprocess.run(args, check=True, text=True, capture_output=True, timeout=15, **options).stdout
+
+
+def write_json(path, data):
+    path.write_text(json.dumps(data, indent=2, sort_keys=True) + '\n')
+
+
+def digest(path):
+    with path.open('rb') as file:
+        return file_digest(file, 'sha256').hexdigest()
+
+
+def stage(state, rpm, key):
+    # Read immutable private copies so the bytes verified are the bytes extracted.
+    release = state / 'release'
+    release.mkdir(mode=0o700)
+    staged_rpm = release / 'alpha2.rpm'
+    staged_key = release / 'release.asc'
+    for source, target, expected in ((rpm, staged_rpm, RPM_SHA), (key, staged_key, KEY_SHA)):
+        with source.open('rb') as file, target.open('xb') as copy:
+            shutil.copyfileobj(file, copy)
+        if digest(target) != expected:
+            raise ValueError(f'pinned release hash mismatch for {target.name}')
+    db = release / 'rpmdb'
+    run('rpmkeys', '--dbpath', db, '--import', staged_key)
+    signatures = run('rpmkeys', '--dbpath', db, '-Kv', staged_rpm)
+    if (f'key fingerprint: {FINGERPRINT}: ok' not in signatures.lower()
+            or 'Header SHA256 digest: OK' not in signatures
+            or 'Payload SHA256 digest: OK' not in signatures):
+        raise ValueError('RPM did not verify the pinned signature and both digests')
+    nvr = run('rpm', '--dbpath', db, '-qp', '--qf', '%{NAME} %{VERSION} %{RELEASE} %{ARCH}', staged_rpm)
+    if nvr != PACKAGE:
+        raise ValueError('unexpected package version or target')
+    with subprocess.Popen(['rpm2cpio', staged_rpm], stdout=subprocess.PIPE) as payload:
+        try:
+            run('cpio', '--extract', '--make-directories', '--no-absolute-filenames',
+                *[f'./usr/bin/{name}' for name in BINARIES], cwd=release, stdin=payload.stdout)
+        finally:
+            payload.stdout.close()
+            if payload.wait(timeout=15):
+                raise ValueError('RPM payload extraction failed')
+    binary_dir = release / 'usr/bin'
+    write_json(release / 'manifest.json', {
+        'tag': 'v0.1.0-alpha.2', 'tag_revision': TAG_REVISION, 'package': nvr,
+        'rpm_sha256': RPM_SHA, 'public_key_sha256': KEY_SHA, 'signing_fingerprint': FINGERPRINT,
+        'signature_verified': True,
+        'binaries': {name: digest(binary_dir / name) for name in BINARIES},
+    })
+    return binary_dir
+
+
+def unit(state, role):
+    suffix = sha256(os.fsencode(state)).hexdigest()[:10]
+    return f'violet-composite-fabric-{suffix}-{role}.service'
+
+
+def launch(state, binary, role, config):
+    run('systemd-run', '--user', '--collect', '--service-type=exec', '--quiet',
+        '--unit', unit(state, role), '--slice', 'violet-composite-fabric.slice',
+        '--property=MemoryHigh=256M', '--property=MemoryMax=512M', '--property=CPUQuota=15%',
+        '--property=IOWeight=30', '--property=TasksMax=64', '--property=UMask=0077',
+        '--setenv', f'TMPDIR={state / "scratch"}', binary, 'serve', config)
+
+
+def stop_service(state, role):
+    if subprocess.run(['systemctl', '--user', 'is-active', '--quiet', unit(state, role)],
+                      check=False, timeout=10).returncode == 0:
+        run('systemctl', '--user', 'stop', unit(state, role))
+
+
+def wait_json(*command, env=None):
+    deadline = time.monotonic() + 10
+    while True:
+        try:
+            return json.loads(run(*command, env=env))
+        except subprocess.CalledProcessError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.1)
+
+
+def reader_env(config):
+    environment = dict(os.environ, FABRIC_ENDPOINT=config['endpoint'],
+                       FABRIC_CREDENTIAL_FILE=config['reader_credential_file'])
+    environment.pop('FABRIC_CREDENTIAL', None)
+    return environment
+
+
+def service_status(state, config):
+    binaries = Path(config['binary_dir'])
+    spindle = wait_json(binaries / 'spindle', 'status', config['socket'])['status']
+    receiver = wait_json(binaries / 'fabric-query', 'progress', env=reader_env(config))
+    if spindle['origin'] != config['origin'] or receiver['authority'] != config['authority']:
+        raise ValueError('isolated store identity changed')
+    return {'spindle': spindle, 'receiver': receiver}
+
+
+def install(state, rpm, key):
+    state.mkdir(mode=0o700)
+    for name in ('scratch', 'control', 'projection', 'spindle', 'outbox', 'reports'):
+        (state / name).mkdir(mode=0o700)
+    binaries = stage(state, rpm, key)
+    socket_path = str(state / 'spindle.sock')
+    if len(os.fsencode(socket_path)) >= 108:
+        raise ValueError('state path is too long for a Unix socket')
+    for name in ('reader.key', 'node.key'):
+        (state / name).write_text(secrets.token_hex(32) + '\n')
+    spindle_config = {'socket': socket_path, 'storage': str(state / 'spindle'),
+                      'quota_bytes': 64 * MIB, 'max_connections': 8}
+    write_json(state / 'spindle.json', spindle_config)
+    launch(state, binaries / 'spindle', 'spindle', state / 'spindle.json')
+    origin = wait_json(binaries / 'spindle', 'status', socket_path)['status']['origin']
+    with socket.socket() as candidate:
+        candidate.bind(('127.0.0.1', 0))
+        endpoint = f'127.0.0.1:{candidate.getsockname()[1]}'
+    reader_key = str(state / 'reader.key')
+    node_key = str(state / 'node.key')
+    server_config = {'listen': endpoint, 'storage': str(state / 'control'),
+                     'projection': str(state / 'projection'), 'quota_bytes': 256 * MIB,
+                     'projection_quota_bytes': 256 * MIB, 'reader_credential_file': reader_key,
+                     'nodes': [{'origin': origin, 'credential_file': node_key}], 'max_connections': 8}
+    write_json(state / 'server.json', server_config)
+    launch(state, binaries / 'fabric-server', 'server', state / 'server.json')
+    config = {'binary_dir': str(binaries), 'socket': socket_path, 'endpoint': endpoint, 'origin': origin,
+              'reader_credential_file': reader_key, 'state': str(state)}
+    config['authority'] = wait_json(binaries / 'fabric-query', 'progress', env=reader_env(config))['authority']
+    # A restart opens the same Spindle origin with authenticated shadow forwarding.
+    stop_service(state, 'spindle')
+    spindle_config['forwarding'] = {'endpoint': endpoint, 'credential_file': node_key,
+                                    'authority': config['authority'], 'reclaim_confirmed': False}
+    write_json(state / 'spindle.json', spindle_config)
+    launch(state, binaries / 'spindle', 'spindle', state / 'spindle.json')
+    result = service_status(state, config)
+    write_json(state / 'env', config)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=('install', 'start', 'stop', 'restart', 'status'))
+    parser.add_argument('--state', type=Path, default=DEFAULT_STATE)
+    parser.add_argument('--rpm', type=Path, default=DEFAULT_INBOX / 'alpha2-signed.rpm')
+    parser.add_argument('--release-key', type=Path, default=DEFAULT_INBOX / 'release-key.asc')
+    args = parser.parse_args()
+    state = args.state.resolve()
+    os.umask(0o077)
+    if args.action == 'install':
+        filesystem = run('findmnt', '-n', '-o', 'FSTYPE', '-T', state.parent).strip()
+        if filesystem in {'tmpfs', 'devtmpfs', 'ramfs', 'overlay'}:
+            raise ValueError('deployment state requires persistent local storage')
+        if state.exists():
+            raise ValueError('installation requires a fresh state directory')
+        try:
+            result = install(state, args.rpm.resolve(), args.release_key.resolve())
+        except Exception:
+            for role in ('spindle', 'server'):
+                stop_service(state, role)
+            raise
+        print(json.dumps(result, sort_keys=True))
+        return
+    metadata = state.stat()
+    if metadata.st_uid != os.getuid() or stat.S_IMODE(metadata.st_mode) != 0o700:
+        raise ValueError('deployment state must be private and owned')
+    config = json.loads((state / 'env').read_text())
+    if config['state'] != str(state):
+        raise ValueError('deployment state does not match its saved location')
+    if args.action in {'stop', 'restart'}:
+        for role in ('spindle', 'server'):
+            stop_service(state, role)
+    if args.action in {'start', 'restart'}:
+        binaries = Path(config['binary_dir'])
+        manifest = json.loads((state / 'release/manifest.json').read_text())
+        if any(digest(binaries / name) != manifest['binaries'][name] for name in BINARIES):
+            raise ValueError('staged binary no longer matches its signed package')
+        launch(state, binaries / 'fabric-server', 'server', state / 'server.json')
+        launch(state, binaries / 'spindle', 'spindle', state / 'spindle.json')
+    if args.action != 'stop':
+        print(json.dumps(service_status(state, config), sort_keys=True))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        print(getattr(error, 'stderr', None) or str(error), file=sys.stderr)
+        sys.exit(1)

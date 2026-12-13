@@ -1,0 +1,5 @@
+{
+  "schema": "violet-x30-crop-tracker-gpu-v1",
+  "checkpoint_sha256": "ce4e2dcc5173e841962b843359a856045712baa71f54e0804fe4cae49a2264c2",
+  "binding_sha256": "01b8517d15d1121406efcb3fb65b07242e5219dbcad8add73e4ca52769dd4e61"
+}

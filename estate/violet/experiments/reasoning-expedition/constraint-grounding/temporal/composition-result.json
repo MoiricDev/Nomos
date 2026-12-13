@@ -1,0 +1,296 @@
+{
+  "bounded_workers": {
+    "concurrent_native": {
+      "elapsed_seconds": 0.915585,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 59207680,
+      "physical_cores": 1
+    },
+    "diagnostic_native": {
+      "elapsed_seconds": 1.667418,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 64589824,
+      "physical_cores": 1
+    },
+    "hosted": {
+      "elapsed_seconds": 57.988416,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 58765312,
+      "physical_cores": 1
+    },
+    "independent_concurrent": {
+      "elapsed_seconds": 0.315715,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 20754432,
+      "physical_cores": 1
+    },
+    "independent_diagnostic": {
+      "elapsed_seconds": 0.116034,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 22097920,
+      "physical_cores": 1
+    },
+    "independent_paired": {
+      "elapsed_seconds": 0.115696,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 23076864,
+      "physical_cores": 1
+    },
+    "native": {
+      "elapsed_seconds": 1.916133,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 72482816,
+      "physical_cores": 1
+    }
+  },
+  "concurrent_sensitivity": {
+    "arms": {
+      "composed": {
+        "admitted": 7,
+        "concurrent_agreement": 6,
+        "newly_exposed_disagreements": 0,
+        "qualified_concurrent_agreement": 5,
+        "single_action_agreement": 6
+      },
+      "standalone": {
+        "admitted": 6,
+        "concurrent_agreement": 4,
+        "newly_exposed_disagreements": 0,
+        "qualified_concurrent_agreement": 3,
+        "single_action_agreement": 4
+      }
+    },
+    "concurrency_control": {
+      "arm": "composed",
+      "history_count": 340,
+      "matched_all": true,
+      "publisher_id": 7851
+    },
+    "distinct_proposal_history_comparisons": 20540,
+    "distinguishing_histories": [
+      {
+        "arm": "standalone",
+        "first_difference": [
+          [],
+          [
+            "get_help",
+            "idle"
+          ]
+        ],
+        "proposal_bit": 1,
+        "publisher_id": 5735,
+        "reference_bit": 0,
+        "source_pair": [
+          1,
+          0
+        ],
+        "tested": 4680
+      },
+      {
+        "arm": "composed",
+        "first_difference": [
+          []
+        ],
+        "proposal_bit": 0,
+        "publisher_id": 2636,
+        "reference_bit": 1,
+        "source_pair": [
+          1,
+          0
+        ],
+        "tested": 4680
+      },
+      {
+        "arm": "standalone",
+        "first_difference": [
+          [
+            "deliver(backpack,loading_dock)"
+          ]
+        ],
+        "proposal_bit": 0,
+        "publisher_id": 6922,
+        "reference_bit": 1,
+        "source_pair": [
+          1,
+          0
+        ],
+        "tested": 4680
+      }
+    ],
+    "first_independent_check": {
+      "status": "schema mismatch on existing publisher-label field",
+      "worker_sha256": "cae9d69c25b28be02205a09ab5def7be3e4d1785bfcef6d7c172d39088bdbee6"
+    },
+    "model_calls": 0,
+    "scope": "post-hoc sensitivity over all concurrent action subsets, bounded length 1..4, terminal self-loop; no model rerun, not physical reachability"
+  },
+  "diagnostic": {
+    "arms": {
+      "composed": {
+        "admitted": 7,
+        "atom_set_correct": 7,
+        "author_pair_correct": 7,
+        "draft_agreement": 6,
+        "holds": 1,
+        "qualified_agreement": 5,
+        "transformed": 5
+      },
+      "standalone": {
+        "admitted": 6,
+        "atom_set_correct": 5,
+        "author_pair_correct": 6,
+        "draft_agreement": 4,
+        "holds": 2,
+        "qualified_agreement": 3,
+        "transformed": 6
+      }
+    },
+    "distinguishing_histories": [
+      {
+        "arm": "standalone",
+        "atom_set_correct": true,
+        "author_pair_correct": true,
+        "first_difference": [
+          null,
+          "idle",
+          "get_help"
+        ],
+        "proposal_bit": 1,
+        "publisher_id": 5735,
+        "reference_bit": 0
+      },
+      {
+        "arm": "composed",
+        "atom_set_correct": true,
+        "author_pair_correct": true,
+        "first_difference": [
+          null
+        ],
+        "proposal_bit": 0,
+        "publisher_id": 2636,
+        "reference_bit": 1
+      },
+      {
+        "arm": "standalone",
+        "atom_set_correct": false,
+        "author_pair_correct": true,
+        "first_difference": [
+          "deliver(backpack,loading_dock)"
+        ],
+        "proposal_bit": 0,
+        "publisher_id": 6922,
+        "reference_bit": 1
+      }
+    ],
+    "model_calls": 0,
+    "scope": "post-hoc exact atom spelling repair only; same model responses and author-grounded bounded histories"
+  },
+  "fabric011y": {
+    "concurrent_native": 2300,
+    "diagnostic_native": 2297,
+    "hosted": 2294,
+    "independent_concurrent_score": 2301,
+    "independent_diagnostic_score": 2298,
+    "independent_paired_score": 2296,
+    "independent_roster": 2292,
+    "native": 2295,
+    "paired_projection": 2293
+  },
+  "hosted": {
+    "auth_route": "ChatGPT sign-in",
+    "by_arm": {
+      "composed": {
+        "prompt_bytes": 64846,
+        "provider_usage_total": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 19328,
+          "input_tokens": 109795,
+          "output_tokens": 270,
+          "reasoning_output_tokens": 0
+        },
+        "summed_call_seconds": 21.86,
+        "total": 8
+      },
+      "standalone": {
+        "prompt_bytes": 63544,
+        "provider_usage_total": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 27392,
+          "input_tokens": 109429,
+          "output_tokens": 216,
+          "reasoning_output_tokens": 0
+        },
+        "summed_call_seconds": 35.76,
+        "total": 8
+      }
+    },
+    "cli": "codex-cli 0.167.1",
+    "deadline_seconds": 90,
+    "dispatch": "16 sequential ephemeral calls, no tools",
+    "model": "gpt-6-luna",
+    "reasoning_effort": "low"
+  },
+  "pinned_sha256": {
+    "concurrent_native_seal": "b7a35a5b07d6851368d5a1da1e3c49ef365dad99fc6dea9bcedbf6a27f48c5c2",
+    "concurrent_native_source": "9dd7136712297c2a69ee89249a346bcfc2eae706276439c9403acdacd44fd223",
+    "diagnostic_native_seal": "934067d590a8c1bde276ba1f0212e0075efc288cd6e952394b5124de291be14b",
+    "diagnostic_source": "2a6a4d621bb63c23b5e7b1076e026d21c793ff9efc8132a7b76b6c28e946935a",
+    "hosted_receipt": "002a480e9bd54482ee7f072dd19f76524e46c7917623a0c96766f78a9d400252",
+    "independent_concurrent_score": "691bc33f10cd686ca1ac7fe49e6f02f5f993fab95205a3fe35590125f431c25b",
+    "independent_concurrent_scorer": "990f56d251284beb2fc932f58bda6be22dff13b5e05ef429945128a00a33de09",
+    "independent_diagnostic_score": "2669988bb76eb17e92d75eeeb363c7e1475534938ebb536b56d95e40169fa6de",
+    "independent_diagnostic_scorer": "f218fbafd31e5b5b414e907f78f37616f632e13e67f4a52aae67fdac6e41b46f",
+    "independent_paired_score": "9bdbb74947e24b954ad3150754af51fb28597d303b508b3431f60494dcb36019",
+    "independent_paired_scorer": "2f35cb25a1c8999676398ad5b34d442c7bd7dcbb5ce472150042d7a9fe0595c4",
+    "manifest": "c04f9f7c7933b00a8f5b8c94493bd9ddd3ad7f13d860c4fc60960ac092dc738a",
+    "original_native_seal": "f0ff92e0f1f90b390faa5dd083bf459f70d7b3cce465bc51c9886e3ab2f59892",
+    "prior_scan": "06afe0cda9fc1d50bbacc7abb6d7e36416808e0f38493eb12052dcf54cd8ae61",
+    "projection": "c413b7605331a0bdfb40bffc92c5797818c46ae6d789ccdf90cd869f9c041f3c",
+    "roster": "c1663171db916124dbce5d5daa596909dce2cf8fac1ff611c0ecf141e0322756",
+    "scorer_addendum": "d3a576bbd20a369d6f2a62d6fd963a0d1235b6bfc5e0719d16e2f9526767e65a"
+  },
+  "publisher_catalog_sha256": {
+    "object_names.txt": "afe3e9c13ab76f1b02d49147ce2e902c71ed4a3405a8a3123d9e9e5f414ce7c6",
+    "scenarios.yaml": "dd673ddc824b774c82c90bd1827787bb568d77c7c80bd13d664d8a613d7f4838",
+    "warehouse_actions.txt": "07b8b8b58edfd4fb3d2a4e8853f51128bc89fa9c56a90e00cfbf79b0d2c2a670"
+  },
+  "publisher_revision": "383baea8210b93fe9fa7d14edd4757e5b3464e82",
+  "publisher_warehouse_sha256": "5d03afef8441ac35464300d140d3985e852e7e098c5fa36888daa031abca786e",
+  "registered": {
+    "arms": {
+      "composed": {
+        "ambiguous_qualified_holds": 1,
+        "author_pair_correct": 2,
+        "author_pair_pass_but_difference": 0,
+        "delivered": 8,
+        "full_domain_agreement": 2,
+        "gate_admitted": 2,
+        "gate_formula": 5,
+        "gate_hold": 1,
+        "policy_accept": 1,
+        "policy_accept_correct": 1,
+        "policy_hold_ambiguous": 1,
+        "reference_atom_set_correct": 2,
+        "total": 8,
+        "unambiguous_holds": 0
+      },
+      "standalone": {
+        "ambiguous_qualified_holds": 0,
+        "delivered": 8,
+        "gate_formula": 6,
+        "gate_hold": 2,
+        "total": 8,
+        "unambiguous_holds": 2
+      }
+    },
+    "development_gate": "missed; one additional unqualified ambiguous resolution",
+    "paired_full_domain": {
+      "losses": 0,
+      "net": 2,
+      "wins": 2
+    },
+    "scope": "paired development sample, author-backed one-or-zero-action finite self-loop histories, not physical reachability"
+  },
+  "schema": "violet-vltl-warehouse-composition-evidence-v1",
+  "source_revision": "c88257a23cce847e208fdb5c3e840c7d12094b49"
+}

@@ -1,0 +1,8 @@
+[violet-nvidia-toolkit]
+name=NVIDIA Fedora 44 CUDA toolkit for Violet
+baseurl=https://developer.download.nvidia.com/compute/cuda/repos/fedora44/x86_64/
+gpgcheck=1
+enabled=0
+gpgkey=https://developer.download.nvidia.com/compute/cuda/repos/fedora44/x86_64/73CD9B30.pub
+includepkgs=cuda-compiler-13-5,cuda-command-line-tools-13-5,cuda-toolkit-13-5,cuda-toolkit-13-5-config-common,cuda-toolkit-13-config-common,cuda-toolkit-config-common,cuda-*-13-5,lib*-13-5,cccl-13-5,gds-tools-13-5,nsight-compute*,nsight-systems*
+excludepkgs=cuda-13-5,cuda-drivers*,cuda-runtime*,cuda-compat*,cuda-opencl-13-5-fc*,nvidia*

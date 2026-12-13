@@ -1,0 +1,153 @@
+{
+  "schema": "violet.x52.calibration.v1",
+  "phase": "train_only_calibration",
+  "source": {
+    "dataset": "ABCD v1.1",
+    "revision": "6b8700ce67c6b37b062dd7a60abc76d7ef832a97",
+    "split": "train",
+    "sampling": "first 32 publisher-ordered dialogues",
+    "exporter_revision": "b581e4019a4be3a4a51320321df0cdb7c274c7d5",
+    "selected_rows_sha256": "198c8ebc32f6717be055b27a4ad5fd591a583bd52fea171698b3475ffe027dc5",
+    "audit": {
+      "train_dialogues": 32,
+      "pinned_prefix": true,
+      "held_id_overlap": 0,
+      "action_rows": 117,
+      "unique_rows": 117,
+      "horizon3_rows": 115,
+      "workflow_distribution": [
+        {
+          "workflow": "account_access",
+          "rows": 15
+        },
+        {
+          "workflow": "order_issue",
+          "rows": 6
+        },
+        {
+          "workflow": "product_defect",
+          "rows": 16
+        },
+        {
+          "workflow": "purchase_dispute",
+          "rows": 4
+        },
+        {
+          "workflow": "shipping_issue",
+          "rows": 16
+        },
+        {
+          "workflow": "single_item_query",
+          "rows": 9
+        },
+        {
+          "workflow": "storewide_query",
+          "rows": 16
+        },
+        {
+          "workflow": "subscription_inquiry",
+          "rows": 20
+        },
+        {
+          "workflow": "troubleshoot_site",
+          "rows": 15
+        }
+      ]
+    }
+  },
+  "model": {
+    "encoder_weights_revision": "e2da8e2f811d1448a5b465c236feacd80ffbac7b",
+    "encoder_code_revision": "1b7d3a035f2bd5ea384c1ae64a93d0c614ec73ca",
+    "trainer_code_revision": "ec380779ce6a01eed676e8920a440e8981b625f3",
+    "launch_sha256": "3356f028a6e13cc302a4b119289c98e0e01724cd7a9af4bdb2042e50a0cfa92d",
+    "fits": [
+      {
+        "device": "cpu",
+        "dialogues": 32,
+        "encoder_width": 768,
+        "epoch_online_training_mse": [
+          0.9273681788363008,
+          0.7532725678040431
+        ],
+        "examples_per_horizon": [
+          117,
+          115
+        ],
+        "fit_wall_seconds": 0.040023947,
+        "horizons": [
+          1,
+          3
+        ],
+        "latent_width": 64,
+        "mode": "text",
+        "model_sha256": "d849414baecfb03c97106841d44e61e092050ec9428f58a7dcd18b10924f6cbb",
+        "rows": 117,
+        "schema": "barb.x52.frozen-target.v1",
+        "target": "frozen signed projection of independently encoded future",
+        "train_sha256": "5dbe5e93930ee26db290d9a4e7f05862424dff77cd8fa2e29bcf599394f5bb8c",
+        "trainable_parameters": 58112
+      },
+      {
+        "device": "cpu",
+        "dialogues": 32,
+        "encoder_width": 768,
+        "epoch_online_training_mse": [
+          0.8875006867779626,
+          0.6672630108829237
+        ],
+        "examples_per_horizon": [
+          117,
+          115
+        ],
+        "fit_wall_seconds": 0.038868282,
+        "horizons": [
+          1,
+          3
+        ],
+        "latent_width": 64,
+        "mode": "metadata",
+        "model_sha256": "cd909a2b051ac09b85c0baaf20428baa9d637b9f03c15dcc124f0334234370a8",
+        "rows": 117,
+        "schema": "barb.x52.frozen-target.v1",
+        "target": "frozen signed projection of independently encoded future",
+        "train_sha256": "5dbe5e93930ee26db290d9a4e7f05862424dff77cd8fa2e29bcf599394f5bb8c",
+        "trainable_parameters": 58112
+      }
+    ]
+  },
+  "colab": {
+    "reserved_cu": 1.0,
+    "exact_billed_cu": null,
+    "calibration_ceiling_cu": 10,
+    "campaign_ceiling_cu": 200,
+    "run_gpu": "NVIDIA L4",
+    "encoder_device": "cpu",
+    "optimizer_device": "cpu",
+    "remote_elapsed_ms": 88455,
+    "verified_teardown": true,
+    "after": {
+      "balance": 1431.9198316137051,
+      "observed_cu_delta": 0.0,
+      "usage_rate": 0.0,
+      "active_assignments": 0,
+      "total_pipeline_ms": 101018
+    },
+    "receipt_sha256": "9c79cf7357616e9527d84b02ad89a87abd84108413968c05d782c749b03525c5"
+  },
+  "g15": {
+    "contexts": 8,
+    "original_split": "train",
+    "context_only": true,
+    "text_forecasts": 8,
+    "control_forecasts": 8,
+    "device": "cpu",
+    "cold_encoder_total_seconds": 3.09,
+    "max_encoder_rss_kib": 1143964,
+    "pre_vram_mib": 1,
+    "post_vram_mib": 1,
+    "encoder_binary_sha256": "556436dac184d950b66f1bcd89887d683cc75022cde90fea2176453a9177414a",
+    "contexts_sha256": "e2937b59f1d9e9ace811db3ddb25baceb8d1580ab34889bbb7a96b843b9718ca",
+    "encode_log_sha256": "5c694db2777019af6f5d6b2bdd1b121e6a4e6f53c6c27858684c6aaba2bdd33bb4b242c1f43",
+    "predict_log_sha256": "0f841fc9de2246e6fede5cde43d58e64a41219057db887a64c52eaeba0d5e717"
+  }
+}

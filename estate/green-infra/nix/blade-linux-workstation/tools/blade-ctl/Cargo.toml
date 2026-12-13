@@ -1,0 +1,14 @@
+[workspace]
+
+[package]
+name = "blade-ctl"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+description = "Zero-dependency drift verifier and system-bundle applier for fedora-blade"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,240 @@
+{
+  "bounded_workers": {
+    "contrasts": {
+      "elapsed_seconds": 2.065143,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 63442944,
+      "physical_cores": 1
+    },
+    "enrollment": {
+      "elapsed_seconds": 0.064207,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 17567744,
+      "physical_cores": 1
+    },
+    "notation": {
+      "elapsed_seconds": 0.16454,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 44179456,
+      "physical_cores": 1
+    },
+    "preflight": {
+      "elapsed_seconds": 0.065323,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 16936960,
+      "physical_cores": 1
+    },
+    "projection": {
+      "elapsed_seconds": 1.668152,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 71168000,
+      "physical_cores": 1
+    },
+    "propose.hosted": {
+      "elapsed_seconds": 57.196685,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 59363328,
+      "physical_cores": 1
+    },
+    "review.hosted": {
+      "elapsed_seconds": 33.707774,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 58372096,
+      "physical_cores": 1
+    },
+    "score": {
+      "elapsed_seconds": 0.71441,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 45899776,
+      "physical_cores": 1
+    },
+    "seal": {
+      "elapsed_seconds": 0.066563,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 19972096,
+      "physical_cores": 1
+    }
+  },
+  "conditional": {
+    "crossed": {
+      "correct": {
+        "formula": 3,
+        "history": 4,
+        "marked": 3,
+        "native": 1
+      },
+      "correct_proposer_count": {
+        "1": 4
+      },
+      "n": 4
+    },
+    "shared": {
+      "correct": {
+        "formula": 14,
+        "history": 14,
+        "marked": 6,
+        "native": 14
+      },
+      "correct_proposer_count": {
+        "0": 3,
+        "1": 8,
+        "2": 6
+      },
+      "n": 17
+    },
+    "witness": {
+      "correct": {
+        "formula": 4,
+        "history": 4,
+        "marked": 3,
+        "native": 3
+      },
+      "correct_proposer_count": {
+        "0": 1,
+        "1": 6
+      },
+      "n": 7
+    }
+  },
+  "fabric011y": {
+    "contrasts": 2324,
+    "enrollment": 2321,
+    "notation": 2329,
+    "preflight": 2325,
+    "projection": 2322,
+    "propose.hosted": 2323,
+    "review.hosted": 2327,
+    "score": 2326,
+    "seal": 2328
+  },
+  "first_room_cue": {
+    "correct": 2,
+    "covered": 4,
+    "crossed_cases": 4
+  },
+  "gate": "missed",
+  "held_cases": 24,
+  "hosted": {
+    "propose": {
+      "auth_route": "ChatGPT sign-in",
+      "delivered": 24,
+      "effort": "low",
+      "model": "gpt-6-luna",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 177408,
+        "input_tokens": 287250,
+        "output_tokens": 199,
+        "reasoning_output_tokens": 0
+      }
+    },
+    "review": {
+      "auth_route": "ChatGPT sign-in",
+      "delivered": 14,
+      "effort": "low",
+      "model": "gpt-6-luna",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 104832,
+        "input_tokens": 166796,
+        "output_tokens": 74,
+        "reasoning_output_tokens": 0
+      }
+    }
+  },
+  "known_label_ceiling": {
+    "available_answers": 20,
+    "needed_for_gain_over_native": 21
+  },
+  "pinned_sha256": {
+    "arbitration_source": "1c03b396dd7256e16c5434c6852e0afdc049a0008f6fe63a5c476bff34eff21f",
+    "candidate_pairs": "55aaf7d8e0356f4118ea530e3e1fd3264c6c2994d5c69a6dc6e7c14583528f5c",
+    "enrollment_code": "6ce42aecfe93b50fbb727c99e36348413f25d99aeb9e930033441e99f3f94c2e",
+    "exact_notation_diagnostic": "97b33a5201fc8ecee053fe11b014e88e63d41fee7ae4f9b2858b06762a9074f7",
+    "held_roster": "97a44a5dfeb3217426c4dc76082196a28a4ffe73b01e9c428fba876b6002c855",
+    "independent_projection_check": "1bed1692b66a91131e6b0dfb7a42bc9db3a7a7a92f56086a14b21f6c44af218f",
+    "independent_score": "0f521233d98372cd602b84322d5e930d201b5ab71952e81778f2dc896b77d383",
+    "independent_scoring": "bf70bc505da2b7339f8d6567b877460d16a2fc8846cfa5d32372b44d2e1a9d42",
+    "native_seal": "a75d4c6fa6a6833fac4b13c7cea3530da0f058207b31f38cbcc8a2ce981a7cfd",
+    "notation_result": "adadbc29010e472a3444ae6c12bb223794a6de70e142f36e9f07ae4860335ada",
+    "propose_addendum": "02a5d5d877f17b3c2753d318fc6253d3b014a6d3c92da9e26f6fad967eff8987",
+    "propose_manifest": "08b4e0976b4bdac8b17b3e8636efae8b002c0c627fa8802c0a4e90680cf58455",
+    "propose_summary": "b61506a93d874ce91433ff7a03cd8ca9bc8801e781560f41a9765aa6f2286333",
+    "review_addendum": "e6519089048884576a5a3a0a8a58a00ed57ddc294a462b6e18c3479b82c2cf79",
+    "review_manifest": "8624add9734dce0a94a54cebfd17a53d9abed83c62e2711bc25f616bd72dc8c7",
+    "review_summary": "364950c252a187cb57f448b910c976cb27c0639cf0dba10bbf59f06e30c9e467",
+    "spot_package": "fe4581ab48f801c5243f3fb4e78532806a769716bf7ab7853c8978396252d8c1",
+    "test_input": "6620df67a26c4b8b8c9f836e18794b16ed99691fcbbf03f10b55433ca3f6464a",
+    "training_input": "61de0b1f71b8892984f9b0e10d70065fa7fd82812e02cb02a91e81b4ec7a1244",
+    "verified_projection": "ca9a6f7bc948200f73d4d6821f999e43e282181516d8d0e4a635dc49c2674db8"
+  },
+  "post_grade_notation": {
+    "formula_rejects": 4,
+    "new_reference_matches": 3,
+    "portfolio_ceiling_after": 20,
+    "portfolio_ceiling_before": 20,
+    "scope": "post-grade diagnostic on original delivered outputs; no call and no change to registered score",
+    "syntax_only_repairs": 3
+  },
+  "published_label_counts": {
+    "agreement_only": {
+      "correct": 6,
+      "held_or_rejected": 18,
+      "wrong_and_admitted": 0
+    },
+    "formula": {
+      "correct": 18,
+      "held_or_rejected": 1,
+      "wrong_and_admitted": 5
+    },
+    "history": {
+      "correct": 18,
+      "held_or_rejected": 1,
+      "wrong_and_admitted": 5
+    },
+    "marked": {
+      "correct": 9,
+      "held_or_rejected": 11,
+      "wrong_and_admitted": 4
+    },
+    "native": {
+      "correct": 17,
+      "held_or_rejected": 0,
+      "wrong_and_admitted": 7
+    }
+  },
+  "publisher_revision": "fcdcccb07bff64670372da00ec505a5ce103eea4",
+  "registered_comparisons": {
+    "formula": {
+      "gate_met": false,
+      "losses": 1,
+      "net": 0,
+      "one_sided_exact_p": 0.75,
+      "wins": 1
+    },
+    "marked": {
+      "gate_met": true,
+      "losses": 0,
+      "net": 9,
+      "one_sided_exact_p": 0.001953125,
+      "wins": 9
+    },
+    "native": {
+      "gate_met": false,
+      "losses": 2,
+      "net": 1,
+      "one_sided_exact_p": 0.5,
+      "wins": 3
+    }
+  },
+  "routing_states": {
+    "agree": 6,
+    "sole": 11,
+    "witness": 7
+  },
+  "schema": "violet-cleanup-arbitration-evidence-v1",
+  "scope": "published label equivalence on all infinite four-room Boolean words",
+  "seed_source": "CleanUp World original hard-labelled four-room navigation subset",
+  "source_revision": "8233d37c00d3df462dcaed55c5ea2dc425e309e2",
+  "training_cases": 400
+}

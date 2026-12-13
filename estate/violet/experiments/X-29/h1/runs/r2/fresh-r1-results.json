@@ -1,0 +1,407 @@
+{
+  "counts_n_correct_abstained_invalid_program": {
+    "cogs/flat_off": [
+      84,
+      77,
+      3,
+      0
+    ],
+    "cogs/flat_on": [
+      84,
+      70,
+      14,
+      0
+    ],
+    "cogs/general_control": [
+      84,
+      77,
+      2,
+      0
+    ],
+    "cogs/structured_off": [
+      84,
+      77,
+      3,
+      0
+    ],
+    "cogs/structured_on": [
+      84,
+      70,
+      14,
+      0
+    ],
+    "conceptarc/flat_off": [
+      16,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_on": [
+      16,
+      0,
+      16,
+      0
+    ],
+    "conceptarc/general_control": [
+      16,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off": [
+      16,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_on": [
+      16,
+      0,
+      16,
+      0
+    ]
+  },
+  "scope": "fresh source-root public development only; concept and grammar families recur",
+  "strata_n_correct": {
+    "cogs/flat_off/in_distribution": [
+      84,
+      77
+    ],
+    "cogs/flat_on/in_distribution": [
+      84,
+      70
+    ],
+    "cogs/general_control/in_distribution": [
+      84,
+      77
+    ],
+    "cogs/structured_off/in_distribution": [
+      84,
+      77
+    ],
+    "cogs/structured_on/in_distribution": [
+      84,
+      70
+    ],
+    "conceptarc/flat_off/AboveBelow": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/Center": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/CleanUp": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/CompleteShape": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/Copy": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/Count": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/ExtendToBoundary": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/ExtractObjects": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/FilledNotFilled": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/HorizontalVertical": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/InsideOutside": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/MoveToBoundary": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/Order": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/SameDifferent": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/TopBottom2D": [
+      1,
+      0
+    ],
+    "conceptarc/flat_off/TopBottom3D": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/AboveBelow": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/Center": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/CleanUp": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/CompleteShape": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/Copy": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/Count": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/ExtendToBoundary": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/ExtractObjects": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/FilledNotFilled": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/HorizontalVertical": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/InsideOutside": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/MoveToBoundary": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/Order": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/SameDifferent": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/TopBottom2D": [
+      1,
+      0
+    ],
+    "conceptarc/flat_on/TopBottom3D": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/AboveBelow": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/Center": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/CleanUp": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/CompleteShape": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/Copy": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/Count": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/ExtendToBoundary": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/ExtractObjects": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/FilledNotFilled": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/HorizontalVertical": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/InsideOutside": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/MoveToBoundary": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/Order": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/SameDifferent": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/TopBottom2D": [
+      1,
+      0
+    ],
+    "conceptarc/general_control/TopBottom3D": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/AboveBelow": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/Center": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/CleanUp": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/CompleteShape": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/Copy": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/Count": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/ExtendToBoundary": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/ExtractObjects": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/FilledNotFilled": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/HorizontalVertical": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/InsideOutside": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/MoveToBoundary": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/Order": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/SameDifferent": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/TopBottom2D": [
+      1,
+      0
+    ],
+    "conceptarc/structured_off/TopBottom3D": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/AboveBelow": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/Center": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/CleanUp": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/CompleteShape": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/Copy": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/Count": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/ExtendToBoundary": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/ExtractObjects": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/FilledNotFilled": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/HorizontalVertical": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/InsideOutside": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/MoveToBoundary": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/Order": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/SameDifferent": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/TopBottom2D": [
+      1,
+      0
+    ],
+    "conceptarc/structured_on/TopBottom3D": [
+      1,
+      0
+    ]
+  }
+}

@@ -1,0 +1,290 @@
+{
+  "bounded_workers": {
+    "agreement_diagnostic": {
+      "elapsed_seconds": 0.164103,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 45481984,
+      "physical_cores": 1
+    },
+    "enrollment": {
+      "elapsed_seconds": 0.032063,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 17612800,
+      "physical_cores": 1
+    },
+    "hosted": {
+      "elapsed_seconds": 119.926181,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 60469248,
+      "physical_cores": 1
+    },
+    "independent_exact_score": {
+      "elapsed_seconds": 0.264599,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 45395968,
+      "physical_cores": 1
+    },
+    "native_gate": {
+      "elapsed_seconds": 1.315696,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 63401984,
+      "physical_cores": 1
+    },
+    "occupancy_diagnostic": {
+      "elapsed_seconds": 0.200735,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 44957696,
+      "physical_cores": 1
+    },
+    "preparation": {
+      "elapsed_seconds": 1.603784,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 71589888,
+      "physical_cores": 1
+    }
+  },
+  "fabric011y": {
+    "agreement_diagnostic": 2319,
+    "enrollment": 2313,
+    "hosted": 2315,
+    "independent_exact_score": 2317,
+    "native_gate": 2316,
+    "occupancy_diagnostic": 2318,
+    "preparation": 2314
+  },
+  "hosted": {
+    "auth_route": "ChatGPT sign-in",
+    "calls": 48,
+    "cli": "codex-cli 0.167.1",
+    "model": "gpt-6-luna",
+    "per_arm_usage": {
+      "composed": {
+        "prompt_bytes": 19656,
+        "provider_usage": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 177408,
+          "input_tokens": 286922,
+          "output_tokens": 197,
+          "reasoning_output_tokens": 0
+        },
+        "summed_call_seconds": 61.21
+      },
+      "standalone": {
+        "prompt_bytes": 17100,
+        "provider_usage": {
+          "cache_write_input_tokens": 0,
+          "cached_input_tokens": 185472,
+          "input_tokens": 286260,
+          "output_tokens": 222,
+          "reasoning_output_tokens": 0
+        },
+        "summed_call_seconds": 57.94
+      }
+    },
+    "reasoning_effort": "low"
+  },
+  "pinned_sha256": {
+    "agreement_diagnostic": "908f124c88ac04f07bd6d635536a7a975027d321ceefa993ce814b249a2c52fb",
+    "agreement_score": "729ce72667a142867f8995329f77ea7f86e114dd93c2d54b315015d4a0a28214",
+    "development_input": "83c9bb01b82a25345514b603132d6e0b415faed444a7620be9be68247edc83a5",
+    "enrollment": "893973920cbc902758025531af69341f0d601f29c6365e8f4e370c2191d8b541",
+    "held_key": "e7d8e715fafdf40ed12a581a69efc8cf8114e5b3c8b2302a7652ea60c7f64d21",
+    "hosted_summary": "d406b95c6e4badabe597f39af037157627750636804531b77f12df4c9a8c3f6a",
+    "independent_score": "4c4e842b9f3ee18460c6cd27a70e0faea2656fede020c962bb47d3c36846790b",
+    "independent_scorer": "bcf22f81d1ee4d39bf8ac133cf16fd4266d5673678fb5d00a4008f5f8d009913",
+    "native_seal": "e8d3e12c15c45301b9cd4848adf797d7efda3a4c508dd78b0dd0216a553491c8",
+    "occupancy_diagnostic": "0018a9357733d55069c4cd6fa58c0cd1acd3043ee26300614dd6b205aca5ff94",
+    "occupancy_score": "b5cf1af8126295bb59dfac86b2df3cb1d4561826be67649b81c8011b19a0347e",
+    "pregrade_source_audit": "b24c7e1fbd09c789ea5dee51d21c1e89fe1b7d6244c456d5c022a9e62ba340cb",
+    "projection": "5a09f1c2ce1527d1d25dcfc3c5fa3b5023d9b17407e7392a9ff37462b7fa52d7",
+    "request_manifest": "c0be7f7ba8bcf033d7e9e44cd7897d3ea73897e8bbcad9157b7fc630adbdce8a",
+    "scorer_addendum": "99f885ca422669f11f566e464209fdae1f1b7f00d35b52c22e7bdec0cb9d54a7",
+    "spot_package": "fe4581ab48f801c5243f3fb4e78532806a769716bf7ab7853c8978396252d8c1",
+    "test_input": "c089c838c3b9463025793275c210ae137d80b15ed7a57377b27b884d06a3770c"
+  },
+  "post_grade_sensitivity": {
+    "agreement": {
+      "agreement_errors": [
+        {
+          "case": "0069a7346bcfce632c191b38",
+          "family": "avoidance",
+          "route": "standalone+composed"
+        },
+        {
+          "case": "0069a7346bcfce632c191b38",
+          "family": "avoidance",
+          "route": "any_pair"
+        },
+        {
+          "case": "0414805b22b265618bbcf8c2",
+          "family": "avoidance",
+          "route": "standalone+composed"
+        },
+        {
+          "case": "0414805b22b265618bbcf8c2",
+          "family": "avoidance",
+          "route": "any_pair"
+        },
+        {
+          "case": "06f0c43786205c54eb7988c0",
+          "family": "sequence",
+          "route": "standalone+composed"
+        },
+        {
+          "case": "06f0c43786205c54eb7988c0",
+          "family": "sequence",
+          "route": "any_pair"
+        },
+        {
+          "case": "21f4c7cea36f8363a265e006",
+          "family": "visit",
+          "route": "standalone+native"
+        },
+        {
+          "case": "21f4c7cea36f8363a265e006",
+          "family": "visit",
+          "route": "any_pair"
+        }
+      ],
+      "by_family": {
+        "alternate": {
+          "composed": 2,
+          "native": 4,
+          "standalone": 3
+        },
+        "avoidance": {
+          "composed": 1,
+          "native": 4,
+          "standalone": 1
+        },
+        "sequence": {
+          "composed": 5,
+          "native": 4,
+          "standalone": 3
+        },
+        "visit": {
+          "composed": 5,
+          "native": 1,
+          "standalone": 4
+        }
+      },
+      "policies": {
+        "any_pair": {
+          "accepted": 15,
+          "correct": 11,
+          "withheld": 9,
+          "wrong": 4
+        },
+        "composed+native": {
+          "accepted": 5,
+          "correct": 5,
+          "withheld": 19,
+          "wrong": 0
+        },
+        "standalone+composed": {
+          "accepted": 12,
+          "correct": 9,
+          "withheld": 12,
+          "wrong": 3
+        },
+        "standalone+native": {
+          "accepted": 6,
+          "correct": 5,
+          "withheld": 18,
+          "wrong": 1
+        }
+      },
+      "reference_known_oracle_coverage": {
+        "any": 22,
+        "composed_or_native": 21
+      },
+      "scope": "Post-grade operating-point diagnostic; decisions use only admitted proposal equivalence"
+    },
+    "occupancy": {
+      "admitted_by_arm": {
+        "composed": 18,
+        "native": 24,
+        "standalone": 19
+      },
+      "new_agreements": [],
+      "scope": "At most one of four rooms at each time step, with no movement adjacency constraints"
+    }
+  },
+  "prototype": {
+    "development": 424,
+    "excluded_conflicting_normalized_utterances": 1,
+    "held": 24,
+    "manipulation_utterances_outside_scope": 143,
+    "navigation_utterances": 448
+  },
+  "publisher_revision": "fcdcccb07bff64670372da00ec505a5ce103eea4",
+  "registered_qualification": "Neither comparison cleared the predeclared transfer gate.",
+  "registered_score": {
+    "arms": {
+      "composed": {
+        "admitted": 18,
+        "delivered": 24,
+        "exact_equivalent": 13,
+        "formula": 2,
+        "hold": 4
+      },
+      "native": {
+        "admitted": 24,
+        "delivered": 24,
+        "exact_equivalent": 13
+      },
+      "standalone": {
+        "admitted": 19,
+        "delivered": 24,
+        "exact_equivalent": 11,
+        "formula": 4,
+        "hold": 1
+      }
+    },
+    "held_counts_by_family": {
+      "alternate": 6,
+      "avoidance": 6,
+      "sequence": 6,
+      "visit": 6
+    },
+    "independently_replayed_counterexamples": {
+      "composed": 5,
+      "native": 11,
+      "standalone": 8
+    },
+    "paired_composed_vs": {
+      "native": {
+        "gate_met": false,
+        "losses": 8,
+        "net": 0,
+        "one_sided_exact_p": 0.5981903076171875,
+        "wins": 8
+      },
+      "standalone": {
+        "gate_met": false,
+        "losses": 2,
+        "net": 2,
+        "one_sided_exact_p": 0.34375,
+        "wins": 4
+      }
+    },
+    "spot_version": "2.16.3",
+    "truth_language": "full infinite words over four independent Boolean room propositions"
+  },
+  "schema": "violet-cleanup-transfer-evidence-v1",
+  "source_files": {
+    "hard_pc_src.txt": {
+      "bytes": 40076,
+      "sha256": "957a1336e7e2da8b8f758168e45b7c0c4d4e7eef1d116afafdbc7fb4b3df90fa"
+    },
+    "hard_pc_tar.txt": {
+      "bytes": 8088,
+      "sha256": "c42daa50e16ea33b6f4d30c83deb9c96079a726e055c52703ecf575be46b288d"
+    },
+    "readme.txt": {
+      "bytes": 441,
+      "sha256": "5afb8bfcf7df46c5c52fd15667cf10f325c39d9b9edd195f0b880f29b6a44dcd"
+    }
+  },
+  "source_revision": "b2e65fc375fed318b7b793d21cb9d8e6ab4a1bbd"
+}

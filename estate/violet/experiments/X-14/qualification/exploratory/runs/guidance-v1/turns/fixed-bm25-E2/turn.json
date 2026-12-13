@@ -1,0 +1,36 @@
+{
+  "arm": "fixed-bm25",
+  "completed": true,
+  "exit": 0,
+  "id": "E2",
+  "model": "gpt-6-luna",
+  "prompt_sha256": "f13413c6f7b6b08ab5964755da22a103f786227a4f986465b31b8e015e34710c",
+  "response": {
+    "conclusion": "passed",
+    "evidence": [
+      "I309",
+      "R309"
+    ],
+    "lesson": ""
+  },
+  "retrieval": [
+    "I309",
+    "R309",
+    "I301",
+    "I302",
+    "I303",
+    "I304",
+    "I305",
+    "R301"
+  ],
+  "seconds": 3.576837,
+  "session": "01a1edbc-baf5-7e92-ab39-e59826a20c16",
+  "tool_items": [],
+  "usage": {
+    "cache_write_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "input_tokens": 17303,
+    "output_tokens": 30,
+    "reasoning_output_tokens": 0
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "arm": "typed",
+  "corpus_sha256": "46504c60d56d4dcb2585d771f4c329fac8752d9a1f3cd516035c976c8101589c",
+  "questions_sha256": "2b83b79300eb7a5c568bc9451e7f3d8c6381d66dbfea957d1f3fdd1cd25ecc77",
+  "record_limit": 8,
+  "projected_records": 357,
+  "sqlite_version": "3.51.2",
+  "setup_seconds": 0.019449776969850063,
+  "model_calls": 0,
+  "model_tokens": 0,
+  "responses": [
+    {
+      "id": "V01",
+      "retrieved_ids": [
+        "G-109",
+        "G-110"
+      ],
+      "elapsed_seconds": 9.91998240351677e-06,
+      "answer": [
+        "X-02",
+        "X-03"
+      ],
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-109",
+        "G-110"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "V02",
+      "retrieved_ids": [
+        "G-111",
+        "G-102"
+      ],
+      "elapsed_seconds": 1.9073951989412308e-05,
+      "answer": true,
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-111",
+        "G-102"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "V03",
+      "retrieved_ids": [
+        "G-111",
+        "G-102"
+      ],
+      "elapsed_seconds": 8.397968485951424e-06,
+      "answer": true,
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-111",
+        "G-102"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "V04",
+      "retrieved_ids": [
+        "G-132",
+        "G-129",
+        "G-127",
+        "G-125"
+      ],
+      "elapsed_seconds": 1.1046184226870537e-05,
+      "answer": true,
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-132",
+        "G-129",
+        "G-127",
+        "G-125"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "V05",
+      "retrieved_ids": [
+        "G-134",
+        "G-135",
+        "G-136"
+      ],
+      "elapsed_seconds": 4.873843863606453e-06,
+      "answer": [
+        "W-05",
+        "W-06",
+        "W-08"
+      ],
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-134",
+        "G-135",
+        "G-136"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "V06",
+      "retrieved_ids": [
+        "C-013",
+        "S-R01"
+      ],
+      "elapsed_seconds": 3.323890268802643e-06,
+      "answer": "contradicted",
+      "verdict": "contradicted",
+      "evidence_ids": [
+        "C-013"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "V07",
+      "retrieved_ids": [
+        "C-014",
+        "S-R05"
+      ],
+      "elapsed_seconds": 2.8328504413366318e-06,
+      "answer": "contradicted",
+      "verdict": "contradicted",
+      "evidence_ids": [
+        "C-014"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "V08",
+      "retrieved_ids": [
+        "F-03",
+        "S-P03"
+      ],
+      "elapsed_seconds": 2.501998096704483e-06,
+      "answer": [
+        "S-P03"
+      ],
+      "verdict": "supported",
+      "evidence_ids": [
+        "F-03"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "V09",
+      "retrieved_ids": [
+        "X-11"
+      ],
+      "elapsed_seconds": 3.451388329267502e-05,
+      "answer": null,
+      "verdict": "unknown",
+      "evidence_ids": [
+        "X-11"
+      ],
+      "reason": "missing_run_evidence"
+    },
+    {
+      "id": "V10",
+      "retrieved_ids": [
+        "X-06"
+      ],
+      "elapsed_seconds": 3.127101808786392e-05,
+      "answer": null,
+      "verdict": "unknown",
+      "evidence_ids": [
+        "X-06"
+      ],
+      "reason": "missing_run_evidence"
+    }
+  ]
+}

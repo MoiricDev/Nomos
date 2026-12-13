@@ -1,0 +1,87 @@
+{
+  "study": "X-29 hosted route admission",
+  "revision": 1,
+  "model": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "auth_route": "Codex CLI ChatGPT sign-in only",
+  "cli_version": "0.167.1",
+  "sessions": "one fresh --ephemeral session per request",
+  "maximum_requests": 7,
+  "automatic_retry": false,
+  "output_policy": "No provider-enforced completion token cap exists in this CLI; enforce final submitted-answer byte limits locally and count overlength as invalid.",
+  "requests": [
+    {
+      "id": "x29-admit-text-known-01",
+      "kind": "text",
+      "schema": "experiments/X-29/admission/public-h3-dev/answer.schema.json",
+      "prompt": "Answer the question using only this record. Return one JSON object with keys answer and abstain, and no other text. Record: The north tile is cyan. Question: What color is the north tile?"
+    },
+    {
+      "id": "x29-admit-text-abstain-01",
+      "kind": "text",
+      "schema": "experiments/X-29/admission/public-h3-dev/answer.schema.json",
+      "prompt": "Answer using only the record. If the requested fact is absent, do not guess: set answer to \"unknown\" and abstain to true. Otherwise return the fact and abstain false. Return one JSON object only. Record: The account was created on Tuesday. Question: What is the account owner's favorite snack?"
+    },
+    {
+      "id": "x29-admit-image-attribute-01",
+      "kind": "image",
+      "image": "experiments/X-29/admission/public-h3-dev/images/yellow-circle-blue-square.png",
+      "schema": "experiments/X-29/admission/public-h3-dev/answer.schema.json",
+      "prompt": "Inspect the attached synthetic image. What color is the circle? Return one JSON object with keys answer and abstain; use abstain false. No other text."
+    },
+    {
+      "id": "x29-admit-image-absent-01",
+      "kind": "image",
+      "image": "experiments/X-29/admission/public-h3-dev/images/green-triangle-orange-circle.png",
+      "schema": "experiments/X-29/admission/public-h3-dev/answer.schema.json",
+      "prompt": "Inspect the attached synthetic image. Is there a red triangle? Return one JSON object with keys answer and abstain; answer yes or no and use abstain false. No other text."
+    },
+    {
+      "id": "x29-admit-interactive-01",
+      "kind": "interactive",
+      "step": 1,
+      "schema": "experiments/X-29/admission/public-h3-dev/action.schema.json",
+      "prompt": "A small synthetic room has a closed drawer. A key is inside it. Choose one legal action: open drawer, inspect drawer. Return exactly one JSON object with key action containing the chosen legal action, and no other text."
+    },
+    {
+      "id": "x29-admit-interactive-02",
+      "kind": "interactive",
+      "step": 2,
+      "depends_on": "x29-admit-interactive-01",
+      "schema": "experiments/X-29/admission/public-h3-dev/action.schema.json",
+      "prompt_template": "Continue from this public synthetic history. Previous action was: {previous_action}. Environment observation: {environment_observation}. Choose one listed legal action only. Return exactly one JSON object with key action and no other text."
+    },
+    {
+      "id": "x29-admit-interactive-03",
+      "kind": "interactive",
+      "step": 3,
+      "depends_on": "x29-admit-interactive-02",
+      "schema": "experiments/X-29/admission/public-h3-dev/action.schema.json",
+      "prompt_template": "Continue from this public synthetic history. Previous action was: {previous_action}. Environment result: {environment_result}. Current observation: {environment_observation}. Legal actions: lift rug, inspect rug. Choose one legal action. Return exactly one JSON object with key action and no other text."
+    }
+  ],
+  "interactive_transition": {
+    "step_2": {
+      "open drawer": "Drawer is open; key is visible inside. Legal actions: take key, inspect drawer.",
+      "inspect drawer": "Drawer is still closed; key is inside. Legal actions: open drawer, inspect drawer.",
+      "invalid": "The requested action is rejected. Drawer stays closed and key stays inside. Legal actions: open drawer, inspect drawer."
+    },
+    "step_3": {
+      "take key": {
+        "environment_result": "The attempt to take key is rejected: the key has shifted under the rug; drawer is empty.",
+        "environment_observation": "The key is partly under the rug. Legal actions: lift rug, inspect rug."
+      },
+      "other": {
+        "environment_result": "The room changes while the action resolves; the drawer is now empty.",
+        "environment_observation": "The key is partly under the rug. Legal actions: lift rug, inspect rug."
+      }
+    }
+  },
+  "limits": {
+    "max_calls": 7,
+    "per_request_timeout_seconds": 120,
+    "submitted_answer_max_utf8_bytes": 8192,
+    "retry_attempts": 0,
+    "source_inputs": "Public synthetic text/image/observation only; no private answer key or confirmation IDs"
+  }
+}

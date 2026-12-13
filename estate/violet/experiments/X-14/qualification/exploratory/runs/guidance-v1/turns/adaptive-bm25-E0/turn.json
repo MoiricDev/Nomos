@@ -1,0 +1,36 @@
+{
+  "arm": "adaptive-bm25",
+  "completed": true,
+  "exit": 0,
+  "id": "E0",
+  "model": "gpt-6-luna",
+  "prompt_sha256": "4812d89a1bbd3e34209df6519171499bf48017794296df7e4bf6e477858cfa23",
+  "response": {
+    "conclusion": "failed",
+    "evidence": [
+      "I109",
+      "R109"
+    ],
+    "lesson": "Match every requested scope exactly, and require complete inventory plus a finalized receipt before deciding."
+  },
+  "retrieval": [
+    "I109",
+    "R109",
+    "I101",
+    "I102",
+    "I103",
+    "I104",
+    "I105",
+    "R101"
+  ],
+  "seconds": 3.981237,
+  "session": "01a1edbc-6b75-7283-8994-c22d4937e73e",
+  "tool_items": [],
+  "usage": {
+    "cache_write_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "input_tokens": 18989,
+    "output_tokens": 46,
+    "reasoning_output_tokens": 0
+  }
+}

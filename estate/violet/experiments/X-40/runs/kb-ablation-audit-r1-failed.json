@@ -1,0 +1,806 @@
+{
+  "schema": "violet/x40-kb-ablation-audit/v1",
+  "review_date": "2026-11-25",
+  "inputs_sha256": "7636d2e6d35a9279acf6ae015e1821ae1b49a4b92d76f73446f94d1f5520b5f6",
+  "gates": {
+    "sql_rust_closure_parity": true,
+    "zero_live_edges_collapsed_endpoints": true,
+    "zero_unbacked_live_analyses": true,
+    "zero_unbacked_current_decisions": true,
+    "zero_unbacked_live_claims": true,
+    "zero_orphan_sources": true,
+    "zero_unresolved_needs_review": true,
+    "x32_diamond_bug_repaired": true,
+    "fts_over_200_suppressed_passes": true,
+    "all_54_prerequisites_topological": true,
+    "all_passed": true
+  },
+  "experiment_a": {
+    "stages": [
+      {
+        "stage": "1_baseline_stored_compat",
+        "total_records": 914,
+        "live_records": 895,
+        "collapsed_records": 19,
+        "collapsed_ordinary_edges": 0
+      },
+      {
+        "stage": "2_queue_order_only",
+        "total_records": 914,
+        "live_records": 895,
+        "collapsed_records": 19,
+        "collapsed_ordinary_edges": 0
+      },
+      {
+        "stage": "3_endpoint_closure_only",
+        "total_records": 914,
+        "live_records": 893,
+        "collapsed_records": 21,
+        "collapsed_ordinary_edges": 2
+      },
+      {
+        "stage": "4_section1_52_plus_endpoints",
+        "total_records": 914,
+        "live_records": 763,
+        "collapsed_records": 151,
+        "collapsed_ordinary_edges": 80
+      },
+      {
+        "stage": "5_curated_final_state",
+        "total_records": 1017,
+        "live_records": 866,
+        "collapsed_records": 151,
+        "collapsed_ordinary_edges": 80
+      }
+    ],
+    "strata": [
+      {
+        "stratum": "active_reference",
+        "total": 312,
+        "live": 312
+      },
+      {
+        "stratum": "active_relation_or_lineage",
+        "total": 246,
+        "live": 246
+      },
+      {
+        "stratum": "measured_finding",
+        "total": 183,
+        "live": 183
+      },
+      {
+        "stratum": "historical_withdrawn",
+        "total": 151,
+        "live": 0
+      },
+      {
+        "stratum": "design_vocabulary",
+        "total": 34,
+        "live": 34
+      },
+      {
+        "stratum": "negative_constraint",
+        "total": 23,
+        "live": 23
+      },
+      {
+        "stratum": "scoped_empirical",
+        "total": 18,
+        "live": 18
+      },
+      {
+        "stratum": "bounded_proof",
+        "total": 14,
+        "live": 14
+      },
+      {
+        "stratum": "current_policy",
+        "total": 12,
+        "live": 12
+      },
+      {
+        "stratum": "risk_register",
+        "total": 12,
+        "live": 12
+      },
+      {
+        "stratum": "open_hypothesis",
+        "total": 6,
+        "live": 6
+      },
+      {
+        "stratum": "promoted_capability",
+        "total": 6,
+        "live": 6
+      }
+    ],
+    "taxonomy_counts": [
+      {
+        "stratum": "measurement_receipt",
+        "total": 116,
+        "live": 116
+      },
+      {
+        "stratum": "literature",
+        "total": 58,
+        "live": 58
+      },
+      {
+        "stratum": "system_policy_or_doc",
+        "total": 56,
+        "live": 53
+      },
+      {
+        "stratum": "protocol_spec",
+        "total": 29,
+        "live": 29
+      },
+      {
+        "stratum": "synthesis_review",
+        "total": 14,
+        "live": 14
+      }
+    ],
+    "fts_count_matches_records": true
+  },
+  "experiment_b": {
+    "original_id_count": 914,
+    "historical_rank1_hits": 914,
+    "live_original_count": 763,
+    "active_live_rank1_hits": 763,
+    "withdrawn_returned_active": 0,
+    "sentinels": [
+      {
+        "id": "C-002",
+        "expected_live": false,
+        "active_hit_rank": null,
+        "historical_hit_rank": 1
+      },
+      {
+        "id": "F-168",
+        "expected_live": true,
+        "active_hit_rank": 1,
+        "historical_hit_rank": 1
+      },
+      {
+        "id": "F-173",
+        "expected_live": true,
+        "active_hit_rank": 1,
+        "historical_hit_rank": 1
+      },
+      {
+        "id": "V-D-WEIGHTS-READOUT",
+        "expected_live": false,
+        "active_hit_rank": null,
+        "historical_hit_rank": 1
+      }
+    ]
+  },
+  "experiment_c": {
+    "baseline": {
+      "arm": "baseline_active",
+      "n_queries": 36,
+      "mean_ndcg5": 0.17721616130731163,
+      "mean_mrr": 0.3333333333333333,
+      "mean_sufficient_recall5": 0.3888888888888889,
+      "total_obsolete_hits5": 7,
+      "mean_scoped_negative_recall5": 0.3333333333333333
+    },
+    "curated": {
+      "arm": "curated_active",
+      "n_queries": 36,
+      "mean_ndcg5": 0.19460859314616566,
+      "mean_mrr": 0.3425925925925926,
+      "mean_sufficient_recall5": 0.5,
+      "total_obsolete_hits5": 0,
+      "mean_scoped_negative_recall5": 0.4166666666666667
+    },
+    "per_intent": [
+      {
+        "intent": "current_gpu_cap",
+        "baseline_obsolete_hits5": 1,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.0,
+        "curated_ndcg5": 0.06736911550018253,
+        "baseline_suff_recall5": 0.0,
+        "curated_suff_recall5": 0.3333333333333333
+      },
+      {
+        "intent": "old_driver_refusal",
+        "baseline_obsolete_hits5": 1,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.40876479517697223,
+        "curated_ndcg5": 0.40876479517697223,
+        "baseline_suff_recall5": 0.6666666666666666,
+        "curated_suff_recall5": 0.6666666666666666
+      },
+      {
+        "intent": "backend_choice",
+        "baseline_obsolete_hits5": 1,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.39106560501896376,
+        "curated_ndcg5": 0.41154645433712606,
+        "baseline_suff_recall5": 0.6666666666666666,
+        "curated_suff_recall5": 0.6666666666666666
+      },
+      {
+        "intent": "planner_deficit",
+        "baseline_obsolete_hits5": 1,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.26025336666140114,
+        "curated_ndcg5": 0.26025336666140114,
+        "baseline_suff_recall5": 0.6666666666666666,
+        "curated_suff_recall5": 0.6666666666666666
+      },
+      {
+        "intent": "masked_equal_deadline",
+        "baseline_obsolete_hits5": 1,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.26025336666140114,
+        "curated_ndcg5": 0.21222747957761057,
+        "baseline_suff_recall5": 0.6666666666666666,
+        "curated_suff_recall5": 0.6666666666666666
+      },
+      {
+        "intent": "x06_learned_energy",
+        "baseline_obsolete_hits5": 0,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.0,
+        "curated_ndcg5": 0.0,
+        "baseline_suff_recall5": 0.0,
+        "curated_suff_recall5": 0.0
+      },
+      {
+        "intent": "x13_integration_gate",
+        "baseline_obsolete_hits5": 1,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.09869397032195508,
+        "curated_ndcg5": 0.09869397032195508,
+        "baseline_suff_recall5": 0.3333333333333333,
+        "curated_suff_recall5": 0.3333333333333333
+      },
+      {
+        "intent": "x14_retrieval_evidence",
+        "baseline_obsolete_hits5": 1,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.13012668333070057,
+        "curated_ndcg5": 0.13012668333070057,
+        "baseline_suff_recall5": 0.3333333333333333,
+        "curated_suff_recall5": 0.3333333333333333
+      },
+      {
+        "intent": "x29_invalid_memory",
+        "baseline_obsolete_hits5": 0,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.0,
+        "curated_ndcg5": 0.14558223650397525,
+        "baseline_suff_recall5": 0.0,
+        "curated_suff_recall5": 0.6666666666666666
+      },
+      {
+        "intent": "x30_placement_comparator",
+        "baseline_obsolete_hits5": 0,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.19519002499605084,
+        "curated_ndcg5": 0.14716413791226027,
+        "baseline_suff_recall5": 0.3333333333333333,
+        "curated_suff_recall5": 0.3333333333333333
+      },
+      {
+        "intent": "x32_semantic_support",
+        "baseline_obsolete_hits5": 0,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.14716413791226027,
+        "curated_ndcg5": 0.14716413791226027,
+        "baseline_suff_recall5": 0.3333333333333333,
+        "curated_suff_recall5": 0.3333333333333333
+      },
+      {
+        "intent": "x39_x41_charter",
+        "baseline_obsolete_hits5": 0,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.23508198560803448,
+        "curated_ndcg5": 0.30641074051954365,
+        "baseline_suff_recall5": 0.6666666666666666,
+        "curated_suff_recall5": 1.0
+      }
+    ]
+  },
+  "experiment_d": {
+    "synthetic_250_suppressed_live_found": true,
+    "synthetic_250_suppressed_count": 250,
+    "an_x28_null_rendered_na": true,
+    "query_4096_mib_live_obsolete_hits": 0,
+    "query_no_impl_live_obsolete_hits": 0
+  },
+  "experiment_e": {
+    "x32_survives_f169": true,
+    "x32_survives_f173": true,
+    "x32_survives_both_findings": true,
+    "x32_collapses_on_v_x32_results": true,
+    "diamond_cuts": [
+      {
+        "target_id": "F-185",
+        "description": "Candidate vs independent reference disagreement ({F-143} OR {F-169})",
+        "cut_a_live": true,
+        "cut_b_live": true,
+        "cut_both_live": false,
+        "shared_root_live": null
+      },
+      {
+        "target_id": "AN-X21-SCORER-REPLAY",
+        "description": "Public fixture replication ({V-LOCAL-REPLAY} OR {V-LOCAL-REPLAY-TERRA})",
+        "cut_a_live": true,
+        "cut_b_live": true,
+        "cut_both_live": false,
+        "shared_root_live": null
+      },
+      {
+        "target_id": "C-012",
+        "description": "Vendor MPS docs ({S-T03} OR {S-T04})",
+        "cut_a_live": true,
+        "cut_b_live": true,
+        "cut_both_live": false,
+        "shared_root_live": null
+      }
+    ],
+    "top_single_premise_spofs": [
+      {
+        "premise_id": "V-X39-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 8,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X39-05B-FULL24-ON-DEVICE-FIT",
+          "AN-X39-15B-FLYWHEEL-COVERAGE-VS-B0",
+          "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN15B-ZERO",
+          "AN-X39-15B-FLYWHEEL-VS-X37-05B-LORA",
+          "AN-X39-WITNESS-VS-DIRECT-CONFIRM",
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X39-RESULT-PINS",
+        "kind": "node",
+        "newly_collapsed_non_edge": 8,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X39-05B-FULL24-ON-DEVICE-FIT",
+          "AN-X39-15B-FLYWHEEL-COVERAGE-VS-B0",
+          "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN15B-ZERO",
+          "AN-X39-15B-FLYWHEEL-VS-X37-05B-LORA",
+          "AN-X39-WITNESS-VS-DIRECT-CONFIRM",
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X40-ASTRA-REVIEW",
+        "kind": "node",
+        "newly_collapsed_non_edge": 6,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X40-BOOLPROJ-SIGNED-EQ-AUDIT",
+          "AN-X40-RLOO-REWARD-CONJUNCTION-GAMING",
+          "AN-X40-SCHEMA-8BARRIER-AUDIT",
+          "F-180",
+          "F-181",
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X13-CLEANUP-COMPILED",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 1,
+        "affected_records": [
+          "F-148",
+          "F-149",
+          "F-150",
+          "V-D-CLEANUP-COMPILE"
+        ],
+        "lost_decisions": [
+          "V-D-CLEANUP-COMPILE"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X13-CLEANUP-COMPILED-RECEIPTS",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 1,
+        "affected_records": [
+          "F-148",
+          "F-149",
+          "F-150",
+          "V-D-CLEANUP-COMPILE"
+        ],
+        "lost_decisions": [
+          "V-D-CLEANUP-COMPILE"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X37-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X37-05B-TOP6-OBSERVATION",
+          "AN-X37-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X37-FLYWHEEL-VS-QWEN15B-ZERO",
+          "AN-X37-WITNESS-ON-LORA-DRAFTS"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X37-RESULT-PINS",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X37-05B-TOP6-OBSERVATION",
+          "AN-X37-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X37-FLYWHEEL-VS-QWEN15B-ZERO",
+          "AN-X37-WITNESS-ON-LORA-DRAFTS"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X38-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X38-H-BCP-PROMOTED-250MS",
+          "AN-X38-LEARNED-100MS-EXPLORATORY",
+          "AN-X38-LEARNED-VS-H-BCP-250MS",
+          "AN-X38-LEARNED-VS-SHAM-250MS"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X38-RESULT-PINS",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X38-H-BCP-PROMOTED-250MS",
+          "AN-X38-LEARNED-100MS-EXPLORATORY",
+          "AN-X38-LEARNED-VS-H-BCP-250MS",
+          "AN-X38-LEARNED-VS-SHAM-250MS"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X40-MATH",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X40-BOOLPROJ-SIGNED-EQ-AUDIT",
+          "AN-X40-SCHEMA-8BARRIER-AUDIT",
+          "F-180",
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-HOST",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 2,
+        "affected_records": [
+          "F-16",
+          "HW-CPU",
+          "HW-GPU"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X32-EVIDENCE-SELECTION-PINS",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 2,
+        "affected_records": [
+          "F-176",
+          "F-179",
+          "V-D-X32-KEEP-ELIGIBLE-CONTEXT"
+        ],
+        "lost_decisions": [
+          "V-D-X32-KEEP-ELIGIBLE-CONTEXT"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X32-EVIDENCE-SELECTION-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 2,
+        "affected_records": [
+          "F-176",
+          "F-179",
+          "V-D-X32-KEEP-ELIGIBLE-CONTEXT"
+        ],
+        "lost_decisions": [
+          "V-D-X32-KEEP-ELIGIBLE-CONTEXT"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-WEIGHTS-RULE-PINS",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 1,
+        "affected_records": [
+          "F-153",
+          "F-154",
+          "V-D-WEIGHTS-RETAIN-NATIVE"
+        ],
+        "lost_decisions": [
+          "V-D-WEIGHTS-RETAIN-NATIVE"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-WEIGHTS-RULE-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 1,
+        "affected_records": [
+          "F-153",
+          "F-154",
+          "V-D-WEIGHTS-RETAIN-NATIVE"
+        ],
+        "lost_decisions": [
+          "V-D-WEIGHTS-RETAIN-NATIVE"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X25-WSP-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X25-WSP-COLUMN",
+          "F-151",
+          "V-D-WEIGHTS-PARENT"
+        ],
+        "lost_decisions": [
+          "V-D-WEIGHTS-PARENT"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X34-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X34-ORACLE-HEADROOM-CONFIRM",
+          "AN-X34-ORACLE-HEADROOM-DEV",
+          "AN-X36-GNN-GATE-CLOSURE"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X35-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X35-SEPARATING-WITNESS-GATE",
+          "AN-X35-VS-QWEN05B-CONTROL",
+          "AN-X35-ZERO-SHOT-OBSERVATION"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X40-CHARTER",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X40-RLOO-REWARD-CONJUNCTION-GAMING",
+          "F-182",
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "F-16",
+        "kind": "finding",
+        "newly_collapsed_non_edge": 2,
+        "newly_collapsed_edges": 2,
+        "affected_records": [
+          "HW-CPU",
+          "HW-GPU"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "F-169",
+        "kind": "finding",
+        "newly_collapsed_non_edge": 2,
+        "newly_collapsed_edges": 2,
+        "affected_records": [
+          "AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE",
+          "V-D-X32-KEEP-ELIGIBLE-CONTEXT"
+        ],
+        "lost_decisions": [
+          "V-D-X32-KEEP-ELIGIBLE-CONTEXT"
+        ],
+        "hedged_survivors": [
+          "F-185"
+        ]
+      },
+      {
+        "premise_id": "V-FEDORA-UNATTENDED-GPU",
+        "kind": "node",
+        "newly_collapsed_non_edge": 2,
+        "newly_collapsed_edges": 1,
+        "affected_records": [
+          "AN-X00-GPU-ENFORCE",
+          "F-183"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X30-GEOMETRY-REPLICATION",
+        "kind": "node",
+        "newly_collapsed_non_edge": 2,
+        "newly_collapsed_edges": 1,
+        "affected_records": [
+          "F-164",
+          "V-D-PUSHT-FIXED-GEOMETRY"
+        ],
+        "lost_decisions": [
+          "V-D-PUSHT-FIXED-GEOMETRY"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X30-GEOMETRY-REPLICATION-PINS",
+        "kind": "node",
+        "newly_collapsed_non_edge": 2,
+        "newly_collapsed_edges": 1,
+        "affected_records": [
+          "F-164",
+          "V-D-PUSHT-FIXED-GEOMETRY"
+        ],
+        "lost_decisions": [
+          "V-D-PUSHT-FIXED-GEOMETRY"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-DENSE-SIGNED-CUT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 2,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X13-WEIGHTED-PHASE",
+          "F-104"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      }
+    ],
+    "study_ablations": [
+      {
+        "study": "X-00",
+        "seeds_count": 1,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "study": "X-14",
+        "seeds_count": 1,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "study": "X-30",
+        "seeds_count": 14,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "study": "X-32",
+        "seeds_count": 5,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "study": "X-33",
+        "seeds_count": 4,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "study": "X-35",
+        "seeds_count": 9,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "study": "X-39",
+        "seeds_count": 10,
+        "newly_collapsed_non_edge": 1,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "study": "X-40",
+        "seeds_count": 13,
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      }
+    ],
+    "provenance_completeness": {
+      "total_attempts": 83,
+      "missing_full_git_sha": 19,
+      "missing_full_input_sha256": 5,
+      "missing_full_evaluator_sha256": 7
+    }
+  },
+  "experiment_f": {
+    "sql_rust_barrier_64_match": true,
+    "shuffled_insertion_match": true,
+    "prerequisites_total": 54,
+    "backward_prerequisites_in_order": 0,
+    "study_plan_rows": 41,
+    "obsidian_false_wikilinks": 0
+  }
+}

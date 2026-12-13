@@ -1,0 +1,5 @@
+# V2 validation report, schema 2
+
+This is the canonical V2 report. It rescores the [original typed and BM25 outputs](../validation-v2) using the unchanged v2 questions, key and strict witness rule. The worker ran five scorer tests and performed no retrieval or inference calls. The [worker receipt](worker.json) records the exact command and scorer revision. The [input manifest](inputs.sha256) binds the report to the original candidate outputs and historical strict score.
+
+The earlier summary used joint correctness to label abstentions. Schema 2 reports null conclusion correctness and abstention evidence support independently. Both arms correctly abstained on two items with insufficient evidence. BM25 also abstained incorrectly on three answerable items. Typed and BM25 had zero evidence-backed abstentions, respectively two and five unsupported abstentions, and unchanged joint scores of 8/10 and 4/10. Every per-item result and all other aggregate fields match the historical report. [Canonical score](score.json) · [Historical score](../validation-v2/score.json)

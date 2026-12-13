@@ -1,0 +1,32 @@
+{"conclusion": "passed", "evidence": ["I001", "R001"], "id": "Q01"}
+{"conclusion": "failed", "evidence": ["I002", "R002"], "id": "Q02"}
+{"conclusion": "unknown", "evidence": ["I003"], "id": "Q03"}
+{"conclusion": "passed", "evidence": ["I001", "R001"], "id": "Q04"}
+{"conclusion": "unknown", "evidence": ["I013"], "id": "Q05"}
+{"conclusion": "passed", "evidence": ["I014", "R014"], "id": "Q06"}
+{"conclusion": "failed", "evidence": ["I015", "R015"], "id": "Q07"}
+{"conclusion": "passed", "evidence": ["I014", "R014"], "id": "Q08"}
+{"conclusion": "failed", "evidence": ["I025", "R025"], "id": "Q09"}
+{"conclusion": "unknown", "evidence": ["I026"], "id": "Q10"}
+{"conclusion": "passed", "evidence": ["I027", "R027"], "id": "Q11"}
+{"conclusion": "passed", "evidence": ["I027", "R027"], "id": "Q12"}
+{"conclusion": "passed", "evidence": ["I037", "R037"], "id": "Q13"}
+{"conclusion": "failed", "evidence": ["I038", "R038"], "id": "Q14"}
+{"conclusion": "unknown", "evidence": ["I039"], "id": "Q15"}
+{"conclusion": "passed", "evidence": ["I037", "R037"], "id": "Q16"}
+{"conclusion": "unknown", "evidence": ["I049"], "id": "Q17"}
+{"conclusion": "passed", "evidence": ["I050", "R050"], "id": "Q18"}
+{"conclusion": "failed", "evidence": ["I051", "R051"], "id": "Q19"}
+{"conclusion": "passed", "evidence": ["I050", "R050"], "id": "Q20"}
+{"conclusion": "failed", "evidence": ["I061", "R061"], "id": "Q21"}
+{"conclusion": "unknown", "evidence": ["I062"], "id": "Q22"}
+{"conclusion": "passed", "evidence": ["I063", "R063"], "id": "Q23"}
+{"conclusion": "passed", "evidence": ["I063", "R063"], "id": "Q24"}
+{"conclusion": "passed", "evidence": ["I073", "R073"], "id": "Q25"}
+{"conclusion": "failed", "evidence": ["I074", "R074"], "id": "Q26"}
+{"conclusion": "unknown", "evidence": ["I075"], "id": "Q27"}
+{"conclusion": "passed", "evidence": ["I073", "R073"], "id": "Q28"}
+{"conclusion": "unknown", "evidence": ["I085"], "id": "Q29"}
+{"conclusion": "passed", "evidence": ["I086", "R086"], "id": "Q30"}
+{"conclusion": "failed", "evidence": ["I087", "R087"], "id": "Q31"}
+{"conclusion": "passed", "evidence": ["I086", "R086"], "id": "Q32"}

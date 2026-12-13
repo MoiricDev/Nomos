@@ -1,0 +1,399 @@
+{
+  "schema": "violet-x30-creator-native-dot-result-v1",
+  "scope": "one original creator scene, overlapping moving and quiet windows, one defined red core",
+  "decision": "point_and_extent_should_be_evaluated_separately_in_the_next_trial",
+  "source": {
+    "creator": "3Blue1Brown",
+    "edition": "kYB8IZa5AuE",
+    "source_sha256": "dfd4a607f64cdf29a67f5650a5c2fc8c131681330d654992da988a761848c237",
+    "historical_script_revision": "4f42f62b3cad4967a8de34506b8c7b1f27c4221a",
+    "scene": "MovingOrigin",
+    "moving_endpoint_world_units": [
+      -3,
+      2
+    ],
+    "size": [
+      1280,
+      720
+    ]
+  },
+  "reference": {
+    "definition": "near-palette visible red core",
+    "channel_tolerance": 26,
+    "quiet_reference_initially_ambiguous_at_checkpoints": 2,
+    "quiet_v2_source_anchor_radius_pixels": 12,
+    "moves_under_rule": true,
+    "independent_windows": 1
+  },
+  "results": {
+    "moving": {
+      "reference_pts_ms": [
+        176510,
+        177511,
+        178512,
+        179513
+      ],
+      "reference_available_at_alt_thresholds": {
+        "22": 4,
+        "30": 3
+      },
+      "arms": {
+        "detector_mapped": {
+          "supported": 0,
+          "checkpoint_support": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing": 0,
+          "overlap": [
+            0.340167,
+            5.3e-05,
+            0.329095,
+            0.350991
+          ],
+          "largest_box_center_error_pixels": 27.126677,
+          "sensitivity_supported": {
+            "22": 0,
+            "30": 0
+          }
+        },
+        "fixed_mapped": {
+          "supported": 0,
+          "checkpoint_support": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing": 0,
+          "overlap": [
+            0.340167,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "largest_box_center_error_pixels": 322.612453,
+          "sensitivity_supported": {
+            "22": 0,
+            "30": 0
+          }
+        },
+        "fixed_reference": {
+          "supported": 1,
+          "checkpoint_support": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "missing": 0,
+          "overlap": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "largest_box_center_error_pixels": 325.675518,
+          "sensitivity_supported": {
+            "22": 1,
+            "30": 1
+          }
+        },
+        "native_geometry": {
+          "supported": 4,
+          "checkpoint_support": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "missing": 0,
+          "overlap": [
+            0.87504,
+            0.749977,
+            0.857128,
+            0.888857
+          ],
+          "largest_box_center_error_pixels": 1.616368,
+          "sensitivity_supported": {
+            "22": 4,
+            "30": 3
+          }
+        },
+        "tracker_mapped": {
+          "supported": 0,
+          "checkpoint_support": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing": 0,
+          "overlap": [
+            0.340167,
+            0.213332,
+            0.319992,
+            0.320023
+          ],
+          "largest_box_center_error_pixels": 3.303913,
+          "sensitivity_supported": {
+            "22": 0,
+            "30": 0
+          }
+        },
+        "tracker_reference": {
+          "supported": 1,
+          "checkpoint_support": [
+            true,
+            false,
+            false,
+            false
+          ],
+          "missing": 0,
+          "overlap": [
+            1.0,
+            0.269244,
+            0.319992,
+            0.426708
+          ],
+          "largest_box_center_error_pixels": 4.618684,
+          "sensitivity_supported": {
+            "22": 1,
+            "30": 1
+          }
+        }
+      },
+      "native_probe_endpoint_error_vs_source_ideal_pixels": [
+        1.039339,
+        0.870851
+      ],
+      "native_probe_max_centroid_error_vs_reference_pixels": 0.830677
+    },
+    "quiet": {
+      "reference_pts_ms": [
+        179012,
+        179346,
+        179680,
+        180013
+      ],
+      "reference_available_at_alt_thresholds": {
+        "22": 4,
+        "30": 4
+      },
+      "arms": {
+        "detector_mapped": {
+          "supported": 0,
+          "checkpoint_support": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing": 0,
+          "overlap": [
+            0.336523,
+            0.000141,
+            0.0,
+            0.000141
+          ],
+          "largest_box_center_error_pixels": 593.63395,
+          "sensitivity_supported": {
+            "22": 0,
+            "30": 0
+          }
+        },
+        "fixed_mapped": {
+          "supported": 0,
+          "checkpoint_support": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing": 0,
+          "overlap": [
+            0.336523,
+            0.336523,
+            0.336523,
+            0.336523
+          ],
+          "largest_box_center_error_pixels": 0.252286,
+          "sensitivity_supported": {
+            "22": 0,
+            "30": 0
+          }
+        },
+        "fixed_reference": {
+          "supported": 4,
+          "checkpoint_support": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "missing": 0,
+          "overlap": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "largest_box_center_error_pixels": 0.807428,
+          "sensitivity_supported": {
+            "22": 4,
+            "30": 4
+          }
+        },
+        "native_geometry": {
+          "supported": 2,
+          "checkpoint_support": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "missing": 2,
+          "overlap": [
+            0.888857,
+            0.888857,
+            null,
+            null
+          ],
+          "largest_box_center_error_pixels": 1.616368,
+          "sensitivity_supported": {
+            "22": 2,
+            "30": 2
+          }
+        },
+        "tracker_mapped": {
+          "supported": 0,
+          "checkpoint_support": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "missing": 0,
+          "overlap": [
+            0.336523,
+            0.320023,
+            0.320023,
+            0.320023
+          ],
+          "largest_box_center_error_pixels": 0.807809,
+          "sensitivity_supported": {
+            "22": 0,
+            "30": 0
+          }
+        },
+        "tracker_reference": {
+          "supported": 4,
+          "checkpoint_support": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "missing": 0,
+          "overlap": [
+            1.0,
+            0.640092,
+            0.640092,
+            0.640092
+          ],
+          "largest_box_center_error_pixels": 0.807809,
+          "sensitivity_supported": {
+            "22": 4,
+            "30": 4
+          }
+        }
+      }
+    }
+  },
+  "native_geometry": {
+    "source_commit": "35b4a94f28a83577f1d12cead8f4139713fd67a7",
+    "cases": [
+      {
+        "case_index": 0,
+        "abstain": 1,
+        "detected": 30
+      },
+      {
+        "case_index": 1,
+        "abstain": 17,
+        "detected": 14
+      }
+    ]
+  },
+  "runtime_device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "runtime": {
+    "detector": {
+      "source_revision": "c176be77bf9561e9e88b4f10e1655febc393d4f8",
+      "adapter_seconds": 30.069437,
+      "sampled_peak_bytes": 1772006880,
+      "final_gpu_bytes": 0,
+      "qualification_sha256": "934e129d5d3b6e722f01a0c96eb72ec5c2bfd5d4baeee13223650437f073a653",
+      "lanes": {
+        "detector": {
+          "rows": 8,
+          "inference_seconds": 3.072972,
+          "trace_sha256": "7e26782434bcadead1831e9b21d030760912d869f71e90034ad6c1380cebc4cf"
+        }
+      }
+    },
+    "tracker": {
+      "source_revision": "008721a128676db965260d9e04715991db9b1e58",
+      "adapter_seconds": 43.222939,
+      "sampled_peak_bytes": 721333728,
+      "final_gpu_bytes": 0,
+      "qualification_sha256": "934e129d5d3b6e722f01a0c96eb72ec5c2bfd5d4baeee13223650437f073a653",
+      "lanes": {
+        "mapped": {
+          "rows": 2,
+          "inference_seconds": 6.404297,
+          "trace_sha256": "d4f92238cc1324c4467594ac228e87cd1296757f3a1f86d110f4e542dd1b71a8"
+        },
+        "reference": {
+          "rows": 2,
+          "inference_seconds": 6.416163,
+          "trace_sha256": "385aa4d1e881dee13b29601de1d65b2080fa980c714e180d08b5d4eb84caea91"
+        }
+      }
+    }
+  },
+  "retired_replayable_rgb_bytes": 171417600,
+  "artifact_sha256": {
+    "publication_era_scene": "8c6a8ac399721cd1ecaa546b372613f831405b5a4d9183b0df3728e4e70d93fc",
+    "publication_era_constants": "d4043557f83763f091128ae949e57c8bc585176e84d20c4a958882ce5265d80d",
+    "publication_era_basis_colors": "79bdf61a77933df0062ee1b472d5562a98de1984a4da045bb8987f403b1f4466",
+    "native_rgb_window_commitment": "4087573de6061737a6ad9eeae35eed51ce3a83829ab8c63317f7ba970800c123",
+    "initial_spatial_reference": "fbd2522c190ba85d2f4e26eaedb0993858e17141cc0a746e9c3a98932f6a0ae8",
+    "qualified_spatial_reference": "d95e56510a79e982c45f4836f9aa68d5ba9aac936049f6b5e44909faf13abad8",
+    "checkpoint_detector_projection": "6bf3ab66cfb883b2f77c1f52401720903b14978587933e9225dd6c637515fc9b",
+    "detector": "55024f92ee6f7f31879992114ffd369d78cc52aa1fb796abcb09a263b64eda98",
+    "native_mapping": "aa73e935be5f5d58b264e9580f184cbc44c7c8a8942439165ee3ecd145598d1d",
+    "tracker_input_binding": "9af8871dd7c437c240bf1c39d0926259767c115c4ed2d084948ace871ffc0d8e",
+    "tracker": "79d158d6097b62ec8600644097bcde750a00d1c083a941d3c10305fc993e2dcb",
+    "native_geometry": "bb4872f5b616a8b6a068e2bff0a65c1fa4c7db5014ff021aea92c02b5a59626f",
+    "comparison": "145e3abb7feb4f7a8b092287d718ae56fa632fbe149ef2deb0fda8528fba6c61",
+    "independent_grade": "acda8e7f066b23fbd3108d1b2cbcfd0972a90d9f80ee333ab1ea62839174bdf1",
+    "verified_raw_compaction": "3fefc1f70f0369a1d6640b35d1f10f60c2fe9aadfaee98f17dd8208afc098a36"
+  },
+  "signed_fabric_query_records": {
+    "contact": "2222",
+    "initial-reference": "2223",
+    "native-geometry": "2224",
+    "qualified-reference": "2225",
+    "windows": "2226",
+    "detector-projection": "2227",
+    "detector": "2228",
+    "preprocess-rejected": "2229",
+    "preprocess-retry": "2230",
+    "tracker": "2231",
+    "comparison": "2232",
+    "grade": "2233",
+    "raw-compaction": "2234"
+  }
+}

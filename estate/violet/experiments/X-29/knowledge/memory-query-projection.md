@@ -1,0 +1,7 @@
+# What the memory reader could see at question time
+
+The registered LongMemEval S candidate received the question text after reading the conversation pages. The source also carries a separate `question_date` field. The candidate interface omitted this field. A question about “yesterday” can require different answers on two different dates even with the same conversation and question text. A date named directly in the question remains available. This identifies a possible failure of the interface; the experiments did not attribute a particular count of missed answers to that omission. [Native query contract](../h3/README.md)
+
+On this question-only interface all five policies produced the same answers and evidence. A calibrated alternative Astra-high judge accepted one answer on the 60 held histories for each policy. All 12 calibration controls and 15 repeated study judgments passed. The 60 histories share sessions across eight components. Each policy recorded four structured binding updates; no final answer used a binding. For each scanned retained journal the harness calculated 29,491–32,588 serialized bytes, above the 4,096-byte registered read allowance on all 300 trajectories. The harness reported exact restoration and physical memory I/O was uninstrumented.
+
+The frozen independent grade SHA-256 is `d85b1c0aaddb9a2ddfb05f512a67eb6733f8f52defab47e72c555eb1285dd71c`. [Previous grade and scoring procedure](memory-native-graded.md)

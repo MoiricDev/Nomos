@@ -1,0 +1,123 @@
+{
+  "schema": "violet/kb-records-shard/v2",
+  "shard_id": "wave5-x45-wsp-study-result-v1",
+  "attempts": [],
+  "metric_cells": [],
+  "analyses": [
+    {
+      "analysis_id": "AN-X45-COMPACT-SIR-HYBRID-CONFIRM256",
+      "study": "X-45",
+      "challenger_arm": "x45-compact-sir-sft1-hybrid",
+      "control_arm": "x44-direct-dnf-sft1-lexical",
+      "cohort_id": "x44-confirm256-4domain-bitemporal-worlds",
+      "cluster_unit": "independent world root",
+      "n_clusters": 256,
+      "budget_id": "colab-g4-l4-1.28CU-total-blade-q8_0-2500ms-prefix16-3584MiB",
+      "estimand": "Sealed Confirm256 (N=256, 2,500 ms warm deadline, prefix_cache_n=16, Blade Q8_0 <=2,991.9 MiB peak VRAM, 0 B retained, 0 errors, frozen nomination sha256=45f4cb89...): B.A.R.B. nominated challenger x45-compact-sir-sft1/hybrid (barb-0.4-q25c-1.5b, Compact-SurfaceIR v2 + PersistentHybridIndex + packet_norm) scored 229/256 (89.45%, uncensored 234/256=91.41%, wa=7, ctrl=1, syn=0, ooc=10, to=5, p95=2,320.4 ms <= 2,500 ms) vs incumbent x44-direct-dnf-sft1/lexical 93/256 (36.33%, wa=84, ctrl=25, syn=5, p95=1,563.8 ms): +53.12 pp paired gain (+136 net, 142W/6L, simultaneous 1-0.05/12 CP CI [+0.398, +0.639], exact sign-test p=3.85e-35). Hybrid vs lexical flipped from -3.12 pp (X-44) to +24.22 pp (64W/2L, CI [+0.137,+0.334], p=3.00e-17). Uncensored SansIO-Holdout (N=12) rose from 5/12 to 7/12 (12/12 pure). Autonomous promotion blocked (scoped_only) by Legacy-Confirm (N=64) regression (41/64=64.06% vs 62/64=96.88%, -32.81 pp, 16 ooc) and ctrl=1>0.",
+      "point_delta": 0.53125,
+      "ci95_low": 0.398,
+      "ci95_high": 0.639,
+      "p_value": 3.852e-35,
+      "multiplicity_family": "x45-confirm256-contrast-family",
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X45-DIRECT-DNF-CTRL0-AND-LEGACY-PARITY",
+      "study": "X-45",
+      "challenger_arm": "x45-direct-dnf-sft1-hybrid",
+      "control_arm": "x44-direct-dnf-sft1-lexical",
+      "cohort_id": "x44-confirm256-4domain-bitemporal-worlds",
+      "cluster_unit": "independent world root",
+      "n_clusters": 256,
+      "budget_id": "colab-g4-l4-1.28CU-total-blade-q8_0-2500ms-prefix16-3584MiB",
+      "estimand": "Sealed Confirm256 (N=256), Legacy-Confirm (N=64), and SansIO-Holdout (N=12) evaluation of matched Stage-1 Direct-DNF arm x45-direct-dnf-sft1/hybrid: 206/256 (80.47%, unc=208, wa=30, ctrl=0, syn=10, ooc=0, p95=2,150.6 ms <= 2,500 ms) vs incumbent 93/256 (+44.14 pp, +113 net, 130W/17L, simultaneous CP CI [+0.294,+0.568], p=4.83e-23; Hybrid vs Lexical +22.66 pp, 59W/1L, p=5.29e-17). Achieved 0 control failures across all 608 multi-session worlds (ctrl0=true), exact 62/64 (96.88%, 0W/0L, p95=924.0 ms) Legacy-Confirm parity, and 10/12 compiled / 6/12 uncensored SansIO-Holdout non-regression. Satisfies every non-H1 deployment criterion (scoped_only because H1 206/256 < 231/256).",
+      "point_delta": 0.44140625,
+      "ci95_low": 0.294,
+      "ci95_high": 0.568,
+      "p_value": 4.83e-23,
+      "multiplicity_family": "x45-confirm256-contrast-family",
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X45-WSP-DUAL-CONTROL-PILOT",
+      "study": "X-45",
+      "challenger_arm": "x45-wsp-tuned-hybrid",
+      "control_arm": "x45-compact-sir-sft1-hybrid",
+      "cohort_id": "x45-trainholdout128-and-confirm256",
+      "cluster_unit": "independent world root",
+      "n_clusters": 128,
+      "budget_id": "0CU-wsp-vs-0.053CU-r4-grad-ctrl-blade-q8_0",
+      "estimand": "Preregistered dual-control evaluation of 0-CU Q8_0-aware static Weight-Space Programming (x45-wsp-tuned, recipe_b.json: L10-26 scaling + rank-4 Direct-DNF donor graft + 1.05x Q8_0 block clamping; wsp-audit PASS, 39->0 inflated blocks, q8_signal_retention=1.0000). On Train-Holdout (N=128), x45-wsp-tuned/hybrid scored 120/128 (93.75%, wa=2, ctrl=0, p95=2,306.7 ms) vs zero-edit parent 119/128 (92.97%, wa=1; +0.78 pp, +1 net, 2W/1L, p=0.5000, +1 wrong admission) and trailed matched-rank r=4 gradient control x45-grad-ctrl/hybrid (0.053 CU, 123/128=96.09%, -3 net); Calib32 was +1W/0L (29/32 vs 28/32). Failed preregistered >=+7 net & p<0.05 pilot gate (not_promoted). Mechanically proved non-destructive Q8_0 block clamping; on sealed Confirm256, unpromoted x45-wsp-tuned/hybrid reached 231/256 (90.23%, H1=true, unc=236, wa=8, ctrl=2, p95=2,360.5 ms; +2 net 4W/2L p=0.3438 vs parent 229/256, +1 vs grad-ctrl 230/256). Retained as not_promoted without retroactive selection.",
+      "point_delta": 0.0078125,
+      "ci95_low": -0.063,
+      "ci95_high": 0.078,
+      "p_value": 0.5,
+      "multiplicity_family": "x45-wsp-dual-control-family",
+      "canonical_status": "tested",
+      "disposition": "not_promoted"
+    }
+  ],
+  "epistemic_lineage": [
+    {
+      "edge_id": "EL-1081",
+      "seq_order": 1081,
+      "as_of": "2026-11-26",
+      "actor": "Sol",
+      "source_id": "AN-X45-COMPACT-SIR-HYBRID-CONFIRM256",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "AN-X44-HYBRID-VS-LEXICAL-AND-DEPLOY-GATE",
+      "target_kind": "analysis",
+      "target_disposition": "scoped_only",
+      "reason": "Study X-45 resolves X-44's multi-session synonym and verbose SurfaceIR bottlenecks: Compact-SurfaceIR v2 + packet_norm + prefix_cache_n=16 lifts Confirm256 from 93/256 (36.33%) to 229/256 (89.45%, +53.12 pp, p=3.85e-35, p95=2,320.4 ms), flips Hybrid vs Lexical from -3.12 pp to +24.22 pp, cuts wrong admissions 84->7 and control failures 25->1, and lifts SansIO-Holdout 5/12->7/12 uncensored. Scoped_only because Compact-SurfaceIR regressed Legacy-Confirm (41/64 vs 62/64) and left ctrl=1, while Direct-DNF hit ctrl0=true and exact 62/64 legacy parity at 206/256; initial activation-blind WSP operator failed Train-Holdout dual-control gate (not_promoted) despite non-destructive 39->0 Q8_0 clamping and 231/256 Confirm256.",
+      "reopen_trigger": "Resolve Legacy-Confirm Compact-SurfaceIR lowering/prompt parity (62/64) and final 1/256 control residual (ctrl0=true), or evaluate activation/Fisher-guided weight-space operators & Q4 quantization conditioning per Study X-45 4-way colloquium conclusions.",
+      "evidence_path": "experiments/X-45/result.md"
+    }
+  ],
+  "support_groups": [
+    {
+      "group_id": "SG-AN-X45-COMPACT-SIR-HYBRID-CONFIRM256",
+      "record_id": "AN-X45-COMPACT-SIR-HYBRID-CONFIRM256",
+      "rationale": "Frozen pre-confirm nomination (x45_confirm_nomination.json sha256=45f4cb89...) and sealed Confirm256/Legacy-Confirm/SansIO-Holdout evaluation of B.A.R.B. x45-compact-sir-sft1/hybrid (1.28 CU Colab total, Blade Q8_0 <=2,991.9 MiB, 0 B retained, 0 errors)."
+    },
+    {
+      "group_id": "SG-AN-X45-DIRECT-DNF-CTRL0-AND-LEGACY-PARITY",
+      "record_id": "AN-X45-DIRECT-DNF-CTRL0-AND-LEGACY-PARITY",
+      "rationale": "Matched Stage-1 Direct-DNF arm achieving ctrl0=true across all 608 multi-session worlds, exact 62/64 Legacy-Confirm parity, and 10/12 compiled SansIO-Holdout."
+    },
+    {
+      "group_id": "SG-AN-X45-WSP-DUAL-CONTROL-PILOT",
+      "record_id": "AN-X45-WSP-DUAL-CONTROL-PILOT",
+      "rationale": "Dual-control WSP evaluation against zero-edit parent and 0.053-CU r=4 gradient control across Train-Holdout (N=128), Calib32 (N=32), and sealed Confirm256 (N=256)."
+    }
+  ],
+  "support_group_members": [
+    {
+      "group_id": "SG-AN-X45-COMPACT-SIR-HYBRID-CONFIRM256",
+      "premise_id": "V-X45-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X45-COMPACT-SIR-HYBRID-CONFIRM256",
+      "premise_id": "V-X45-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X45-DIRECT-DNF-CTRL0-AND-LEGACY-PARITY",
+      "premise_id": "V-X45-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X45-DIRECT-DNF-CTRL0-AND-LEGACY-PARITY",
+      "premise_id": "V-X45-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X45-WSP-DUAL-CONTROL-PILOT",
+      "premise_id": "V-X45-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X45-WSP-DUAL-CONTROL-PILOT",
+      "premise_id": "V-X45-RESULT"
+    }
+  ],
+  "storage_bundles": []
+}

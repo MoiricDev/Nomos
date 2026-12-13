@@ -1,0 +1,15 @@
+{
+  "proposer": {
+    "name": "qwen-coder-instruct",
+    "command": ["python3", "-B", "experiments/inference-cpu/composition/models_adapter.py"]
+  },
+  "reviewer": {
+    "name": "opendcoder-rust-operator",
+    "command": ["python3", "-B", "experiments/inference-cpu/composition/models_adapter.py"]
+  },
+  "evidence": {
+    "name": "public-add-examples",
+    "command": ["experiments/composite/operator-critic/example/evaluate"]
+  },
+  "evidence_policy": "every_case"
+}

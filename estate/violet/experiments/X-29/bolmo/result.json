@@ -1,0 +1,252 @@
+{
+  "archive": "/data/violet/x29-runs/bolmo",
+  "protocol_sha256": "f36bcb91f330a39a19662146003a8a46d6233c9684f1d28f5bfdc8734a40b456",
+  "input_manifest_sha256": "4444e6e7a0b30dabfff3ded87bb4a3aa7aba3a2eaece8b99849598ea102d17e3",
+  "evaluator_sha256": "66570955614898fdcacaf4b9a571327a362023af5e60d30a863989b43924e6e9",
+  "case_sha256": "62ef22c5617a57a0830f4a77862753ad2ce065283804dcecf0bcff3bc773bdc1",
+  "planned_cases": 8,
+  "planned_score_bytes": 215,
+  "hardware": "Intel Core i7-10750H / 4 pinned physical cores / 16 GB worker / 0 swap",
+  "time_limit_seconds_per_arm": 180,
+  "models": {
+    "bolmo": {
+      "revision": "452690a8cfab1dd1ec27b74f2667632f17a21b46",
+      "weight_payload_bytes": 5875678192,
+      "weight_shards": [
+        {
+          "path": "bolmo/model-00001-of-00002.safetensors",
+          "sha256": "5facf4f9f174a3420bac74dfb6c0b626b0a0f7d61478bea2fd6c731f8bb0e34b",
+          "bytes": 4998875928
+        },
+        {
+          "path": "bolmo/model-00002-of-00002.safetensors",
+          "sha256": "307b7023df9cf08d41c5c02b599f805b2774e30b7a612cfacbf1a776dd3135be",
+          "bytes": 876802264
+        }
+      ]
+    },
+    "olmo2": {
+      "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+      "weight_payload_bytes": 5939687552,
+      "weight_shards": [
+        {
+          "path": "olmo2/model-00001-of-00002.safetensors",
+          "sha256": "c52e4ac8bf4867e698d908f9e8c2b84aa891b91dff066d46bf2a7cf453ad77fb",
+          "bytes": 4983360992
+        },
+        {
+          "path": "olmo2/model-00002-of-00002.safetensors",
+          "sha256": "5f80762572fe28aca49b01b98895d96ca529b9792fc10925a977a161ad768d30",
+          "bytes": 956326560
+        }
+      ]
+    }
+  },
+  "attempts": {
+    "bolmo-r2": {
+      "receipt": {
+        "path": "bolmo-r2.worker.json",
+        "sha256": "a1541310406018de80260528486ae6c08a105ba83ad29aa6470bf319f33145e5"
+      },
+      "source_revision": "4e92e341178b30391a5529bb8cb00e212a1a42f4",
+      "status": "failed",
+      "exit": 1,
+      "seconds": 9.570129,
+      "peak_bytes": 1878347776,
+      "physical_cores": 4,
+      "oom_kills": 0,
+      "log": {
+        "path": "bolmo-r2.resume.log",
+        "sha256": "ed56171c9a7c774e955594683afc4f3cbdd5bfc5d028c2fc0a23e1feaec9a629"
+      },
+      "observability": {
+        "run_id": "4f63b3da-8c3f-5657-a47b-a3f8177d8b37",
+        "status": "reported",
+        "receipt": {
+          "path": "bolmo-r2.fabric.recheck.json",
+          "sha256": "b69a6a9ae931c9c25c63e746da636d1a9aff0c21a4e91aabde2d2074c5cb47ce"
+        }
+      },
+      "completed_cases": 0,
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-bolmo-cpu-v2-20261120",
+        "canonical_id": "1481",
+        "source_id": "1481",
+        "query_visible": true,
+        "receipt": {
+          "path": "bolmo-r2.fabric.signed.json",
+          "sha256": "92c0387c373a4a86f1a570cfe72ffcd5022635a9c1f5d4ed9b50bc37df3a84f8"
+        }
+      }
+    },
+    "bolmo-r3": {
+      "receipt": {
+        "path": "bolmo-r3.worker.json",
+        "sha256": "a886f12663dc62d19272f0bd06985963eb2eddfe0a50bd6ae3c993f0d191d298"
+      },
+      "source_revision": "2ecfe11a9653dea311c9fe1fdd01abef6c202dde",
+      "status": "passed",
+      "exit": 0,
+      "seconds": 32.74686,
+      "peak_bytes": 5018963968,
+      "physical_cores": 4,
+      "oom_kills": 0,
+      "log": {
+        "path": "bolmo-r3.log",
+        "sha256": "4eb8b0fa59baef338695b5e2f59ca07b7ebf9803f764040bf4ddfe7f478895b1"
+      },
+      "observability": {
+        "run_id": "51c7deda-c8e5-5527-9632-9f4170ca5445",
+        "status": "pending_custody",
+        "receipt": {
+          "path": "bolmo-r3.fabric.json",
+          "sha256": "f5e5e60ceb6b089210226631ce812da20f6c6e508b0052d7d650c1f4425e7fa7"
+        }
+      },
+      "runtime": {
+        "startup_seconds": 1.871714923006948,
+        "torch": "2.13.0+cpu",
+        "transformers": "5.14.1",
+        "native_classes": [
+          "BolmoForCausalLM",
+          "BolmoTokenizer"
+        ]
+      },
+      "runtime_file": {
+        "path": "bolmo-r3/runtime.json",
+        "sha256": "120a67fdb1ee056b5f5cd8fba0a92e708faf94ee45edb26df93b7c436106a221"
+      },
+      "result_file": {
+        "path": "bolmo-r3/likelihood.jsonl",
+        "sha256": "5ae4eb57bd0fb3a91ec3ae1bc69f407b1375c658f624ecba25f24da3f564bf21"
+      },
+      "completed_cases": 8,
+      "likelihood": {
+        "nll_bits": 240.43243762042826,
+        "score_bytes": 215,
+        "score_tokens": 215,
+        "bits_per_byte": 1.1182904075368756,
+        "first_case_seconds": 5.524163527996279,
+        "warm_median_case_seconds": 2.3672136300010607
+      },
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-bolmo-cpu-v3-20261120",
+        "canonical_id": "1478",
+        "source_id": "1478",
+        "query_visible": true,
+        "receipt": {
+          "path": "bolmo-r3.fabric.signed.json",
+          "sha256": "fb4c911d29848aa313713f333c135896809283d6d1d453a4773d66f357ee753b"
+        }
+      },
+      "default_fabric_failure": {
+        "path": "bolmo-r3.fabric.default-failure.txt",
+        "sha256": "6f8598f826501711a8e62e914ff5048b1a335624d698cced4c23eb0d75cc7434"
+      }
+    },
+    "bolmo": {
+      "receipt": {
+        "path": "bolmo.worker.json",
+        "sha256": "f59edb3fe76fd7ebddf3fa0ad4199a7dec146e54d6c3c8055ffe768261cd679c"
+      },
+      "source_revision": "d4b0bf200ea6329e161f7370da9d43d07f0d2e8f",
+      "status": "failed",
+      "exit": 1,
+      "seconds": 7.769116,
+      "peak_bytes": 282742784,
+      "physical_cores": 4,
+      "oom_kills": 0,
+      "log": {
+        "path": "bolmo.log",
+        "sha256": "9a9ddf7082aed23e8eff502c1ae6b73c0aeee229c390332917e1a0efeb2d0b93"
+      },
+      "observability": {
+        "run_id": "ec8563ea-8c71-58a4-b058-cedc03648682",
+        "status": "pending_query",
+        "receipt": {
+          "path": "bolmo.fabric.json",
+          "sha256": "41f28016ecb106d27eed63ea53623a5fdf903c3bd22d0fc07b650283024ac5c1"
+        }
+      },
+      "completed_cases": 0,
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-bolmo-cpu-v1-20261120",
+        "canonical_id": "1480",
+        "source_id": "1480",
+        "query_visible": true,
+        "receipt": {
+          "path": "bolmo.fabric.signed.json",
+          "sha256": "a98feacb6bddfcc8c7f8b67cadd307bec06fc641e60cca7691ebf0f57c37b9b7"
+        }
+      }
+    },
+    "olmo2": {
+      "receipt": {
+        "path": "olmo2.worker.json",
+        "sha256": "6ee2a2cbc938105f207e38b36128240608f219bf5d2c54ecbe24e9a2bf6b51ef"
+      },
+      "source_revision": "20daa07cf543c6dbcc12554fd4302e1a21034c56",
+      "status": "passed",
+      "exit": 0,
+      "seconds": 15.276507,
+      "peak_bytes": 5854846976,
+      "physical_cores": 4,
+      "oom_kills": 0,
+      "log": {
+        "path": "olmo2.resume.log",
+        "sha256": "b3ab54eec63b90a4472cd08940ca6d776d31678ab7008a94abcf66b8ef8ae76c"
+      },
+      "observability": {
+        "run_id": "af0e10a0-0907-532c-8ca4-bd997543a813",
+        "status": "reported",
+        "receipt": {
+          "path": "olmo2.fabric.recheck.json",
+          "sha256": "e6d839710e2bfcdf65ba65036cd30e5e83262a588a7e12d26b3e67c06f1f4f07"
+        }
+      },
+      "runtime": {
+        "startup_seconds": 1.2472907770134043,
+        "torch": "2.13.0+cpu",
+        "transformers": "5.14.1",
+        "native_classes": [
+          "Olmo2ForCausalLM",
+          "TokenizersBackend"
+        ]
+      },
+      "runtime_file": {
+        "path": "olmo2/runtime.json",
+        "sha256": "44ee75aa7fee64c07dcbd88fa693557a337ad75eb87eae0a827618e2e978c111"
+      },
+      "result_file": {
+        "path": "olmo2/likelihood.jsonl",
+        "sha256": "c11843bb198d1f64631678d8eb1ca02e8b466e5fe0acfdaa0b6b69f1e94e64ed"
+      },
+      "completed_cases": 8,
+      "likelihood": {
+        "nll_bits": 143.47224617808342,
+        "score_bytes": 215,
+        "score_tokens": 55,
+        "bits_per_byte": 0.6673127729213183,
+        "first_case_seconds": 2.0386907380016055,
+        "warm_median_case_seconds": 0.7005709180084523
+      },
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-olmo2-cpu-20261120",
+        "canonical_id": "1479",
+        "source_id": "1479",
+        "query_visible": true,
+        "receipt": {
+          "path": "olmo2.fabric.signed.json",
+          "sha256": "db35726f9763b3e9b994a1878eae913585c86b1cee68e4b864f379bce924ddfb"
+        }
+      }
+    }
+  },
+  "paired": {
+    "case_count": 8,
+    "score_bytes": 215,
+    "bolmo_minus_olmo_2_bits_per_byte": 0.4509776346155573,
+    "bolmo_lower": 0,
+    "olmo_2_lower": 8
+  }
+}

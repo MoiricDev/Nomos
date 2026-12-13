@@ -1,0 +1,5 @@
+    let mut balance = 0;
+    operations.into_iter().any(|operation| {
+        balance += operation;
+        balance < 0
+    })

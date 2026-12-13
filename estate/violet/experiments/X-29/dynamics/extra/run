@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname -- "${BASH_SOURCE[0]}")/../../../.."
+repo=$(pwd -P)
+study="$repo/experiments/X-29/dynamics/extra"
+archive=/data/violet/x29-runs/dynamics
+assets="$archive/assets"
+results="$archive/extra"
+env_root=/data/violet/composite-v1/proposals/upstream
+venv="$env_root/venv"
+python_base="$env_root/python/cpython-3.12.16-linux-x86_64-gnu"
+site="$venv/lib/python3.12/site-packages"
+arm=${1:?specify arm}
+phase=${2:?specify native or score}
+attempt=${3:?missing attempt}
+[[ "$attempt" =~ ^[a-z0-9][a-z0-9-]*$ ]]
+umask 077
+(cd "$assets" && sha256sum --status -c "$study/$arm-assets.sha256")
+(cd "$results/input" && sha256sum --status -c "$study/$arm-inputs.sha256")
+case "$arm" in
+    slstm) additional=(--ro-bind "$assets/slstm/slstm.py" /source/slstm.py); key=slstm.json; limit=30 ;;
+    g1) additional=(--ro-bind "$assets/rwkv-g1/model" /weights
+                     --ro-bind "$assets/rwkv-g1/runtime" /source); key=g1-key.json; limit=180 ;;
+    *) exit 2 ;;
+esac
+case "$phase" in
+    native)
+        command=(/usr/bin/bwrap --unshare-all --unshare-user --disable-userns --new-session
+                 --die-with-parent --clearenv --cap-drop ALL --dev /dev --proc /proc
+                 --ro-bind /usr/lib64 /lib64 --size 67108864 --tmpfs /tmp
+                 --ro-bind "$python_base" /python --ro-bind "$site" /site
+                 --ro-bind "$assets/torchvision" /deps
+                 --ro-bind "$study/native.py" /adapter/native.py
+                 --ro-bind "$results/input/$arm.json" /input.json
+                 "${additional[@]}" --setenv HOME /tmp --setenv TMPDIR /tmp --setenv LANG C.UTF-8
+                 --setenv HF_HUB_OFFLINE 1 --setenv TRANSFORMERS_OFFLINE 1 --setenv HF_HOME /tmp/hf
+                 --setenv PYTHONPATH /source:/site:/deps
+                 --setenv OMP_NUM_THREADS 4 --setenv MKL_NUM_THREADS 4
+                 --remount-ro / --chdir /tmp -- /python/bin/python3.12 -B /adapter/native.py "$arm")
+        ;;
+    score)
+        native=${4:?missing native predictions}
+        [[ "$native" =~ ^[a-z0-9][a-z0-9-]*$ ]]
+        [[ -s "$results/$native.json" && ! -w "$results/$native.json" ]]
+        command=("$venv/bin/python" -B "$study/score.py" "$arm" "$results/$native.json" "$results/input/$key")
+        limit=30
+        ;;
+    *) exit 2 ;;
+esac
+(
+    set -o noclobber
+    flock "$archive/../queue.lock" "$repo/workflow/run-cpu" --physical-cores 4 \
+        --receipt "$results/$attempt.worker.json" -- timeout --kill-after=5s "${limit}s" \
+        "${command[@]}" > "$results/$attempt.json" 2> "$results/$attempt.log"
+)
+chmod 400 "$results/$attempt.json"

@@ -1,0 +1,239 @@
+{
+  "arm": "typed",
+  "corpus_sha256": "46504c60d56d4dcb2585d771f4c329fac8752d9a1f3cd516035c976c8101589c",
+  "questions_sha256": "4d3905019a94b3327e2c8fe0eedb76a87766cec7181c6484f390650f3c3a9ea5",
+  "record_limit": 8,
+  "projected_records": 357,
+  "sqlite_version": "3.51.2",
+  "setup_seconds": 0.019256717059761286,
+  "model_calls": 0,
+  "model_tokens": 0,
+  "responses": [
+    {
+      "id": "Q01",
+      "retrieved_ids": [
+        "G-108"
+      ],
+      "elapsed_seconds": 9.283889085054398e-06,
+      "answer": [
+        "X-04"
+      ],
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-108"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q02",
+      "retrieved_ids": [
+        "G-113",
+        "G-114"
+      ],
+      "elapsed_seconds": 6.806105375289917e-06,
+      "answer": [
+        "X-02",
+        "X-03"
+      ],
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-113",
+        "G-114"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q03",
+      "retrieved_ids": [
+        "G-118",
+        "G-115"
+      ],
+      "elapsed_seconds": 1.599593088030815e-05,
+      "answer": true,
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-118",
+        "G-115"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q04",
+      "retrieved_ids": [
+        "G-119",
+        "G-104"
+      ],
+      "elapsed_seconds": 1.0988907888531685e-05,
+      "answer": true,
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-119",
+        "G-104"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q05",
+      "retrieved_ids": [
+        "G-129",
+        "G-130"
+      ],
+      "elapsed_seconds": 3.875000402331352e-06,
+      "answer": [
+        "W-03",
+        "W-04"
+      ],
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-129",
+        "G-130"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q06",
+      "retrieved_ids": [
+        "G-137",
+        "G-135",
+        "G-131"
+      ],
+      "elapsed_seconds": 1.0492978617548943e-05,
+      "answer": true,
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-137",
+        "G-135",
+        "G-131"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q07",
+      "retrieved_ids": [
+        "C-002",
+        "S-P05"
+      ],
+      "elapsed_seconds": 3.3657997846603394e-06,
+      "answer": "contradicted",
+      "verdict": "contradicted",
+      "evidence_ids": [
+        "C-002"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q08",
+      "retrieved_ids": [
+        "C-001",
+        "S-P01"
+      ],
+      "elapsed_seconds": 2.845190465450287e-06,
+      "answer": "contradicted",
+      "verdict": "contradicted",
+      "evidence_ids": [
+        "C-001"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q09",
+      "retrieved_ids": [
+        "C-004",
+        "S-P06"
+      ],
+      "elapsed_seconds": 1.8258579075336456e-06,
+      "answer": "supported_primary",
+      "verdict": "supported",
+      "evidence_ids": [
+        "C-004"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q10",
+      "retrieved_ids": [
+        "C-002",
+        "S-P05"
+      ],
+      "elapsed_seconds": 1.786043867468834e-06,
+      "answer": [
+        "S-P05"
+      ],
+      "verdict": "supported",
+      "evidence_ids": [
+        "C-002"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q11",
+      "retrieved_ids": [
+        "X-02"
+      ],
+      "elapsed_seconds": 3.4232158213853836e-05,
+      "answer": null,
+      "verdict": "unknown",
+      "evidence_ids": [
+        "X-02"
+      ],
+      "reason": "missing_run_evidence"
+    },
+    {
+      "id": "Q12",
+      "retrieved_ids": [
+        "HW-ENFORCE",
+        "F-18"
+      ],
+      "elapsed_seconds": 3.09839379042387e-05,
+      "answer": null,
+      "verdict": "unknown",
+      "evidence_ids": [
+        "HW-ENFORCE",
+        "F-18"
+      ],
+      "reason": "missing_run_evidence"
+    },
+    {
+      "id": "Q13",
+      "retrieved_ids": [
+        "G-118",
+        "G-115"
+      ],
+      "elapsed_seconds": 7.665017619729042e-06,
+      "answer": true,
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-118",
+        "G-115"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q14",
+      "retrieved_ids": [
+        "C-002",
+        "S-P05"
+      ],
+      "elapsed_seconds": 2.2721942514181137e-06,
+      "answer": "contradicted",
+      "verdict": "contradicted",
+      "evidence_ids": [
+        "C-002"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q15",
+      "retrieved_ids": [
+        "X-02"
+      ],
+      "elapsed_seconds": 3.082910552620888e-05,
+      "answer": null,
+      "verdict": "unknown",
+      "evidence_ids": [
+        "X-02"
+      ],
+      "reason": "missing_run_evidence"
+    }
+  ]
+}

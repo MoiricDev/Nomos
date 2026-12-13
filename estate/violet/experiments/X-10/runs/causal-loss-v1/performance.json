@@ -1,0 +1,35 @@
+{
+  "arrival_order": {
+    "elapsed_ns": [
+      662308,
+      663466,
+      662760,
+      661482,
+      714072
+    ],
+    "incremental_peak_bytes": 0,
+    "median_ns": 662760
+  },
+  "indexed": {
+    "elapsed_ns": [
+      613363,
+      615059,
+      611463,
+      656087,
+      659481
+    ],
+    "incremental_peak_bytes": 0,
+    "median_ns": 615059
+  },
+  "scoped": {
+    "elapsed_ns": [
+      1241815,
+      1150689,
+      1188579,
+      1190461,
+      1190898
+    ],
+    "incremental_peak_bytes": 1160,
+    "median_ns": 1190461
+  }
+}

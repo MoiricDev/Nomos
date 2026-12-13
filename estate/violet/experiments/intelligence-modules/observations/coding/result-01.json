@@ -1,0 +1,125 @@
+{
+  "archive_root": "/data/violet/public-models/module-survey-01",
+  "isolated_cpu_worker": {
+    "memory_peak_bytes": 3855097856,
+    "receipt": {
+      "path": "observations/coding/isolated-01.worker.json",
+      "sha256": "8d65d373a6319ccf12fa892c436af8eeeb6e66255524d4b4cb4061fa73d43d3e"
+    },
+    "source_revision": "d049684bf5084353565e6ecea64776afcd6731da"
+  },
+  "legacy_transport": {
+    "manifest": {
+      "path": "observations/coding/legacy/manifest.json",
+      "sha256": "0a04be1f00e77b71861df0d73492fa98803d081e2dafcdc8ac8c6db5e7569c82"
+    },
+    "module_row_counts": {
+      "graph-reachability-reference": 1,
+      "opendcoder": 16,
+      "qwen-coder-instruct": 37,
+      "rust-grammar-proposals": 16,
+      "rust-retrieval-proposals": 16
+    },
+    "source_revision": "18c709a3508f94ef9299cacba2579a1a88a769d2",
+    "worker": {
+      "path": "observations/coding/legacy-01.worker.json",
+      "sha256": "922eab2c6531f0f1977c827cde0a75f33248e986ad9c0bb4042f00ed38d2dab6"
+    }
+  },
+  "modules": [
+    {
+      "activation_sampled_modules": 30,
+      "case_id": "Rust/146",
+      "checkpoint_revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+      "checkpoint_weights_sha256": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44",
+      "decoder_blocks_called_once": 24,
+      "historical_case_context": {
+        "restricted_operator_matches_archived_case": true,
+        "truncated": true
+      },
+      "input_token_count": 256,
+      "inputs_sha256": "2bb3c1f80d500ca48ba85635cbe0bec1cc10b26b2314065f4a94575d647f9b66",
+      "isolated_and_paired_decision_equal": true,
+      "isolated_to_paired_max_absolute_logit_difference": 2.09808349609375e-05,
+      "isolated_trace": {
+        "path": "observations/coding/qwen-coder-instruct.json",
+        "sha256": "a21f6a8cda27238e0af458894347b1769449eab05bb0b3f76c0794da80fad1af"
+      },
+      "module": "qwen-coder-instruct",
+      "native_checkpoint_tensor_join_count": 38,
+      "paired_trace": {
+        "path": "observations/coding/paired-01/qwen-coder-instruct.json",
+        "sha256": "26a9656c1125d45c73fd4cb6ee5eecd7187ce67cc4ef8fec8e045f7b2a282dc6"
+      },
+      "result_sha256": "d744d3a781767919a2f4a0c266eed4a560141e0220f33fafe0e5bafa3d049f29",
+      "scope": "Single previously evaluated Rust input, two-token operator completion via Qwen.forward",
+      "scoped_decision": "==",
+      "static_tensor_manifest": {
+        "path": "observations/weights/manifests/qwen-coder-instruct.json",
+        "sha256": "d143fab253da7c5bd9c51c64becd1122d72f3ff120b6b2d33cafe63070e5435f"
+      },
+      "traced_and_untraced_exact_within_each_configuration": true
+    },
+    {
+      "activation_sampled_modules": 29,
+      "case_id": "a0ac7dc5ee9c5a3495862e37",
+      "checkpoint_revision": "d0d86d5b99960c05258bb1f8265dd91564dbac67",
+      "checkpoint_weights_sha256": "59c1a005f4b672bdd3bbdab6258b283dff3b87bab5cc4bbc0d479e8388f77b6e",
+      "decoder_blocks_called_once": 24,
+      "historical_case_context": {
+        "prior_public_ranked_pool_top": "011",
+        "slot_argmax_rank_in_prior_public_ranked_pool": 8
+      },
+      "input_token_count": 152,
+      "inputs_sha256": "702429324525814f07c4bbcccfdad9d162a9de1b1e93a4201efc5246655ddf4e",
+      "isolated_and_paired_decision_equal": true,
+      "isolated_to_paired_max_absolute_logit_difference": 9.298324584960938e-06,
+      "isolated_trace": {
+        "path": "observations/coding/opendcoder.json",
+        "sha256": "0fc462f91e4a1fb78642f6b42afa9259f4efb639816c41d232fca63b93c698f5"
+      },
+      "module": "opendcoder",
+      "native_checkpoint_tensor_join_count": 39,
+      "paired_trace": {
+        "path": "observations/coding/paired-01/opendcoder.json",
+        "sha256": "de47b626acf7f20bef058b96299c0803e2d302c476aa07ba15a256c794d44631"
+      },
+      "result_sha256": "bc31a30b5510f03ba9b36a5363d10ba3b3d9acd60f6f7a13ce7a49303f497028",
+      "scope": "Single reused development repair input, one masked bidirectional Denoiser.score with two logits per slot",
+      "scoped_decision": "001",
+      "static_tensor_manifest": {
+        "path": "observations/weights/manifests/opendcoder.json",
+        "sha256": "f6a0fc2cebd4606e33eeb100cb304a8146dac5827b8a08d5495f3d3fc6d71636"
+      },
+      "traced_and_untraced_exact_within_each_configuration": true
+    }
+  ],
+  "paired_cpu_worker": {
+    "affinity_logical_cpu_ids": {
+      "opendcoder": [
+        3,
+        4,
+        5
+      ],
+      "qwen-coder-instruct": [
+        0,
+        1,
+        2
+      ]
+    },
+    "memory_peak_bytes": 4801888256,
+    "observed_forward_overlap_ns": {
+      "traced": 1039493169,
+      "untraced": 818981947
+    },
+    "receipt": {
+      "path": "observations/coding/paired-01.worker.json",
+      "sha256": "55e63a0101a908302dc939cf1ff0dbd8dd39b7d50309618c385a72ee6ab3952a"
+    },
+    "record": {
+      "path": "observations/coding/paired-01/pair.json",
+      "sha256": "9cede79dd271d3431d26927c12559f16845575a75564753eaab2be2ce2bcbaa4"
+    },
+    "source_revision": "18c709a3508f94ef9299cacba2579a1a88a769d2"
+  }
+}

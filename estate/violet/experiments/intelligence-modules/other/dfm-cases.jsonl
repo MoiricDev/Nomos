@@ -1,0 +1,15 @@
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2601,"steps":1,"target":[0.45,0.05,0.1,0.4]},"id":"correlated-1"}
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2602,"steps":2,"target":[0.45,0.05,0.1,0.4]},"id":"correlated-2"}
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2604,"steps":4,"target":[0.45,0.05,0.1,0.4]},"id":"correlated-4"}
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2616,"steps":16,"target":[0.45,0.05,0.1,0.4]},"id":"correlated-16"}
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2664,"steps":64,"target":[0.45,0.05,0.1,0.4]},"id":"correlated-64"}
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2701,"steps":1,"target":[0.03,0.52,0.4,0.05]},"id":"anticorrelated-1"}
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2702,"steps":2,"target":[0.03,0.52,0.4,0.05]},"id":"anticorrelated-2"}
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2704,"steps":4,"target":[0.03,0.52,0.4,0.05]},"id":"anticorrelated-4"}
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2716,"steps":16,"target":[0.03,0.52,0.4,0.05]},"id":"anticorrelated-16"}
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2764,"steps":64,"target":[0.03,0.52,0.4,0.05]},"id":"anticorrelated-64"}
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2801,"steps":1,"target":[0.12,0.18,0.28,0.42]},"id":"independent-1"}
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2802,"steps":2,"target":[0.12,0.18,0.28,0.42]},"id":"independent-2"}
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2804,"steps":4,"target":[0.12,0.18,0.28,0.42]},"id":"independent-4"}
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2816,"steps":16,"target":[0.12,0.18,0.28,0.42]},"id":"independent-16"}
+{"case":{"draws":32768,"kind":"masked_dfm","seed":2864,"steps":64,"target":[0.12,0.18,0.28,0.42]},"id":"independent-64"}

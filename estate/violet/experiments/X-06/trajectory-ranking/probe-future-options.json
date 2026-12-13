@@ -1,0 +1,84 @@
+{
+  "conditional_selection_counts": {
+    "boundary": {
+      "prefix": 5565,
+      "prefix_and_short_probes": 5638,
+      "privileged_known_law": 5708,
+      "trials": 23328
+    },
+    "combined": {
+      "prefix": 5769,
+      "prefix_and_short_probes": 5875,
+      "privileged_known_law": 5911,
+      "trials": 23328
+    },
+    "delayed": {
+      "prefix": 5582,
+      "prefix_and_short_probes": 5673,
+      "privileged_known_law": 5804,
+      "trials": 23328
+    },
+    "immediate": {
+      "prefix": 5513,
+      "prefix_and_short_probes": 5595,
+      "privileged_known_law": 5754,
+      "trials": 23328
+    }
+  },
+  "equal_prior_public_library_only": true,
+  "first_reversal": {
+    "future_actions": [
+      "raise",
+      "reverse",
+      "raise"
+    ],
+    "goal": 2,
+    "prefix": {
+      "actions": [
+        "raise",
+        "raise",
+        "reverse"
+      ],
+      "start": 0,
+      "visible": [
+        0,
+        1,
+        2,
+        2
+      ]
+    },
+    "supports": {
+      "combined": [
+        0,
+        1,
+        1
+      ],
+      "immediate": [
+        1,
+        0,
+        1
+      ]
+    },
+    "two_paths": [
+      [
+        2,
+        1,
+        1,
+        2
+      ],
+      [
+        2,
+        3,
+        3,
+        2
+      ]
+    ]
+  },
+  "implementation_sha256": "4eadadb343ba426fb58b063427ceeeea8483ac5fbcfa29d91d7f5a9df02a5090",
+  "prefixes_compatible_with_combined": 856,
+  "prefixes_in_multiple_laws_with_combined": 808,
+  "probe_audit_implementation_sha256": "09406380a3d3426edc64a40b445743709bf3d8dd48d4e2898513c61dbd0d6f9a",
+  "queries_with_strict_reversal": 374,
+  "schema": "violet/x06-public-future-option-audit-v1",
+  "spec_sha256": "d69a79491de7f70301e191a00e4b032298f12415958adedd67d9a0f8d8ebf0a6"
+}

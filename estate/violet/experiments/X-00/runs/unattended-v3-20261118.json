@@ -1,0 +1,108 @@
+{
+  "qualification_source_revision": "2cb6cd92b891c4eff3b8ee33f80230690fc38c0c",
+  "result": "qualified",
+  "driver": "620.70.06",
+  "kernel": "7.3.4-200.fc44.x86_64",
+  "toolkit": "13.5",
+  "helper_sha256": "f5992e33edbe83f23c6c4d46c8b444dff042a6deb345cb469b36571962a734ed",
+  "hard_limit_mib": 3584,
+  "hard_limit_bytes": 3758096384,
+  "absolute_budget_bytes": 4000000000,
+  "desktop_reserve_mib": 2048,
+  "ram_budget_bytes": 16000000000,
+  "manual_gate": "experiments/X-00/runs/fedora-r620-v3-ready-20261118/gate.json",
+  "manual_gate_sha256": "4faf1bf02ddcd3c12c20ac624840d1386f7a238aa338269f0e1f826bdeaef19e",
+  "automatic_gate_sha256": "3d5988fb1470b82aaeecd6c2c4257a3c299774a0485ac97db48a819569024102",
+  "automatic_trials": [
+    {
+      "cap_mib": 512,
+      "allocator": "sync",
+      "peak_bytes": 130002400,
+      "peak_source": "dmem.peak",
+      "probe_sha256": "71bbce4d0e3329076f49330fcb86215fb3ba86aa1131037edce9afb68df00a65",
+      "worker_sha256": "8bbe345a931af84415b8d4cdca74a30c49557c677d5222b9e1e20d20d09b35c5",
+      "fabric_run_id": "ad778716-4a5c-5163-a12d-4abddad95b80"
+    },
+    {
+      "cap_mib": 512,
+      "allocator": "pool",
+      "peak_bytes": 515878368,
+      "peak_source": "dmem.peak",
+      "probe_sha256": "bfc57b909738c8f7f6d94c9c5a23a2d1d309d226d0d678fc600852b3d24ff4ea",
+      "worker_sha256": "c5911bcecaf344def0b7e03070443759edcea63a3de0389a0db12ee271178b72",
+      "fabric_run_id": "25fda603-c0aa-576d-a316-c9a5f8472162"
+    },
+    {
+      "cap_mib": 768,
+      "allocator": "sync",
+      "peak_bytes": 545259520,
+      "peak_source": "dmem.peak",
+      "probe_sha256": "ac746eef3851f526004ae9fb452d03bb0d39c5b9c790def463fd4f2fe26f4337",
+      "worker_sha256": "83d417b7b0d115a3f5c5dd5938a3274f036e50497e2b8061a29af577e4267020",
+      "fabric_run_id": "32908671-95d8-5291-9946-ff12038e6182"
+    },
+    {
+      "cap_mib": 768,
+      "allocator": "pool",
+      "peak_bytes": 549432800,
+      "peak_source": "dmem.peak",
+      "probe_sha256": "f6ac245df8d0dd34c77e08976189950faa4645eb1c70ce4bd6e19948d5574485",
+      "worker_sha256": "7387415ac5b3c68fcaf9875d5b824e98b8d394d6092346b8268832b34051c63d",
+      "fabric_run_id": "ab997be4-17b7-55fb-9c14-872cdffaa570"
+    },
+    {
+      "cap_mib": 3584,
+      "allocator": "sync",
+      "peak_bytes": 3724541952,
+      "peak_source": "dmem.peak",
+      "probe_sha256": "4b67132854e6e75385e5f84fa261800646eebbabe815d105986bd233131d85c7",
+      "worker_sha256": "d54ed76cb30e7d4e879235b601b08ec225e7c763ae8510eab7e6c03be4e22a02",
+      "fabric_run_id": "59571582-89aa-5186-9071-fe668378b377"
+    },
+    {
+      "cap_mib": 3584,
+      "allocator": "pool",
+      "peak_bytes": 3737103840,
+      "peak_source": "dmem.peak",
+      "probe_sha256": "771398068e2c280817653dab91e3e2bcac7f6972a0869bcdc364d6d7b7c0a97c",
+      "worker_sha256": "275b7088adffecb929815cb6bde76a4af3176a0fe4892eb567a3092632496fa8",
+      "fabric_run_id": "981a8816-90d1-51d8-b775-8daef1e32d7d"
+    }
+  ],
+  "automatic_verification_fabric_run_id": "96de120a-c853-51e3-9d99-487071e9fa75",
+  "headless_parity": {
+    "environment": "systemd user service with graphical and explicit toolkit variables removed",
+    "gate_reused": true,
+    "cpu_parity_passed": true,
+    "comparison_sha256": "4a1bac959a42aab55b7e6eea32debdc6c9f6b7bbafa97e62b669df705ed9a8ff",
+    "comparison_fabric_run_id": "88b6303c-548a-5406-b8ce-1b2204830293",
+    "arms": [
+      {
+        "backend": "candle",
+        "worker_sha256": "422ef370cd620b47193abf7f1ef5299959c204703e47503993505bee336d0595",
+        "result_sha256": "f916b5200702073115eb5bf558b26ce0d713037e4f3d42c57cb67f7ee2ab6b72",
+        "sampled_peak_bytes": 115322336,
+        "final_bytes": 0,
+        "fabric_run_id": "53788785-c52a-5cd8-af85-7b743cdc0c6f"
+      },
+      {
+        "backend": "burn",
+        "worker_sha256": "f9bbe446762b590d1f5127c5d4171acebeb23a2788fa55c7fa867afefd2ca9f0",
+        "result_sha256": "e082f2b7ed20d1963fdcf24a046923ec340ede01c732b2926d6863523188f03d",
+        "sampled_peak_bytes": 121613792,
+        "final_bytes": 0,
+        "fabric_run_id": "ca3a883f-279b-513a-9511-e415cbc5a0eb"
+      }
+    ]
+  },
+  "direct_helper_outside_worker": "refused",
+  "scope": "This Fedora boot and measured configurations. Boot or driver changes trigger a new matrix before unattended execution.",
+  "clean_checkout": {
+    "source_revision": "9cbdd77317b45e875fe1aa7f65c873250d63cf5d",
+    "environment": "systemd user service with PATH=/usr/bin:/bin and no DISPLAY, WAYLAND_DISPLAY, VIOLET_CUDA_HOME or CARGO_HOME",
+    "built_probe_offline": true,
+    "passed_trials": 6,
+    "gate_sha256": "4cf83b4a658ede4682e6f9af96335dfda2473190d6441da1e585544fe9579174",
+    "verification_fabric_run_id": "cd56bf4c-6326-5204-9ccb-65f72cebfade"
+  }
+}

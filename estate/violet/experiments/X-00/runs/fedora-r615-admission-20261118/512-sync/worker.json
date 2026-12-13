@@ -1,0 +1,65 @@
+{
+  "status": "error",
+  "started_at": "2026-11-18T08:20:28+00:00",
+  "source_revision": "e1a347e624da14a4bd0708ddaad209890fd31912",
+  "command": [
+    "/home/kmosoti/Documents/Codex/2026-11-17-call-this-project-violet-can-you/violet/experiments/X-00/probe/target/debug/violet-gpu-probe",
+    "sync",
+    "/home/kmosoti/Documents/Codex/2026-11-17-call-this-project-violet-can-you/violet/experiments/X-00/probe/sm86.cubin"
+  ],
+  "cwd": "/home/kmosoti/Documents/Codex/2026-11-17-call-this-project-violet-can-you/violet",
+  "policy": {
+    "revision": "fedora-shared-v2",
+    "effective_date": "2026-11-18",
+    "ram_bytes": 4000000000,
+    "vram_bytes": 2000000000,
+    "swap_bytes": 0,
+    "cpu_quota": null,
+    "max_workers": 1,
+    "cpu_weight": 10,
+    "io_weight": 10,
+    "nice": 10,
+    "gpu_qualification": "current-boot X-00 receipt required",
+    "gpu_operating_mib": 1792,
+    "gpu_driver": "620.70.06",
+    "qualification_evidence": "knowledge/workstation.json"
+  },
+  "kernel": "7.2.13-200.fc44.x86_64",
+  "policy_sha256": "eb0fb49553845e3d9a840cd29b6750950b85ff5c01c6196fc57a896374fc2cea",
+  "runner_sha256": "5326044fb2273b4b24ae1a17902bdcc7eb70978c49c638a0a3e975bcba099480",
+  "mode": "qualification",
+  "hard_mib": 512,
+  "gate": null,
+  "build_receipt": null,
+  "match_bytes": null,
+  "boot_id": "3d3b73c3-03e8-4696-b21f-65fd4df6dfea",
+  "toolkit": "/home/kmosoti/.cache/violet/fedora-44-r620-cu135/native.8cqmOmeV/usr/local/cuda-13.5",
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/violet.slice/violet-research.service",
+  "effective": {
+    "memory.max": "3932889088",
+    "memory.swap.max": "0",
+    "cpu.max": "max 100000",
+    "cpu.weight": "10",
+    "io.weight": "default 10",
+    "cpu_hierarchy": {
+      "user.slice/user-1000.slice/user@1000.service/violet.slice/violet-research.service": "max 100000",
+      "user.slice/user-1000.slice/user@1000.service/violet.slice": "max 100000",
+      "user.slice/user-1000.slice/user@1000.service": "max 100000",
+      "user.slice/user-1000.slice": "max 100000",
+      "user.slice": "max 100000"
+    },
+    "effective_ram_bytes": 3932889088,
+    "available_cpus": 12,
+    "nice": 10,
+    "cuda_visible": ""
+  },
+  "worker_started_at": "2026-11-18T08:20:28+00:00",
+  "gpu": {
+    "uuid": "GPU-9cfade90-dabc-1aeb-423c-1a96ba059764",
+    "bdf": "00000000:01:00.0",
+    "driver": "615.78.08"
+  },
+  "error": "running NVIDIA driver 615.78.08, expected 620.70.06",
+  "finished_at": "2026-11-18T08:20:28+00:00",
+  "service_exit": 125
+}

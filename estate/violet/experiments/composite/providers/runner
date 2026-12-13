@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+exec "${VIOLET_PROVIDER_BINARY:-/data/violet/composite-v1/providers/build/release/violet-composite-providers}" "$@"

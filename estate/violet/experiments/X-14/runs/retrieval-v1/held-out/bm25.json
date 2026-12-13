@@ -1,0 +1,310 @@
+{
+  "arm": "bm25",
+  "corpus_sha256": "46504c60d56d4dcb2585d771f4c329fac8752d9a1f3cd516035c976c8101589c",
+  "questions_sha256": "4d3905019a94b3327e2c8fe0eedb76a87766cec7181c6484f390650f3c3a9ea5",
+  "record_limit": 8,
+  "projected_records": 357,
+  "sqlite_version": "3.51.2",
+  "setup_seconds": 0.02288547996431589,
+  "model_calls": 0,
+  "model_tokens": 0,
+  "responses": [
+    {
+      "id": "Q01",
+      "retrieved_ids": [
+        "G-006",
+        "R-NO-CODE",
+        "G-081",
+        "G-092",
+        "G-108",
+        "X-14",
+        "X-05",
+        "G-029"
+      ],
+      "elapsed_seconds": 0.00018559605814516544,
+      "answer": [
+        "X-04"
+      ],
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-108"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q02",
+      "retrieved_ids": [
+        "G-006",
+        "R-NO-CODE",
+        "G-084",
+        "G-095",
+        "G-176",
+        "G-113",
+        "G-114",
+        "X-14"
+      ],
+      "elapsed_seconds": 0.00010395585559308529,
+      "answer": [
+        "X-02",
+        "X-03"
+      ],
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-113",
+        "G-114"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q03",
+      "retrieved_ids": [
+        "G-006",
+        "F-17",
+        "R-NO-CODE",
+        "G-088",
+        "G-099",
+        "G-175",
+        "V-H2-CODE",
+        "G-118"
+      ],
+      "elapsed_seconds": 0.00012535694986581802,
+      "answer": null,
+      "verdict": "unknown",
+      "evidence_ids": [],
+      "reason": "insufficient_evidence"
+    },
+    {
+      "id": "Q04",
+      "retrieved_ids": [
+        "G-006",
+        "F-17",
+        "R-NO-CODE",
+        "V-H2-CODE",
+        "G-100",
+        "G-089",
+        "G-178",
+        "X-14"
+      ],
+      "elapsed_seconds": 0.00012047495692968369,
+      "answer": null,
+      "verdict": "unknown",
+      "evidence_ids": [],
+      "reason": "insufficient_evidence"
+    },
+    {
+      "id": "Q05",
+      "retrieved_ids": [
+        "G-129",
+        "G-130",
+        "G-132",
+        "G-134",
+        "W-05"
+      ],
+      "elapsed_seconds": 5.553802475333214e-05,
+      "answer": [
+        "W-03",
+        "W-04"
+      ],
+      "verdict": "supported",
+      "evidence_ids": [
+        "G-129",
+        "G-130"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q06",
+      "retrieved_ids": [
+        "G-137",
+        "G-126",
+        "G-128",
+        "G-131",
+        "C-002",
+        "D-008",
+        "W-10",
+        "W-02"
+      ],
+      "elapsed_seconds": 8.077896200120449e-05,
+      "answer": null,
+      "verdict": "unknown",
+      "evidence_ids": [],
+      "reason": "insufficient_evidence"
+    },
+    {
+      "id": "Q07",
+      "retrieved_ids": [
+        "C-002",
+        "S-P05",
+        "F-05",
+        "G-139",
+        "X-03",
+        "S-P03",
+        "H-001",
+        "S-P11"
+      ],
+      "elapsed_seconds": 0.00013056420721113682,
+      "answer": "contradicted",
+      "verdict": "contradicted",
+      "evidence_ids": [
+        "C-002"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q08",
+      "retrieved_ids": [
+        "C-001",
+        "G-138",
+        "F-01",
+        "S-P01",
+        "X-02",
+        "X-08",
+        "X-12",
+        "C-008"
+      ],
+      "elapsed_seconds": 0.0001518030185252428,
+      "answer": "contradicted",
+      "verdict": "contradicted",
+      "evidence_ids": [
+        "C-001"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q09",
+      "retrieved_ids": [
+        "C-004",
+        "F-06",
+        "G-141",
+        "A-MASK",
+        "M-MASK",
+        "S-P06",
+        "C-005",
+        "A-HYBRID"
+      ],
+      "elapsed_seconds": 0.00011124787852168083,
+      "answer": "supported_primary",
+      "verdict": "supported",
+      "evidence_ids": [
+        "C-004"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q10",
+      "retrieved_ids": [
+        "C-002",
+        "S-P05",
+        "G-139",
+        "F-05",
+        "S-P03",
+        "S-P11",
+        "F-03",
+        "F-11"
+      ],
+      "elapsed_seconds": 0.0003718941006809473,
+      "answer": [
+        "S-P05"
+      ],
+      "verdict": "supported",
+      "evidence_ids": [
+        "C-002"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q11",
+      "retrieved_ids": [
+        "S-P03",
+        "C-015",
+        "F-18",
+        "G-171",
+        "F-15",
+        "G-104",
+        "G-107",
+        "G-109"
+      ],
+      "elapsed_seconds": 7.26599246263504e-05,
+      "answer": null,
+      "verdict": "unknown",
+      "evidence_ids": [],
+      "reason": "insufficient_evidence"
+    },
+    {
+      "id": "Q12",
+      "retrieved_ids": [
+        "W-01",
+        "F-18",
+        "V-HOST",
+        "F-17",
+        "H-010",
+        "G-077",
+        "G-021",
+        "X-00"
+      ],
+      "elapsed_seconds": 0.000255002873018384,
+      "answer": null,
+      "verdict": "unknown",
+      "evidence_ids": [
+        "F-18"
+      ],
+      "reason": "missing_run_evidence"
+    },
+    {
+      "id": "Q13",
+      "retrieved_ids": [
+        "G-088",
+        "G-099",
+        "G-175",
+        "G-118",
+        "G-124",
+        "G-171",
+        "X-12",
+        "G-104"
+      ],
+      "elapsed_seconds": 8.620298467576504e-05,
+      "answer": null,
+      "verdict": "unknown",
+      "evidence_ids": [],
+      "reason": "insufficient_evidence"
+    },
+    {
+      "id": "Q14",
+      "retrieved_ids": [
+        "C-002",
+        "G-139",
+        "S-P05",
+        "F-05",
+        "S-P03",
+        "S-P11",
+        "F-03",
+        "F-11"
+      ],
+      "elapsed_seconds": 0.00011188490316271782,
+      "answer": "contradicted",
+      "verdict": "contradicted",
+      "evidence_ids": [
+        "C-002"
+      ],
+      "reason": "retrieved_evidence"
+    },
+    {
+      "id": "Q15",
+      "retrieved_ids": [
+        "G-104",
+        "G-107",
+        "G-109",
+        "G-113",
+        "G-115",
+        "G-116",
+        "G-117",
+        "G-155"
+      ],
+      "elapsed_seconds": 9.27918590605259e-05,
+      "answer": null,
+      "verdict": "unknown",
+      "evidence_ids": [],
+      "reason": "insufficient_evidence"
+    }
+  ]
+}

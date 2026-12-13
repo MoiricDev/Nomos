@@ -1,0 +1,23 @@
+{
+  "scope": "Source-label CLadder local causal contrast",
+  "protocol_revision": "53c4921ea19de7a3dbd364722ec9d448c58cc2e6",
+  "candidate_revision": "efe767c4791ff46074d2269cdf71d5212a774786",
+  "candidate_sha256": "44636353e1e10175827647acf49f08d50fa72e64224bb9cc6144955a99d3e0e0",
+  "runner_sha256": "daec4b3c82284af9a69cc0cb0ccc03841d9348ef428083f26bed2e1f138fb564",
+  "offline_benchmark_sandbox_sha256": "376be00f4b0d9c91f8053fb43923168bc6f1f8c62fdcb6d8771b6599fc4b4f2b",
+  "verified_rustc": "1.100.0 (0ef1bc386 2026-11-09)",
+  "verified_candidate_binary_sha256": "51fdf43e6cc2a8e235af80faea599fc75011a8d55e2ba305a4098c1bf34e8481",
+  "visible_fields": ["background", "given_info", "question"],
+  "join_key": "id",
+  "prediction_fields": ["id", "causal", "association", "prior", "parse"],
+  "arms": ["causal", "association", "prior"],
+  "prior": "no",
+  "permitted_answers": ["yes", "no"],
+  "command_arm_order": "Map from every exact opaque ID to its first arm, causal or association",
+  "eligibility": "Only independently committed source cases; exclude the retired development stories, repair reserves and shared transformed parents. Treat the author's worked example 16825 and the nonsense0 generator smoke's source template as development exposure.",
+  "per_arm_score": "One iff the exact lowercase binary submission matches the frozen source answer; zero for every other candidate result, execution error or missing prediction. Keep parse diagnostics. No repair or normalization.",
+  "duplicate_or_unknown_id": "Scoring protocol error, preserve evidence and leave the affected run unqualified",
+  "resources": {"requests_per_row": 1, "max_visible_utf8_bytes": 32768, "max_answer_bytes": 8192, "decision_timeout_seconds": 120},
+  "units": "Average all scored questions within each parent root and rung, then average roots within each topology and rung. Require independently qualified topology clusters for the registered one-sided exact sign test. Score rung 1 as positive control and rungs 2 and 3 separately. Ties are exact equal aggregated rational scores. Keep questions with missing answers in denominators.",
+  "scope_limit": "Official source-label grading checks exact answer agreement. A separately blinded finite SCM oracle checks identified mechanism behavior, and any dependence, unavailable contrasts or incomplete fresh extensions leave the full adoption decision unresolved."
+}
