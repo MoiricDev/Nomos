@@ -40,6 +40,7 @@ use nomos_core::observation::{
 use nomos_core::resource::{
     Digest, Family, Mode, PackageName, ResourceKey, ResourcePath, UnitName,
 };
+use nomos_core::time::ClockStamp;
 use nomos_substrate::{Mutate, Observe};
 
 /// The digest the mock gives an empty file and a running service's status.
@@ -613,6 +614,14 @@ impl Observe for MockHost {
 impl Mutate for MockHost {
     fn current_instant(&self) -> Option<Instant> {
         Some(self.now)
+    }
+
+    fn clock_stamp(&self) -> ClockStamp {
+        ClockStamp {
+            boot_id_hash: Digest::from_bytes([0; 32]),
+            boottime_ns: self.now.0,
+            wall_epoch_secs: 0,
+        }
     }
 
     fn apply(&mut self, request: &Apply) -> Vec<Receipt> {

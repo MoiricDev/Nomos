@@ -52,6 +52,7 @@ use nomos_core::observation::{
 use nomos_core::resource::{
     AccountName, Digest, PackageName, ResourceKey, ResourcePath, SysctlKey,
 };
+use nomos_core::time::ClockStamp;
 use nomos_substrate::{ContentSource, Mutate, Observe};
 use rustix::fs::{AtFlags, FileType, Gid, Mode, OFlags, ResolveFlags, Stat, Uid};
 use rustix::io::Errno;
@@ -760,11 +761,11 @@ fn relative(path: &ResourcePath) -> &str {
     path.as_str().trim_start_matches('/')
 }
 
-/// The host's monotonic clock, the clock every Observation window and
-/// settle-by instant of this adapter is on (S9); a driver ticks the kernel
-/// with it.
+/// The host's `CLOCK_BOOTTIME` monotonic clock (advances across suspend),
+/// the clock every Observation window and settle-by instant of this adapter
+/// is on (S9); a driver ticks the kernel with it.
 pub fn now() -> Instant {
-    let t = clock_gettime(ClockId::Monotonic);
+    let t = clock_gettime(ClockId::Boottime);
     let nanos = u64::try_from(t.tv_sec).unwrap_or(0) * 1_000_000_000
         + u64::try_from(t.tv_nsec).unwrap_or(0);
     Instant(nanos)
@@ -908,5 +909,9 @@ impl Mutate for LinuxHost {
 
     fn current_instant(&self) -> Option<Instant> {
         Some(self.host_now())
+    }
+
+    fn clock_stamp(&self) -> ClockStamp {
+        boot_clock::current_clock_stamp(self.clock_offset_ns)
     }
 }
