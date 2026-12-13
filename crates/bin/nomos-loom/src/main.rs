@@ -10,8 +10,8 @@ use nomos_cloud::CloudAuthConfig;
 use nomos_cloud_gcp::{GcpCloudAdapter, GcpTokenProvider};
 use nomos_core::cipher::Secret;
 use nomos_core::governor::GovernorConfig;
-use nomos_mesh::{MeshIdentity, MeshPort};
-use nomos_mesh_wireguard::WireGuardMeshAdapter;
+use nomos_mesh::MeshControlPlane;
+use nomos_mesh_wireguard::{InMemoryNetlinkTransport, KernelWireGuardControl};
 use nomos_protocol::ControlTransportMetrics;
 use nomos_protocol_quic::{PinnedIdentity, QuicControlNode, parse_sha256_hex};
 
@@ -212,13 +212,14 @@ fn run_serve(args: ServeArgs) -> ExitCode {
         );
         let _quic_task = spawn_quic_server(quic_node, handler);
 
-        let mesh_adapter: Arc<dyn MeshPort + Send + Sync> =
-            Arc::new(WireGuardMeshAdapter::new(MeshIdentity {
-                node_name: args.node_name.clone(),
-                public_key_hex: String::new(),
-                mesh_ipv6: "fd00:db8::1/64".to_owned(),
-                key_digest_hex: "0".repeat(64),
-            }));
+        let mesh_adapter: Arc<dyn MeshControlPlane + Send + Sync> =
+            match KernelWireGuardControl::new(1420, InMemoryNetlinkTransport::new()) {
+                Ok(ctrl) => Arc::new(ctrl),
+                Err(err) => {
+                    eprintln!("mesh control init failed: {err}");
+                    return ExitCode::FAILURE;
+                }
+            };
         let cloud_adapter =
             GcpCloudAdapter::new(GcpTokenProvider::from_config(CloudAuthConfig::default())).ok();
 
