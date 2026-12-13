@@ -16,3 +16,4 @@ nomos-core.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true
+stats_alloc.workspace = true

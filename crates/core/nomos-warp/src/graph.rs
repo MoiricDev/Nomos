@@ -283,10 +283,16 @@ pub struct Graph {
     vertices: BTreeMap<ResourceKey, Vertex>,
     edges: Vec<Edge>,
     order: Vec<ResourceKey>,
+    vertex_index: BTreeMap<ResourceKey, usize>,
+    order_indices: Vec<usize>,
+    incoming: Vec<Vec<(usize, usize)>>,
 }
 
 impl Graph {
     /// Compiles vertices and edges into a graph, or says why it cannot.
+    ///
+    /// Time: $O((|V| + |E|)\log|V|)$ ($O(|V|\log|V| + |E|)$ for bounded degree).
+    /// Auxiliary space: $O(|V| + |E|)$.
     pub fn compile(vertices: Vec<Vertex>, edges: Vec<Edge>) -> Result<Self, CompileError> {
         let mut by_resource: BTreeMap<ResourceKey, Vertex> = BTreeMap::new();
         for vertex in vertices {
@@ -297,27 +303,63 @@ impl Graph {
         }
         // Edges are a set: order and repetition carry no meaning.
         let edges: BTreeSet<Edge> = edges.into_iter().collect();
-        for edge in &edges {
-            for end in [&edge.source, &edge.target] {
-                if !by_resource.contains_key(end) {
-                    return Err(CompileError::UnknownResource {
-                        edge: edge.clone(),
-                        missing: end.clone(),
-                    });
-                }
+        let mut vertex_index: BTreeMap<ResourceKey, usize> = BTreeMap::new();
+        let mut index_to_key: Vec<ResourceKey> = Vec::with_capacity(by_resource.len());
+        for (idx, key) in by_resource.keys().enumerate() {
+            vertex_index.insert(key.clone(), idx);
+            index_to_key.push(key.clone());
+        }
+        let vertex_count = index_to_key.len();
+        let mut outgoing: Vec<Vec<(usize, EdgeKind)>> = alloc::vec![Vec::new(); vertex_count];
+        let mut incoming: Vec<Vec<(usize, usize)>> = alloc::vec![Vec::new(); vertex_count];
+        let edges: Vec<Edge> = edges.into_iter().collect();
+        for (edge_idx, edge) in edges.iter().enumerate() {
+            let Some(&src_idx) = vertex_index.get(&edge.source) else {
+                return Err(CompileError::UnknownResource {
+                    edge: edge.clone(),
+                    missing: edge.source.clone(),
+                });
+            };
+            let Some(&dst_idx) = vertex_index.get(&edge.target) else {
+                return Err(CompileError::UnknownResource {
+                    edge: edge.clone(),
+                    missing: edge.target.clone(),
+                });
+            };
+            if let Some(out_list) = outgoing.get_mut(src_idx) {
+                out_list.push((dst_idx, edge.kind));
+            }
+            if let Some(in_list) = incoming.get_mut(dst_idx) {
+                in_list.push((src_idx, edge_idx));
             }
         }
-        let edges: Vec<Edge> = edges.into_iter().collect();
-        let order = kahn(&by_resource, &edges);
-        if order.len() < by_resource.len() {
-            let remainder: BTreeSet<&ResourceKey> =
-                by_resource.keys().filter(|r| !order.contains(r)).collect();
+        let order_indices = kahn(vertex_count, &outgoing);
+        if order_indices.len() < vertex_count {
+            let mut in_order = alloc::vec![false; vertex_count];
+            for &idx in &order_indices {
+                if let Some(slot) = in_order.get_mut(idx) {
+                    *slot = true;
+                }
+            }
+            let remainder: BTreeSet<&ResourceKey> = index_to_key
+                .iter()
+                .enumerate()
+                .filter(|(idx, _)| !in_order.get(*idx).copied().unwrap_or(false))
+                .map(|(_, key)| key)
+                .collect();
             return Err(cycle_diagnostic(&remainder, &edges));
         }
+        let order: Vec<ResourceKey> = order_indices
+            .iter()
+            .filter_map(|&idx| index_to_key.get(idx).cloned())
+            .collect();
         Ok(Graph {
             vertices: by_resource,
             edges,
             order,
+            vertex_index,
+            order_indices,
+            incoming,
         })
     }
 
@@ -342,34 +384,72 @@ impl Graph {
     }
 
     /// The edges into `target`.
+    ///
+    /// Time: $O(\log|V| + \mathrm{indeg}(v))$. Auxiliary space: $O(1)$.
     pub fn edges_into<'a>(&'a self, target: &'a ResourceKey) -> impl Iterator<Item = &'a Edge> {
-        self.edges.iter().filter(move |e| &e.target == target)
+        self.vertex_index
+            .get(target)
+            .and_then(|&idx| self.incoming.get(idx))
+            .into_iter()
+            .flatten()
+            .filter_map(|&(_, edge_idx)| self.edges.get(edge_idx))
+    }
+
+    /// Number of vertices in the graph.
+    pub(crate) fn vertex_count(&self) -> usize {
+        self.order_indices.len()
+    }
+
+    /// Topological order as `(vertex_index, resource_key)` pairs.
+    pub(crate) fn ordered_vertices(&self) -> impl Iterator<Item = (usize, &ResourceKey)> {
+        self.order_indices.iter().copied().zip(self.order.iter())
+    }
+
+    /// Incoming `(source_vertex_index, edge_kind)` pairs for `target_idx`.
+    pub(crate) fn incoming_indexed(
+        &self,
+        target_idx: usize,
+    ) -> impl Iterator<Item = (usize, EdgeKind)> + '_ {
+        self.incoming
+            .get(target_idx)
+            .into_iter()
+            .flatten()
+            .filter_map(|&(src_idx, edge_idx)| {
+                self.edges.get(edge_idx).map(|e| (src_idx, e.kind()))
+            })
     }
 }
 
 /// Kahn's algorithm with an ordered queue: the output is a function of the
-/// graph alone. Returns the vertices ordered; fewer than all means a cycle.
-fn kahn(vertices: &BTreeMap<ResourceKey, Vertex>, edges: &[Edge]) -> Vec<ResourceKey> {
-    let mut indegree: BTreeMap<&ResourceKey, usize> =
-        vertices.keys().map(|r| (r, 0usize)).collect();
-    for edge in edges {
-        if let Some(n) = indegree.get_mut(&edge.target) {
-            *n += 1;
+/// graph alone. Returns the canonical vertex indices ordered; fewer than all
+/// means a cycle.
+///
+/// Time: $O(|V|\log|V| + |E|)$. Auxiliary space: $O(|V|)$.
+fn kahn(vertex_count: usize, outgoing: &[Vec<(usize, EdgeKind)>]) -> Vec<usize> {
+    let mut indegree = alloc::vec![0usize; vertex_count];
+    for out_edges in outgoing {
+        for &(target_idx, _kind) in out_edges {
+            if let Some(n) = indegree.get_mut(target_idx) {
+                *n += 1;
+            }
         }
     }
-    let mut queue: BTreeSet<&ResourceKey> = indegree
+    let mut queue: BTreeSet<usize> = indegree
         .iter()
+        .enumerate()
         .filter(|(_, n)| **n == 0)
-        .map(|(r, _)| *r)
+        .map(|(idx, _)| idx)
         .collect();
-    let mut order = Vec::with_capacity(vertices.len());
+    let mut order = Vec::with_capacity(vertex_count);
     while let Some(next) = queue.pop_first() {
-        order.push(next.clone());
-        for edge in edges.iter().filter(|e| &e.source == next) {
-            if let Some(n) = indegree.get_mut(&edge.target) {
-                *n -= 1;
-                if *n == 0 {
-                    queue.insert(&edge.target);
+        order.push(next);
+        if let Some(out_edges) = outgoing.get(next) {
+            for &(target_idx, _kind) in out_edges {
+                if let Some(n) = indegree.get_mut(target_idx) {
+                    *n -= 1;
+                    if *n == 0 {
+                        queue.insert(target_idx);
+                    }
                 }
             }
         }
