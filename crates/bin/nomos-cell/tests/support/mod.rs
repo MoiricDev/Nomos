@@ -191,8 +191,8 @@ impl EventLog<Event> for MemLog {
         Ok(())
     }
 
-    fn events(&self) -> Vec<Event> {
-        self.events.clone()
+    fn events_slice(&self) -> &[Event] {
+        &self.events
     }
 }
 
@@ -254,7 +254,7 @@ impl Sim {
         if !self.log.transient {
             assert_eq!(
                 self.snapshot,
-                replay(&self.log.events()),
+                replay(self.log.events_slice()),
                 "the snapshot is the fold of the log"
             );
         }
@@ -366,7 +366,7 @@ impl Sim {
         self.epoch += 1;
         self.queue
             .retain(|item| matches!(item, Item::Execute { .. }));
-        self.snapshot = replay(&self.log.events());
+        self.snapshot = replay(self.log.events_slice());
         self.step(Input::Recovered);
     }
 

@@ -28,8 +28,8 @@ impl<E: Clone> EventLog<E> for MemLog<E> {
         Ok(())
     }
 
-    fn events(&self) -> Vec<E> {
-        self.0.clone()
+    fn events_slice(&self) -> &[E] {
+        &self.0
     }
 }
 
