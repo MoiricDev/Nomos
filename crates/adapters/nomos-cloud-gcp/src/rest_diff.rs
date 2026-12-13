@@ -1,8 +1,8 @@
 //! Drift evaluation helpers comparing live GCE resources against [`TopologySpec`].
 
 use nomos_cloud::{
-    CloudDriftItem, CloudError, CloudFirewallRule, CloudNodeSpec, CloudResult, DriftStatus,
-    TopologySpec,
+    CloudDriftItem, CloudDriftKind, CloudError, CloudFirewallRule, CloudNodeSpec, CloudResult,
+    DriftStatus, TopologySpec,
 };
 use nomos_core::cipher::Secret;
 
@@ -29,7 +29,7 @@ pub(crate) async fn check_subnet(
     if resp.status().as_u16() == 404 {
         return Ok(ObservedDrift {
             item: CloudDriftItem {
-                kind: "subnetwork".into(),
+                kind: CloudDriftKind::Subnetwork,
                 name: spec.subnet_name.clone(),
                 status: DriftStatus::Create,
                 detail: "subnetwork absent".into(),
@@ -61,7 +61,7 @@ pub(crate) async fn check_subnet(
     ]);
     Ok(ObservedDrift {
         item: CloudDriftItem {
-            kind: "subnetwork".into(),
+            kind: CloudDriftKind::Subnetwork,
             name: spec.subnet_name.clone(),
             status,
             detail: "evaluated subnetwork IPv6 CIDR".into(),
@@ -86,7 +86,7 @@ pub(crate) async fn check_firewall(
     if resp.status().as_u16() == 404 {
         return Ok(ObservedDrift {
             item: CloudDriftItem {
-                kind: "firewall".into(),
+                kind: CloudDriftKind::Firewall,
                 name: fw.name.clone(),
                 status: DriftStatus::Create,
                 detail: "firewall absent".into(),
@@ -129,7 +129,7 @@ pub(crate) async fn check_firewall(
     let refs: Vec<&str> = parts.iter().map(String::as_str).collect();
     Ok(ObservedDrift {
         item: CloudDriftItem {
-            kind: "firewall".into(),
+            kind: CloudDriftKind::Firewall,
             name: fw.name.clone(),
             status,
             detail: "evaluated firewall direction, sourceRanges, and allowed ports".into(),
@@ -154,7 +154,7 @@ pub(crate) async fn check_instance(
     if resp.status().as_u16() == 404 {
         return Ok(ObservedDrift {
             item: CloudDriftItem {
-                kind: "instance".into(),
+                kind: CloudDriftKind::Instance,
                 name: node.name.clone(),
                 status: DriftStatus::Create,
                 detail: "instance absent".into(),
@@ -189,7 +189,7 @@ pub(crate) async fn check_instance(
     let refs: Vec<&str> = parts.iter().map(String::as_str).collect();
     Ok(ObservedDrift {
         item: CloudDriftItem {
-            kind: "instance".into(),
+            kind: CloudDriftKind::Instance,
             name: node.name.clone(),
             status: if matches_type && matches_tags {
                 DriftStatus::Match

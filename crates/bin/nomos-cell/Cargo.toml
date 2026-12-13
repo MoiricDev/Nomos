@@ -19,8 +19,6 @@ nomos-store.workspace = true
 nomos-store-fs.workspace = true
 nomos-substrate.workspace = true
 nomos-substrate-linux.workspace = true
-nomos-cipher-vault.workspace = true
-nomos-mesh-headscale.workspace = true
 
 [dev-dependencies]
 nomos-canon.workspace = true

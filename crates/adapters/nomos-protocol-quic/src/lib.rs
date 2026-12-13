@@ -7,6 +7,7 @@ pub mod frame;
 pub mod limits;
 pub mod session;
 pub mod tls;
+mod wire;
 
 pub use cert::{
     PinnedIdentity, extract_spki_der, parse_sha256_hex, sha256_der_bytes, sha256_der_hex,
