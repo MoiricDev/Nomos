@@ -51,6 +51,7 @@ pub mod effect;
 pub mod footprint;
 pub mod governor;
 pub mod id;
+pub mod lease;
 pub mod machine;
 pub mod mesh;
 pub mod observation;
