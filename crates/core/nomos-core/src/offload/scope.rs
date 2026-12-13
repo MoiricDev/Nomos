@@ -54,14 +54,31 @@ pub fn is_valid_offload_name(name: &str) -> bool {
     is_valid_job_id(suffix)
 }
 
-/// Classifies a resource using the 5-entry deny-list, dual scope check, and
-/// legacy `offload-port` audit-only guard.
+/// Classifies a resource using the built-in 5-entry deny-list, dual scope check,
+/// and legacy `offload-port` audit-only guard.
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
 pub fn classify_resource(
     name: &str,
     managed_by_label: Option<&str>,
     legacy_managed_by_label: Option<&str>,
 ) -> ResourceClass {
-    if HARD_DENY_LIST.contains(&name) {
+    classify_resource_with_deny_list(name, managed_by_label, legacy_managed_by_label, &[])
+}
+
+/// Classifies a resource using [`HARD_DENY_LIST`], an operator-supplied
+/// `extra_deny_list`, the dual `nomos-offload` scope check, and legacy
+/// `offload-port` audit-only guard.
+///
+/// Complexity: $O(\lvert D \rvert)$ time where $\lvert D \rvert$ is the number
+/// of deny-list entries scanned, $O(1)$ auxiliary space.
+pub fn classify_resource_with_deny_list(
+    name: &str,
+    managed_by_label: Option<&str>,
+    legacy_managed_by_label: Option<&str>,
+    extra_deny_list: &[&str],
+) -> ResourceClass {
+    if HARD_DENY_LIST.contains(&name) || extra_deny_list.contains(&name) {
         return ResourceClass::DenyListed;
     }
     if managed_by_label == Some(MANAGED_LABEL_VAL) && is_valid_offload_name(name) {

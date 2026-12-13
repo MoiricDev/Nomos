@@ -28,6 +28,8 @@ pub enum MeshDomainError {
     DuplicateNodeId(String),
     /// The requested `local_node_id` does not exist in `MeshCanon`.
     UnknownLocalNode(String),
+    /// The `/48` ULA prefix does not begin with `0xfd` as required by RFC 4193.
+    InvalidUlaPrefix([u8; 6]),
 }
 
 impl fmt::Display for MeshDomainError {
@@ -44,6 +46,11 @@ impl fmt::Display for MeshDomainError {
             ),
             Self::DuplicateNodeId(node_id) => write!(f, "duplicate mesh node id: {node_id}"),
             Self::UnknownLocalNode(node_id) => write!(f, "unknown local mesh node: {node_id}"),
+            Self::InvalidUlaPrefix(prefix) => write!(
+                f,
+                "invalid RFC 4193 ULA /48 prefix {:02x}:{:02x}:{:02x}:.. (first octet must be 0xfd)",
+                prefix[0], prefix[1], prefix[2]
+            ),
         }
     }
 }

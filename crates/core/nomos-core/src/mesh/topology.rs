@@ -6,7 +6,9 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::mesh::MeshDomainError;
-use crate::mesh::address::{MESH_ULA_CIDR, compile_addresses, derive_node_ipv6, format_ipv6};
+use crate::mesh::address::{
+    MESH_ULA_PREFIX, compile_addresses, derive_node_ipv6_in, format_ipv6, format_ula_cidr,
+};
 use crate::offload::budget::{
     BudgetDecision, BudgetRejectReason, BudgetSnapshot, evaluate_admission,
 };
@@ -81,12 +83,13 @@ pub struct MeshNodeSpec {
 /// downstream compilation and rendering are independent of caller insertion order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MeshCanon {
+    ula_prefix: [u8; 6],
     nodes: Vec<MeshNodeSpec>,
     flows: Vec<MeshFlow>,
 }
 
 impl MeshCanon {
-    /// Builds a canonicalized [`MeshCanon`] from unsorted `nodes` and `flows`.
+    /// Builds a canonicalized [`MeshCanon`] using the default [`MESH_ULA_PREFIX`].
     ///
     /// Complexity: $O(\lvert P \rvert \log \lvert P \rvert + \lvert F \rvert \log \lvert F \rvert)$ time.
     #[must_use]
@@ -94,7 +97,40 @@ impl MeshCanon {
         nodes.sort_by(|a, b| a.node_id.cmp(&b.node_id));
         flows.sort();
         flows.dedup();
-        Self { nodes, flows }
+        Self {
+            ula_prefix: MESH_ULA_PREFIX,
+            nodes,
+            flows,
+        }
+    }
+
+    /// Builds a canonicalized [`MeshCanon`] with an explicit RFC 4193 `/48` ULA prefix.
+    ///
+    /// Rejects prefixes whose first octet is not `0xfd` with [`MeshDomainError::InvalidUlaPrefix`].
+    ///
+    /// Complexity: $O(\lvert P \rvert \log \lvert P \rvert + \lvert F \rvert \log \lvert F \rvert)$ time.
+    pub fn with_ula_prefix(
+        mut nodes: Vec<MeshNodeSpec>,
+        mut flows: Vec<MeshFlow>,
+        ula_prefix: [u8; 6],
+    ) -> Result<Self, MeshDomainError> {
+        if ula_prefix[0] != 0xfd {
+            return Err(MeshDomainError::InvalidUlaPrefix(ula_prefix));
+        }
+        nodes.sort_by(|a, b| a.node_id.cmp(&b.node_id));
+        flows.sort();
+        flows.dedup();
+        Ok(Self {
+            ula_prefix,
+            nodes,
+            flows,
+        })
+    }
+
+    /// Configured 48-bit RFC 4193 ULA prefix for this mesh.
+    #[must_use]
+    pub const fn ula_prefix(&self) -> [u8; 6] {
+        self.ula_prefix
     }
 
     /// Canonical node specifications, sorted by `node_id`.
@@ -152,6 +188,8 @@ pub fn compile_peer_set(
         return Ok(Vec::new());
     }
 
+    let ula_prefix = canon.ula_prefix();
+    let ula_cidr = format_ula_cidr(ula_prefix);
     let mut peers = Vec::new();
     for remote in canon.nodes() {
         if remote.revoked || remote.node_id == local.node_id {
@@ -159,7 +197,7 @@ pub fn compile_peer_set(
         }
         match (local.role, remote.role) {
             (MeshRole::Hub, _) => {
-                let ip = derive_node_ipv6(remote.site_id, remote.pubkey_digest);
+                let ip = derive_node_ipv6_in(ula_prefix, remote.site_id, remote.pubkey_digest);
                 peers.push(CompiledPeer {
                     node_id: remote.node_id.clone(),
                     role: remote.role,
@@ -175,7 +213,7 @@ pub fn compile_peer_set(
                     role: remote.role,
                     pubkey_digest: remote.pubkey_digest,
                     endpoint: remote.endpoint.clone(),
-                    allowed_ips: vec![String::from(MESH_ULA_CIDR)],
+                    allowed_ips: vec![ula_cidr.clone()],
                     persistent_keepalive_secs: Some(EDGE_KEEPALIVE_SECS),
                 });
             }

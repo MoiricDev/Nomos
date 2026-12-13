@@ -1,5 +1,6 @@
 //! Deterministic RFC 4193 ULA addressing on `fd4e:6f6d:6f73::/48`.
 
+use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 use core::fmt::Write;
@@ -25,21 +26,26 @@ pub struct CompiledAddress {
     pub ipv6_text: String,
 }
 
-/// Derives a deterministic 128-bit RFC 4193 ULA address from `site_id` and `pubkey_digest`:
-/// `prefix[0..6] || site_id.to_be_bytes() || pubkey_digest.as_bytes()[0..8]`.
+/// Derives a deterministic 128-bit RFC 4193 ULA address in `ula_prefix` from
+/// `site_id` and `pubkey_digest`:
+/// `ula_prefix[0..6] || site_id.to_be_bytes() || pubkey_digest.as_bytes()[0..8]`.
 ///
 /// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
 #[must_use]
-pub const fn derive_node_ipv6(site_id: u16, pubkey_digest: Digest) -> [u8; 16] {
+pub const fn derive_node_ipv6_in(
+    ula_prefix: [u8; 6],
+    site_id: u16,
+    pubkey_digest: Digest,
+) -> [u8; 16] {
     let site = site_id.to_be_bytes();
     let iid = pubkey_digest.as_bytes();
     [
-        MESH_ULA_PREFIX[0],
-        MESH_ULA_PREFIX[1],
-        MESH_ULA_PREFIX[2],
-        MESH_ULA_PREFIX[3],
-        MESH_ULA_PREFIX[4],
-        MESH_ULA_PREFIX[5],
+        ula_prefix[0],
+        ula_prefix[1],
+        ula_prefix[2],
+        ula_prefix[3],
+        ula_prefix[4],
+        ula_prefix[5],
         site[0],
         site[1],
         iid[0],
@@ -51,6 +57,41 @@ pub const fn derive_node_ipv6(site_id: u16, pubkey_digest: Digest) -> [u8; 16] {
         iid[6],
         iid[7],
     ]
+}
+
+/// Derives a deterministic 128-bit RFC 4193 ULA address in [`MESH_ULA_PREFIX`]
+/// from `site_id` and `pubkey_digest`.
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+#[must_use]
+pub const fn derive_node_ipv6(site_id: u16, pubkey_digest: Digest) -> [u8; 16] {
+    derive_node_ipv6_in(MESH_ULA_PREFIX, site_id, pubkey_digest)
+}
+
+/// Formats a 48-bit ULA prefix into its canonical RFC 5952 `<addr>/48` CIDR string.
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+#[must_use]
+pub fn format_ula_cidr(ula_prefix: [u8; 6]) -> String {
+    let addr = [
+        ula_prefix[0],
+        ula_prefix[1],
+        ula_prefix[2],
+        ula_prefix[3],
+        ula_prefix[4],
+        ula_prefix[5],
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+    ];
+    format!("{}/48", format_ipv6(addr))
 }
 
 /// Formats a 128-bit IPv6 address into RFC 5952 canonical lowercase text.
@@ -116,13 +157,14 @@ pub fn format_ipv6(addr: [u8; 16]) -> String {
 ///
 /// Complexity: $O(\lvert P \rvert \log \lvert P \rvert)$ time, $O(\lvert P \rvert)$ auxiliary space.
 pub fn compile_addresses(canon: &MeshCanon) -> Result<Vec<CompiledAddress>, MeshDomainError> {
+    let ula_prefix = canon.ula_prefix();
     let nodes = canon.nodes();
     let mut by_id: Vec<(&str, [u8; 16])> = nodes
         .iter()
         .map(|n| {
             (
                 n.node_id.as_str(),
-                derive_node_ipv6(n.site_id, n.pubkey_digest),
+                derive_node_ipv6_in(ula_prefix, n.site_id, n.pubkey_digest),
             )
         })
         .collect();

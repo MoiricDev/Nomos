@@ -3,7 +3,7 @@
 use alloc::string::String;
 use core::fmt::Write;
 
-use crate::mesh::address::{MESH_ULA_CIDR, derive_node_ipv6, format_ipv6};
+use crate::mesh::address::{derive_node_ipv6_in, format_ipv6, format_ula_cidr};
 use crate::mesh::topology::MeshCanon;
 
 /// Name of the Linux kernel WireGuard interface managed by Nomos.
@@ -27,20 +27,27 @@ pub fn render_nftables_input(canon: &MeshCanon, local_node_id: &str) -> String {
     out.push_str("    ct state established,related accept\n");
     out.push_str("    ip6 nexthdr icmpv6 accept\n");
 
+    let ula_prefix = canon.ula_prefix();
+    let ula_cidr = format_ula_cidr(ula_prefix);
+
     for flow in canon.flows() {
         let proto = flow.protocol.as_nft_str();
         match flow.source_role {
             None => {
                 let _ = writeln!(
                     out,
-                    "    ip6 saddr {MESH_ULA_CIDR} {proto} dport {} accept",
+                    "    ip6 saddr {ula_cidr} {proto} dport {} accept",
                     flow.port
                 );
             }
             Some(role) => {
                 for node in canon.nodes() {
                     if !node.revoked && node.role == role && node.node_id != local_node_id {
-                        let ip = format_ipv6(derive_node_ipv6(node.site_id, node.pubkey_digest));
+                        let ip = format_ipv6(derive_node_ipv6_in(
+                            ula_prefix,
+                            node.site_id,
+                            node.pubkey_digest,
+                        ));
                         let _ = writeln!(
                             out,
                             "    ip6 saddr {ip}/128 {proto} dport {} accept",
@@ -63,12 +70,17 @@ pub fn render_nftables_input(canon: &MeshCanon, local_node_id: &str) -> String {
 /// Complexity: $O(\lvert P \rvert)$ time and auxiliary space.
 #[must_use]
 pub fn render_hosts_block(canon: &MeshCanon) -> String {
+    let ula_prefix = canon.ula_prefix();
     let mut out = String::from("# BEGIN NOMOS MESH\n");
     for node in canon.nodes() {
         if node.revoked {
             continue;
         }
-        let ip = format_ipv6(derive_node_ipv6(node.site_id, node.pubkey_digest));
+        let ip = format_ipv6(derive_node_ipv6_in(
+            ula_prefix,
+            node.site_id,
+            node.pubkey_digest,
+        ));
         let _ = writeln!(out, "{ip} {}.nomos.internal", node.node_id);
     }
     out.push_str("# END NOMOS MESH\n");
