@@ -5,3 +5,4 @@ pub mod budget;
 pub mod fsm;
 pub mod profiles;
 pub mod scope;
+pub mod staging;
