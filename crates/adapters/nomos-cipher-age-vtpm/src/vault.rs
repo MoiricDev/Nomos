@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use nomos_cipher::{
-    CipherError, CipherPort, CipherRef, CipherResult, CipherVault, NodeTarget, SecretMetadata,
-    SecretPolicy, SecretsPosture, SyncPlan, TargetTransport, VaultStatus,
+    CipherBlobStore, CipherError, CipherPort, CipherRef, CipherResult, CipherVault, NodeTarget,
+    SecretMetadata, SecretPolicy, SecretsPosture, SyncPlan, TargetTransport, VaultStatus,
 };
 use nomos_core::cipher::Secret;
 use nomos_core::resource::Digest;
@@ -17,8 +17,8 @@ use crate::pq_hybrid::{decrypt_hybrid, encrypt_hybrid, is_hybrid_ciphertext};
 use crate::sealer::{CredSealer, SystemdCredsSealer, VaultCipherMode, VaultKeyStorage};
 use crate::sync_plan::plan_and_execute_sync_with_sealer;
 use crate::vault_io::{
-    entry_ciphertext_path, identity_path, load_index, unix_now_secs, with_locked_index,
-    write_atomic,
+    ensure_private_dir, entry_ciphertext_path, identity_path, load_index, unix_now_secs,
+    with_locked_index, write_atomic,
 };
 use crate::vault_keys::{
     VaultIdentity, VaultRecipient, init_vault_dir, load_identity, load_recipient,
@@ -299,5 +299,103 @@ impl CipherPort for AgeVtpmVault {
             policy.entries.len(),
             vtpm,
         ))
+    }
+}
+
+/// Content-addressed local `age` ciphertext blob store with `0700` directory
+/// and `0600` atomic file enforcement.
+#[derive(Clone, Debug)]
+pub struct LocalAgeVault {
+    root_dir: PathBuf,
+}
+
+impl LocalAgeVault {
+    /// Creates a handle for a local content-addressed ciphertext vault at `root_dir`.
+    pub fn new(root_dir: impl AsRef<Path>) -> Self {
+        Self {
+            root_dir: root_dir.as_ref().to_path_buf(),
+        }
+    }
+
+    /// Returns the configured vault root directory.
+    pub fn root_dir(&self) -> &Path {
+        &self.root_dir
+    }
+
+    fn blob_path(&self, digest: &Digest) -> PathBuf {
+        self.root_dir
+            .join(format!("{}.age", hex::encode(digest.as_bytes())))
+    }
+}
+
+impl CipherBlobStore for LocalAgeVault {
+    fn put_ciphertext(&self, digest: &Digest, ciphertext: &[u8]) -> CipherResult<()> {
+        let actual = blake3_digest(ciphertext);
+        if actual != *digest {
+            return Err(CipherError::Crypto(format!(
+                "ciphertext digest mismatch: expected `{}`, got `{}`",
+                hex::encode(digest.as_bytes()),
+                hex::encode(actual.as_bytes()),
+            )));
+        }
+
+        ensure_private_dir(&self.root_dir)?;
+        let path = self.blob_path(digest);
+        if path.exists() {
+            let existing = fs::read(&path)
+                .map_err(|e| CipherError::Io(format!("read `{}`: {e}", path.display())))?;
+            if blake3_digest(&existing) != *digest {
+                return Err(CipherError::Crypto(format!(
+                    "existing ciphertext blob `{}` failed BLAKE3 integrity verification",
+                    hex::encode(digest.as_bytes()),
+                )));
+            }
+            return Ok(());
+        }
+
+        write_atomic(&path, ciphertext, 0o600)
+    }
+
+    fn get_ciphertext(&self, digest: &Digest) -> CipherResult<Vec<u8>> {
+        let path = self.blob_path(digest);
+        if !path.exists() {
+            return Err(CipherError::NotFound(hex::encode(digest.as_bytes())));
+        }
+        let bytes = fs::read(&path)
+            .map_err(|e| CipherError::Io(format!("read `{}`: {e}", path.display())))?;
+        let actual = blake3_digest(&bytes);
+        if actual != *digest {
+            return Err(CipherError::Crypto(format!(
+                "ciphertext blob `{}` failed BLAKE3 integrity verification",
+                hex::encode(digest.as_bytes()),
+            )));
+        }
+        Ok(bytes)
+    }
+
+    fn list_digests(&self) -> CipherResult<Vec<Digest>> {
+        if !self.root_dir.exists() {
+            return Ok(Vec::new());
+        }
+        let entries = fs::read_dir(&self.root_dir)
+            .map_err(|e| CipherError::Io(format!("read_dir `{}`: {e}", self.root_dir.display())))?;
+        let mut digests = Vec::new();
+        for entry in entries {
+            let entry = entry.map_err(|e| {
+                CipherError::Io(format!("read_dir `{}`: {e}", self.root_dir.display()))
+            })?;
+            let name = entry.file_name();
+            let Some(name_str) = name.to_str() else {
+                continue;
+            };
+            let Some(stem) = name_str.strip_suffix(".age") else {
+                continue;
+            };
+            if let Ok(digest) = Digest::from_hex(stem) {
+                digests.push(digest);
+            }
+        }
+        digests.sort();
+        Ok(digests)
     }
 }
