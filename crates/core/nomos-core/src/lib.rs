@@ -50,12 +50,14 @@ pub mod condition;
 pub mod effect;
 pub mod footprint;
 pub mod governor;
+pub mod id;
 pub mod machine;
 pub mod mesh;
 pub mod observation;
 pub mod offload;
 pub mod plan;
 pub mod resource;
+pub mod retry;
 pub mod time;
 pub mod traits;
 
