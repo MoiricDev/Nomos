@@ -32,6 +32,7 @@ pub use artifact::EmptyLabel;
 pub use step::step;
 
 use alloc::collections::{BTreeMap, BTreeSet};
+use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use nomos_core::action::Stage;
@@ -75,14 +76,19 @@ impl Managed {
     }
 }
 
-/// The part of a compiled Canon the kernel reads: managed resources and the
-/// edges between them. A decoded artifact becomes one through
-/// `TryFrom<&nomos_canon::model::Canon>`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Canon {
+struct CanonInner {
     resources: BTreeMap<ResourceKey, Managed>,
     edges: Vec<Edge>,
 }
+
+/// The part of a compiled Canon the kernel reads: managed resources and the
+/// edges between them. A decoded artifact becomes one through
+/// `TryFrom<&nomos_canon::model::Canon>`.
+///
+/// Cloning is $O(1)$ time and $O(1)$ auxiliary heap space via `Arc`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Canon(Arc<CanonInner>);
 
 impl Canon {
     /// A Canon of `resources` and `edges`. A later resource with the key of
@@ -91,33 +97,34 @@ impl Canon {
         let mut edges = edges;
         edges.sort();
         edges.dedup();
-        Canon {
+        Canon(Arc::new(CanonInner {
             resources: resources
                 .into_iter()
                 .map(|m| (m.key().clone(), m))
                 .collect(),
             edges,
-        }
+        }))
     }
 
     /// The managed resources, by key.
     pub fn resources(&self) -> &BTreeMap<ResourceKey, Managed> {
-        &self.resources
+        &self.0.resources
     }
 
     /// The edges, sorted.
     pub fn edges(&self) -> &[Edge] {
-        &self.edges
+        &self.0.edges
     }
 
     /// Every managed resource's key, in order.
     pub fn keys(&self) -> Vec<ResourceKey> {
-        self.resources.keys().cloned().collect()
+        self.0.resources.keys().cloned().collect()
     }
 
     /// Every Condition, in key order.
     pub fn conditions(&self) -> Vec<Condition> {
-        self.resources
+        self.0
+            .resources
             .values()
             .map(|m| m.condition.clone())
             .collect()
@@ -288,8 +295,8 @@ pub struct ActionRecord {
 pub struct Round {
     /// The iteration.
     pub iteration: u32,
-    /// The compiled graph.
-    pub graph: Graph,
+    /// The compiled graph, shared across snapshot clones via `Arc`.
+    pub graph: Arc<Graph>,
     /// Every Action vertex's record, by resource.
     pub actions: BTreeMap<ResourceKey, ActionRecord>,
     /// The Indeterminate Assessments the round was planned with.
@@ -311,7 +318,7 @@ pub enum Phase {
         since: Instant,
     },
     /// Executing a round.
-    Executing(Round),
+    Executing(Arc<Round>),
     /// Finished.
     Ended(RunOutcome),
 }
@@ -319,14 +326,14 @@ pub enum Phase {
 /// One run of the reconciliation loop for an accepted Plan.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Run {
-    /// The Plan.
-    pub plan: Plan,
+    /// The Plan, shared across snapshot clones via `Arc`.
+    pub plan: Arc<Plan>,
     /// The current iteration, from zero.
     pub iteration: u32,
     /// Where the run is.
     pub phase: Phase,
     /// The fingerprint of every planned observation.
-    pub history: Vec<Fingerprint>,
+    pub history: Vec<Arc<Fingerprint>>,
 }
 
 /// Why a receipt changed nothing.
@@ -439,7 +446,7 @@ pub enum Event {
 pub struct KernelSnapshot {
     now: Instant,
     fence: Fence,
-    run: Option<Run>,
+    run: Option<Arc<Run>>,
     effects: BTreeMap<EffectKey, EffectRecord>,
     released: BTreeSet<EffectKey>,
     obligations: BTreeSet<Obligation>,
@@ -470,12 +477,12 @@ impl KernelSnapshot {
 
     /// The current or last run.
     pub fn run(&self) -> Option<&Run> {
-        self.run.as_ref()
+        self.run.as_deref()
     }
 
     /// How the current run ended, if it has.
     pub fn outcome(&self) -> Option<&RunOutcome> {
-        match &self.run.as_ref()?.phase {
+        match &self.run.as_deref()?.phase {
             Phase::Ended(outcome) => Some(outcome),
             _ => None,
         }
@@ -498,8 +505,8 @@ impl KernelSnapshot {
 
     /// The Actions of the current round, if one is executing.
     pub fn round(&self) -> Option<&Round> {
-        match &self.run.as_ref()?.phase {
-            Phase::Executing(round) => Some(round),
+        match &self.run.as_deref()?.phase {
+            Phase::Executing(round) => Some(round.as_ref()),
             _ => None,
         }
     }

@@ -5,10 +5,18 @@
 //! snapshot it emits them on. An Event that names something the snapshot
 //! does not have, which a hand-edited log could contain, changes nothing.
 
+use alloc::sync::Arc;
+
 use super::{Event, KernelSnapshot, Phase, Run};
 use nomos_core::effect::Settlement;
 
 /// The snapshot after `event`.
+///
+/// Time: $O(\log \lvert E_{\text{fx}} \rvert + \log \lvert R \rvert)$ for effect/action
+/// updates (plus $O(1)$ amortized `Arc` reference-count updates for `Plan`, `Canon`,
+/// `Graph`, and `Fingerprint`).
+/// Auxiliary heap space: $O(1)$ when `snapshot` is uniquely owned; $O(\lvert A \rvert + I)$
+/// on copy-on-write of `Run`/`Round` when shared (`A` = actions in round, `I` = iteration count).
 pub fn apply(mut snapshot: KernelSnapshot, event: &Event) -> KernelSnapshot {
     match event {
         Event::Clock(now) => {
@@ -23,32 +31,34 @@ pub fn apply(mut snapshot: KernelSnapshot, event: &Event) -> KernelSnapshot {
         Event::PlanAccepted(plan) => {
             if let Ok((fence, _)) = snapshot.fence.accept(plan.generation, &plan.id) {
                 snapshot.fence = fence;
-                snapshot.run = Some(Run {
-                    plan: plan.clone(),
+                snapshot.run = Some(Arc::new(Run {
+                    plan: Arc::new(plan.clone()),
                     iteration: 0,
                     phase: Phase::Awaiting,
                     history: alloc::vec::Vec::new(),
-                });
+                }));
             }
         }
         Event::RunEnded(outcome) => {
             if let Some(run) = snapshot.run.as_mut() {
-                run.phase = Phase::Ended(outcome.clone());
+                Arc::make_mut(run).phase = Phase::Ended(outcome.clone());
             }
         }
         Event::ObservationRequested { since } => {
             if let Some(run) = snapshot.run.as_mut() {
-                run.phase = Phase::Observing { since: *since };
+                Arc::make_mut(run).phase = Phase::Observing { since: *since };
             }
         }
         Event::RoundPlanned { round, fingerprint } => {
             if let Some(run) = snapshot.run.as_mut() {
-                run.history.push(fingerprint.clone());
-                run.phase = Phase::Executing(round.clone());
+                let run = Arc::make_mut(run);
+                run.history.push(Arc::new(fingerprint.clone()));
+                run.phase = Phase::Executing(Arc::new(round.clone()));
             }
         }
         Event::IterationAdvanced => {
             if let Some(run) = snapshot.run.as_mut() {
+                let run = Arc::make_mut(run);
                 run.iteration += 1;
                 run.phase = Phase::Awaiting;
             }
@@ -109,8 +119,8 @@ fn action_mut<'a>(
     snapshot: &'a mut KernelSnapshot,
     resource: &nomos_core::resource::ResourceKey,
 ) -> Option<&'a mut super::ActionRecord> {
-    match &mut snapshot.run.as_mut()?.phase {
-        Phase::Executing(round) => round.actions.get_mut(resource),
+    match &mut Arc::make_mut(snapshot.run.as_mut()?).phase {
+        Phase::Executing(round) => Arc::make_mut(round).actions.get_mut(resource),
         _ => None,
     }
 }

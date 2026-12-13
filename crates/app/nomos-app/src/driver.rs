@@ -83,8 +83,11 @@ pub struct Cell<L> {
 impl<L: EventLog<Event>> Cell<L> {
     /// A Cell over `log`, its snapshot replayed from the log. A Cell that
     /// restarts is built this way and then handles [`Input::Recovered`].
+    ///
+    /// Time: $O(\lvert E \rvert)$ fold over the log's events; auxiliary heap space: $O(1)$
+    /// beyond the replayed snapshot.
     pub fn open(log: L) -> Self {
-        let snapshot = replay(&log.events());
+        let snapshot = replay(log.events_slice());
         Cell { snapshot, log }
     }
 
@@ -132,19 +135,30 @@ impl<L: EventLog<Event>> Cell<L> {
 #[derive(Debug)]
 pub struct JournaledCell<J> {
     snapshot: KernelSnapshot,
+    events: Vec<Event>,
     journal: J,
 }
 
 impl<J: EventLog<Input>> JournaledCell<J> {
-    /// A Cell over `journal`, its snapshot recomputed from every input the
-    /// journal holds. A Cell that restarts is built this way and then
-    /// handles [`Input::Recovered`].
+    /// A Cell over `journal`, its snapshot and cached Event Log recomputed
+    /// from every input the journal holds. A Cell that restarts is built this
+    /// way and then handles [`Input::Recovered`].
+    ///
+    /// Time: $O(\lvert J \rvert \cdot T_{\text{step}})$ single pass over journaled inputs;
+    /// auxiliary heap space: $O(\lvert E \rvert)$ for the cached event sequence.
     pub fn open(journal: J) -> Self {
         let mut snapshot = KernelSnapshot::new();
-        for input in journal.events() {
-            snapshot = step(&snapshot, input).snapshot;
+        let mut events = Vec::new();
+        for input in journal.events_slice() {
+            let decision = step(&snapshot, input.clone());
+            events.extend(decision.events);
+            snapshot = decision.snapshot;
         }
-        JournaledCell { snapshot, journal }
+        JournaledCell {
+            snapshot,
+            events,
+            journal,
+        }
     }
 
     /// The current snapshot.
@@ -159,19 +173,18 @@ impl<J: EventLog<Input>> JournaledCell<J> {
 
     /// Every Event the journaled inputs produce, in order: the Event Log
     /// the journal stands for.
-    pub fn events(&self) -> Vec<Event> {
-        let mut snapshot = KernelSnapshot::new();
-        let mut events = Vec::new();
-        for input in self.journal.events() {
-            let decision = step(&snapshot, input);
-            events.extend(decision.events);
-            snapshot = decision.snapshot;
-        }
-        events
+    ///
+    /// Time: $O(1)$; auxiliary heap space: $O(1)$ (returns the incrementally
+    /// cached fold without replaying the journal).
+    pub fn events(&self) -> &[Event] {
+        &self.events
     }
 
     /// Steps one input, journals it, then performs its effects, and returns
     /// the inputs they produced.
+    ///
+    /// Time: $O(T_{\text{step}} + \lvert D_{\text{events}} \rvert + T_{\text{append}})$;
+    /// auxiliary heap space: $O(\lvert D_{\text{events}} \rvert)$ amortized incremental fold.
     pub fn handle<S: Observe + Mutate>(
         &mut self,
         input: Input,
@@ -179,6 +192,7 @@ impl<J: EventLog<Input>> JournaledCell<J> {
     ) -> Result<Vec<Input>, Full> {
         let decision = step(&self.snapshot, input.clone());
         self.journal.append(&[input])?;
+        self.events.extend(decision.events);
         self.snapshot = decision.snapshot;
         Ok(perform_effects(&self.snapshot, decision.effects, substrate))
     }
@@ -191,5 +205,103 @@ impl<J: EventLog<Input>> JournaledCell<J> {
         substrate: &mut S,
     ) -> Result<(), Full> {
         settle_with(input, |next| self.handle(next, substrate))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::sync::Arc;
+    use nomos_core::effect::Apply;
+    use nomos_core::observation::Observation;
+    use nomos_core::plan::{Generation, PlanId};
+
+    struct VecLog<E> {
+        items: Vec<E>,
+        refuse_after: usize,
+    }
+
+    impl<E: Clone> EventLog<E> for VecLog<E> {
+        fn append(&mut self, batch: &[E]) -> Result<(), Full> {
+            if self.items.len() >= self.refuse_after {
+                return Err(Full);
+            }
+            self.items.extend_from_slice(batch);
+            Ok(())
+        }
+
+        fn events_slice(&self) -> &[E] {
+            &self.items
+        }
+    }
+
+    struct NoopSubstrate;
+
+    impl Observe for NoopSubstrate {
+        fn observe(&mut self, _keys: &[nomos_core::resource::ResourceKey]) -> Vec<Observation> {
+            Vec::new()
+        }
+    }
+
+    impl Mutate for NoopSubstrate {
+        fn apply(&mut self, _request: &Apply) -> Vec<Receipt> {
+            Vec::new()
+        }
+    }
+
+    #[test]
+    fn journaled_cell_caches_events_incrementally_and_preserves_atomicity_on_full() {
+        let log = VecLog {
+            items: vec![Input::Tick(Instant(10))],
+            refuse_after: 2,
+        };
+        let mut cell = JournaledCell::open(log);
+        assert_eq!(cell.events(), &[Event::Clock(Instant(10))]);
+
+        let mut sub = NoopSubstrate;
+        cell.handle(Input::Tick(Instant(20)), &mut sub).unwrap();
+        assert_eq!(
+            cell.events(),
+            &[Event::Clock(Instant(10)), Event::Clock(Instant(20))]
+        );
+
+        // Next append is refused; cached events and snapshot must remain unchanged.
+        let err = cell.handle(Input::Tick(Instant(30)), &mut sub);
+        assert_eq!(err, Err(Full));
+        assert_eq!(
+            cell.events(),
+            &[Event::Clock(Instant(10)), Event::Clock(Instant(20))]
+        );
+        assert_eq!(cell.snapshot().now(), Instant(20));
+
+        // Reopening from the same journal produces the exact same events.
+        let reopened = JournaledCell::open(VecLog {
+            items: cell.journal().events_slice().to_vec(),
+            refuse_after: usize::MAX,
+        });
+        assert_eq!(reopened.events(), cell.events());
+    }
+
+    #[test]
+    fn snapshot_clone_shares_run_and_plan_via_arc() {
+        let canon = crate::kernel::Canon::new(Vec::new(), Vec::new());
+        let canon_clone = canon.clone();
+        assert_eq!(canon.resources().len(), canon_clone.resources().len());
+
+        let plan = crate::kernel::Plan {
+            id: PlanId::new("p1").unwrap(),
+            generation: Generation(1),
+            canon,
+            bound: 1,
+            policy: crate::kernel::Policy::new(1, 10, 10, 10),
+            expires: None,
+        };
+        let dec = step(&KernelSnapshot::new(), Input::Enforce(plan));
+        let snap1 = dec.snapshot;
+        let snap2 = snap1.clone();
+        let r1 = snap1.run().unwrap();
+        let r2 = snap2.run().unwrap();
+        assert!(Arc::ptr_eq(&r1.plan, &r2.plan));
+        assert!(core::ptr::eq(r1, r2));
     }
 }
