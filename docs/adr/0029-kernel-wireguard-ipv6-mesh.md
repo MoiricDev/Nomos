@@ -24,10 +24,11 @@ Linux Substrate adapters apply the compiled peer set to the in-kernel `wireguard
 
 ### 2. Deterministic RFC 4193 ULA Addressing
 
-All mesh nodes address one another over IPv6 inside a fixed Request for Comments (RFC) 4193 Unique Local Address (ULA) `/48` prefix: `fd4e:6f6d:6f73::/48`.
-Each node's 128-bit address is derived deterministically from its 16-bit `site_id` and its 32-byte public-key `Digest`:
+All mesh nodes address one another over IPv6 inside a Request for Comments (RFC) 4193 Unique Local Address (ULA) `/48` prefix (`MESH_ULA_PREFIX`, defaulting to `fd4e:6f6d:6f73::/48`, and overridable per fleet via `MeshCanon::with_ula_prefix`).
+`MeshCanon::with_ula_prefix` rejects any 48-bit prefix whose first octet is not `0xfd` (`MeshDomainError::InvalidUlaPrefix`).
+Each node's 128-bit address is derived deterministically from its 16-bit `site_id` and its 32-byte public-key `Digest` via `derive_node_ipv6_in`:
 
-- Bytes `[0..6]`: `fd4e:6f6d:6f73` (`MESH_ULA_PREFIX`).
+- Bytes `[0..6]`: the `/48` ULA prefix from `MeshCanon::ula_prefix` (`fd4e:6f6d:6f73` by default).
 - Bytes `[6..8]`: `site_id.to_be_bytes()`.
 - Bytes `[8..16]`: `pubkey_digest.as_bytes()[0..8]` as the 64-bit Interface Identifier (IID).
 

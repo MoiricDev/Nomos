@@ -30,8 +30,8 @@
 | [0025](0025-single-rpc-cloud-port.md) | Single-RPC cloud substrate port and pure retry/id kernels | Accepted |
 | [0026](0026-offload-domain-and-budget-gate.md) | Pure `#![no_std]` cloud-offload domain, micro-USD budget gate, and hardware-disk invariants | Accepted |
 | [0027](0027-nomos-ctl-and-offload-driver.md) | `nomos-ctl` operator composition root and driven offload reconciliation | Accepted |
-| [0028](0028-estate-zone-and-hybrid-vault.md) | Estate zone and content-addressed hybrid `age` vault | Accepted |
-| [0029](0029-kernel-wireguard-ipv6-mesh.md) | Kernel-WireGuard IPv6 mesh control plane on `fd4e:6f6d:6f73::/48` | Accepted |
+| [0028](0028-estate-zone-and-hybrid-vault.md) | External fleet isolation and content-addressed hybrid `age` vault | Accepted |
+| [0029](0029-kernel-wireguard-ipv6-mesh.md) | Kernel-WireGuard IPv6 mesh control plane on configurable ULA `/48` | Accepted |
 
 A new ADR takes the next number and uses the same layout: Status, Date, Context, Decision, Consequences.
 

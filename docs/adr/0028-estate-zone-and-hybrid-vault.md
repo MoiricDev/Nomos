@@ -1,4 +1,4 @@
-# ADR 0028: Estate Zone and Content-Addressed Hybrid Age Vault
+# ADR 0028: External Fleet Isolation and Content-Addressed Hybrid Age Vault
 
 - **Status.** Accepted
 - **Date.** 2026-12-13
@@ -9,21 +9,22 @@
 Nomos converges host and fleet posture through a hexagonal control plane in `crates/`.
 Two operational needs sit adjacent to the core hexagon.
 
-First, external operator repositories are scheduled to join the repository under an `estate/` tree via history-preserving subtree imports.
-Importing external repositories directly into `crates/` or adding them to `[workspace.members]` would mix their dependencies, build scripts, and release lifecycles with the `no_std` core and hexagonal verification gates (`check-layers`, `check-core-purity`, and `check-trust-boundary`).
+First, operator fleets and confidential topology inventories need an isolation boundary outside `crates/` and outside the public Nomos source tree.
+Importing external repositories or private host manifests directly into `Nomos` would expose personal infrastructure identifiers and mix unrelated dependencies, build scripts, and release lifecycles with the `no_std` core and hexagonal verification gates (`check-layers`, `check-core-purity`, and `check-trust-boundary`).
 
 Second, `nomos-cipher` ([ADR 0018](0018-age-vtpm-cipher-adapter.md)) currently exposes named secret operations (`CipherVault::get`, `set`, `delete`) backed by per-key `.age` files and a `metadata.json` index.
 Fleet-wide artifact replication and Google Cloud Storage (GCS) mirroring require content-addressed ciphertext storage keyed by cryptographic `Digest`, so that encrypted blobs can be replicated, deduplicated, and verified against on-disk or remote corruption without decrypting secret plaintext or leaking `Secret<T>` across transport boundaries.
 
 ## Decision
 
-### 1. Isolate Subtree Imports in the `estate/` Zone
+### 1. Keep Private Fleet Inventories Outside Public `Nomos`
 
-History-preserving subtree imports of external workload trees live under `estate/` (`examples/fleet/` reference templates; private fleet trees remain external), outside `crates/` and outside the root Cargo workspace members unless explicitly bridged in a later Architecture Decision Record (ADR).
+Public `Nomos` never stores personal host inventories, live IPv6 endpoints, public WireGuard keys, LUKS UUIDs, or private repository imports.
+Operator fleet configurations live in external private repositories or encrypted archives managed via the `Nomos` hybrid `age` vault, while `examples/fleet/` ships synthetic copy-pasteable reference templates using RFC 3849 (`2001:db8::/32`) and default ULA (`fd4e:6f6d:6f73::/48`) placeholders:
 
 - `crates/` remains the sole home of the Nomos hexagonal layers (`core/`, `ports/`, `app/`, `adapters/`, `bin/`).
-- `check-layers`, `check-core-purity`, `check-trust-boundary`, and `--locked` workspace builds continue to govern `crates/` without interference from `estate/` build trees.
-- Any shared contract between `estate/` workloads and Nomos passes through typed `ports/` traits and domain values rather than direct crate dependencies across the boundary.
+- `check-layers`, `check-core-purity`, `check-trust-boundary`, and `--locked` workspace builds continue to govern `crates/` without interference from external fleet repositories.
+- Any shared contract between external workloads and Nomos passes through typed `ports/` traits, Nix flake inputs, and domain values rather than hardcoding personal fleet identifiers in the public platform crate tree.
 
 ### 2. Add `CipherBlobStore` on `nomos-cipher`
 
@@ -45,6 +46,6 @@ History-preserving subtree imports of external workload trees live under `estate
 
 ## Consequences
 
-- `estate/` subtree imports preserve upstream commit history without weakening `crates/` purity, layer, or lockfile gates.
+- Keeping private fleet inventories outside the public repository protects operator topology and keeps `crates/` purity, layer, and lockfile gates isolated.
 - `CipherBlobStore` separates content-addressed ciphertext storage from named secret decryption (`CipherVault`), preserving invariant N8 because blob stores handle ciphertext and digests only.
 - Future GCS mirror adapters can implement `CipherBlobStore` or synchronize directly against `LocalAgeVault` digests without changing `nomos-cipher` or `nomos-core`.
