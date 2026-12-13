@@ -35,6 +35,7 @@
 | [0030](0030-nix-generation-and-bootspec-rollback.md) | Nix generation convergence and bootspec deadman rollback | Accepted |
 | [0031](0031-in-tree-nar-signing-and-leased-cache-proxy.md) | In-tree NAR binary cache signing and host-local leased GCS substituter proxy | Accepted |
 | [0032](0032-nixos-26-11-appliance-archetypes.md) | Reusable NixOS 26.11 appliance archetypes and external fleet separation | Accepted |
+| [0033](0033-anti-gaming-verification-and-frozen-proof.md) | Anti-gaming verification flow and the two-room frozen-proof protocol | Accepted |
 
 A new ADR takes the next number and uses the same layout: Status, Date, Context, Decision, Consequences.
 
