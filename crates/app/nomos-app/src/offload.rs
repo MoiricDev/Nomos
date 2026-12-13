@@ -8,7 +8,9 @@
 
 use std::fmt;
 
-use nomos_cloud::{CloudError, CloudSubstrate, ScopedCloudResource};
+use nomos_cloud::{
+    CloudError, CloudSubstrate, ObjectKey, ObjectMeta, ObjectStore, ScopedCloudResource,
+};
 use nomos_core::lease::Lease;
 use nomos_core::offload::budget::{
     BudgetDecision, BudgetSnapshot, evaluate_admission, reserve_secs, worst_case_reservation_uusd,
@@ -20,6 +22,9 @@ use nomos_core::offload::fsm::{
 use nomos_core::offload::profiles::{ProfileSpec, lookup_profile};
 use nomos_core::offload::scope::{
     LEGACY_MANAGED_LABEL_KEY, MANAGED_LABEL_KEY, ResourceClass, classify_resource, is_valid_job_id,
+};
+use nomos_core::offload::staging::{
+    NixUploadKind, StagingError, StagingManifest, WorkerEnvSpec, canonical_upload_indices,
 };
 use nomos_core::time::ClockStamp;
 use nomos_store::{OffloadLedger, OffloadTransition, StoreError};
@@ -279,6 +284,178 @@ pub async fn audit_scoped_resources<C: CloudSubstrate>(
     Ok(classify_scoped_resources(&resources))
 }
 
+/// Nix binary-cache artifact queued for staged upload to [`ObjectStore`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NixUploadArtifact {
+    /// Upload phase classification (`NarZst`, `NixCacheInfo`, or `NarInfo`).
+    pub kind: NixUploadKind,
+    /// Relative object key suffix (for example `nar/abc.nar.zst` or `abc.narinfo`).
+    pub relative_key: String,
+    /// MIME content type for the object.
+    pub content_type: String,
+    /// Raw artifact payload bytes.
+    pub body: Vec<u8>,
+}
+
+/// Errors returned by staging validation or ordered artifact upload.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StagingPlanError {
+    /// Core staging manifest or worker environment validation failed.
+    Staging(StagingError),
+    /// Object store port returned an error.
+    Cloud(CloudError),
+    /// Artifact path suffix does not match its declared [`NixUploadKind`].
+    ArtifactKindMismatch {
+        /// Declared upload kind.
+        declared: NixUploadKind,
+        /// Observed relative object path.
+        path: String,
+    },
+}
+
+impl fmt::Display for StagingPlanError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Staging(err) => write!(f, "staging validation error: {err}"),
+            Self::Cloud(err) => write!(f, "object store error: {err}"),
+            Self::ArtifactKindMismatch { declared, path } => {
+                write!(
+                    f,
+                    "artifact `{path}` does not match declared kind {declared:?}"
+                )
+            }
+        }
+    }
+}
+
+impl std::error::Error for StagingPlanError {}
+
+impl From<StagingError> for StagingPlanError {
+    fn from(err: StagingError) -> Self {
+        Self::Staging(err)
+    }
+}
+
+impl From<CloudError> for StagingPlanError {
+    fn from(err: CloudError) -> Self {
+        Self::Cloud(err)
+    }
+}
+
+/// Validates staging manifest, worker environment, and artifact paths, returning
+/// deterministic upload indices in `NarZst -> NixCacheInfo -> NarInfo` order.
+///
+/// Complexity: $O(\lvert A \rvert \cdot \lvert K \rvert)$ time in artifact count $\lvert A \rvert$
+/// and key length $\lvert K \rvert$; $O(\lvert A \rvert)$ auxiliary space.
+pub fn prepare_worker_staging(
+    manifest: &StagingManifest,
+    env_spec: &WorkerEnvSpec,
+    artifacts: &[NixUploadArtifact],
+) -> Result<Vec<usize>, StagingPlanError> {
+    manifest.validate()?;
+    env_spec.validate()?;
+    let mut kinds = Vec::with_capacity(artifacts.len());
+    for art in artifacts {
+        if NixUploadKind::classify_object_name(&art.relative_key) != Some(art.kind) {
+            return Err(StagingPlanError::ArtifactKindMismatch {
+                declared: art.kind,
+                path: art.relative_key.clone(),
+            });
+        }
+        kinds.push(art.kind);
+    }
+    Ok(canonical_upload_indices(&kinds))
+}
+
+/// Uploads Nix binary-cache artifacts in strict `NarZst -> NixCacheInfo -> NarInfo` order.
+///
+/// Complexity: $O(\lvert A \rvert \cdot \lvert K \rvert)$ planning plus $\lvert A \rvert$
+/// sequential [`ObjectStore::put_object`] RPCs; $O(\lvert A \rvert)$ auxiliary space.
+pub async fn execute_ordered_nix_uploads<S: ObjectStore>(
+    store: &S,
+    bucket: &str,
+    prefix: &str,
+    manifest: &StagingManifest,
+    env_spec: &WorkerEnvSpec,
+    artifacts: &[NixUploadArtifact],
+) -> Result<Vec<ObjectMeta>, StagingPlanError> {
+    let order = prepare_worker_staging(manifest, env_spec, artifacts)?;
+    let trimmed_prefix = prefix.trim_matches('/');
+    let mut uploaded = Vec::with_capacity(order.len());
+    for idx in order {
+        let art = &artifacts[idx];
+        let full_name = if trimmed_prefix.is_empty() {
+            art.relative_key.clone()
+        } else {
+            format!(
+                "{trimmed_prefix}/{}",
+                art.relative_key.trim_start_matches('/')
+            )
+        };
+        let key = ObjectKey::new(bucket, full_name)?;
+        let meta = store.put_object(&key, &art.body, &art.content_type).await?;
+        uploaded.push(meta);
+    }
+    Ok(uploaded)
+}
+
+/// Aggregated GCS prefix byte-audit report across up to `max_pages` pages.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GcsPrefixAuditReport {
+    /// Audited bucket name.
+    pub bucket: String,
+    /// Audited prefix filter.
+    pub prefix: String,
+    /// Number of list RPC pages fetched.
+    pub pages_fetched: usize,
+    /// Total objects counted across fetched pages.
+    pub object_count: u64,
+    /// Total bytes summed across fetched pages.
+    pub total_bytes: u64,
+    /// True if `max_pages` was reached while `next_page_token` was still `Some`.
+    pub truncated: bool,
+}
+
+/// Audits total object count and bytes under `bucket`/`prefix` by paginating
+/// [`ObjectStore::list_prefix_bytes`] up to `max_pages` RPCs.
+///
+/// Complexity: at most `max_pages` `list_prefix_bytes` RPCs; $O(\text{max\_pages})$ time
+/// beyond page sums and $O(1)$ auxiliary space.
+pub async fn audit_gcs_prefix_bytes<S: ObjectStore>(
+    store: &S,
+    bucket: &str,
+    prefix: &str,
+    max_pages: usize,
+) -> Result<GcsPrefixAuditReport, CloudError> {
+    let limit = max_pages.max(1);
+    let mut page_token: Option<String> = None;
+    let mut pages_fetched = 0usize;
+    let mut object_count = 0u64;
+    let mut total_bytes = 0u64;
+
+    loop {
+        let page = store
+            .list_prefix_bytes(bucket, prefix, page_token.as_deref())
+            .await?;
+        pages_fetched += 1;
+        object_count = object_count.saturating_add(page.object_count);
+        total_bytes = total_bytes.saturating_add(page.total_bytes);
+        page_token = page.next_page_token;
+        if page_token.is_none() || pages_fetched >= limit {
+            break;
+        }
+    }
+
+    Ok(GcsPrefixAuditReport {
+        bucket: bucket.to_owned(),
+        prefix: prefix.to_owned(),
+        pages_fetched,
+        object_count,
+        total_bytes,
+        truncated: page_token.is_some(),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use nomos_cloud::CloudDriftKind;
@@ -434,5 +611,167 @@ mod tests {
         assert_eq!(report.scoped_managed.len(), 1);
         assert_eq!(report.legacy_audit_only.len(), 1);
         assert_eq!(report.unlabeled_audit_warn.len(), 1);
+    }
+
+    fn poll_ready<F: std::future::Future>(fut: F) -> F::Output {
+        let waker = std::task::Waker::noop();
+        let mut cx = std::task::Context::from_waker(waker);
+        let mut pinned = std::pin::pin!(fut);
+        match pinned.as_mut().poll(&mut cx) {
+            std::task::Poll::Ready(out) => out,
+            std::task::Poll::Pending => panic!("mock future unexpectedly returned Pending"),
+        }
+    }
+
+    struct MockObjectStore {
+        uploaded_keys: std::sync::Mutex<Vec<String>>,
+    }
+
+    impl MockObjectStore {
+        fn new() -> Self {
+            Self {
+                uploaded_keys: std::sync::Mutex::new(Vec::new()),
+            }
+        }
+    }
+
+    impl ObjectStore for MockObjectStore {
+        fn put_object<'a>(
+            &'a self,
+            key: &'a ObjectKey,
+            body: &'a [u8],
+            content_type: &'a str,
+        ) -> std::pin::Pin<
+            Box<dyn std::future::Future<Output = Result<ObjectMeta, CloudError>> + Send + 'a>,
+        > {
+            Box::pin(async move {
+                self.uploaded_keys.lock().unwrap().push(key.name.clone());
+                Ok(ObjectMeta {
+                    key: key.clone(),
+                    size_bytes: body.len() as u64,
+                    generation: Some("1".to_owned()),
+                    content_type: Some(content_type.to_owned()),
+                })
+            })
+        }
+
+        fn get_object<'a>(
+            &'a self,
+            _key: &'a ObjectKey,
+        ) -> std::pin::Pin<
+            Box<dyn std::future::Future<Output = Result<Vec<u8>, CloudError>> + Send + 'a>,
+        > {
+            Box::pin(async move { Ok(Vec::new()) })
+        }
+
+        fn list_prefix_bytes<'a>(
+            &'a self,
+            bucket: &'a str,
+            prefix: &'a str,
+            page_token: Option<&'a str>,
+        ) -> std::pin::Pin<
+            Box<
+                dyn std::future::Future<Output = Result<nomos_cloud::PrefixSummary, CloudError>>
+                    + Send
+                    + 'a,
+            >,
+        > {
+            Box::pin(async move {
+                let (object_count, total_bytes, next_page_token) = match page_token {
+                    None => (2, 1_500, Some("page-2".to_owned())),
+                    Some("page-2") => (1, 500, None),
+                    Some(_) => (0, 0, None),
+                };
+                Ok(nomos_cloud::PrefixSummary {
+                    bucket: bucket.to_owned(),
+                    prefix: prefix.to_owned(),
+                    object_count,
+                    total_bytes,
+                    next_page_token,
+                })
+            })
+        }
+
+        fn delete_object<'a>(
+            &'a self,
+            _key: &'a ObjectKey,
+        ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), CloudError>> + Send + 'a>>
+        {
+            Box::pin(async move { Ok(()) })
+        }
+    }
+
+    #[test]
+    fn ordered_nix_uploads_puts_nar_zst_strictly_before_narinfo() {
+        use nomos_core::offload::staging::{DEFAULT_SCRATCH_SRC_DIR, VendoredClosureMarker};
+
+        let store = MockObjectStore::new();
+        let manifest = StagingManifest {
+            blake3_digest: Digest::from_bytes([0x11; 32]),
+            archive_path: DEFAULT_SCRATCH_SRC_DIR.to_owned(),
+            vendored_closure: VendoredClosureMarker {
+                cargo_vendored: true,
+                nix_closure_vendored: true,
+                closure_id: "s11-closure".to_owned(),
+            },
+            archive_bytes: 4096,
+        };
+        let env_spec = WorkerEnvSpec::canonical();
+        let artifacts = vec![
+            NixUploadArtifact {
+                kind: NixUploadKind::NarInfo,
+                relative_key: "abc.narinfo".to_owned(),
+                content_type: "text/x-nix-narinfo".to_owned(),
+                body: b"StorePath: /nix/store/abc".to_vec(),
+            },
+            NixUploadArtifact {
+                kind: NixUploadKind::NixCacheInfo,
+                relative_key: "nix-cache-info".to_owned(),
+                content_type: "text/plain".to_owned(),
+                body: b"StoreDir: /nix/store\n".to_vec(),
+            },
+            NixUploadArtifact {
+                kind: NixUploadKind::NarZst,
+                relative_key: "nar/abc.nar.zst".to_owned(),
+                content_type: "application/zstd".to_owned(),
+                body: b"zstd-nar-data".to_vec(),
+            },
+        ];
+
+        let uploaded = poll_ready(execute_ordered_nix_uploads(
+            &store,
+            "moiric-offload-cache",
+            "nix-cache",
+            &manifest,
+            &env_spec,
+            &artifacts,
+        ))
+        .expect("upload order");
+        assert_eq!(uploaded.len(), 3);
+        let recorded = store.uploaded_keys.lock().unwrap().clone();
+        assert_eq!(
+            recorded,
+            vec![
+                "nix-cache/nar/abc.nar.zst",
+                "nix-cache/nix-cache-info",
+                "nix-cache/abc.narinfo",
+            ]
+        );
+    }
+
+    #[test]
+    fn audit_gcs_prefix_bytes_paginates_and_sums() {
+        let store = MockObjectStore::new();
+        let report = poll_ready(audit_gcs_prefix_bytes(
+            &store,
+            "moiric-offload-cache",
+            "nix-cache/",
+            10,
+        ))
+        .expect("audit");
+        assert_eq!(report.pages_fetched, 2);
+        assert_eq!(report.object_count, 3);
+        assert_eq!(report.total_bytes, 2_000);
+        assert!(!report.truncated);
     }
 }
