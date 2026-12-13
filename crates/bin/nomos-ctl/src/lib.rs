@@ -3,11 +3,12 @@
 //! Wires `nomos-app::offload`, `nomos-core`, `nomos-store-sqlite`, and
 //! `nomos-substrate-linux` behind a zero-dependency `std::env::args()` parser.
 
+pub mod mesh;
+
 use std::fmt;
 use std::path::PathBuf;
 
 use nomos_app::offload::{LaunchPlanError, LaunchPlanRequest, plan_and_admit_launch};
-use nomos_core::mesh::address::MESH_ULA_CIDR;
 use nomos_core::offload::budget::{BudgetDecision, DAILY_CAP, HARD_CAP, SOFT_CAP};
 use nomos_core::offload::fsm::OffloadEffect;
 use nomos_core::offload::profiles::PROFILES;
@@ -58,8 +59,8 @@ pub enum Command {
         /// Optional GCS object prefix (`--gcs-prefix`, default `""`).
         gcs_prefix: Option<String>,
     },
-    /// Report mesh ULA prefix and control-plane summary.
-    MeshStatus,
+    /// Mesh control-plane subcommands (`enroll`, `admit`, `revoke`, `ipv4-bridge`, `status`).
+    Mesh(mesh::MeshCommand),
 }
 
 /// Errors returned during CLI argument parsing or command execution.
@@ -132,18 +133,16 @@ where
             parse_burst_plan_args(&items[2..])
         }
         "audit" => parse_audit_args(&items[1..]),
-        "mesh" => {
-            if items.get(1).map(String::as_str) == Some("status") && items.len() == 2 {
-                Ok(Command::MeshStatus)
-            } else {
-                Err(CliError::Usage("usage: nomos-ctl mesh status".to_owned()))
-            }
-        }
+        "mesh" => Ok(Command::Mesh(mesh::parse_mesh_args(&items[1..])?)),
         other => Err(CliError::Usage(format!("unknown subcommand `{other}`"))),
     }
 }
 
-fn take_flag_value(args: &[String], idx: &mut usize, flag: &str) -> Result<String, CliError> {
+pub(crate) fn take_flag_value(
+    args: &[String],
+    idx: &mut usize,
+    flag: &str,
+) -> Result<String, CliError> {
     *idx += 1;
     args.get(*idx)
         .cloned()
@@ -429,10 +428,6 @@ pub fn execute(cmd: &Command) -> Result<Value, CliError> {
                 "gcs_prefix": gcs_prefix,
             }))
         }
-        Command::MeshStatus => Ok(json!({
-            "ula_prefix": MESH_ULA_CIDR,
-            "control_plane": "hub-and-spoke-wireguard-ipv6",
-            "status": "ready",
-        })),
+        Command::Mesh(mesh_cmd) => mesh::execute_mesh(mesh_cmd),
     }
 }

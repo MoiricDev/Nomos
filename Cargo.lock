@@ -2531,6 +2531,8 @@ dependencies = [
  "nomos-cloud",
  "nomos-cloud-gcp",
  "nomos-core",
+ "nomos-mesh",
+ "nomos-mesh-wireguard",
  "nomos-store",
  "nomos-store-sqlite",
  "nomos-substrate",
