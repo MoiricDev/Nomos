@@ -15,8 +15,7 @@ use axum::{Json, Router};
 use nomos_cipher::SecretsPosture;
 use nomos_cloud::{AuthPosture, CloudSubstrate};
 use nomos_core::cipher::Secret;
-use nomos_core::plan::Generation;
-use nomos_mesh::MeshPort;
+use nomos_mesh::{MeshControlPlane, MeshPosture, PeerTelemetry, max_quic_payload};
 use nomos_protocol::QuicStats;
 use tokio::sync::Semaphore;
 use tokio_stream::StreamExt as _;
@@ -47,8 +46,8 @@ pub struct LoomState {
     pub vault_dir: Option<PathBuf>,
     /// Explicit `--allow-plaintext-key` opt-in for local dev/CI vaults.
     pub allow_plaintext_key: bool,
-    /// Optional mesh adapter for posture reporting.
-    pub mesh: Option<Arc<dyn MeshPort + Send + Sync>>,
+    /// Optional mesh control-plane adapter for posture reporting.
+    pub mesh: Option<Arc<dyn MeshControlPlane + Send + Sync>>,
     /// Optional cloud adapter for auth posture reporting.
     pub cloud: Option<Arc<dyn CloudSubstrate>>,
     /// Snapshot callback returning current QUIC transport counters.
@@ -299,10 +298,27 @@ async fn get_telemetry(
         &state.cached_secrets,
     )
     .await;
-    let mesh = state
-        .mesh
-        .as_ref()
-        .and_then(|m| m.posture(Generation(generation)).ok());
+    let mesh = state.mesh.as_ref().and_then(|m| {
+        m.observe_peers("wg-nomos").ok().map(|peers| MeshPosture {
+            interface: "wg-nomos".to_owned(),
+            outer_pmtu: 1420,
+            tunnel_mtu: max_quic_payload(1420),
+            generation,
+            active_peers: peers.len(),
+            peers: peers
+                .into_iter()
+                .map(|p| PeerTelemetry {
+                    name: p.node_id,
+                    last_handshake_ns: 0,
+                    rx_bytes: 0,
+                    tx_bytes: 0,
+                    rx_packets: 0,
+                    tx_packets: 0,
+                    tampered_drops: 0,
+                })
+                .collect(),
+        })
+    });
     let cloud_auth = resolve_cloud_auth_posture(
         state.cloud.as_ref(),
         generation,
