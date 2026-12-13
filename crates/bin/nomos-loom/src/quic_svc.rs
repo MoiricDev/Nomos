@@ -162,7 +162,12 @@ impl ControlHandler for LoomQuicHandler {
             };
 
             let gov = self.governor.status();
-            let active_leases = self.leases.list_active().map(|l| l.len()).unwrap_or(0);
+            let leases = self.leases.clone();
+            let active_leases = tokio::task::spawn_blocking(move || leases.count_active())
+                .await
+                .ok()
+                .and_then(Result::ok)
+                .unwrap_or(0);
 
             match request.op {
                 ControlOp::Status | ControlOp::Heartbeat | ControlOp::TelemetrySnapshot => {
