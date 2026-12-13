@@ -1,6 +1,7 @@
 //! Mesh port: node identity, pure-IPv6 tunnel parameters, and peer reachability.
 
 use core::fmt;
+use nomos_core::mesh::topology::{CompiledPeer, MeshCanon};
 use nomos_core::plan::Generation;
 use nomos_core::resource::Digest;
 
@@ -211,4 +212,61 @@ pub trait MeshPort {
 
     /// Collects current metadata-only peer and tunnel posture.
     fn posture(&self, generation: Generation) -> MeshResult<MeshPosture>;
+}
+
+/// Currently configured kernel-WireGuard peer observed from the OS boundary.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ObservedPeer {
+    /// Logical peer identifier.
+    pub node_id: String,
+    /// 32-byte digest of the peer's WireGuard public key.
+    pub pubkey_digest: Digest,
+    /// Optional remote UDP endpoint (`host:port`).
+    pub endpoint: Option<String>,
+    /// Configured `AllowedIPs` CIDR list.
+    pub allowed_ips: Vec<String>,
+    /// Optional `PersistentKeepalive` interval in seconds.
+    pub persistent_keepalive_secs: Option<u16>,
+}
+
+/// Deterministic difference between observed kernel peers and desired [`CompiledPeer`]s.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PeerDiff {
+    /// Peers present in desired Canon and missing from the kernel interface.
+    pub added: Vec<CompiledPeer>,
+    /// Peers present in both sets whose key, endpoint, allowed IPs, or keepalive changed.
+    pub updated: Vec<CompiledPeer>,
+    /// Peers present on the kernel interface that are absent or revoked in desired Canon.
+    pub removed: Vec<ObservedPeer>,
+}
+
+impl PeerDiff {
+    /// Returns `true` when no peer additions, updates, or removals are required.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.added.is_empty() && self.updated.is_empty() && self.removed.is_empty()
+    }
+}
+
+/// Control-plane port for kernel-WireGuard convergence, `/etc/hosts`, and `nftables` policy.
+///
+/// Each method performs one bounded OS/transport operation per port cost contract.
+pub trait MeshControlPlane {
+    /// Observes the current peer set configured on `interface`.
+    fn observe_peers(&self, interface: &str) -> MeshResult<Vec<ObservedPeer>>;
+
+    /// Compiles desired peers from `canon` for `local_node_id`, diffs against observed
+    /// peers, and applies the resulting [`PeerDiff`] to `interface`.
+    fn apply_peer_set(
+        &self,
+        interface: &str,
+        local_node_id: &str,
+        canon: &MeshCanon,
+    ) -> MeshResult<PeerDiff>;
+
+    /// Reconciles the managed `.nomos.internal` `/etc/hosts` block from `canon`.
+    fn apply_hosts_block(&self, canon: &MeshCanon) -> MeshResult<()>;
+
+    /// Reconciles the default-drop `wg-nomos` `nftables` input policy for `local_node_id`.
+    fn apply_nftables(&self, local_node_id: &str, canon: &MeshCanon) -> MeshResult<()>;
 }
