@@ -79,26 +79,39 @@ fn nar_serialization_matches_live_nix_store_dump_and_nix_hash() {
     let digest = dump_path_to_nar(&tree, &mut in_tree_nar).expect("dump_path_to_nar");
     assert_eq!(digest.nar_size, in_tree_nar.len() as u64);
 
-    // Live `nix nar pack` (or `nix-store --dump`) oracle.
+    // Live `nix nar dump-path` oracle (compatible with both Nix 2.18 `nix-bin` and Nix 2.35+).
     let nix_bin = find_nix_tool("nix");
     let dump_out = Command::new(&nix_bin)
-        .args(["nar", "pack"])
+        .args([
+            "--extra-experimental-features",
+            "nix-command",
+            "nar",
+            "dump-path",
+        ])
         .arg(&tree)
         .output()
-        .expect("run nix nar pack");
+        .expect("run nix nar dump-path");
     assert!(
         dump_out.status.success(),
-        "nix nar pack failed: {}",
+        "nix nar dump-path failed: {}",
         String::from_utf8_lossy(&dump_out.stderr)
     );
     assert_eq!(
         in_tree_nar, dump_out.stdout,
-        "in-tree NAR bytes must match `nix nar pack` byte-for-byte"
+        "in-tree NAR bytes must match `nix nar dump-path` byte-for-byte"
     );
 
-    // Live `nix hash path --type sha256 --format nix32` oracle.
+    // Live `nix hash path --type sha256 --base32` oracle.
     let hash_out = Command::new(&nix_bin)
-        .args(["hash", "path", "--type", "sha256", "--format", "nix32"])
+        .args([
+            "--extra-experimental-features",
+            "nix-command",
+            "hash",
+            "path",
+            "--type",
+            "sha256",
+            "--base32",
+        ])
         .arg(&tree)
         .output()
         .expect("run nix hash path");
