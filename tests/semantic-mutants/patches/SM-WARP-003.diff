@@ -1,12 +1,21 @@
 diff --git a/crates/core/nomos-warp/src/graph.rs b/crates/core/nomos-warp/src/graph.rs
 --- a/crates/core/nomos-warp/src/graph.rs
 +++ b/crates/core/nomos-warp/src/graph.rs
-@@ -352,7 +352,7 @@ impl Graph {
- fn kahn(vertices: &BTreeMap<ResourceKey, Vertex>, edges: &[Edge]) -> Vec<ResourceKey> {
-     let mut indegree: BTreeMap<&ResourceKey, usize> =
-         vertices.keys().map(|r| (r, 0usize)).collect();
--    for edge in edges {
-+    for edge in edges.iter().filter(|e| e.kind != EdgeKind::After) {
-         if let Some(n) = indegree.get_mut(&edge.target) {
-             *n += 1;
-         }
+@@ -428,7 +428,7 @@
+ fn kahn(vertex_count: usize, outgoing: &[Vec<(usize, EdgeKind)>]) -> Vec<usize> {
+     let mut indegree = alloc::vec![0usize; vertex_count];
+     for out_edges in outgoing {
+-        for &(target_idx, _kind) in out_edges {
++        for &(target_idx, _kind) in out_edges.iter().filter(|(_, k)| *k != EdgeKind::After) {
+             if let Some(n) = indegree.get_mut(target_idx) {
+                 *n += 1;
+             }
+@@ -444,7 +444,7 @@
+     while let Some(next) = queue.pop_first() {
+         order.push(next);
+         if let Some(out_edges) = outgoing.get(next) {
+-            for &(target_idx, _kind) in out_edges {
++            for &(target_idx, _kind) in out_edges.iter().filter(|(_, k)| *k != EdgeKind::After) {
+                 if let Some(n) = indegree.get_mut(target_idx) {
+                     *n -= 1;
+                     if *n == 0 {
