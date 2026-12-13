@@ -1,0 +1,23 @@
+[package]
+name = "nomos-ctl"
+description = "Nomos operator CLI composition root for offload budget admission, profile inspection, audit, and mesh status."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+nomos-app.workspace = true
+nomos-cloud.workspace = true
+nomos-cloud-gcp.workspace = true
+nomos-core.workspace = true
+nomos-store.workspace = true
+nomos-store-sqlite.workspace = true
+nomos-substrate.workspace = true
+nomos-substrate-linux.workspace = true
+serde_json.workspace = true
