@@ -1,13 +1,11 @@
 //! Serializable JSON telemetry, governor, and SSE event DTOs for `nomos-loom`.
 
-use nomos_cipher::SecretsPosture;
-use nomos_cloud::AuthPosture;
 use nomos_core::governor::{
     ClassBudget, GovernorDirective, GovernorForecast, GovernorReason, PressureTier, ServiceClass,
 };
-use nomos_mesh::MeshPosture;
-use nomos_protocol::QuicStats;
 use serde::{Deserialize, Serialize};
+
+use crate::wire::{AuthPostureDto, MeshPostureDto, QuicStatsDto, SecretsPostureDto};
 
 /// JSON representation of a systemd/cgroup class budget.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -144,13 +142,13 @@ pub struct TelemetryResponse {
     /// Count of active non-revoked credential/workload leases.
     pub active_leases: usize,
     /// Optional metadata-only secrets posture (zero plaintext; N8).
-    pub secrets: Option<SecretsPosture>,
+    pub secrets: Option<SecretsPostureDto>,
     /// Optional mesh tunnel posture.
-    pub mesh: Option<MeshPosture>,
+    pub mesh: Option<MeshPostureDto>,
     /// QUIC control transport counters.
-    pub quic: QuicStats,
+    pub quic: QuicStatsDto,
     /// Optional metadata-only cloud auth posture.
-    pub cloud_auth: Option<AuthPosture>,
+    pub cloud_auth: Option<AuthPostureDto>,
     /// Current governor posture and class budgets.
     pub governor: GovernorStatusDto,
     /// Count of credential files staged under `$CREDENTIALS_DIRECTORY` (names only).

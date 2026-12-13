@@ -10,9 +10,11 @@ use nomos_protocol::{
 use quinn::Connection;
 use tokio::sync::Semaphore;
 
-use crate::endpoint::{AtomicQuicStats, ControlHandler};
+use crate::endpoint::AtomicQuicStats;
 use crate::frame::{WireFormat, read_cbor_frame, read_frame_auto, read_json_frame, write_frame};
 use crate::limits::{DatagramLimiter, MAX_DATAGRAM_BYTES};
+use crate::wire::{ControlEnvelopeDto, ControlReplyDto, TelemetryDatagramDto};
+use nomos_protocol::ControlHandler;
 
 /// Active authenticated mTLS QUIC connection to a fingerprint-verified peer.
 #[derive(Clone, Debug)]
@@ -56,12 +58,13 @@ impl PinnedQuicConnection {
             .open_bi()
             .await
             .map_err(|e| ProtocolError::Transport(format!("open_bi: {e}")))?;
-        tokio::time::timeout(self.rpc_timeout, write_frame(&mut send, format, request))
+        let wire_req = ControlEnvelopeDto::from(request);
+        tokio::time::timeout(self.rpc_timeout, write_frame(&mut send, format, &wire_req))
             .await
             .map_err(|_| ProtocolError::Transport("RPC write timed out".into()))??;
         send.finish()
             .map_err(|e| ProtocolError::Transport(format!("finish RPC send: {e}")))?;
-        let reply = match format {
+        let reply: ControlReplyDto = match format {
             WireFormat::Json => tokio::time::timeout(self.rpc_timeout, read_json_frame(&mut recv))
                 .await
                 .map_err(|_| ProtocolError::Transport("RPC read timed out".into()))??,
@@ -70,12 +73,13 @@ impl PinnedQuicConnection {
                 .map_err(|_| ProtocolError::Transport("RPC read timed out".into()))??,
         };
         self.stats.inc_rpc_calls();
-        Ok(reply)
+        Ok(reply.into())
     }
 
     /// Sends an unreliable RFC 9221 QUIC datagram (JSON) over the authenticated session.
     pub fn send_datagram(&self, dgram: &TelemetryDatagram) -> ProtocolResult<()> {
-        let payload = serde_json::to_vec(dgram)
+        let wire_dg = TelemetryDatagramDto::from(dgram);
+        let payload = serde_json::to_vec(&wire_dg)
             .map_err(|e| ProtocolError::Serialization(format!("encode datagram: {e}")))?;
         self.conn
             .send_datagram(Bytes::from(payload))
@@ -86,8 +90,9 @@ impl PinnedQuicConnection {
 
     /// Sends an unreliable RFC 9221 QUIC datagram encoded in canonical CBOR.
     pub fn send_datagram_cbor(&self, dgram: &TelemetryDatagram) -> ProtocolResult<()> {
+        let wire_dg = TelemetryDatagramDto::from(dgram);
         let mut payload = Vec::new();
-        ciborium::into_writer(dgram, &mut payload)
+        ciborium::into_writer(&wire_dg, &mut payload)
             .map_err(|e| ProtocolError::Serialization(format!("encode CBOR datagram: {e}")))?;
         self.conn
             .send_datagram(Bytes::from(payload))
@@ -104,13 +109,14 @@ impl PinnedQuicConnection {
             .await
             .map_err(|e| ProtocolError::Transport(format!("read_datagram: {e}")))?;
         self.stats.inc_datagrams_received();
-        if bytes.first() == Some(&b'{') {
+        let dto: TelemetryDatagramDto = if bytes.first() == Some(&b'{') {
             serde_json::from_slice(&bytes)
-                .map_err(|e| ProtocolError::Serialization(format!("decode datagram JSON: {e}")))
+                .map_err(|e| ProtocolError::Serialization(format!("decode datagram JSON: {e}")))?
         } else {
             ciborium::from_reader(bytes.as_ref())
-                .map_err(|e| ProtocolError::Serialization(format!("decode datagram CBOR: {e}")))
-        }
+                .map_err(|e| ProtocolError::Serialization(format!("decode datagram CBOR: {e}")))?
+        };
+        Ok(dto.into())
     }
 }
 
@@ -138,11 +144,11 @@ pub(crate) async fn serve_connection<H, F>(
                 continue;
             }
             let parsed = if bytes.first() == Some(&b'{') {
-                serde_json::from_slice::<TelemetryDatagram>(&bytes).ok()
+                serde_json::from_slice::<TelemetryDatagramDto>(&bytes).ok()
             } else {
-                ciborium::from_reader::<TelemetryDatagram, _>(bytes.as_ref()).ok()
+                ciborium::from_reader::<TelemetryDatagramDto, _>(bytes.as_ref()).ok()
             };
-            if let Some(msg) = parsed {
+            if let Some(msg) = parsed.map(TelemetryDatagram::from) {
                 dgram_stats.inc_datagrams_received();
                 dgram_cb(msg.clone());
                 dgram_handler.handle_telemetry_authenticated(peer_spki, msg);
@@ -158,13 +164,17 @@ pub(crate) async fn serve_connection<H, F>(
         let stats = Arc::clone(&stats);
         tokio::spawn(async move {
             let _permit = permit;
-            let read_res =
-                tokio::time::timeout(rpc_timeout, read_frame_auto::<ControlEnvelope>(&mut recv))
-                    .await;
+            let read_res = tokio::time::timeout(
+                rpc_timeout,
+                read_frame_auto::<ControlEnvelopeDto>(&mut recv),
+            )
+            .await;
             if let Ok(Ok((fmt, req))) = read_res {
-                let reply = handler.handle_authenticated(peer_spki, req).await;
+                let reply = handler.handle_authenticated(peer_spki, req.into()).await;
+                let wire_reply = ControlReplyDto::from(&reply);
                 let write_res =
-                    tokio::time::timeout(rpc_timeout, write_frame(&mut send, fmt, &reply)).await;
+                    tokio::time::timeout(rpc_timeout, write_frame(&mut send, fmt, &wire_reply))
+                        .await;
                 if matches!(write_res, Ok(Ok(()))) {
                     stats.inc_rpc_calls();
                 }

@@ -1,6 +1,6 @@
 //! Strict GCP identifier, CIDR, firewall, and resource path validation helpers.
 
-use std::net::Ipv6Addr;
+use core::net::Ipv6Addr;
 
 use crate::{CloudError, CloudFirewallRule, CloudResult};
 

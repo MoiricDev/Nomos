@@ -6,14 +6,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use nomos_canon::artifact::{CanonId, Profile, Reader, decode};
-use nomos_cipher::CipherVault;
-use nomos_cipher_vault::VaultCipherAdapter;
 use nomos_cloud::CloudAuthConfig;
 use nomos_cloud_gcp::{GcpCloudAdapter, GcpTokenProvider};
 use nomos_core::cipher::Secret;
 use nomos_core::governor::GovernorConfig;
 use nomos_mesh::{MeshIdentity, MeshPort};
-use nomos_mesh_headscale::HeadscaleMeshAdapter;
 use nomos_mesh_wireguard::WireGuardMeshAdapter;
 use nomos_protocol::ControlTransportMetrics;
 use nomos_protocol_quic::{PinnedIdentity, QuicControlNode, parse_sha256_hex};
@@ -98,8 +95,6 @@ fn run_plan_command(target: &str, canon: &Path, state_dir: &Path, enforce: bool)
     );
     match kernel.submit_plan(&plan_id, next_gen, None, &bytes, enforce) {
         Ok(summary) => {
-            let _ = VaultCipherAdapter::default().status(None);
-            let _ = HeadscaleMeshAdapter::default().identity();
             println!(
                 "mode={} target={target} plan_id={} generation={} digest={} warp_vertices={} warp_edges={} persisted={}",
                 if enforce { "enforce" } else { "trace" },

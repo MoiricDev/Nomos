@@ -5,7 +5,6 @@
 //! node identifiers or network addresses.
 
 use core::fmt;
-use serde::{Deserialize, Serialize};
 
 use crate::CipherError;
 
@@ -60,7 +59,7 @@ pub fn validate_host_address(field: &str, address: &str) -> Result<(), CipherErr
 }
 
 /// Destination host descriptor supplied by caller topology or policy config.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct NodeTarget {
     /// Logical target identifier matching [`SecretPolicyEntry::target_names`].
     pub name: String,
@@ -92,8 +91,7 @@ impl NodeTarget {
 }
 
 /// Format and remote location for delivering a secret onto a node.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DeliveryMode {
     /// Writes `KEY=VALUE` inside a root-readable environment file.
     EnvFile {
@@ -154,7 +152,7 @@ impl DeliveryMode {
 }
 
 /// Policy entry mapping one logical vault key to its delivery targets.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SecretPolicyEntry {
     /// Logical vault entry identifier.
     pub key: String,
@@ -169,13 +167,10 @@ pub struct SecretPolicyEntry {
     /// Octal mode string such as `"0400"` or `"0600"`.
     pub mode: String,
     /// Optional systemd units restarted when the delivered digest changes.
-    #[serde(default)]
     pub restart_units: Vec<String>,
     /// Marks entries required before declaring workload readiness.
-    #[serde(default)]
     pub required: bool,
     /// Human-readable description shown in status metadata.
-    #[serde(default)]
     pub description: String,
 }
 
@@ -203,7 +198,7 @@ impl SecretPolicyEntry {
 }
 
 /// Complete data-driven secret policy binding entries to node targets.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SecretPolicy {
     /// All target hosts eligible for sync operations.
     pub targets: Vec<NodeTarget>,
@@ -277,7 +272,7 @@ pub fn validate_secret_key(key: &str) -> Result<(), CipherError> {
 }
 
 /// Typed reference to a protected secret entry without carrying plaintext.
-#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct CipherRef {
     key: String,
     expected_blake3_hex: Option<String>,

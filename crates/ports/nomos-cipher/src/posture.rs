@@ -3,10 +3,8 @@
 //! No structure in this module stores, derives, or serializes plaintext secret
 //! bytes or private cryptographic material (invariant N8).
 
-use serde::{Deserialize, Serialize};
-
 /// Non-secret metadata summarizing one stored encrypted vault entry.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SecretMetadata {
     /// Logical key identifying the entry.
     pub key: String,
@@ -19,7 +17,7 @@ pub struct SecretMetadata {
 }
 
 /// Summary of a cipher vault's state and non-secret metadata index.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct VaultStatus {
     /// Filesystem or backend locator for the vault.
     pub vault_path: String,
@@ -36,7 +34,7 @@ pub struct VaultStatus {
 }
 
 /// Observed state of a single remote secret destination without reading secret bytes.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RemoteSecretState {
     /// Whether a file already exists at the destination path.
     pub exists: bool,
@@ -47,8 +45,7 @@ pub struct RemoteSecretState {
 }
 
 /// Operation kind planned by [`SyncPlan`].
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SyncActionKind {
     /// Target file is missing and needs initial creation.
     Create,
@@ -59,7 +56,7 @@ pub enum SyncActionKind {
 }
 
 /// Planned operation for delivering one policy entry to one node target.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SyncAction {
     /// Logical target name from [`crate::NodeTarget`].
     pub target: String,
@@ -78,7 +75,7 @@ pub struct SyncAction {
 }
 
 /// Deterministic sync plan across all selected targets and policy entries.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SyncPlan {
     /// True when planned without mutating targets.
     pub dry_run: bool,
@@ -99,7 +96,7 @@ impl SyncPlan {
 }
 
 /// Metadata-only vTPM 2.0 capability probe for one host.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct VtpmPosture {
     /// Logical host label from caller target metadata.
     pub node: String,
@@ -126,7 +123,7 @@ impl VtpmPosture {
 }
 
 /// Aggregate metadata-only secrets posture exposed to telemetry and governance.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SecretsPosture {
     /// Whether the backing vault is initialized and readable.
     pub vault_initialized: bool,
