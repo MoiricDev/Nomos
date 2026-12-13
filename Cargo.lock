@@ -2478,9 +2478,7 @@ version = "0.2.1-alpha.1"
 dependencies = [
  "nomos-app",
  "nomos-canon",
- "nomos-cipher-vault",
  "nomos-core",
- "nomos-mesh-headscale",
  "nomos-store",
  "nomos-store-fs",
  "nomos-substrate",
@@ -2496,7 +2494,6 @@ name = "nomos-cipher"
 version = "0.2.1-alpha.1"
 dependencies = [
  "nomos-core",
- "serde",
 ]
 
 [[package]]
@@ -2519,20 +2516,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "nomos-cipher-vault"
-version = "0.2.1-alpha.1"
-dependencies = [
- "nomos-cipher",
- "nomos-core",
-]
-
-[[package]]
 name = "nomos-cloud"
 version = "0.2.1-alpha.1"
 dependencies = [
- "blake3",
+ "nomos-canon",
  "nomos-core",
- "serde",
 ]
 
 [[package]]
@@ -2571,12 +2559,10 @@ dependencies = [
  "nomos-canon",
  "nomos-cipher",
  "nomos-cipher-age-vtpm",
- "nomos-cipher-vault",
  "nomos-cloud",
  "nomos-cloud-gcp",
  "nomos-core",
  "nomos-mesh",
- "nomos-mesh-headscale",
  "nomos-mesh-wireguard",
  "nomos-protocol",
  "nomos-protocol-quic",
@@ -2597,15 +2583,6 @@ name = "nomos-mesh"
 version = "0.2.1-alpha.1"
 dependencies = [
  "nomos-core",
- "serde",
-]
-
-[[package]]
-name = "nomos-mesh-headscale"
-version = "0.2.1-alpha.1"
-dependencies = [
- "nomos-core",
- "nomos-mesh",
 ]
 
 [[package]]
@@ -2632,7 +2609,6 @@ name = "nomos-protocol"
 version = "0.2.1-alpha.1"
 dependencies = [
  "nomos-core",
- "serde",
 ]
 
 [[package]]
