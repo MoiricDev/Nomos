@@ -28,7 +28,7 @@ Nomos is under active development on `develop`; tagged releases and their verifi
 - **Pure `#![no_std]` Domain (`nomos-core`, `nomos-canon`, `nomos-warp`):** Allocation-bounded kernel state machine, deterministic Canonical Intermediate Representation (IR), `CLOCK_BOOTTIME` stamps, Resource Governor, and offload budget gate.
 - **Headless Coordinator (`nomos-loom`) and CLI (`nomos-ctl`):** Pure-IPv6 HTTP and QUIC daemon backed by an SQLite Write-Ahead Log (WAL) store (`nomos-store-sqlite`, `synchronous=FULL`) for leases, offload records, and telemetry.
 - **Offload, Mesh, and Secrets Adapters:** Pure-IPv6 Google Cloud Platform (GCP) Spot offload (`nomos-cloud-gcp`), kernel WireGuard Unique Local Address (ULA) mesh over netlink (`nomos-mesh-wireguard`), and local `age` plus Virtual Trusted Platform Module (vTPM) 2.0 secrets (`nomos-cipher-age-vtpm`).
-- **NixOS Modules (`nix/modules/`):** Flake-exported `services.nomos` modules (`base-ipv6`, `wireguard-wg0`, `secrets`, `deadman-rollback`) with RFC 3849 and RFC 4193 IPv6 defaults.
+- **NixOS Modules (`nix/modules/`):** Flake-exported `services.nomos` modules (`base-ipv6`, `wireguard-wg0`, `nomos-mesh`, `secrets`, `deadman-rollback`, `nomos-cell`, `nomos-loom`, `binary-cache`) with RFC 3849 and RFC 4193 IPv6 defaults.
 
 ## Documentation
 

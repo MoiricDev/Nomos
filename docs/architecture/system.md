@@ -21,7 +21,7 @@ flowchart TB
 
 | Component | Binary or crate | Role |
 | --- | --- | --- |
-| Loom | `nomos-loom` | Accepts Canon artifacts, tracks Cells, resolves targets, plans, dispatches, and ingests Events. The single authority in v0. |
+| Loom | `nomos-loom` | Accepts Canon artifacts, tracks Cells, resolves targets, plans, dispatches, and ingests Events as the single fleet coordinator. |
 | Cell | `nomos-cell` | Discovers Traits, collects Observations, executes, verifies, and spools Events. Works without Loom. |
 | Warp | `nomos-warp` | Compiles Variances and Obligations into a directed acyclic graph (DAG) of Actions. |
 | Substrate | `nomos-substrate` and its adapters | Typed operations against the OS, through native APIs instead of shell. |
