@@ -212,7 +212,7 @@ pub trait CloudSubstrate: Send + Sync {
         })
     }
 
-    /// Issues one `DELETE` RPC (`deleteAccessConfig`) to detach an IPv4 access config
+    /// Issues one `POST` RPC (`deleteAccessConfig`) to detach an IPv4 access config
     /// from `network_interface` and returns immediately without polling.
     ///
     /// **Cost contract:** performs at most one Compute Engine mutation RPC per call.
