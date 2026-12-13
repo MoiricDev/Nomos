@@ -8,8 +8,12 @@
 [mesh]
 ula_prefix = "fd59:b69b:eb21::/48"
 interface = "wg-nomos"
+hub_host = "nomos-hub-01"
 hub_machine = "e2-micro"
-hub_region = "us-central1"
+hub_zone = "us-central1-a"
+hub_ula = "fd59:b69b:eb21::1/48"
+hub_endpoint_ipv6 = "[2600:1900:4000:1b54:0:5::]:51820"
+hub_public_key = "Q4+nG3/okrhhKB36ZkWoVhFNqQ2K1IcL2bGGHlaSJ1g="
 hub_ipv4_bridge = "leased-on-demand"
 
 [[hosts]]
@@ -17,8 +21,10 @@ name = "fedora-blade"
 role = "workstation-controller"
 os = "fedora"
 mesh_role = "spoke"
+mesh_ula = "fd59:b69b:eb21::2/48"
+wg_public_key = "WVNlE/0TBFZJCK8LPo+PxH8XtnpQZJMTgUAPsTtLkhI="
 ciphers = [
-  "cipher://nomos-vault/keys/fedora-blade-wg-private",
+  "cipher://nomos-vault/keys/wg-fedora-blade.key.age",
   "cipher://nomos-vault/keys/fedora-blade-nix-signing"
 ]
 
@@ -27,6 +33,8 @@ name = "g15-01"
 role = "edge-gpu-node"
 os = "nixos"
 mesh_role = "spoke"
+mesh_ula = "fd59:b69b:eb21::3/48"
+wg_public_key = "cknEG6yJWqy/pBdLq0uqKXlgB0Z8n43VZKAFqse3MVk="
 nix_substituters = [
   "s3://moiric-offload-cache/nix?scheme=https&endpoint=storage.googleapis.com&profile=gcs-nix-cache"
 ]
