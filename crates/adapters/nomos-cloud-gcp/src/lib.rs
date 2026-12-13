@@ -186,11 +186,13 @@ impl CloudSubstrate for GcpCloudAdapter {
                 &self.client,
                 &self.endpoints,
                 &token,
-                project_id,
-                zone,
-                instance_name,
-                network_interface,
-                access_config_name,
+                access_config::AccessConfigTarget {
+                    project_id,
+                    zone,
+                    instance_name,
+                    network_interface,
+                    access_config_name,
+                },
                 request_id,
             )
             .await
@@ -212,11 +214,13 @@ impl CloudSubstrate for GcpCloudAdapter {
                 &self.client,
                 &self.endpoints,
                 &token,
-                project_id,
-                zone,
-                instance_name,
-                network_interface,
-                access_config_name,
+                access_config::AccessConfigTarget {
+                    project_id,
+                    zone,
+                    instance_name,
+                    network_interface,
+                    access_config_name,
+                },
                 request_id,
             )
             .await
