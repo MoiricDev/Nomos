@@ -90,7 +90,7 @@ flowchart TB
 sequenceDiagram
     autonumber
     participant C as Cell
-    participant M as Mesh (Headscale)
+    participant M as Mesh
     participant L as Loom
 
     C->>M: enroll (pre-auth key)
