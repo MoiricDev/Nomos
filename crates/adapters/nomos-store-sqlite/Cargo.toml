@@ -1,0 +1,17 @@
+[package]
+name = "nomos-store-sqlite"
+description = "Crash-safe SQLite WAL store adapter for suspend-safe leases and the offload ledger."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+nomos-core.workspace = true
+nomos-store.workspace = true
+rusqlite.workspace = true

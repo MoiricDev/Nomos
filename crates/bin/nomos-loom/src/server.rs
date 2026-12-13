@@ -137,9 +137,15 @@ async fn list_leases(
         &headers,
         &["admin", "control", "observer"],
     )?;
-    state
-        .leases
-        .list_active()
+    let leases = state.leases.clone();
+    tokio::task::spawn_blocking(move || leases.list_active())
+        .await
+        .map_err(|e| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                format!("lease task join error: {e}"),
+            )
+        })?
         .map(Json)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))
 }
@@ -156,9 +162,15 @@ async fn issue_lease(
             "batch lease rejected by PSI governor pressure shedding".to_owned(),
         ));
     }
-    let issued = state
-        .leases
-        .issue(&req)
+    let leases = state.leases.clone();
+    let issued = tokio::task::spawn_blocking(move || leases.issue(&req))
+        .await
+        .map_err(|e| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                format!("lease task join error: {e}"),
+            )
+        })?
         .map_err(|e| (StatusCode::BAD_REQUEST, e))?;
     state.governor.emit_event(
         "lease_issued",
@@ -183,7 +195,16 @@ async fn revoke_lease(
     AxumPath(id): AxumPath<i64>,
 ) -> Result<StatusCode, (StatusCode, String)> {
     authorize_control_admin(state.control_token_hash, &state.leases, &headers)?;
-    match state.leases.revoke(id) {
+    let leases = state.leases.clone();
+    let revoked = tokio::task::spawn_blocking(move || leases.revoke(id))
+        .await
+        .map_err(|e| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                format!("lease task join error: {e}"),
+            )
+        })?;
+    match revoked {
         Ok(true) => {
             state
                 .governor
@@ -207,9 +228,15 @@ async fn verify_lease(
         &["admin", "control", "observer"],
     )?;
     let wrapped = Secret::new(req.token);
-    let record = state
-        .leases
-        .verify_token(&wrapped)
+    let leases = state.leases.clone();
+    let record = tokio::task::spawn_blocking(move || leases.verify_token(&wrapped))
+        .await
+        .map_err(|e| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                format!("lease task join error: {e}"),
+            )
+        })?
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
     Ok(Json(VerifyLeaseResponse {
         valid: record.is_some(),
@@ -259,7 +286,12 @@ async fn get_telemetry(
         &["admin", "control", "governor", "observer"],
     )?;
     let generation = state.governor.generation();
-    let active_leases = state.leases.list_active().map(|l| l.len()).unwrap_or(0);
+    let leases = state.leases.clone();
+    let active_leases = tokio::task::spawn_blocking(move || leases.count_active())
+        .await
+        .ok()
+        .and_then(Result::ok)
+        .unwrap_or(0);
     let secrets = resolve_secrets_posture(
         state.vault_dir.as_ref(),
         state.allow_plaintext_key,

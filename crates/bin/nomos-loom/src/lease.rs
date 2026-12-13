@@ -9,7 +9,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use nomos_core::cipher::Secret;
 use ring::rand::{SecureRandom, SystemRandom};
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 use serde::{Deserialize, Serialize};
 
 /// Closed allowlist of least-privilege lease scopes permitted by `LeaseBroker`.
@@ -78,7 +78,8 @@ impl LeaseBroker {
             Connection::open(path).map_err(|e| format!("open sqlite `{}`: {e}", path.display()))?;
         conn.execute_batch(
             "PRAGMA journal_mode = WAL;
-             PRAGMA synchronous = NORMAL;
+             PRAGMA synchronous = FULL;
+             PRAGMA busy_timeout = 5000;
              PRAGMA foreign_keys = ON;
              CREATE TABLE IF NOT EXISTS leases (
                  id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -104,6 +105,20 @@ impl LeaseBroker {
         let count: i64 = conn
             .query_row("SELECT COUNT(*) FROM leases", [], |r| r.get(0))
             .map_err(|e| format!("count total lease rows: {e}"))?;
+        Ok(count.max(0) as usize)
+    }
+
+    /// Counts non-revoked, non-expired leases using `SELECT COUNT(*)`.
+    pub fn count_active(&self) -> Result<usize, String> {
+        let now = unix_now_secs();
+        let conn = self.conn.lock().map_err(|_| "lease db mutex poisoned")?;
+        let count: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM leases WHERE revoked = 0 AND expires_at > ?1",
+                params![now as i64],
+                |r| r.get(0),
+            )
+            .map_err(|e| format!("count active leases: {e}"))?;
         Ok(count.max(0) as usize)
     }
 
@@ -162,7 +177,7 @@ impl LeaseBroker {
 
         let mut conn = self.conn.lock().map_err(|_| "lease db mutex poisoned")?;
         let tx = conn
-            .transaction()
+            .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(|e| format!("begin lease tx: {e}"))?;
         let pruned = tx
             .execute(
@@ -251,7 +266,7 @@ impl LeaseBroker {
         let now = unix_now_secs();
         let mut conn = self.conn.lock().map_err(|_| "lease db mutex poisoned")?;
         let tx = conn
-            .transaction()
+            .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(|e| format!("begin revoke tx: {e}"))?;
         let changed = tx
             .execute("DELETE FROM leases WHERE id = ?1", params![id])
