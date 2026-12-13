@@ -13,8 +13,8 @@ use std::pin::Pin;
 use std::time::Duration;
 
 use nomos_cloud::{
-    AuthPosture, BatchJobHandle, CloudPlan, CloudResult, CloudSubstrate, SpotBatchConfig,
-    TopologySpec,
+    AuthPosture, BatchJobHandle, CloudOperation, CloudPlan, CloudResult, CloudSubstrate,
+    ScopedCloudResource, SpotBatchConfig, SpotWorkerSpec, TopologySpec,
 };
 use nomos_core::plan::Generation;
 
@@ -109,6 +109,62 @@ impl CloudSubstrate for GcpCloudAdapter {
                 job_id,
             )
             .await
+        })
+    }
+
+    fn create_spot_instance<'a>(
+        &'a self,
+        spec: &'a SpotWorkerSpec,
+        request_id: [u8; 16],
+    ) -> Pin<Box<dyn Future<Output = CloudResult<CloudOperation>> + Send + 'a>> {
+        Box::pin(async move {
+            let token = self.auth.bearer_token(&self.client).await?;
+            rest::create_spot_instance(&self.client, &self.endpoints, &token, spec, request_id)
+                .await
+        })
+    }
+
+    fn delete_spot_instance<'a>(
+        &'a self,
+        project_id: &'a str,
+        zone: &'a str,
+        instance_name: &'a str,
+        request_id: [u8; 16],
+    ) -> Pin<Box<dyn Future<Output = CloudResult<CloudOperation>> + Send + 'a>> {
+        Box::pin(async move {
+            let token = self.auth.bearer_token(&self.client).await?;
+            rest::delete_spot_instance(
+                &self.client,
+                &self.endpoints,
+                &token,
+                project_id,
+                zone,
+                instance_name,
+                request_id,
+            )
+            .await
+        })
+    }
+
+    fn poll_operation_once<'a>(
+        &'a self,
+        operation_link: &'a str,
+    ) -> Pin<Box<dyn Future<Output = CloudResult<CloudOperation>> + Send + 'a>> {
+        Box::pin(async move {
+            let token = self.auth.bearer_token(&self.client).await?;
+            lro::poll_operation_once(&self.client, &self.endpoints, &token, operation_link).await
+        })
+    }
+
+    fn list_scoped_resources<'a>(
+        &'a self,
+        project_id: &'a str,
+        zone: &'a str,
+    ) -> Pin<Box<dyn Future<Output = CloudResult<Vec<ScopedCloudResource>>> + Send + 'a>> {
+        Box::pin(async move {
+            let token = self.auth.bearer_token(&self.client).await?;
+            rest::list_scoped_resources(&self.client, &self.endpoints, &token, project_id, zone)
+                .await
         })
     }
 }

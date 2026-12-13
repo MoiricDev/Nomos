@@ -1,5 +1,7 @@
 //! JSON wire DTOs for GCP Compute Engine REST v1 requests, PATCH updates, and operations.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
@@ -135,4 +137,83 @@ pub(crate) struct InstanceDisk<'a> {
 pub(crate) struct DiskInitParams<'a> {
     #[serde(rename = "sourceImage")]
     pub source_image: &'a str,
+}
+
+#[derive(Serialize)]
+pub(crate) struct SpotCreateInstanceBody<'a> {
+    pub name: &'a str,
+    #[serde(rename = "machineType")]
+    pub machine_type: String,
+    #[serde(rename = "networkInterfaces")]
+    pub network_interfaces: [SpotNetIf<'a>; 1],
+    pub disks: [SpotDisk<'a>; 1],
+    pub scheduling: SpotScheduling,
+    pub tags: InstanceTags<'a>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub labels: BTreeMap<&'a str, &'a str>,
+}
+
+#[derive(Serialize)]
+pub(crate) struct SpotNetIf<'a> {
+    pub subnetwork: &'a str,
+    #[serde(rename = "stackType")]
+    pub stack_type: &'static str,
+    #[serde(rename = "ipv6AccessConfigs", skip_serializing_if = "Option::is_none")]
+    pub ipv6_access_configs: Option<[Ipv6AccessConfig; 1]>,
+}
+
+#[derive(Serialize)]
+pub(crate) struct Ipv6AccessConfig {
+    #[serde(rename = "networkTier")]
+    pub network_tier: &'static str,
+    #[serde(rename = "type")]
+    pub kind: &'static str,
+}
+
+#[derive(Serialize)]
+pub(crate) struct SpotScheduling {
+    #[serde(rename = "provisioningModel")]
+    pub provisioning_model: &'static str,
+    #[serde(rename = "instanceTerminationAction")]
+    pub instance_termination_action: &'static str,
+    #[serde(rename = "maxRunDuration")]
+    pub max_run_duration: MaxRunDuration,
+}
+
+#[derive(Serialize)]
+pub(crate) struct MaxRunDuration {
+    pub seconds: String,
+}
+
+#[derive(Serialize)]
+pub(crate) struct SpotDisk<'a> {
+    pub boot: bool,
+    #[serde(rename = "autoDelete")]
+    pub auto_delete: bool,
+    #[serde(rename = "initializeParams")]
+    pub initialize_params: SpotDiskInitParams<'a>,
+}
+
+#[derive(Serialize)]
+pub(crate) struct SpotDiskInitParams<'a> {
+    #[serde(rename = "sourceImage")]
+    pub source_image: &'a str,
+    #[serde(rename = "diskType", skip_serializing_if = "Option::is_none")]
+    pub disk_type: Option<String>,
+    #[serde(rename = "diskSizeGb", skip_serializing_if = "Option::is_none")]
+    pub disk_size_gb: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub(crate) struct GceInstanceListResponse {
+    #[serde(default)]
+    pub items: Vec<GceInstanceListItem>,
+}
+
+#[derive(Deserialize)]
+pub(crate) struct GceInstanceListItem {
+    pub name: String,
+    pub status: Option<String>,
+    #[serde(default)]
+    pub labels: BTreeMap<String, String>,
 }
