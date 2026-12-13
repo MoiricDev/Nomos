@@ -19,6 +19,8 @@ use nomos_core::observation::Observation;
 use nomos_core::resource::{Digest, ResourceKey};
 use nomos_core::time::ClockStamp;
 
+pub mod nix;
+
 /// The observe capability: evidence about resources, never a verdict.
 pub trait Observe {
     /// One Observation or more per resource in `resources`, each of the
