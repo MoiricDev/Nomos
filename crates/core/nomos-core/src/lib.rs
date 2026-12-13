@@ -52,6 +52,7 @@ pub mod footprint;
 pub mod governor;
 pub mod machine;
 pub mod observation;
+pub mod offload;
 pub mod plan;
 pub mod resource;
 pub mod traits;
