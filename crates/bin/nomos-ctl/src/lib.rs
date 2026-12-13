@@ -45,7 +45,7 @@ pub enum Command {
         /// Optional billing day override (`YYYY-MM-DD`).
         day: Option<String>,
     },
-    /// Report active leases and suspect-unreaped counts from SQLite.
+    /// Report active leases, suspect-unreaped counts, and optional GCS prefix byte audit.
     Audit {
         /// Path to the SQLite ledger database.
         db: PathBuf,
@@ -53,6 +53,10 @@ pub enum Command {
         month: Option<String>,
         /// Optional billing day override (`YYYY-MM-DD`).
         day: Option<String>,
+        /// Optional GCS bucket for prefix byte audit (`--gcs-bucket`).
+        gcs_bucket: Option<String>,
+        /// Optional GCS object prefix (`--gcs-prefix`, default `""`).
+        gcs_prefix: Option<String>,
     },
     /// Report mesh ULA prefix and control-plane summary.
     MeshStatus,
@@ -172,18 +176,28 @@ fn parse_audit_args(args: &[String]) -> Result<Command, CliError> {
     let mut db = None;
     let mut month = None;
     let mut day = None;
+    let mut gcs_bucket = None;
+    let mut gcs_prefix = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
             "--db" => db = Some(PathBuf::from(take_flag_value(args, &mut i, "--db")?)),
             "--month" => month = Some(take_flag_value(args, &mut i, "--month")?),
             "--day" => day = Some(take_flag_value(args, &mut i, "--day")?),
+            "--gcs-bucket" => gcs_bucket = Some(take_flag_value(args, &mut i, "--gcs-bucket")?),
+            "--gcs-prefix" => gcs_prefix = Some(take_flag_value(args, &mut i, "--gcs-prefix")?),
             other => return Err(CliError::Usage(format!("unknown flag `{other}` for audit"))),
         }
         i += 1;
     }
     let db = db.ok_or_else(|| CliError::Usage("audit requires --db <path>".to_owned()))?;
-    Ok(Command::Audit { db, month, day })
+    Ok(Command::Audit {
+        db,
+        month,
+        day,
+        gcs_bucket,
+        gcs_prefix,
+    })
 }
 
 fn parse_burst_plan_args(args: &[String]) -> Result<Command, CliError> {
@@ -379,7 +393,13 @@ pub fn execute(cmd: &Command) -> Result<Value, CliError> {
                 "effects": effects,
             }))
         }
-        Command::Audit { db, month, day } => {
+        Command::Audit {
+            db,
+            month,
+            day,
+            gcs_bucket,
+            gcs_prefix,
+        } => {
             let now = current_clock_stamp(0);
             let (month_key, day_key, _) =
                 resolve_billing_keys(now.wall_epoch_secs, month.as_deref(), day.as_deref())?;
@@ -405,6 +425,8 @@ pub fn execute(cmd: &Command) -> Result<Value, CliError> {
                 "active_lease_count": leases.len(),
                 "suspect_unreaped_count": snap.suspect_unreaped_count,
                 "active_leases": lease_json,
+                "gcs_bucket": gcs_bucket,
+                "gcs_prefix": gcs_prefix,
             }))
         }
         Command::MeshStatus => Ok(json!({
