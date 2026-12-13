@@ -3,7 +3,6 @@
 use core::fmt;
 use nomos_core::plan::Generation;
 use nomos_core::resource::Digest;
-use serde::{Deserialize, Serialize};
 
 /// WireGuard transport header size (`[0..16]`).
 pub const WG_HEADER_LEN: usize = 16;
@@ -74,7 +73,7 @@ impl fmt::Display for MeshError {
 impl std::error::Error for MeshError {}
 
 /// Logical cryptographic node identity on the mesh.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MeshIdentity {
     /// Operator-assigned logical node label.
     pub node_name: String,
@@ -94,7 +93,7 @@ impl MeshIdentity {
 }
 
 /// Configured WireGuard peer descriptor supplied by topology configuration.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MeshPeerSpec {
     /// Logical peer node identifier.
     pub name: String,
@@ -109,7 +108,7 @@ pub struct MeshPeerSpec {
 }
 
 /// Pure-IPv6 tunnel configuration for `wg0`.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TunnelConfig {
     /// Kernel or logical tunnel interface name (for example `wg0`).
     pub interface: String,
@@ -160,7 +159,7 @@ impl TunnelConfig {
 }
 
 /// Observed packet and handshake counters for one mesh peer.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PeerTelemetry {
     /// Logical peer identifier.
     pub name: String,
@@ -179,7 +178,7 @@ pub struct PeerTelemetry {
 }
 
 /// Overall mesh posture reported by [`MeshPort`].
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MeshPosture {
     /// Tunnel interface name.
     pub interface: String,

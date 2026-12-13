@@ -8,11 +8,10 @@ use std::future::Future;
 use std::pin::Pin;
 
 use nomos_core::plan::Generation;
-use serde::{Deserialize, Serialize};
 
 pub use spec::{
-    BatchJobHandle, CloudDriftItem, CloudFirewallRule, CloudNodeSpec, CloudPlan, DriftStatus,
-    SpotBatchConfig, TopologySpec,
+    BatchJobHandle, CloudDriftItem, CloudDriftKind, CloudFirewallRule, CloudNodeSpec, CloudPlan,
+    DriftStatus, SpotBatchConfig, TopologySpec,
 };
 pub use validation::{
     validate_firewall_rule, validate_gcp_path_or_uri, validate_gcp_project_id,
@@ -58,8 +57,7 @@ impl fmt::Display for CloudError {
 impl std::error::Error for CloudError {}
 
 /// Cloud credential acquisition mode.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AuthMode {
     /// Application Default Credentials (`ADC`).
     Adc,
@@ -71,7 +69,7 @@ pub enum AuthMode {
 }
 
 /// Caller configuration for cloud credential acquisition.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CloudAuthConfig {
     /// Credential strategy (`Adc` or `ServiceAccountImpersonation`).
     pub mode: AuthMode,
@@ -89,7 +87,7 @@ impl Default for CloudAuthConfig {
 }
 
 /// Metadata-only cloud credential posture (never embeds OAuth bearer tokens).
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AuthPosture {
     /// True if credential resolution succeeded.
     pub authenticated: bool,

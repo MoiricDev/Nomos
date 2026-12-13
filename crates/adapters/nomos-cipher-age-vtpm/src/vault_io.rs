@@ -19,10 +19,73 @@ const INDEX_LOCK_FILE: &str = ".metadata.lock";
 pub(crate) const ENTRIES_DIR: &str = "entries";
 
 /// On-disk metadata index storing non-secret entry digests and lengths.
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default)]
 pub struct VaultMetadataIndex {
     /// Entry metadata keyed by validated logical secret key.
     pub entries: BTreeMap<String, SecretMetadata>,
+}
+
+mod wire {
+    use super::*;
+
+    #[derive(Serialize, Deserialize)]
+    pub(super) struct SecretMetadataDto {
+        pub key: String,
+        pub blake3_hex: String,
+        pub byte_len: usize,
+        pub updated_unix_secs: u64,
+    }
+
+    #[derive(Default, Serialize, Deserialize)]
+    pub(super) struct VaultMetadataIndexDto {
+        pub entries: BTreeMap<String, SecretMetadataDto>,
+    }
+
+    impl From<&SecretMetadata> for SecretMetadataDto {
+        fn from(m: &SecretMetadata) -> Self {
+            Self {
+                key: m.key.clone(),
+                blake3_hex: m.blake3_hex.clone(),
+                byte_len: m.byte_len,
+                updated_unix_secs: m.updated_unix_secs,
+            }
+        }
+    }
+
+    impl From<SecretMetadataDto> for SecretMetadata {
+        fn from(d: SecretMetadataDto) -> Self {
+            Self {
+                key: d.key,
+                blake3_hex: d.blake3_hex,
+                byte_len: d.byte_len,
+                updated_unix_secs: d.updated_unix_secs,
+            }
+        }
+    }
+
+    impl From<&VaultMetadataIndex> for VaultMetadataIndexDto {
+        fn from(idx: &VaultMetadataIndex) -> Self {
+            Self {
+                entries: idx
+                    .entries
+                    .iter()
+                    .map(|(k, v)| (k.clone(), SecretMetadataDto::from(v)))
+                    .collect(),
+            }
+        }
+    }
+
+    impl From<VaultMetadataIndexDto> for VaultMetadataIndex {
+        fn from(dto: VaultMetadataIndexDto) -> Self {
+            Self {
+                entries: dto
+                    .entries
+                    .into_iter()
+                    .map(|(k, v)| (k, SecretMetadata::from(v)))
+                    .collect(),
+            }
+        }
+    }
 }
 
 /// Validates and joins the vault entry ciphertext path for `key`.
@@ -134,8 +197,9 @@ fn load_index_unlocked(vault_dir: &Path) -> CipherResult<VaultMetadataIndex> {
     }
     let file = File::open(&path)
         .map_err(|e| CipherError::Io(format!("open `{}`: {e}", path.display())))?;
-    serde_json::from_reader(file)
-        .map_err(|e| CipherError::Io(format!("parse `{}`: {e}", path.display())))
+    let dto: wire::VaultMetadataIndexDto = serde_json::from_reader(file)
+        .map_err(|e| CipherError::Io(format!("parse `{}`: {e}", path.display())))?;
+    Ok(VaultMetadataIndex::from(dto))
 }
 
 /// Loads the metadata index from `vault_dir` under an exclusive `flock`.
@@ -147,7 +211,8 @@ pub fn load_index(vault_dir: &Path) -> CipherResult<VaultMetadataIndex> {
 /// Persists the non-secret metadata index atomically under `flock` with `0o600` permissions.
 pub fn save_index(vault_dir: &Path, index: &VaultMetadataIndex) -> CipherResult<()> {
     let _lock = acquire_index_lock(vault_dir)?;
-    let json = serde_json::to_vec_pretty(index)
+    let dto = wire::VaultMetadataIndexDto::from(index);
+    let json = serde_json::to_vec_pretty(&dto)
         .map_err(|e| CipherError::Io(format!("serialize metadata index: {e}")))?;
     write_atomic(&index_path(vault_dir), &json, 0o600)
 }
@@ -160,7 +225,8 @@ where
     let _lock = acquire_index_lock(vault_dir)?;
     let mut index = load_index_unlocked(vault_dir)?;
     if mutate(&mut index)? {
-        let json = serde_json::to_vec_pretty(&index)
+        let dto = wire::VaultMetadataIndexDto::from(&index);
+        let json = serde_json::to_vec_pretty(&dto)
             .map_err(|e| CipherError::Io(format!("serialize metadata index: {e}")))?;
         write_atomic(&index_path(vault_dir), &json, 0o600)?;
     }

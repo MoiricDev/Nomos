@@ -1,7 +1,8 @@
 //! Config-driven cloud topology specification and Spot Batch request types.
 
+use core::fmt;
+use nomos_canon::sha256::Sha256;
 use nomos_core::resource::Digest;
-use serde::{Deserialize, Serialize};
 
 use crate::validation::{
     validate_firewall_rule, validate_gcp_path_or_uri, validate_gcp_project_id,
@@ -10,7 +11,7 @@ use crate::validation::{
 use crate::{CloudError, CloudResult};
 
 /// Desired pure-IPv6 cloud VM node specification supplied by operator config.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CloudNodeSpec {
     /// Instance hostname inside the project zone.
     pub name: String,
@@ -21,14 +22,13 @@ pub struct CloudNodeSpec {
     /// Assigned pure-IPv6 CIDR address (for example `2001:db8:1::10/96`).
     pub ipv6_cidr: String,
     /// Network tags applied for firewall matching.
-    #[serde(default)]
     pub tags: Vec<String>,
     /// Source boot image self-link or family path.
     pub source_image: String,
 }
 
 /// Desired ingress/egress pure-IPv6 cloud firewall rule.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CloudFirewallRule {
     /// Firewall resource name.
     pub name: String,
@@ -43,7 +43,7 @@ pub struct CloudFirewallRule {
 }
 
 /// Complete caller-provided cloud infrastructure topology (zero hardcoded project constants).
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TopologySpec {
     /// Cloud project identifier (for example `example-project`).
     pub project_id: String,
@@ -58,7 +58,6 @@ pub struct TopologySpec {
     /// Managed virtual machine nodes.
     pub nodes: Vec<CloudNodeSpec>,
     /// Managed firewall rules.
-    #[serde(default)]
     pub firewall_rules: Vec<CloudFirewallRule>,
 }
 
@@ -86,10 +85,10 @@ impl TopologySpec {
         Ok(self.spec_digest())
     }
 
-    /// Computes deterministic 32-byte BLAKE3 digest across ALL topology fields.
+    /// Computes deterministic 32-byte SHA-256 digest across ALL topology fields.
     pub fn spec_digest(&self) -> Digest {
-        let mut hasher = blake3::Hasher::new();
-        let feed_str = |h: &mut blake3::Hasher, s: &str| {
+        let mut hasher = Sha256::new();
+        let feed_str = |h: &mut Sha256, s: &str| {
             h.update(&(s.len() as u64).to_le_bytes());
             h.update(s.as_bytes());
         };
@@ -128,13 +127,12 @@ impl TopologySpec {
             }
         }
 
-        Digest::from_bytes(*hasher.finalize().as_bytes())
+        Digest::from_bytes(hasher.finish())
     }
 }
 
 /// Convergence action state for a cloud resource.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DriftStatus {
     /// Cloud resource is absent and will be created.
     Create,
@@ -144,11 +142,39 @@ pub enum DriftStatus {
     Match,
 }
 
+/// Cloud resource kind evaluated inside [`CloudDriftItem`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CloudDriftKind {
+    /// IPv6-capable VPC subnetwork.
+    Subnetwork,
+    /// VPC firewall rule.
+    Firewall,
+    /// Compute VM instance.
+    Instance,
+}
+
+impl CloudDriftKind {
+    /// Canonical lowercase identifier for this resource kind.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            CloudDriftKind::Subnetwork => "subnetwork",
+            CloudDriftKind::Firewall => "firewall",
+            CloudDriftKind::Instance => "instance",
+        }
+    }
+}
+
+impl fmt::Display for CloudDriftKind {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
 /// Single resource evaluation inside [`CloudPlan`].
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CloudDriftItem {
-    /// Resource kind (`subnetwork`, `firewall`, or `instance`).
-    pub kind: String,
+    /// Resource kind (`Subnetwork`, `Firewall`, or `Instance`).
+    pub kind: CloudDriftKind,
     /// Resource name inside cloud project.
     pub name: String,
     /// Drift classification.
@@ -158,7 +184,7 @@ pub struct CloudDriftItem {
 }
 
 /// Result of planning or applying [`TopologySpec`].
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CloudPlan {
     /// Target cloud project ID.
     pub project_id: String,
@@ -181,7 +207,7 @@ impl CloudPlan {
 }
 
 /// Scale-to-zero Spot Batch execution parameters.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpotBatchConfig {
     /// Target project ID.
     pub project_id: String,
@@ -259,7 +285,7 @@ impl SpotBatchConfig {
 }
 
 /// Handle referencing an active or finished cloud Batch job.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BatchJobHandle {
     /// Fully qualified job resource name.
     pub name: String,

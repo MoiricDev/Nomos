@@ -1,16 +1,13 @@
 //! Pure-IPv6 mandatory-mTLS QUIC RPC server and client endpoint with bounded stream
 //! concurrency (`Semaphore`), per-RPC timeouts, and JSON/CBOR framing.
 
-use std::future::Future;
 use std::net::{SocketAddr, SocketAddrV6};
-use std::pin::Pin;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use nomos_protocol::{
-    ControlEnvelope, ControlReply, ControlTransportMetrics, ProtocolError, ProtocolResult,
-    QuicStats, TelemetryDatagram,
+    ControlTransportMetrics, ProtocolError, ProtocolResult, QuicStats, TelemetryDatagram,
 };
 use quinn::{Endpoint, VarInt};
 use tokio::sync::Semaphore;
@@ -31,31 +28,7 @@ pub const DEFAULT_MAX_CONCURRENT_STREAMS: usize = 128;
 /// Default per-RPC stream read/write timeout.
 pub const DEFAULT_RPC_TIMEOUT: Duration = Duration::from_secs(10);
 
-/// Async handler trait invoked on each verified incoming RPC envelope.
-pub trait ControlHandler: Send + Sync + 'static {
-    /// Processes one bidirectional RPC request and returns a reply envelope.
-    fn handle<'a>(
-        &'a self,
-        request: ControlEnvelope,
-    ) -> Pin<Box<dyn Future<Output = ControlReply> + Send + 'a>>;
-
-    /// Processes one incoming telemetry datagram.
-    fn handle_telemetry(&self, _dg: TelemetryDatagram) {}
-
-    /// Processes one bidirectional RPC request alongside the mTLS-verified peer SPKI SHA-256.
-    fn handle_authenticated<'a>(
-        &'a self,
-        _peer_spki_sha256: [u8; 32],
-        request: ControlEnvelope,
-    ) -> Pin<Box<dyn Future<Output = ControlReply> + Send + 'a>> {
-        self.handle(request)
-    }
-
-    /// Processes one incoming telemetry datagram alongside the mTLS-verified peer SPKI SHA-256.
-    fn handle_telemetry_authenticated(&self, _peer_spki_sha256: [u8; 32], dg: TelemetryDatagram) {
-        self.handle_telemetry(dg);
-    }
-}
+pub use nomos_protocol::ControlHandler;
 
 /// Atomic transport counters shared across server accept loops and client connections.
 #[derive(Debug, Default)]

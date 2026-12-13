@@ -1,9 +1,10 @@
 //! Protocol port: transport-neutral Loom ↔ Cell RPC and datagram contracts.
 
 use core::fmt;
+use core::future::Future;
+use core::pin::Pin;
 use nomos_core::plan::{Generation, PlanId};
 use nomos_core::resource::Digest;
-use serde::{Deserialize, Serialize};
 
 /// Result alias for control protocol operations.
 pub type ProtocolResult<T> = Result<T, ProtocolError>;
@@ -49,8 +50,7 @@ impl fmt::Display for ProtocolError {
 impl std::error::Error for ProtocolError {}
 
 /// Operation kind carried over bidirectional Loom ↔ Cell RPC streams.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ControlOp {
     /// Queries peer readiness, generation watermark, and active lease count.
     Status,
@@ -65,7 +65,7 @@ pub enum ControlOp {
 }
 
 /// Authenticated RPC request envelope referencing domain [`PlanId`], [`Generation`], and [`Digest`].
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ControlEnvelope {
     /// Operation requested on the control stream.
     pub op: ControlOp,
@@ -114,7 +114,7 @@ impl ControlEnvelope {
 }
 
 /// Authenticated RPC reply envelope returned over the bidirectional stream.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ControlReply {
     /// True when the operation was accepted by the remote peer.
     pub ok: bool,
@@ -129,7 +129,7 @@ pub struct ControlReply {
 }
 
 /// Unreliable RFC 9221 control datagram conveying pressure telemetry or heartbeats.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TelemetryDatagram {
     /// Logical node label.
     pub node: String,
@@ -148,7 +148,7 @@ pub struct TelemetryDatagram {
 }
 
 /// Runtime connection and datagram counters for QUIC transport telemetry.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct QuicStats {
     /// Currently open authenticated QUIC connections.
     pub active_connections: u64,
@@ -169,6 +169,32 @@ pub trait ControlTransportMetrics {
 
     /// Snapshot of current QUIC transport statistics.
     fn stats(&self) -> QuicStats;
+}
+
+/// Async handler trait invoked on each verified incoming RPC envelope.
+pub trait ControlHandler: Send + Sync + 'static {
+    /// Processes one bidirectional RPC request and returns a reply envelope.
+    fn handle<'a>(
+        &'a self,
+        request: ControlEnvelope,
+    ) -> Pin<Box<dyn Future<Output = ControlReply> + Send + 'a>>;
+
+    /// Processes one incoming telemetry datagram.
+    fn handle_telemetry(&self, _dg: TelemetryDatagram) {}
+
+    /// Processes one bidirectional RPC request alongside the mTLS-verified peer SPKI SHA-256.
+    fn handle_authenticated<'a>(
+        &'a self,
+        _peer_spki_sha256: [u8; 32],
+        request: ControlEnvelope,
+    ) -> Pin<Box<dyn Future<Output = ControlReply> + Send + 'a>> {
+        self.handle(request)
+    }
+
+    /// Processes one incoming telemetry datagram alongside the mTLS-verified peer SPKI SHA-256.
+    fn handle_telemetry_authenticated(&self, _peer_spki_sha256: [u8; 32], dg: TelemetryDatagram) {
+        self.handle_telemetry(dg);
+    }
 }
 
 fn digest_to_hex(digest: &Digest) -> String {
