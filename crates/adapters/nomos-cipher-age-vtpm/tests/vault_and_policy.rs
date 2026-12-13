@@ -327,9 +327,9 @@ fn data_driven_sync_is_idempotent_and_secret_drop_scrubs() {
     let posture = vault
         .posture(&policy, &transport, policy.find_target("alpha-coord"))
         .unwrap();
-    let posture_json = serde_json::to_string(&posture).unwrap();
-    assert!(!posture_json.contains(api_secret));
-    assert!(!posture_json.contains(wg_secret));
+    let posture_debug = format!("{posture:?}");
+    assert!(!posture_debug.contains(api_secret));
+    assert!(!posture_debug.contains(wg_secret));
 
     // Verify Secret<T> invokes SecretScrub on Drop.
     struct Spy<'a>(&'a Cell<bool>, [u8; 4]);
