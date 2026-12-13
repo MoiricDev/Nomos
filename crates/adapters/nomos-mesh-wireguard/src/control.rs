@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::net::Ipv6Addr;
 use std::sync::Mutex;
 
-use nomos_core::mesh::address::{MESH_ULA_CIDR, MESH_ULA_PREFIX, compile_addresses};
+use nomos_core::mesh::address::{compile_addresses, format_ula_cidr};
 use nomos_core::mesh::policy::{render_hosts_block, render_nftables_input};
 use nomos_core::mesh::topology::{CompiledPeer, MeshCanon, compile_peer_set};
 use nomos_mesh::{
@@ -31,8 +31,8 @@ fn validate_interface_name(interface: &str) -> MeshResult<()> {
     Ok(())
 }
 
-/// Validates that a CIDR string lies within the Nomos ULA prefix `fd4e:6f6d:6f73::/48`.
-fn validate_ula_cidr(cidr: &str) -> MeshResult<()> {
+/// Validates that a CIDR string lies within the configured `/48` ULA prefix `ula_prefix`.
+fn validate_ula_cidr(cidr: &str, ula_prefix: [u8; 6]) -> MeshResult<()> {
     let (addr_str, prefix_str) = cidr.split_once('/').ok_or_else(|| {
         MeshError::InvalidConfig(format!("allowed IP `{cidr}` must be an IPv6 CIDR"))
     })?;
@@ -47,16 +47,17 @@ fn validate_ula_cidr(cidr: &str) -> MeshResult<()> {
             "allowed IP `{cidr}` prefix length must be in 48..=128"
         )));
     }
-    if addr.octets()[..6] != MESH_ULA_PREFIX {
+    if addr.octets()[..6] != ula_prefix {
+        let ula_cidr = format_ula_cidr(ula_prefix);
         return Err(MeshError::InvalidConfig(format!(
-            "allowed IP `{cidr}` is outside required ULA prefix {MESH_ULA_CIDR}"
+            "allowed IP `{cidr}` is outside required ULA prefix {ula_cidr}"
         )));
     }
     Ok(())
 }
 
-/// Validates that all desired peers carry non-empty `fd4e:6f6d:6f73::/48` `AllowedIPs`.
-fn validate_compiled_peers(peers: &[CompiledPeer]) -> MeshResult<()> {
+/// Validates that all desired peers carry non-empty `AllowedIPs` inside `ula_prefix`.
+fn validate_compiled_peers(peers: &[CompiledPeer], ula_prefix: [u8; 6]) -> MeshResult<()> {
     for peer in peers {
         if peer.allowed_ips.is_empty() {
             return Err(MeshError::InvalidConfig(format!(
@@ -65,7 +66,7 @@ fn validate_compiled_peers(peers: &[CompiledPeer]) -> MeshResult<()> {
             )));
         }
         for cidr in &peer.allowed_ips {
-            validate_ula_cidr(cidr)?;
+            validate_ula_cidr(cidr, ula_prefix)?;
         }
     }
     Ok(())
@@ -318,7 +319,7 @@ impl<T: NetlinkControlTransport> MeshControlPlane for KernelWireGuardControl<T> 
         }
         let desired = compile_peer_set(canon, local_node_id)
             .map_err(|err| MeshError::InvalidConfig(err.to_string()))?;
-        validate_compiled_peers(&desired)?;
+        validate_compiled_peers(&desired, canon.ula_prefix())?;
 
         let observed = self.transport.list_peers(interface)?;
         let diff = compute_peer_diff(&observed, &desired);
