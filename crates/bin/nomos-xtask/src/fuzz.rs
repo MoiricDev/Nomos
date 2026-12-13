@@ -19,6 +19,13 @@ use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 
+use nomos_core::dataplane::{
+    BTRFS_SUPER_MAGIC, DataplaneFsAssessment, DataplaneStorageRole, EXT4_SUPER_MAGIC,
+    FIEMAP_EXTENT_DELALLOC, FIEMAP_EXTENT_UNWRITTEN, FiemapError, FiemapExtentInput, GGUF_MAGIC,
+    GGUF_V3_VERSION, GgufAlignmentError, GgufV3Layout, SMU_CLOCK_MAX_MHZ, SMU_CLOCK_MIN_MHZ,
+    XFS_SB_MAGIC, assess_dataplane_fs, decode_smu_pm_clocks, translate_fiemap_extent,
+    validate_gguf_v3_alignment,
+};
 use nomos_core::machine::Machine;
 use nomos_core::mesh::address::derive_node_ipv6_in;
 use nomos_core::mesh::policy::{render_hosts_block, render_nftables_input};
@@ -294,6 +301,27 @@ const TARGETS: &[TargetSpec] = &[
             &[0xfd, 3, 1, 0x82, 3, 2, 22],
         ],
         harness: harness_mesh_canon,
+    },
+    TargetSpec {
+        name: "dataplane-alignment",
+        milestones: &[
+            "valid_gguf_4k_and_ext4_fiemap",
+            "rejected_btrfs_cow_fiemap",
+            "rejected_bad_magic_or_unaligned",
+            "rejected_dirty_fiemap_flags",
+            "rejected_overflow_or_bad_smu",
+        ],
+        alloc_base: 64,
+        alloc_per_byte_num: 1,
+        alloc_per_byte_den: 1,
+        builtin_seeds: &[
+            &[0, 0, 1, 16, 1, 1, 1],
+            &[1, 1, 1, 16, 1, 1, 1],
+            &[2, 0, 0, 3, 0, 1, 1],
+            &[0, 0, 4, 16, 1, 1, 1],
+            &[0, 0, 1, 16, 1, 0, 255],
+        ],
+        harness: harness_dataplane_alignment,
     },
 ];
 
@@ -1113,6 +1141,107 @@ fn harness_mesh_canon(input: &[u8], cover: &mut CoverLedger) -> Result<(), Strin
         return Err("Ipv4BridgeState::Active survived reboot".to_owned());
     }
     cover.hit("ipv4_bridge_expired");
+    Ok(())
+}
+
+fn harness_dataplane_alignment(input: &[u8], cover: &mut CoverLedger) -> Result<(), String> {
+    let fs_selector = input.first().copied().unwrap_or(0) % 4;
+    let nocow = input.get(1).copied().unwrap_or(0) % 2 == 1;
+    let flag_sel = input.get(2).copied().unwrap_or(0) % 5;
+    let align_pages = u64::from(input.get(3).copied().unwrap_or(1));
+    let mut raw_smu = [0_u8; 32];
+    for (i, slot) in raw_smu.iter_mut().enumerate() {
+        *slot = input.get(4 + i).copied().unwrap_or(0);
+    }
+
+    let magic = match fs_selector {
+        0 => EXT4_SUPER_MAGIC,
+        1 => BTRFS_SUPER_MAGIC,
+        2 => XFS_SB_MAGIC,
+        _ => 0,
+    };
+    let fs_assess = assess_dataplane_fs(magic, nocow, DataplaneStorageRole::RawNamespaceFiemap);
+    if magic == BTRFS_SUPER_MAGIC {
+        if !fs_assess.is_variance() {
+            return Err("BTRFS_SUPER_MAGIC was not assessed as Variance".to_owned());
+        }
+        cover.hit("rejected_btrfs_cow_fiemap");
+    }
+
+    let flags = match flag_sel {
+        0 | 1 => 0,
+        2 => FIEMAP_EXTENT_DELALLOC,
+        3 => FIEMAP_EXTENT_UNWRITTEN,
+        _ => FIEMAP_EXTENT_DELALLOC | FIEMAP_EXTENT_UNWRITTEN,
+    };
+    let part_start = if input.get(5).copied().unwrap_or(1) == 0 {
+        u64::MAX - 1
+    } else {
+        2_099_200
+    };
+    let extent = FiemapExtentInput {
+        fe_logical: 0,
+        fe_physical: align_pages * 4096,
+        length: if align_pages == 0 { 512 } else { 4096 },
+        flags,
+    };
+    match translate_fiemap_extent(part_start, 512, extent) {
+        Ok(span) => {
+            if span.start_lba < part_start {
+                return Err("translate_fiemap_extent dropped part_start_sectors".to_owned());
+            }
+            if magic == EXT4_SUPER_MAGIC && fs_assess == DataplaneFsAssessment::Satisfied {
+                let layout = GgufV3Layout {
+                    magic: GGUF_MAGIC,
+                    version: GGUF_V3_VERSION,
+                    alignment: 4096,
+                    data_offset: 8192,
+                };
+                if validate_gguf_v3_alignment(layout, &[0, 4096]).is_ok() {
+                    cover.hit("valid_gguf_4k_and_ext4_fiemap");
+                }
+            }
+        }
+        Err(FiemapError::UnsupportedExtentFlags(_)) => cover.hit("rejected_dirty_fiemap_flags"),
+        Err(FiemapError::UnalignedDirectIo | FiemapError::ZeroLengthExtent) => {
+            cover.hit("rejected_bad_magic_or_unaligned");
+        }
+        Err(FiemapError::Overflow) => cover.hit("rejected_overflow_or_bad_smu"),
+        Err(FiemapError::InvalidSectorSize) => {}
+    }
+
+    let bad_gguf = GgufV3Layout {
+        magic: if flag_sel == 0 { *b"BAD!" } else { GGUF_MAGIC },
+        version: GGUF_V3_VERSION,
+        alignment: if align_pages == 0 { 32 } else { 4096 },
+        data_offset: if align_pages == 0 { 128 } else { 4096 },
+    };
+    if let Err(
+        GgufAlignmentError::InvalidMagic
+        | GgufAlignmentError::InvalidAlignment(_)
+        | GgufAlignmentError::UnalignedDataOffset(_),
+    ) = validate_gguf_v3_alignment(bad_gguf, &[0])
+    {
+        cover.hit("rejected_bad_magic_or_unaligned");
+    }
+
+    let fclk_byte = input.get(6).copied().unwrap_or(10);
+    let mhz = if fclk_byte == 255 {
+        SMU_CLOCK_MAX_MHZ as f32 + 50.0
+    } else if fclk_byte == 0 {
+        SMU_CLOCK_MIN_MHZ as f32 - 20.0
+    } else {
+        1600.0
+    };
+    raw_smu[0..4].copy_from_slice(&mhz.to_le_bytes());
+    raw_smu[4..8].copy_from_slice(&1600.0_f32.to_le_bytes());
+    raw_smu[8..12].copy_from_slice(&1600.0_f32.to_le_bytes());
+    raw_smu[12..16].copy_from_slice(&600.0_f32.to_le_bytes());
+    if let Err(SmuClockError::InvalidClockReading | SmuClockError::TruncatedFrame) =
+        decode_smu_pm_clocks(&raw_smu, [0, 4, 8, 12])
+    {
+        cover.hit("rejected_overflow_or_bad_smu");
+    }
     Ok(())
 }
 
