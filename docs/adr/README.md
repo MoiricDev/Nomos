@@ -25,8 +25,13 @@
 | [0020](0020-reusable-nixos-modules.md) | Reusable parameterized NixOS modules | Accepted |
 | [0021](0021-cloud-substrate-port-and-gcp-adapter.md) | Cloud substrate port, GCP adapter, predictive governor, and headless Loom | Accepted |
 | [0022](0022-hexagon-slices-and-complexity-evidence.md) | Hexagon slices, a capability registry, and complexity evidence | Accepted |
-| 0023 | Reserved for Slice 04 | Reserved |
+| [0023](0023-leases-and-sqlite-ledger.md) | Suspend-safe leases and the `nomos-store-sqlite` crash-safe ledger adapter | Accepted |
 | [0024](0024-serde-free-ports-and-stub-removal.md) | Serde-free ports, typed cloud drift, and stub adapter removal | Accepted |
+| [0025](0025-single-rpc-cloud-port.md) | Single-RPC cloud substrate port and pure retry/id kernels | Accepted |
+| [0026](0026-offload-domain-and-budget-gate.md) | Pure `#![no_std]` cloud-offload domain, micro-USD budget gate, and hardware-disk invariants | Accepted |
+| [0027](0027-nomos-ctl-and-offload-driver.md) | `nomos-ctl` operator composition root and driven offload reconciliation | Accepted |
+| [0028](0028-estate-zone-and-hybrid-vault.md) | Estate zone and content-addressed hybrid `age` vault | Accepted |
+| [0029](0029-kernel-wireguard-ipv6-mesh.md) | Kernel-WireGuard IPv6 mesh control plane on `fd59:b69b:eb21::/48` | Accepted |
 
 A new ADR takes the next number and uses the same layout: Status, Date, Context, Decision, Consequences.
 

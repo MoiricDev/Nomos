@@ -8,41 +8,48 @@
 [capabilities.machine-driver]
 owner = "nomos-core::machine::Machine"
 layer = "core"
-status = "planned"
-consumers = ["nomos-app", "nomos-cell", "nomos-loom"]
+status = "active"
+consumers = ["nomos-app", "nomos-cell", "nomos-loom", "nomos-ctl"]
 forbid_redefinition = ["pub trait Machine", "pub struct MachineDriver"]
 
 [capabilities.clock-stamp]
 owner = "nomos-core::time::ClockStamp"
 layer = "core"
-status = "planned"
-consumers = ["nomos-app", "nomos-cell", "nomos-loom"]
+status = "active"
+consumers = ["nomos-app", "nomos-cell", "nomos-loom", "nomos-ctl"]
 forbid_redefinition = ["struct ClockStamp", "enum ClockStamp"]
 
 [capabilities.lease-staleness]
 owner = "nomos-core::lease::Lease"
 layer = "core"
-status = "planned"
-consumers = ["nomos-app", "nomos-loom"]
+status = "active"
+consumers = ["nomos-app", "nomos-loom", "nomos-ctl"]
 forbid_redefinition = ["struct Lease {", "fn is_lease_stale"]
 
 [capabilities.budget-admission]
 owner = "nomos-core::offload::budget"
 layer = "core"
-status = "planned"
-consumers = ["nomos-app", "nomos-cloud-gcp"]
+status = "active"
+consumers = ["nomos-app", "nomos-cloud-gcp", "nomos-ctl"]
 forbid_redefinition = ["struct OffloadBudget", "fn admit_offload"]
 
 [capabilities.retry-policy]
-owner = "nomos-core::retry::Policy"
+owner = "nomos-core::retry::RetryPolicy"
 layer = "core"
-status = "planned"
+status = "active"
 consumers = ["nomos-app", "nomos-cloud-gcp"]
 forbid_redefinition = ["struct RetryPolicy", "enum RetryDecision"]
 
 [capabilities.request-id]
 owner = "nomos-core::id::request_id"
 layer = "core"
-status = "planned"
-consumers = ["nomos-app", "nomos-protocol", "nomos-loom"]
+status = "active"
+consumers = ["nomos-app", "nomos-protocol", "nomos-loom", "nomos-cloud-gcp"]
 forbid_redefinition = ["pub fn request_id", "struct RequestId"]
+
+[capabilities.mesh-ula]
+owner = "nomos-core::mesh::MESH_ULA_PREFIX"
+layer = "core"
+status = "active"
+consumers = ["nomos-mesh", "nomos-mesh-wireguard", "nomos-ctl"]
+forbid_redefinition = ["const MESH_ULA_PREFIX", "fn derive_node_ipv6"]
