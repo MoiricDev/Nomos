@@ -32,6 +32,7 @@
 | [0027](0027-nomos-ctl-and-offload-driver.md) | `nomos-ctl` operator composition root and driven offload reconciliation | Accepted |
 | [0028](0028-estate-zone-and-hybrid-vault.md) | External fleet isolation and content-addressed hybrid `age` vault | Accepted |
 | [0029](0029-kernel-wireguard-ipv6-mesh.md) | Kernel-WireGuard IPv6 mesh control plane on configurable ULA `/48` | Accepted |
+| [0030](0030-nix-generation-and-bootspec-rollback.md) | Nix generation convergence and bootspec deadman rollback | Accepted |
 
 A new ADR takes the next number and uses the same layout: Status, Date, Context, Decision, Consequences.
 

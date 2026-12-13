@@ -53,3 +53,10 @@ layer = "core"
 status = "active"
 consumers = ["nomos-mesh", "nomos-mesh-wireguard", "nomos-ctl"]
 forbid_redefinition = ["const MESH_ULA_PREFIX", "fn derive_node_ipv6"]
+
+[capabilities.nix-store-path]
+owner = "nomos-core::nix::store_path::StorePathBasename"
+layer = "core"
+status = "active"
+consumers = ["nomos-substrate", "nomos-app", "nomos-substrate-linux", "nomos-substrate-mock"]
+forbid_redefinition = ["struct StorePathBasename", "fn parse_store_path"]
