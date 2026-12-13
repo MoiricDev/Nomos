@@ -1,0 +1,190 @@
+{
+  "fixture_sha256": "dc2fb81f7dac56de26e17ba84407cab342090117c6e5de9d6b425fc5a68123d4",
+  "fixture_stage": "4745cda8b5c07d772741b86098f136a7aebc01d3",
+  "ids": {
+    "sudoku": {
+      "fresh_ids": [
+        "sudoku-000016",
+        "sudoku-000017",
+        "sudoku-000018",
+        "sudoku-000019",
+        "sudoku-000020",
+        "sudoku-000021",
+        "sudoku-000022",
+        "sudoku-000023",
+        "sudoku-000024",
+        "sudoku-000025",
+        "sudoku-000026",
+        "sudoku-000027",
+        "sudoku-000028",
+        "sudoku-000029",
+        "sudoku-000030",
+        "sudoku-000031"
+      ],
+      "previous_ids": [
+        "sudoku-000000",
+        "sudoku-000001",
+        "sudoku-000002",
+        "sudoku-000003",
+        "sudoku-000004",
+        "sudoku-000005",
+        "sudoku-000006",
+        "sudoku-000007",
+        "sudoku-000008",
+        "sudoku-000009",
+        "sudoku-000010",
+        "sudoku-000011",
+        "sudoku-000012",
+        "sudoku-000013",
+        "sudoku-000014",
+        "sudoku-000015"
+      ]
+    },
+    "graph": {
+      "fresh_ids": [
+        "graph-000016",
+        "graph-000017",
+        "graph-000018",
+        "graph-000019",
+        "graph-000020",
+        "graph-000021",
+        "graph-000022",
+        "graph-000023",
+        "graph-000024",
+        "graph-000025",
+        "graph-000026",
+        "graph-000027",
+        "graph-000028",
+        "graph-000029",
+        "graph-000030",
+        "graph-000031"
+      ],
+      "previous_ids": [
+        "graph-000000",
+        "graph-000001",
+        "graph-000002",
+        "graph-000003",
+        "graph-000004",
+        "graph-000005",
+        "graph-000006",
+        "graph-000007",
+        "graph-000008",
+        "graph-000009",
+        "graph-000010",
+        "graph-000011",
+        "graph-000012",
+        "graph-000013",
+        "graph-000014",
+        "graph-000015"
+      ]
+    },
+    "maze_hard": {
+      "fresh_ids": [
+        "maze_hard-000016",
+        "maze_hard-000017",
+        "maze_hard-000018",
+        "maze_hard-000019"
+      ],
+      "previous_ids": [
+        "maze_hard-000000",
+        "maze_hard-000001",
+        "maze_hard-000002",
+        "maze_hard-000003",
+        "maze_hard-000004",
+        "maze_hard-000005",
+        "maze_hard-000006",
+        "maze_hard-000007",
+        "maze_hard-000008",
+        "maze_hard-000009",
+        "maze_hard-000010",
+        "maze_hard-000011",
+        "maze_hard-000012",
+        "maze_hard-000013",
+        "maze_hard-000014",
+        "maze_hard-000015"
+      ]
+    },
+    "maze_unique": {
+      "fresh_ids": [
+        "maze_unique-000016",
+        "maze_unique-000017",
+        "maze_unique-000018",
+        "maze_unique-000019",
+        "maze_unique-000020",
+        "maze_unique-000021",
+        "maze_unique-000022",
+        "maze_unique-000023",
+        "maze_unique-000024",
+        "maze_unique-000025",
+        "maze_unique-000026",
+        "maze_unique-000027",
+        "maze_unique-000028",
+        "maze_unique-000029",
+        "maze_unique-000030",
+        "maze_unique-000031"
+      ],
+      "previous_ids": [
+        "maze_unique-000000",
+        "maze_unique-000001",
+        "maze_unique-000002",
+        "maze_unique-000003",
+        "maze_unique-000004",
+        "maze_unique-000005",
+        "maze_unique-000006",
+        "maze_unique-000007",
+        "maze_unique-000008",
+        "maze_unique-000009",
+        "maze_unique-000010",
+        "maze_unique-000011",
+        "maze_unique-000012",
+        "maze_unique-000013",
+        "maze_unique-000014",
+        "maze_unique-000015"
+      ]
+    },
+    "pencil": {
+      "previous_ids": [
+        "pencil-000000",
+        "pencil-000001",
+        "pencil-000002",
+        "pencil-000003",
+        "pencil-000004",
+        "pencil-000005",
+        "pencil-000006",
+        "pencil-000007",
+        "pencil-000008",
+        "pencil-000009",
+        "pencil-000010",
+        "pencil-000011",
+        "pencil-000012",
+        "pencil-000013",
+        "pencil-000014",
+        "pencil-000015"
+      ],
+      "fresh_ids": [
+        "pencil-000016",
+        "pencil-000017",
+        "pencil-000018",
+        "pencil-000019"
+      ]
+    }
+  },
+  "inputs_and_keys_sha256": {
+    "graph.cases.jsonl": "45cabdb918e1d7ad2022ce5ae9e7a4b20d5b11dd1a06a25614a1af29382e7357",
+    "graph.cram.keys.jsonl": "e1ae23dcb715d88b1250a0b2931f9389d5f60dc435270219bba1d9e07b0f807b",
+    "graph.cram.pairs.jsonl": "ecb6280beed7970e0096a3e19899dd71a93c252a2d9bb8033ee88155689cb67e",
+    "graph.keys.jsonl": "3f9f8dd2211b8124236d1127827189685f633762098cca0d3e8d0e6b7f460008",
+    "maze_hard.cases.jsonl": "89aaca94b30d3beea912cb1f71499c41fe9818294b42219ccc37b01482fee6db",
+    "maze_hard.keys.jsonl": "3d665b2c6d840b011275bb24390b100f35b7d3e04add0e022a2b3b6f9730e82a",
+    "maze_unique.cases.jsonl": "ad02e25c7078c75617400d1cdf0e3ecf1dd4c4b9eb1bbc4491d0f218ff1e84b7",
+    "maze_unique.cram.keys.jsonl": "dd6ae296bd24b77fbee47a146b0a50378f1f134a6a5ac09f586217ca0f307aa0",
+    "maze_unique.cram.pairs.jsonl": "b28d7522708856a0443dd16c37c757fc5db0d07b5d4d87361c0c5cceb0341979",
+    "maze_unique.keys.jsonl": "9ce21b52db67f89d095482ea449d120c54ba6a7a07b8bb0e3b567a63d5505c79",
+    "pencil.cases.jsonl": "31c5d01d082915012cc35a10538e30f4fcb5b187dc55067bed4713c2137423b6",
+    "pencil.keys.jsonl": "d252760576dd84d31a16dcbe74756ae314dd04b2aa17323142c0e11ad7edb39b",
+    "sudoku.cases.jsonl": "2e286221516fd84bf3709ee58086b3c9c4232150ab17d7a5e7046038a6a4187d",
+    "sudoku.cram.keys.jsonl": "b532dc68c2fa7194719645dfdb4aebe68791cc70d75561f1f9bbcfec9f948d77",
+    "sudoku.cram.pairs.jsonl": "5301b87b04ff7f3a7f578c6b89e3126976b3ee83aae87a51df87c235828c29ad",
+    "sudoku.keys.jsonl": "fa1b4e8caf9b9cc0f8bb5096428d660b34c2aac93e73af4a5a93b0cff2982248"
+  }
+}

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# != 2 || ( "$1" != development && "$1" != held-out && "$1" != validation ) ]]; then
+    echo "usage: run-pilot {development|held-out|validation} NEW_OUTPUT_DIR" >&2
+    exit 2
+fi
+
+study=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+root=$(git -C "$study" rev-parse --show-toplevel)
+revision=dc24b62d67484064395e50cede1ff04bc02af975
+output=$2
+mkdir -- "$output"
+corpus=$output/baseline.sqlite3
+git -C "$root" show "$revision:knowledge/violet.sqlite3" > "$corpus"
+
+scoring=()
+case $1 in
+    development)
+        questions=$study/development/questions.jsonl
+        key=$study/development/answer-key.jsonl
+        ;;
+    held-out)
+        questions=$study/held-out-questions.jsonl
+        key=$study/sealed/answer-key.jsonl
+        ;;
+    validation)
+        questions=$study/validation/questions.jsonl
+        key=$study/validation/sealed/answer-key.jsonl
+        scoring+=(--strict)
+        ;;
+esac
+
+python3 "$study/retrieve.py" typed "$corpus" "$questions" "$output/typed.json"
+python3 "$study/retrieve.py" bm25 "$corpus" "$questions" "$output/bm25.json"
+python3 "$study/score.py" "$corpus" "$questions" "$key" \
+    "$output/typed.json" "$output/bm25.json" "$output/score.json" "${scoring[@]}"

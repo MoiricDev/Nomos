@@ -1,0 +1,7 @@
+   Compiling cudarc v0.19.10
+   Compiling candle-kernels v0.11.1
+   Compiling violet-x01-reference v0.1.0 (/home/kmosoti/Documents/Codex/2026-11-17-call-this-project-violet-can-you/violet/experiments/X-01/reference)
+   Compiling candle-core v0.11.1
+   Compiling violet-x01-candle v0.1.0 (/home/kmosoti/Documents/Codex/2026-11-17-call-this-project-violet-can-you/violet/experiments/X-01/candle)
+      Timing report saved to /data/tmp/violet-compare-backends.jbu4p6jl/candle/target/cargo-timings/cargo-timing-20261118T155133759Z-8cc34714d6b6f4a9.html
+    Finished `dev` profile [unoptimized] target(s) in 3m 21s

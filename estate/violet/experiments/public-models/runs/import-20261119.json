@@ -1,0 +1,225 @@
+{
+  "scope": "Public artifact import, independent writable copies and CPU smoke checks. No benchmark or held-out performance claim.",
+  "catalog_sha256": "d3eab89be62a458a89181df352a55e8f9d4657a67a341b77d27a3349007b0928",
+  "verified_replay_revision": "7c1f81b72d41202a16714d98dd663d4159b0f679",
+  "baseline_bundles": 12,
+  "upstream_files": 68,
+  "upstream_bytes": 5098435180,
+  "weight_containers_opened": 19,
+  "pinned_git_implementations": 8,
+  "editable_starters": 12,
+  "bundles": {
+    "ncm-tinystories": {
+      "bytes": 578229858,
+      "files": 7,
+      "weight_containers_opened": {
+        "tinystories/generator.pt": 198,
+        "tinystories/tokenizer.pt": 106
+      },
+      "import_manifest_sha256": "a550cf7fc9a5aa611d2c050d8f8db9cbf284e1cb8a68adc0e008616ab9f26876"
+    },
+    "ncm-sudoku-easy": {
+      "bytes": 162379627,
+      "files": 4,
+      "weight_containers_opened": {
+        "sudoku/easy/generator.pt": 144,
+        "sudoku/easy/tokenizer.pt": 94
+      },
+      "import_manifest_sha256": "aff02f47dd1509e773fb8e89d51f01efc4244da0eef91fac3feb0053a782870f"
+    },
+    "lewm-pusht": {
+      "bytes": 72292212,
+      "files": 3,
+      "weight_containers_opened": {
+        "weights.pt": 303
+      },
+      "import_manifest_sha256": "c9e2ab935074c111bac2eae81959010c6577ad2214f91b2fbba2c78a0aa38d64"
+    },
+    "cram": {
+      "bytes": 2180639,
+      "files": 11,
+      "weight_containers_opened": {
+        "checkpoints/graph-coloring-8/model/model.npz": 5,
+        "checkpoints/maze-unique/seed0/model.pt": 2,
+        "checkpoints/sudoku-extreme/seed0/model.pt": 4
+      },
+      "import_manifest_sha256": "ba82724652777e1f0582c4547eaba7b6391f64d158c60c4f8bea814f2cbb2aed"
+    },
+    "ebr": {
+      "bytes": 85131332,
+      "files": 3,
+      "weight_containers_opened": {
+        "graph-coloring/gc8.pth": 34,
+        "maze-hard/maze.pth": 34,
+        "sudoku-extreme/sudoku.pth": 34
+      },
+      "import_manifest_sha256": "8009373b74113bdaaa99cc7c6a8dc21cb945fc423cf1b3412bee7500e58903ff"
+    },
+    "trm": {
+      "bytes": 49220432,
+      "files": 5,
+      "weight_containers_opened": {
+        "TRM-Att-PPBench.pt": 15,
+        "TRM-MLP-Sudoku-Extreme.pt": 15
+      },
+      "import_manifest_sha256": "0945d2aed0ff65e0e811729a3cbdf8be2eaf489ebe7b510d85e291c47027aebe"
+    },
+    "hrm-maze": {
+      "bytes": 109104308,
+      "files": 2,
+      "weight_containers_opened": {
+        "checkpoint": 39
+      },
+      "import_manifest_sha256": "d75b372f0530d576cf4d8cafd82e85dab891dcb398d87f8462fd44d82246164e"
+    },
+    "opendcoder": {
+      "bytes": 1276291925,
+      "files": 13,
+      "weight_containers_opened": {
+        "model.safetensors": 291
+      },
+      "import_manifest_sha256": "5e289e3375f14596167da9360bfbc4b4f33ee83f84222e70c044d830fc408fbc"
+    },
+    "coconut-prontoqa": {
+      "bytes": 806635949,
+      "files": 2,
+      "weight_containers_opened": {
+        "checkpoint_37": 150
+      },
+      "import_manifest_sha256": "aeaaa2b31d718180ee62cbb303b5f6facd60f310c0f3e41a903d083d94cdfd39"
+    },
+    "codi-gpt2": {
+      "bytes": 406398355,
+      "files": 2,
+      "weight_containers_opened": {
+        "pytorch_model.bin": 251
+      },
+      "import_manifest_sha256": "9ee7ca12671a9ff2123e725dbef5fe6c03f1e5a71034dd23ab2263a6d88c18e3"
+    },
+    "gpt2": {
+      "bytes": 550967829,
+      "files": 7,
+      "weight_containers_opened": {
+        "model.safetensors": 160
+      },
+      "import_manifest_sha256": "e656f9a1b6f686b2f50cdae291b4f939ecff5bc42255ad3155545d6de13bab55"
+    },
+    "qwen-coder-instruct": {
+      "bytes": 999602714,
+      "files": 9,
+      "weight_containers_opened": {
+        "model.safetensors": 290
+      },
+      "import_manifest_sha256": "55e64ceb064bd82e298604fbeb9c9a66862b2f6b2bd0c25407508e3d45b1aaa7"
+    }
+  },
+  "ncm_cpu": {
+    "dataset_domain": "TinyStories",
+    "seed": 42,
+    "levels": 12,
+    "generated_text_tokens": 128,
+    "output_sha256": "e49b8f3547cdd7c1d7c5b9b9d305bc2a61874bed700715b9eafcf9ba1a78ee42",
+    "identical_replay": true
+  },
+  "cram_cpu": {
+    "variant": "weight-edit-01",
+    "source_revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+    "parent_sha256": "5baa6f849928f3745b9f28f0561ea8dc9aee1eceb4e3e23190e5995869ba204d",
+    "edited_sha256": "54e0423e9e92138dbc95e5ebce9cac8b513d1b99e4446c3cc7a0168f8a493c5d",
+    "train_index": 0,
+    "loss_before": 0.02150174416601658,
+    "loss_after_reload": 0.021458106115460396,
+    "unmodified_parent_loss": 0.02150174416601658,
+    "learning_rate": 0.1,
+    "optimizer_steps": 1,
+    "train_sha256": {
+      "train/all__inputs.npy": "2922455815232dcb636ee45f335e7ce834aa45d4fab743b96ac97c17284ca7e2",
+      "train/all__labels.npy": "6b1a99761606b78f85fe43085b158457f22a3d6274b1e09f12f7b16814fdb5e4"
+    }
+  },
+  "replay": "Verified catalog files, source revisions, tensor inventory and fork regression checks. The fresh TinyStories sample and the independent one-step CRAM fork reproduced the original output JSON files byte for byte.",
+  "worker_receipts": {
+    "cram-runtime-01.json": {
+      "sha256": "ee17fd6a0ae52149836ae827fedd13f3cb0e06e814c1a4bb3516bcb4db3bcba3",
+      "source_revision": "5f2232252710467651ef502516e468f25fec78b1",
+      "peak_ram_bytes": 21671936
+    },
+    "cram-step-01.worker.json": {
+      "sha256": "2e417b26fc2dbb15fbb986823e968578d15998a2e4cad7e1438350924cddbae0",
+      "source_revision": "5f2232252710467651ef502516e468f25fec78b1",
+      "peak_ram_bytes": 387997696
+    },
+    "forks-01.worker.json": {
+      "sha256": "a5d98b53cd4c803cee3d7ddd344bd1fe0b4ef2151ccc1cc67a6c9ec7186fe45e",
+      "source_revision": "5f2232252710467651ef502516e468f25fec78b1",
+      "peak_ram_bytes": 2463350784
+    },
+    "import-01.json": {
+      "sha256": "12f94ab827dbd4f49a15f77f7614d175e087ecc5963328b2dc8bff73abfd8ba9",
+      "source_revision": "5f2232252710467651ef502516e468f25fec78b1",
+      "peak_ram_bytes": 5079871488
+    },
+    "locked-replay-01.worker.json": {
+      "sha256": "1bae1d4278e0680163b9353aba68bfe5cf7c35d8971d7ec76576a894efdc839c",
+      "source_revision": "7c1f81b72d41202a16714d98dd663d4159b0f679",
+      "peak_ram_bytes": 1222418432
+    },
+    "ncm-runtime-01.json": {
+      "sha256": "19cfb35dee293e195b465a9c11877e59641d08183e70490848bd1cc8368df87d",
+      "source_revision": "5f2232252710467651ef502516e468f25fec78b1",
+      "peak_ram_bytes": 99229696
+    },
+    "ncm-sample-01.worker.json": {
+      "sha256": "044b9a0dfd8635301ebf25af65fd4b9834a0d9b864789a4d3fed73f74424f5ed",
+      "source_revision": "5f2232252710467651ef502516e468f25fec78b1",
+      "peak_ram_bytes": 1269235712
+    },
+    "sources-01.json": {
+      "sha256": "f14a98de5690877ac39562d1e0e06b12c6c710316fc4f35787b9a992f2e14c2a",
+      "source_revision": "5f2232252710467651ef502516e468f25fec78b1",
+      "peak_ram_bytes": 143450112
+    },
+    "tensors-01.worker.json": {
+      "sha256": "655702944f06ca1e09cd5435790b840b9ceb6303cc4e82eaac28942632d41960",
+      "source_revision": "5f2232252710467651ef502516e468f25fec78b1",
+      "peak_ram_bytes": 1273647104
+    }
+  },
+  "fabric_reports": [
+    {
+      "record_id": "composite-v1.worker.violet-pretrained-20261119-import-01",
+      "report_id": "15ab945d-0cd6-568d-8031-9d6c71341f32",
+      "query_visible": true
+    },
+    {
+      "record_id": "composite-v1.worker.violet-pretrained-20261119-locked-replay",
+      "report_id": "49c3c718-b2ff-5710-98eb-86a03362ee70",
+      "query_visible": true
+    },
+    {
+      "record_id": "composite-v1.worker.violet-pretrained-20261119-tensors-01",
+      "report_id": "8a90a84e-7159-5bf6-933d-a3f5ad87a3e1",
+      "query_visible": true
+    },
+    {
+      "record_id": "composite-v1.worker.violet-pretrained-20261119-sources-01",
+      "report_id": "8c35a467-ecb3-5eb6-b1cd-9a3c76799cbd",
+      "query_visible": true
+    },
+    {
+      "record_id": "composite-v1.worker.violet-pretrained-20261119-cram-01",
+      "report_id": "94222bcf-f1c8-555d-ad88-9d4ee642791d",
+      "query_visible": true
+    },
+    {
+      "record_id": "composite-v1.worker.violet-pretrained-20261119-ncm-01",
+      "report_id": "96f521e5-f699-59ee-9f26-e1fa9cb70936",
+      "query_visible": true
+    },
+    {
+      "record_id": "composite-v1.worker.violet-pretrained-20261119-forks-01",
+      "report_id": "9f5966fd-dd76-508f-8b0d-aacfcecb11db",
+      "query_visible": true
+    }
+  ]
+}

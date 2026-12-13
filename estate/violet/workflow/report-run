@@ -1,0 +1,361 @@
+#!/usr/bin/python3
+"""Record a terminal Violet worker receipt in local FabricO11y."""
+
+import argparse
+from datetime import datetime, timezone
+import fcntl
+from hashlib import sha256
+import json
+from math import isfinite
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+from tempfile import NamedTemporaryFile
+import time
+from uuid import NAMESPACE_URL, uuid5
+
+
+PRODUCER = "violet-research"
+FORMAT = "violet.run.v1"
+TERMINAL = {"passed", "failed", "error", "interrupted", "launch_failed"}
+SUMMARY_LIMIT = 1000
+PROJECTION_WINDOW = 70
+EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+
+def digest(value, pattern=r"[a-f0-9]{64}"):
+    if not isinstance(value, str) or not re.fullmatch(pattern, value):
+        raise ValueError("expected a lowercase hexadecimal digest")
+    return value
+
+
+def safe_label(value, pattern):
+    if not isinstance(value, str) or not re.fullmatch(pattern, value):
+        raise ValueError("use a short descriptive study name and identifier")
+    return value
+
+
+def unsigned(value):
+    if type(value) is not int or not 0 <= value < 2**64:
+        raise ValueError("expected a nonnegative 64-bit integer")
+    return value
+
+
+def project(args):
+    with args.receipt.open("rb") as file:
+        raw = file.read(1024 * 1024 + 1)
+    if len(raw) > 1024 * 1024:
+        raise ValueError("worker receipt exceeds 1 MiB")
+    receipt = json.loads(raw)
+    if not isinstance(receipt, dict) or receipt.get("status") not in TERMINAL:
+        raise ValueError("reporting requires a terminal worker receipt")
+    # The launcher writes its exit code after the worker finishes.
+    if type(receipt.get("service_exit")) is not int:
+        raise ValueError("receipt is missing the final service exit")
+    finished = datetime.fromisoformat(receipt["finished_at"])
+    if finished.utcoffset() is None:
+        raise ValueError("receipt finish time requires a timezone")
+    delta = finished - EPOCH
+    timestamp_ns = unsigned((delta.days * 86400 + delta.seconds) * 10**9 + delta.microseconds * 1000)
+    name = safe_label(args.run_id, r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}")
+    run_id = str(uuid5(NAMESPACE_URL, f"urn:violet:run:{name}"))
+    fields = {
+        "format": FORMAT,
+        "message": f"{FORMAT}/{run_id}",
+        "run_id": run_id,
+        "run_label": name,
+        "study": safe_label(args.study, r"[a-zA-Z0-9][a-zA-Z0-9 ()^²&._+/-]{0,95}"),
+        "source_revision": digest(receipt["source_revision"], r"(?:[a-f0-9]{40}|[a-f0-9]{64})"),
+        "receipt_sha256": sha256(raw).hexdigest(),
+        "finished_at": finished.astimezone(timezone.utc).isoformat(),
+        "outcome": receipt["status"],
+    }
+    for key in ("dataset_sha256", "evaluator_sha256", "result_sha256"):
+        if (value := getattr(args, key)) is not None:
+            fields[key] = digest(value)
+    if args.arm is not None:
+        fields["arm"] = safe_label(args.arm, r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}")
+    if args.seed is not None:
+        fields["seed"] = unsigned(args.seed)
+    if "elapsed_seconds" in receipt:
+        elapsed = receipt["elapsed_seconds"]
+        if type(elapsed) not in (int, float) or not isfinite(elapsed) or elapsed < 0:
+            raise ValueError("invalid worker elapsed time")
+        fields["elapsed_seconds"] = elapsed
+    if "memory_peak_bytes" in receipt:
+        fields["host_worker_peak_bytes"] = unsigned(receipt["memory_peak_bytes"])
+    gpu = receipt.get("gpu")
+    if isinstance(gpu, dict):
+        if "sampled_peak_bytes" in gpu:
+            fields["device_sampled_peak_bytes"] = unsigned(gpu["sampled_peak_bytes"])
+        if "observer_peak_bytes" in gpu:
+            fields["host_observer_peak_bytes"] = unsigned(gpu["observer_peak_bytes"])
+    return timestamp_ns, fields
+
+
+def save(path, state):
+    temporary = None
+    try:
+        with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as file:
+            temporary = Path(file.name)
+            json.dump(state, file, sort_keys=True)
+            file.write("\n")
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(temporary, path)
+        fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def send_adapter(socket, timestamp_ns, fields):
+    messages = [
+        {"command": "record", "timestamp_ns": timestamp_ns,
+         "data": {"kind": "json_log", "fields": fields}},
+        {"command": "flush", "timeout_ms": 2000},
+    ]
+    invocation = ["fabric-adapter", str(socket), PRODUCER, "--run-context",
+                  json.dumps({"run_id": fields["run_id"]})]
+    result = subprocess.run(invocation, input="".join(json.dumps(m) + "\n" for m in messages),
+                            capture_output=True, text=True, timeout=7, check=True)
+    admission, flush, eof = [json.loads(line) for line in result.stdout.splitlines()]
+    status = admission.get("admission")
+    accepted = status.get("accepted") if isinstance(status, dict) else None
+    if not isinstance(accepted, dict):
+        raise ValueError("adapter refused observation")
+    sequence = accepted.get("sequence")
+    receipt = flush.get("receipt") or eof.get("eof_receipt")
+    if (not isinstance(receipt, dict) or type(sequence) is not int or sequence < 1
+            or receipt["identity"]["producer"] != PRODUCER
+            or receipt["identity"]["sequence"] != sequence or unsigned(receipt["id"]) == 0):
+        raise ValueError("adapter did not confirm custody")
+    return {"method": "spindle_receipt", "receipt": receipt}
+
+
+def socket_ready(socket):
+    try:
+        return stat.S_ISSOCK(socket.stat().st_mode)
+    except FileNotFoundError:
+        return False
+
+
+def spindle_request(socket, action, *arguments, timeout=0.75):
+    command = ["spindle", action, str(socket), *map(str, arguments)]
+    result = subprocess.run(command, capture_output=True, text=True, timeout=timeout, check=True)
+    return json.loads(result.stdout)
+
+
+def spindle_frontier(socket):
+    try:
+        reply = spindle_request(socket, "status")
+        status = reply["status"]
+        if reply["result"] == "status" and isinstance(status["origin"], str):
+            return [status["origin"], unsigned(status["highest_record_id"])]
+    except (KeyError, OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def recover_spindle(socket, frontier, timestamp_ns, fields):
+    current = spindle_frontier(socket) if frontier is not None else None
+    if current is None or current[0] != frontier[0]:
+        return None
+    origin, cursor = frontier
+    deadline = time.monotonic() + 3
+    for _ in range(32):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or cursor >= current[1]:
+            break
+        try:
+            reply = spindle_request(socket, "read", cursor, timeout=min(0.75, remaining))
+            if reply["result"] != "records" or len(reply["records"]) != 1:
+                break
+            record_id, envelope = reply["records"][0]
+            if not cursor < unsigned(record_id) <= current[1]:
+                break
+            cursor = record_id
+            if (envelope["version"] != 3 or envelope["identity"]["producer"] != PRODUCER
+                    or envelope["context"]["run_id"] != fields["run_id"]):
+                continue
+        except (KeyError, OSError, ValueError, subprocess.SubprocessError):
+            break
+        if (envelope["timestamp_ns"] != timestamp_ns
+                or envelope["data"] != {"kind": "json_log", "fields": fields}):
+            raise ValueError("Spindle has conflicting evidence for this run ID")
+        return {"method": "spindle_read", "origin": origin, "record_id": record_id}
+    return None
+
+
+def query(since, limit, message=None, timeout=5):
+    command = ["fabric", "query", "logs", "--since", since, "--where", f"source={PRODUCER}",
+               "--limit", str(limit), "--json"]
+    if message is not None:
+        command += ["--where", f"message={message}"]
+    result = subprocess.run(command, capture_output=True, text=True, timeout=timeout, check=True)
+    rows = json.loads(result.stdout)["data"]["rows"]
+    if not isinstance(rows, list) or len(rows) >= limit:
+        raise ValueError("FabricO11y query reached its row limit or returned an invalid result")
+    output = []
+    for row in rows:
+        fields = json.loads(row["attributes_json"])
+        if fields.get("format") == FORMAT:
+            output.append(fields)
+    return output
+
+
+def query_run(fields, timestamp_ns, timeout=5):
+    since = max(60, int(time.time() - timestamp_ns / 10**9) + 60)
+    rows = query(f"{since}s", 100, fields["message"], timeout)
+    if any(row != fields for row in rows):
+        raise ValueError("FabricO11y has conflicting evidence for this run ID")
+    return bool(rows)
+
+
+def readback(fields, timestamp_ns, timeout):
+    deadline = time.monotonic() + timeout
+    while True:
+        remaining = deadline - time.monotonic()
+        try:
+            if query_run(fields, timestamp_ns, min(5, max(1, remaining))):
+                return True
+        except (OSError, subprocess.SubprocessError):
+            pass
+        if (remaining := deadline - time.monotonic()) <= 0:
+            return False
+        time.sleep(min(1, remaining))
+
+
+def deliver(args, path, state, timestamp_ns, fields):
+    projection_seen = False
+    pending = state.get("delivery_unknown")
+    if pending is None and state.get("attempted"):
+        # Treat an older journal without a cursor as a possible delivery.
+        pending = {"retry_after": path.stat().st_mtime + PROJECTION_WINDOW, "frontier": None}
+    if pending is not None:
+        evidence = (recover_spindle(args.socket, pending["frontier"], timestamp_ns, fields)
+                    if socket_ready(args.socket) else None)
+        if evidence is not None:
+            state["custody"] = evidence
+        else:
+            wait = max(0, pending["retry_after"] - time.time())
+            if readback(fields, timestamp_ns, min(wait, args.query_timeout)):
+                state["custody"] = {"method": "fabric_projection"}
+                projection_seen = True
+            elif time.time() < pending["retry_after"]:
+                return False
+    if "custody" not in state:
+        if not socket_ready(args.socket):
+            if not path.exists():
+                save(path, state)
+            return False
+        frontier = spindle_frontier(args.socket)
+        state["delivery_unknown"] = {"retry_after": time.time() + PROJECTION_WINDOW,
+                                     "frontier": frontier}
+        save(path, state)
+        try:
+            state["custody"] = send_adapter(args.socket, timestamp_ns, fields)
+        except (OSError, KeyError, ValueError, subprocess.SubprocessError):
+            return False
+    state.pop("delivery_unknown", None)
+    state.pop("attempted", None)
+    save(path, state)
+    return projection_seen
+
+
+def publish(args, timestamp_ns, fields):
+    args.state_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    directory = args.state_dir.stat()
+    if directory.st_uid != os.getuid() or directory.st_mode & 0o077:
+        raise ValueError("reporting state directory must be private and owned by the current user")
+    run_id = fields["run_id"]
+    path = args.state_dir / f"{run_id}.json"
+    with (args.state_dir / f"{run_id}.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if path.exists():
+            state = json.loads(path.read_text())
+            if state["fields"] != fields or state["timestamp_ns"] != timestamp_ns:
+                raise ValueError("run ID is already bound to a different receipt or metadata")
+        else:
+            state = {"fields": fields, "timestamp_ns": timestamp_ns}
+        projection_seen = "custody" not in state and deliver(args, path, state, timestamp_ns, fields)
+        evidence = state.get("custody", {}).get("method")
+        custody = evidence in {"spindle_receipt", "spindle_read"}
+        visible = projection_seen or (
+            evidence is not None and readback(fields, timestamp_ns, args.query_timeout)
+        )
+        return {
+            "status": "reported" if visible else "pending_query" if evidence else "pending_custody",
+            "run_id": run_id,
+            "receipt_sha256": fields["receipt_sha256"],
+            "local_custody": custody,
+            "custody_evidence": evidence,
+            "query_visible": visible,
+        }
+
+
+def summarize(since):
+    runs = {}
+    for fields in query(since, SUMMARY_LIMIT):
+        run_id = fields["run_id"]
+        previous = runs.setdefault(run_id, fields)
+        if previous != fields:
+            raise ValueError("FabricO11y has conflicting evidence for a run ID")
+    return {"run_count": len(runs), "runs": sorted(runs.values(), key=lambda row: row["run_label"])}
+
+
+def main():
+    runtime = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"))
+    state_home = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("receipt", nargs="?", type=Path, help="terminal Violet worker JSON receipt")
+    parser.add_argument("--study", help="human-readable study name")
+    parser.add_argument("--run-id", help="unique stable label for this receipt")
+    parser.add_argument("--arm")
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--dataset-sha256")
+    parser.add_argument("--evaluator-sha256")
+    parser.add_argument("--result-sha256", help="digest of the local scientific result or verification artifact")
+    parser.add_argument("--campaign-dir", type=Path, help="report this worker to the signed isolated composite Fabric deployment")
+    parser.add_argument("--socket", type=Path, default=runtime / "spindle/spindle.sock")
+    parser.add_argument("--state-dir", type=Path, default=state_home / "violet/fabrico11y")
+    parser.add_argument("--query-timeout", type=int, default=PROJECTION_WINDOW, choices=range(121), metavar="0..120",
+                        help="seconds to wait for Fabric projection (default: 70)")
+    parser.add_argument("--summary", action="store_true", help="query distinct published runs")
+    parser.add_argument("--since", default="7d", help="lookback window for summary")
+    args = parser.parse_args()
+    if args.summary:
+        if any(value is not None for value in (args.receipt, args.study, args.run_id, args.arm,
+                                               args.seed, args.dataset_sha256, args.evaluator_sha256,
+                                               args.result_sha256, args.campaign_dir)):
+            parser.error("--summary and receipt metadata are mutually exclusive")
+    elif not (args.receipt and args.study and args.run_id):
+        parser.error("a receipt, --study and --run-id are required")
+    try:
+        if args.summary:
+            print(json.dumps(summarize(args.since), sort_keys=True))
+            return 0
+        timestamp_ns, fields = project(args)
+        if args.campaign_dir is not None:
+            composite = Path(__file__).resolve().parents[1] / "experiments/composite"
+            sys.path.insert(0, str(composite))
+            from archive import encode, put
+            record = {"record_id": f"composite-v1.worker.{fields['run_label']}", "kind": "worker", **fields}
+            path = put(args.campaign_dir / "worker-records" / (fields["run_label"] + ".json"), encode(record))
+            return subprocess.call([composite / "fabric/report", args.campaign_dir, path])
+        result = publish(args, timestamp_ns, fields)
+        print(json.dumps(result, sort_keys=True))
+        return 0 if result["query_visible"] else 2
+    except (OSError, KeyError, TypeError, ValueError, OverflowError, subprocess.SubprocessError) as error:
+        parser.exit(1, f"report-run: {error}\n")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

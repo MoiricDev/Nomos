@@ -1,0 +1,148 @@
+{
+  "schema": "violet/kb-records-shard/v2",
+  "shard_id": "wave5-x40-v1",
+  "attempts": [],
+  "metric_cells": [],
+  "analyses": [
+    {
+      "analysis_id": "AN-X40-BOOLPROJ-SIGNED-EQ-AUDIT",
+      "study": "X-40",
+      "challenger_arm": "bool-projection-finite-enum",
+      "control_arm": "bool-projection-pairwise-compile",
+      "cohort_id": "astra-z3-verification",
+      "cluster_unit": "counterexample",
+      "n_clusters": 1,
+      "budget_id": "read-only-audit",
+      "estimand": "Z3 counterexample proving BoolProjection::compile pairwise checks over-approximate scalar constraints even without CmpOp::Ne via negated equality wires (role_level O=(x=0 \\/ x=1), N=(x<=1)); resolves cleanly via per-scalar bit-pattern enumeration (max range 101).",
+      "point_delta": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": "x40-astra-formal-audit",
+      "canonical_status": "proved",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X40-SCHEMA-8BARRIER-AUDIT",
+      "study": "X-40",
+      "challenger_arm": "leonardo-verify-support-dag",
+      "control_arm": "sqlite-collapsed-records-d0-l7",
+      "cohort_id": "astra-sqlite-verification",
+      "cluster_unit": "dag-topology",
+      "n_clusters": 2,
+      "budget_id": "read-only-audit",
+      "estimand": "In-memory SQLite verification of knowledge/schema.sql:233 collapsed_records: 12-node single-group chain collapses via unbounded l recursion, whereas 12-node DAG with {prev, left}/{prev, right} alternative-group barriers exhausts d1..d7 at barrier 8 leaving nodes 8..12 falsely live; SQL zero-group foundation rule also differs from Lean [[]]/[] before X-42 support.rs repair.",
+      "point_delta": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": "x40-astra-formal-audit",
+      "canonical_status": "proved",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X40-RLOO-REWARD-CONJUNCTION-GAMING",
+      "study": "X-40",
+      "challenger_arm": "x43-exact-canonical-baseline-reward",
+      "control_arm": "naive-shaped-qplus-qminus-reward",
+      "cohort_id": "astra-reward-analysis",
+      "cluster_unit": "counterexample",
+      "n_clusters": 1,
+      "budget_id": "read-only-audit",
+      "estimand": "Arithmetic proof that naive shaped reward (-0.25 StrictRefinement, -0.80 vacuity, -0.90 Incomparable, omitting UNK/timeout) allows uniform-1/3 conjunction A /\\ B /\\ C (-0.25) to beat emitting a 1/3-likely true rule (-0.2667) and rates vacuity above valid Incomparable; requires exact+canonical-control baseline first in conditional X-43.",
+      "point_delta": 0.0166666666666667,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": "x40-astra-reward-audit",
+      "canonical_status": "proved",
+      "disposition": "scoped_only"
+    }
+  ],
+  "epistemic_lineage": [
+    {
+      "edge_id": "EL-034",
+      "seq_order": 34,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X40-SCHEMA-8BARRIER-AUDIT",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "AN-X33-FORMAL-AND-KB",
+      "target_kind": "analysis",
+      "target_disposition": "scoped_only",
+      "reason": "Localizes knowledge/schema.sql:233 collapsed_records CTE failure strictly to crossing 8 alternative-support-group d1..d7 barriers (single-group chains of depth 12 still collapse) plus SQL zero-group vs Lean [[]]/[] mismatch; gates X-42 temporal KB queries on replacing SQL CTE evaluation with crates/leonardo-verify/src/support.rs.",
+      "reopen_trigger": "Materialize pure-Rust withdrawal closure from support.rs before X-42.",
+      "evidence_path": "experiments/X-40/astra-review.md"
+    },
+    {
+      "edge_id": "EL-035",
+      "seq_order": 35,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X40-RLOO-REWARD-CONJUNCTION-GAMING",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS",
+      "target_kind": "analysis",
+      "target_disposition": "scoped_only",
+      "reason": "Orders Leonardo v0.2 as X-41 (3-draft frozen x39-15b-full-k1 menu selector on 96 rewrite roots + 19-root dev gate) -> X-42 (I_V x I_T within 4 KiB/32 KiB) -> conditional X-43 (1.5B RLOO exact+canonical baseline vs matched refreshed SFT+contrastive), deferring latent/diffusion/linear-state/JEPA/7B changes until triggered.",
+      "reopen_trigger": "Clear X-41 (or document residual grounded errors) before launching X-42 and conditional X-43.",
+      "evidence_path": "experiments/X-40/decision-charter.md"
+    }
+  ],
+  "support_groups": [
+    {
+      "group_id": "SG-FOUNDATION-V-X40-ASTRA",
+      "record_id": "V-X40-ASTRA-REVIEW",
+      "rationale": "GPT-6.2 Astra max read-only PI audit across Lean 4.24.0, Rust code, Z3, SQLite, and arithmetic checks"
+    },
+    {
+      "group_id": "SG-FOUNDATION-V-X40-CHARTER",
+      "record_id": "V-X40-CHARTER",
+      "rationale": "Preregistered Study X-40 ordered gated charter (X-41 -> X-42 -> conditional X-43)"
+    },
+    {
+      "group_id": "SG-AN-X40-BOOLPROJ",
+      "record_id": "AN-X40-BOOLPROJ-SIGNED-EQ-AUDIT",
+      "rationale": "Z3 counterexample verification for BoolProjection::compile signed-equality wires"
+    },
+    {
+      "group_id": "SG-AN-X40-SCHEMA",
+      "record_id": "AN-X40-SCHEMA-8BARRIER-AUDIT",
+      "rationale": "In-memory SQLite 8-barrier alternative-group failure vs single-group recursion check"
+    },
+    {
+      "group_id": "SG-AN-X40-RLOO",
+      "record_id": "AN-X40-RLOO-REWARD-CONJUNCTION-GAMING",
+      "rationale": "Arithmetic conjunction-gaming counterexample and X-43 baseline reward discipline"
+    }
+  ],
+  "support_group_members": [
+    {
+      "group_id": "SG-AN-X40-BOOLPROJ",
+      "premise_id": "V-X40-ASTRA-REVIEW"
+    },
+    {
+      "group_id": "SG-AN-X40-BOOLPROJ",
+      "premise_id": "V-X40-MATH"
+    },
+    {
+      "group_id": "SG-AN-X40-SCHEMA",
+      "premise_id": "V-X40-ASTRA-REVIEW"
+    },
+    {
+      "group_id": "SG-AN-X40-SCHEMA",
+      "premise_id": "V-X40-MATH"
+    },
+    {
+      "group_id": "SG-AN-X40-RLOO",
+      "premise_id": "V-X40-ASTRA-REVIEW"
+    },
+    {
+      "group_id": "SG-AN-X40-RLOO",
+      "premise_id": "V-X40-CHARTER"
+    }
+  ],
+  "storage_bundles": []
+}

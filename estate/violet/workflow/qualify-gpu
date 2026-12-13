@@ -1,0 +1,98 @@
+#!/usr/bin/python3
+"""Run the six X-00 trials or replay an X-01 pair using a verified matrix."""
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+import gpu_worker as gpu
+
+ROOT = Path(__file__).resolve().parent.parent
+GPU = ROOT / "workflow/run-gpu"
+CPU = ROOT / "workflow/run-cpu"
+PROBE = ROOT / "experiments/X-00/probe"
+
+
+def qualify(out, toolkit, *, x50_inference=False):
+    for cap in (512, 768, 3584):
+        for api in ("sync", "pool"):
+            run = out / f"{cap}-{api}"
+            args = [GPU, "--receipt", run / "worker.json", "--qualify", str(cap),
+                    "--allocator", api, "--toolkit", toolkit]
+            if x50_inference:
+                args.append("--x50-inference")
+            if cap == 768:
+                previous = out / f"512-{api}" / "probe.jsonl"
+                with previous.open() as stream:
+                    events = [json.loads(line) for line in stream]
+                request, = [e["request_bytes"] for e in events if e.get("event") == "allocation_plan"
+                            and e.get("phase") == "contrast"]
+                args += ["--match-bytes", str(request)]
+            subprocess.run(args, check=True)
+    subprocess.run([CPU, "--receipt", out / "verification-worker.json", "--", sys.executable,
+                    "-B", PROBE / "qualify.py", out, out / "gate.json"], check=True)
+
+
+def parity(out, toolkit, gate, builds, binary_root):
+    for arm in ("burn", "candle"):
+        directory = out / arm
+        directory.mkdir()
+        manifest = builds / arm / "binary.sha256"
+        local_root = binary_root or ROOT / "experiments/X-01"
+        binary = local_root / arm / "target/debug" / ("violet-x01-" + arm)
+        if not binary_root and not binary.is_file():
+            binary = Path(manifest.read_text().strip().split(maxsplit=1)[1])
+        with (directory / "candidate.json").open("xb") as stream:
+            subprocess.run([GPU, "--receipt", directory / "worker.json", "--gate", gate,
+                            "--build-receipt", manifest, "--toolkit", toolkit, "--", binary],
+                           stdout=stream, check=True)
+    with (out / "comparison.json").open("xb") as stream:
+        subprocess.run([CPU, "--receipt", out / "comparison-worker.json", "--", "cargo", "+1.100.1",
+                        "run", "--quiet", "--locked", "--offline", "--manifest-path",
+                        ROOT / "experiments/X-01/reference/Cargo.toml", "--", "compare",
+                        out / "burn/candidate.json", out / "candle/candidate.json"], stdout=stream, check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("study", choices=("X-00", "X-01"))
+    parser.add_argument("run_id", nargs="?", help="fresh directory name inside the study's runs archive")
+    parser.add_argument("--toolkit", type=Path)
+    parser.add_argument("--ensure", action="store_true", help="reuse or create a current X-00 gate")
+    parser.add_argument("--gate", type=Path)
+    parser.add_argument("--x50-inference", action="store_true", help="qualify the X-50 inference envelope")
+    parser.add_argument("--builds", type=Path, default=ROOT / "experiments/X-01/runs/cuda-13.5-build-v2")
+    parser.add_argument("--binary-root", type=Path, help="optional directory containing the two built arms")
+    args = parser.parse_args()
+    if args.x50_inference and args.study != "X-00":
+        parser.error("--x50-inference is an X-00 qualification profile")
+    toolkit = gpu.toolkit_path(args.toolkit)
+    if args.ensure:
+        if args.study != "X-00" or args.run_id or args.gate:
+            parser.error("--ensure requires X-00 without a run ID or explicit gate")
+        from gpu_ready import ensure
+        try:
+            print(ensure(toolkit, ROOT / "experiments/X-00/runs", CPU, qualify, x50_inference=args.x50_inference))
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+            parser.exit(1, f"GPU qualification unavailable: {error}\n")
+        return
+    if not args.run_id or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,95}", args.run_id):
+        parser.error("invalid run ID")
+    if (args.study == "X-01") != bool(args.gate):
+        parser.error("X-01 requires an X-00 --gate")
+    out = ROOT / "experiments" / args.study / "runs" / args.run_id
+    try:
+        out.mkdir(exist_ok=False)
+        if args.study == "X-00":
+            qualify(out, toolkit, x50_inference=args.x50_inference)
+        else:
+            parity(out, toolkit, args.gate.resolve(), args.builds.resolve(), args.binary_root)
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
+        parser.exit(1, f"{args.study} incomplete: {error}\nRun archive: {out}\n")
+    print(out)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,32 @@
+[package]
+name = "leonardo-flywheel"
+default-run = "leonardo-flywheel"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+cuda = ["candle-core/cuda", "candle-nn/cuda", "dep:cudarc"]
+
+[dependencies]
+anyhow.workspace = true
+candle-core = { version = "=0.11.1", default-features = false }
+candle-nn = { version = "=0.11.1", default-features = false }
+clap.workspace = true
+cudarc = { version = "=0.19.10", default-features = false, features = ["cuda-13040"], optional = true }
+half = "=2.7.1"
+leonardo-core.workspace = true
+leonardo-lexical = { path = "../leonardo-lexical" }
+leonardo-verify.workspace = true
+safetensors = "=0.8.0"
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokenizers = { version = "=0.23.2", default-features = false, features = ["fancy-regex"] }

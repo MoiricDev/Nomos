@@ -1,0 +1,72 @@
+{
+  "asset_manifest_sha256": "d0aa63e3a8e75f4d72b00e6180add55a24064a9be2f82ed166bc62fa56249c2c",
+  "clips": [
+    {
+      "candidate_receipt": {
+        "path": "clip-00-r2/receipt.json",
+        "sha256": "0fe388912ccf8feaa41db55b2523f30adf1fc6b0c9fb1f6a184a859924007593"
+      },
+      "id": "clip-00",
+      "predictions": {
+        "path": "clip-00-r2/predictions.jsonl",
+        "sha256": "308d51e800fb70b72448f5ec58d3d899a8df5a3dafddf9c1dcf3c0ab36eb527f"
+      },
+      "source_video_sha256": "7bd5536c36989c197e81135e3ab085542d6b7e549ff58afbb7c56d81779a1b68",
+      "worker_receipt": {
+        "path": "clip-00-r2.worker.json",
+        "sha256": "2c2c72e7c1607c1e360453e31f5b014288fa90c9eb306d92fee7621210541010"
+      }
+    },
+    {
+      "candidate_receipt": {
+        "path": "clip-01-r2/receipt.json",
+        "sha256": "e9537697d24e1dcf949d4b6d40284c25584e0ef19422b31bc84b338fc7944598"
+      },
+      "id": "clip-01",
+      "predictions": {
+        "path": "clip-01-r2/predictions.jsonl",
+        "sha256": "e2e55d156f2913145a456a07de929694661ea51b67e79f0794e8311667845292"
+      },
+      "source_video_sha256": "3384aca193beb23bf428e1b946b199ce9fd5dc0952c3d5d89d2c79eff6933725",
+      "worker_receipt": {
+        "path": "clip-01-r2.worker.json",
+        "sha256": "28065d1cd7f98f41560d69dc41d06885daf650fe2d82acf7ebf4f61ae946647a"
+      }
+    },
+    {
+      "candidate_receipt": {
+        "path": "clip-02-r2/receipt.json",
+        "sha256": "6b6c6fb7e2a4be4f969af997794cd93e7b0eb653c3d41d7df707d71f4951f7e4"
+      },
+      "id": "clip-02",
+      "predictions": {
+        "path": "clip-02-r2/predictions.jsonl",
+        "sha256": "c0a0331721eb7a27adde9c5bee0e4e4e7a47135874a7cbb0bea32ecb6d5acc73"
+      },
+      "source_video_sha256": "269f50fbdc22fdb9d67c8ef422a29b0e14c42c25d5ba61b7923c434881871b81",
+      "worker_receipt": {
+        "path": "clip-02-r2.worker.json",
+        "sha256": "fb1c1552d03d62283fdaa103cd2a81d8bd9faec893fb681a913ef359887cc3c0"
+      }
+    },
+    {
+      "candidate_receipt": {
+        "path": "clip-03-r2/receipt.json",
+        "sha256": "263c5f8f57ee2df2e62b8f1b0d4617fda06df66b5384e11ed5fde7e7345dcc50"
+      },
+      "id": "clip-03",
+      "predictions": {
+        "path": "clip-03-r2/predictions.jsonl",
+        "sha256": "0cd922210187771b09aee496aa533d99c4d6ddd72519dacee315468d46d5c0ac"
+      },
+      "source_video_sha256": "d22735ed0949dadacf7ba1ae2791acabb7d9a073ee829d750b5de044179f1a92",
+      "worker_receipt": {
+        "path": "clip-03-r2.worker.json",
+        "sha256": "2ff7d3a7a9e3a93802a1d0f42d387a90702253898050ac476bdb7f59a43f730d"
+      }
+    }
+  ],
+  "projection_sha256": "a96c1a63996d844252ff48f81f7c359160d766143ae5758f5cfb3bcdfa463d28",
+  "publisher_revision": "51c59d518fc63c08464af6de585f78ac0c7ed4d5",
+  "source_revision": "348d2ac5c3b208b0a61e55bfa3dcf589e88fb32e"
+}

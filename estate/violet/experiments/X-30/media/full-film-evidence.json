@@ -1,0 +1,47 @@
+{
+  "checked_source_registry_sha256": "b809f531bbf93033d3c2bb947224a883c6a9174af5167a6713a018a08dc08402",
+  "creator_films": [
+    {
+      "comparison_terminal_sha256": "a421eb961057c91ef33711cf0d48cf80a3fe3ab62f4898bd3707f381534e0e03",
+      "duration_ms": 1634313,
+      "media_sha256": "45dc4abd9c4d7800312e6e409fbc2d45883732a3a854505ba969dbdf71320e27",
+      "observation_terminal_sha256": "b00787fa9b09dc69b9888ce4cdf2c69b52a4393e8588320c057f84729eef4275",
+      "packet_sha256": "649ca85fa0d127bc97060e73838907674f2ae789ffaaa1b1e577aec439f8488b",
+      "score_sha256": "22ac487b0d9895bd1544a57e093d0aca754414a4f58f700adf77e4833dedfdff",
+      "signed_score_record": "2004",
+      "source": "veritasium",
+      "source_identity": "DxL2HoqLbyA",
+      "typed_primary_packets_with_proposals": 20,
+      "typed_transfer_packets_with_proposals": 8
+    },
+    {
+      "comparison_terminal_sha256": "d7a243a7a2bf89c83262cb83820eb9b9432573e7f7971fbe88924879d4481b80",
+      "duration_ms": 468880,
+      "media_sha256": "08f6d4d8bcc379836c6973661d3958be08b13791d329c3f2911d1d9828ba41b7",
+      "observation_terminal_sha256": "436eb6eaf108b401628cba6e0c85238fe0ef5923e4029d778cfe4553f5b83a9b",
+      "packet_sha256": "3aeabb7f4b882cdffe562eef803f1ce1f6c46370ddd9ee54eee3da835293bf5a",
+      "score_sha256": "908c2d621dd584d884ef9dc448356003604a3ba027264940a5e88d75f2ac91c2",
+      "signed_score_record": "1994",
+      "source": "kurzgesagt",
+      "source_identity": "pP44EPBMb8A",
+      "typed_primary_packets_with_proposals": 20,
+      "typed_transfer_packets_with_proposals": 8
+    },
+    {
+      "comparison_terminal_sha256": "caedc2f27317664441d0f13a2a22765e156bda5dc4130948a529be539e53d619",
+      "duration_ms": 658239,
+      "media_sha256": "dfd4a607f64cdf29a67f5650a5c2fc8c131681330d654992da988a761848c237",
+      "observation_terminal_sha256": "f21cff5040df305e453c139b1e0a89ee7a3de1660d7ef011e36f6268d88186ef",
+      "packet_sha256": "df4cbaa604ab62e3e8fce2bc214dc4e5145929388a2805f55ba527a11302e971",
+      "score_sha256": "d381746e0166ec88fe37bf23f5df03e38d2f2eecb8ccd8f817a093900e671eed",
+      "signed_score_record": "1999",
+      "source": "3blue1brown",
+      "source_identity": "kYB8IZa5AuE",
+      "typed_primary_packets_with_proposals": 20,
+      "typed_transfer_packets_with_proposals": 8
+    }
+  ],
+  "no_eligible_film_withdrawals": true,
+  "original_rendered_episode_answer_arm": "not_measured",
+  "schema": "violet-x30-full-film-evidence-reconciliation-v1"
+}

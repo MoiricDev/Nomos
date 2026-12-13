@@ -1,0 +1,78 @@
+{
+  "schema": "violet-x43-colab-eval-rust-gpu-v1",
+  "slots": [
+    "x43-legacy-dev-theta0-sft1",
+    "x43-x41-dev-theta0-sft1",
+    "x43-legacy-dev-theta0-warm256",
+    "x43-x41-dev-theta0-warm256",
+    "x43-legacy-dev-arm1-verifier-sft",
+    "x43-x41-dev-arm1-verifier-sft",
+    "x43-legacy-dev-arm2-rloo",
+    "x43-x41-dev-arm2-rloo",
+    "x43-x41-confirm-x39-15b-full",
+    "x43-x41-confirm-theta0-sft1",
+    "x43-x41-confirm-arm1-verifier-sft",
+    "x43-x41-confirm-arm2-rloo",
+    "x43-legacy-confirm-theta0-sft1",
+    "x43-legacy-confirm-arm1-verifier-sft",
+    "x43-legacy-confirm-arm2-rloo"
+  ],
+  "binary": "/data/violet/x43-runs/bin/leonardo-flywheel",
+  "binary_sha256": "29314e44be99aa329fdab0138f8b39a9f9aa786d6e29cc3eee4180a7c0e08616",
+  "prompts_paths": {
+    "legacy_dev": "/data/violet/x35-runs/prompts_dev.json",
+    "x41_dev": "/data/violet/x41-runs/prompts_x41_dev.json",
+    "x41_confirm": "/data/violet/x41-runs/prompts_x41_confirm.json",
+    "legacy_confirm": "/data/violet/x35-runs/prompts_confirm.json"
+  },
+  "prompts_sha256": {
+    "legacy_dev": "497c9f898e2c0848caaa5e3dd0dcf693069fbe19a364f812fec297e3156ed5f5",
+    "x41_dev": "7d6839404c6f151d127572375716222cd8526aba13e60904a7c49414eff4515a",
+    "x41_confirm": "9872501c1d1f41cb32b0ec81c34c78fc42e6feccdc80bcd87334368a127ad00e",
+    "legacy_confirm": "3d5caa521f7fa829c7658ed526b68f22e0289628fc1db2c21ed988a4999513ca"
+  },
+  "train_flywheel_v3_sha256": "af96d7064b637fda9c444c76852751d0c16cbf70c23cead82661e8b34608d83c",
+  "colab_checkpoints": {
+    "x39-15b-full": {
+      "dir": "/data/violet/x39-runs/models/violet/x39/qwen15b-full-merged",
+      "weights_sha256": "0b9dd25710f01ffb0468a9537b641e4b54cee5d05de2d8d9608f51cc698e976c",
+      "train_receipt_sha256": "10b459ede0d9595992152e22bfa1ac0a1c72e4aef8752ff04138ff4a5b494d86",
+      "uqff_file": "/data/violet/x39-runs/models/violet/x39/qwen15b-full-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "69a96a2a26611020e2facf2f72bb73ed6daa6cb6b1603187933732cbceda627a"
+    },
+    "theta0-sft1": {
+      "dir": "/data/violet/x43-runs/models/violet/x43/theta0-sft1-merged",
+      "weights_sha256": "893f7503c74e5a7b58e3ece78cf966fe456db90f4a1f8c3cb3aa546092d3b64f",
+      "train_receipt_sha256": "15d87ac165f5226f1fb22fa8fa7a9c739b10f2e2599cdeb3d14e14042fdce0dc",
+      "uqff_file": "/data/violet/x43-runs/models/violet/x43/theta0-sft1-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "e7368b2f71d46efb4cc7c02e0bef320604d69ae5d382647fc961257ef0a11aee"
+    },
+    "theta0-warm256": {
+      "dir": "/data/violet/x43-runs/models/violet/x43/theta0-warm256-merged",
+      "weights_sha256": "7b01f7990f6b7af4a5262991d34805a15c5d5f2768584f602f2a1240de96657d",
+      "train_receipt_sha256": "03ed2685af5bc38a44a11b6cf9e9855687bb2d674c0ad1872b6f4f6477279203",
+      "uqff_file": "/data/violet/x43-runs/models/violet/x43/theta0-warm256-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "910eed3edc6e35bad6715ede0d2f25cb8e4860ec6c838552b198dfdf9b8afcef"
+    },
+    "arm1-verifier-sft": {
+      "dir": "/data/violet/x43-runs/models/violet/x43/arm1-verifier-sft-merged",
+      "weights_sha256": "4abf98d4f1969123e67c4c2c8a86913f798e3364d66f131791f41622d7af1b31",
+      "train_receipt_sha256": "f9d8aea7028a3859c054f4428e42f35b079af45f022f24d46188b79da637e1ba",
+      "uqff_file": "/data/violet/x43-runs/models/violet/x43/arm1-verifier-sft-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "61f9f40bd84dfcd62c8027e9d9b84fd365b81981497db728e7192efd59eb36f1"
+    },
+    "arm2-rloo": {
+      "dir": "/data/violet/x43-runs/models/violet/x43/arm2-rloo-merged",
+      "weights_sha256": "64ff420738498bc02d737441ead107daa0936038f9f13d3439de73a0f1aa295f",
+      "train_receipt_sha256": "71e9f889843c73280f7501702fdc753d2a2f67ca14dfd9559d9e0c4d604e13a1",
+      "uqff_file": "/data/violet/x43-runs/models/violet/x43/arm2-rloo-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "33e9f4e63fec298eb4aa3ed7c0ecd2bc1a63b96b230d962dd8a6e2eb19ef927b"
+    }
+  },
+  "engines": {
+    "mistralrs-v0.9.5": {
+      "binary": "/home/kmosoti/Projects/local-inference/artifacts/engines/mistralrs-v0.9.5/mistralrs",
+      "sha256": "9452703109416f422c1bf99bf7ae3d51200445f868801ec8c5b59e5cadd34172"
+    }
+  }
+}

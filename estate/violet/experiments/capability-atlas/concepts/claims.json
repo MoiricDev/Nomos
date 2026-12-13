@@ -1,0 +1,12 @@
+[
+  {
+    "module": "dfm-oracle",
+    "capability": "finite-step endpoint distribution under oracle conditional marginals",
+    "site": "experiments/intelligence-modules/other/controls/src/main.rs",
+    "tensors": [],
+    "evidence_kind": "architecture_control",
+    "observation": "Exact enumeration on three positive three-bit target laws across 1, 2, 4, 8, and 16 steps found zero target TV for the independent law. Correlated parity-tilt TV was 0.300000, 0.187500, 0.103125, 0.053906, 0.027539; three-way-tilt TV was 0.150000, 0.077500, 0.039375, 0.019844, 0.009961.",
+    "limitation": "Analytical control with exact oracle conditionals, not a learned denoiser or task-performance benchmark; no weights, external dataset, edit outcomes, or performance claim.",
+    "result": "experiments/capability-atlas/concepts/dfm-three-bit-result.md"
+  }
+]

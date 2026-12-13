@@ -1,0 +1,72 @@
+{
+  "schema": "violet-x44-study-rust-gpu-v1",
+  "slots": [
+    "x44-study-calib-theta0-sft1",
+    "x44-study-calib-x44-direct-dnf-sft1",
+    "x44-study-calib-x44-surface-ir-sft1",
+    "x44-study-confirm256-theta0-sft1",
+    "x44-study-confirm256-x44-direct-dnf-sft1",
+    "x44-study-confirm256-x44-surface-ir-sft1",
+    "x44-study-legacy-confirm-theta0-sft1",
+    "x44-study-legacy-confirm-x44-direct-dnf-sft1",
+    "x44-study-legacy-confirm-x44-surface-ir-sft1"
+  ],
+  "binary": "/data/violet/x44-runs/bin/leonardo-flywheel",
+  "binary_sha256": "13f252db1fd2ae5c289bdf63d3ff58a1755cda9674b9cb9643e06775fcff2751",
+  "prompts_paths": {
+    "calib_hybrid_direct_dnf": "/data/violet/x44-runs/prompts_calib_hybrid_direct_dnf.json",
+    "calib_hybrid_surface_ir": "/data/violet/x44-runs/prompts_calib_hybrid_surface_ir.json",
+    "calib_lexical_direct_dnf": "/data/violet/x44-runs/prompts_calib_lexical_direct_dnf.json",
+    "calib_lexical_surface_ir": "/data/violet/x44-runs/prompts_calib_lexical_surface_ir.json",
+    "confirm256_hybrid_direct_dnf": "/data/violet/x44-runs/prompts_confirm256_hybrid_direct_dnf.json",
+    "confirm256_hybrid_surface_ir": "/data/violet/x44-runs/prompts_confirm256_hybrid_surface_ir.json",
+    "confirm256_lexical_direct_dnf": "/data/violet/x44-runs/prompts_confirm256_lexical_direct_dnf.json",
+    "confirm256_lexical_surface_ir": "/data/violet/x44-runs/prompts_confirm256_lexical_surface_ir.json",
+    "legacy_confirm_direct_dnf": "/data/violet/x44-runs/prompts_legacy_confirm_direct_dnf.json",
+    "legacy_confirm_surface_ir": "/data/violet/x44-runs/prompts_legacy_confirm_surface_ir.json"
+  },
+  "prompts_sha256": {
+    "calib_hybrid_direct_dnf": "a5a52fd4288eaf72935408ae5e4ed06cfca055d2757d07c86552d811a4d89505",
+    "calib_hybrid_surface_ir": "293647e17f34fcdc1b0b6b9bcaf87245a95fec1a2bb54626f9556fddf8648ebb",
+    "calib_lexical_direct_dnf": "dd3707918880cb836c2875e6cae62213f8074ef3573f9980ac9854eb583ee428",
+    "calib_lexical_surface_ir": "cafd88d7a4e50b55584d43e8dcb2e49c29ab7f42fc7de496a398058fa6ce9127",
+    "confirm256_hybrid_direct_dnf": "3df5c21468cee72b0ad491177a967f167500c47ca229fbd23e26d44e140dab80",
+    "confirm256_hybrid_surface_ir": "e659c97cff444dd2ccd4843106c77853ce3878a5e23c3b134ec8a9a7aa185ccf",
+    "confirm256_lexical_direct_dnf": "e259270466ad6398f4a45cc71221ff3617b5b4606f171ee4bf7c2e3f365e9af2",
+    "confirm256_lexical_surface_ir": "1d20ef678484c41f527df03a202e6e69e07a70142392f32513467327a6a8a7b4",
+    "legacy_confirm_direct_dnf": "fe1e08c717484bff2e495dcabb5d70362ec5cef4efb32de3b720b70d6092f0b9",
+    "legacy_confirm_surface_ir": "2f34c8115b558438a496d023f537237736c15e1ba62f952e96948e18af1c7f0e"
+  },
+  "checkpoints": {
+    "theta0-sft1": {
+      "dir": "/data/violet/x43-runs/models/violet/x43/theta0-sft1-merged",
+      "weights_sha256": "893f7503c74e5a7b58e3ece78cf966fe456db90f4a1f8c3cb3aa546092d3b64f",
+      "train_receipt_sha256": "15d87ac165f5226f1fb22fa8fa7a9c739b10f2e2599cdeb3d14e14042fdce0dc",
+      "uqff_file": "/data/violet/x43-runs/models/violet/x43/theta0-sft1-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "e7368b2f71d46efb4cc7c02e0bef320604d69ae5d382647fc961257ef0a11aee",
+      "representation": "direct_dnf"
+    },
+    "x44-direct-dnf-sft1": {
+      "dir": "/data/violet/x44-runs/models/violet/x44/direct-dnf-sft1-merged",
+      "weights_sha256": "98f756591bd964db37847658e907886096411461ca98f97a3214a7d61f529be5",
+      "train_receipt_sha256": "38647b83afedde360a0c5bb21b7a6a7de45f755795649c982de55504db6bbdb4",
+      "uqff_file": "/data/violet/x44-runs/models/violet/x44/direct-dnf-sft1-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "70df61c4d43c1f6f7859d75d2a72fcf743c21dcefcad73f2c48bfc223b3acedb",
+      "representation": "direct_dnf"
+    },
+    "x44-surface-ir-sft1": {
+      "dir": "/data/violet/x44-runs/models/violet/x44/surface-ir-sft1-merged",
+      "weights_sha256": "f36aefce4d5293ef87559f1813cbec41e0edc9bdd889bb381a782698af1f73f0",
+      "train_receipt_sha256": "c16678c5722d31347f35c4c82b3cd485a38ea0b0ec25c66eb21a8d03bfc15297",
+      "uqff_file": "/data/violet/x44-runs/models/violet/x44/surface-ir-sft1-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "673aa1f19e326ec2b91f09068e2ff33c939a214dc7c89f5ff929e71a50c3e384",
+      "representation": "surface_ir"
+    }
+  },
+  "engines": {
+    "mistralrs-v0.9.5": {
+      "binary": "/home/kmosoti/Projects/local-inference/artifacts/engines/mistralrs-v0.9.5/mistralrs",
+      "sha256": "9452703109416f422c1bf99bf7ae3d51200445f868801ec8c5b59e5cadd34172"
+    }
+  }
+}

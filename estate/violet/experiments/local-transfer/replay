@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd -- "$(dirname -- "$0")" && pwd)"
+stage="$(realpath -- "${1:?supply the staged directory}")"
+work="$(mktemp -d)"
+trap 'rm -rf -- "$work"' EXIT
+cd -- "$work"
+rustc=(rustc --edition 2021)
+version="$("${rustc[@]}" --version)"
+[[ "$version" == "rustc 1.100.0 "* ]]
+printf '%s\n' "$version"
+"${rustc[@]}" "$root/controls/clrs-bfs.rs" -o clrs
+./clrs < "$stage/candidate/clrs-bfs.txt" > prediction
+cmp prediction "$stage/grader/clrs-bfs.answer"
+if cmp --silent /dev/null "$stage/grader/clrs-bfs.answer"; then
+    exit 1
+fi
+echo "CLRS-Text BFS exact answer accepted, empty answer rejected"
+
+for body in "$root/controls/multipl-e.body" /dev/null; do
+    {
+        cat "$stage/candidate/multipl-e.rs"
+        if [[ "$body" == /dev/null ]]; then
+            printf '    false\n'
+        else
+            cat "$body"
+        fi
+        cat "$stage/grader/multipl-e.tests"
+    } > multipl_e.rs
+    "${rustc[@]}" multipl_e.rs -o multipl_e
+    if [[ "$body" == /dev/null ]]; then
+        if RUST_BACKTRACE=0 ./multipl_e > rejected.log 2>&1; then
+            echo "MultiPL-E wrong control unexpectedly passed" >&2
+            exit 1
+        fi
+        grep -q 'assertion.*failed' rejected.log
+    else
+        ./multipl_e
+    fi
+done
+echo "MultiPL-E original Rust tests accepted known answer and rejected constant false"
+
+base=f514bd38dac85695e9053d990b251643e9e4ef92
+cp -a -- "$stage/candidate/bytes-$base" bytes
+"${rustc[@]}" --crate-type=rlib --crate-name=bytes --cfg 'feature="std"' bytes/src/lib.rs
+if "${rustc[@]}" "$root/controls/bytes-functional.rs" --extern bytes=libbytes.rlib -o smoke > before.log 2>&1; then
+    echo "BytesMut before patch unexpectedly compiled" >&2
+    exit 1
+fi
+grep -q 'From<BytesMut>' before.log
+cat "$root/controls/bytes-candidate.rs" >> bytes/src/bytes_mut.rs
+"${rustc[@]}" --crate-type=rlib --crate-name=bytes --cfg 'feature="std"' bytes/src/lib.rs
+"${rustc[@]}" "$root/controls/bytes-functional.rs" --extern bytes=libbytes.rlib -o smoke
+./smoke
+echo "BytesMut exact-base functional derivative rejected base and accepted copying patch"

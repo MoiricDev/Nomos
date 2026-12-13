@@ -1,0 +1,53 @@
+#!/usr/bin/python3 -I
+"""Privileged setup for the single Violet worker on this Fedora laptop."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import syslog
+
+CGROOT = Path("/sys/fs/cgroup")
+BDF = "00000000:01:00.0"
+KEY = f"nvidia/{BDF}/vidmem"
+
+
+def configure(cap):
+    uid = int(os.environ["SUDO_UID"])
+    if os.geteuid() != 0 or uid <= 0 or cap not in ("512", "768", "1792", "3584"):
+        raise ValueError("invalid caller or cap")
+    group = f"/user.slice/user-{uid}.slice/user@{uid}.service/violet.slice/violet-research.service"
+    if f"0::{group}" not in Path("/proc/self/cgroup").read_text().splitlines():
+        raise ValueError("caller must be inside the dedicated Violet service")
+    leaf = CGROOT / group[1:]
+    if KEY not in dict(line.split() for line in (CGROOT / "dmem.capacity").read_text().splitlines()):
+        raise ValueError("GPU is absent from the kernel device-memory controller")
+    for directory in [CGROOT, *(p for p in reversed(leaf.parents) if CGROOT in p.parents)]:
+        children = directory / "cgroup.subtree_control"
+        if "dmem" not in children.read_text().split():
+            children.write_text("+dmem\n")
+            syslog.syslog(syslog.LOG_NOTICE, f"Violet enabled dmem at {directory} for uid {uid}")
+    inode = leaf.stat().st_ino
+    limits = dict(line.split() for line in (leaf / "dmem.max").read_text().splitlines())
+    if limits.get(KEY, "max") not in ("max", str(int(cap) * 1048576)):
+        raise ValueError("existing limit differs on this worker instance")
+    device = ["/usr/bin/nvidia-smi", "memory-limits", "-i", BDF, "--namespace", str(leaf)]
+    # This driver selects setter mode from the limit options.
+    result = subprocess.run([*device, "--soft-limit", "0", "--hard-limit", cap],
+                            capture_output=True, text=True, timeout=15)
+    if result.returncode:
+        raise ValueError(f"NVIDIA memory limit setter exited {result.returncode}: "
+                         + (result.stderr or result.stdout).strip())
+    limits = dict(line.split() for line in (leaf / "dmem.max").read_text().splitlines())
+    if limits.get(KEY) != str(int(cap) * 1048576) or leaf.stat().st_ino != inode:
+        raise ValueError("kernel did not confirm the requested hard cap: " + result.stdout.strip())
+    print(json.dumps({"cgroup": group, "inode": inode, "hard_mib": int(cap), "bdf": BDF}))
+
+
+if __name__ == "__main__":
+    try:
+        if len(sys.argv) != 2:
+            raise ValueError("one hard limit is required")
+        configure(sys.argv[1])
+    except (KeyError, ValueError, OSError, subprocess.SubprocessError) as error:
+        sys.exit(str(error))

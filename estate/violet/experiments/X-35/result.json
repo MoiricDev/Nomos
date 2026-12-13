@@ -1,0 +1,4028 @@
+{
+  "schema": "violet-x35-result-v1",
+  "study": "X-35",
+  "title": "Source-to-CIR Grounding & Separating-Witness Admission (4 Groups / 5 Checkpoints)",
+  "git_head_at_execution": "cce74520b1b3595bf13ccf1b42c62a80d818798a",
+  "gpu_gate": "/home/kmosoti/Projects/labs/violet/experiments/X-00/runs/.auto/183076a484778adade475c34c34e77ebf4eacde18761879b0c7c35f71216c914/20261124T220540-400130Z/gate.json",
+  "gpu_gate_sha256": "59f2b41378026b35eb1dd96b761435f35bc0ba057c64e736836f04fbd1a65dd9",
+  "primary_deadline_ms": 10000,
+  "descriptive_deadlines_ms": [
+    250,
+    500,
+    2000,
+    10000
+  ],
+  "clusters_per_split": {
+    "dev": 64,
+    "confirm": 64,
+    "groundable": 44,
+    "contradiction_negative": 10,
+    "ambiguous_underspecified": 10
+  },
+  "models": {
+    "qwen2.5-coder-0.5b-instruct": {
+      "manifest_path": "models/manifests/qwen2.5-coder-0.5b-instruct.json",
+      "manifest_sha256": "2d6c4b7abd8b7457c83930a9f17e763a52b67f545eca2aa4abf5f10dad72ca77",
+      "group": "group1_control",
+      "parameters": "0.49B",
+      "quantization": "BF16 safetensors (plain)",
+      "upstream_repo": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+      "upstream_revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+      "weight_file": "model.safetensors",
+      "weight_bytes": 988097824,
+      "weight_sha256": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44",
+      "license": "Apache-2.0",
+      "engine": "mistralrs-v0.9.5",
+      "measured_footprint": {
+        "status": "metered_under_3584_mib_gpu_gate",
+        "peak_vram_bytes": 1334701536,
+        "peak_vram_mib": 1272.87,
+        "worker_sampled_vram_peak_bytes": 1334701536,
+        "worker_final_vram_bytes": 0,
+        "peak_ram_bytes": 1894727680,
+        "worker_cgroup_ram_peak_bytes": 1952862208,
+        "cold_load_ms": 2267.16,
+        "gpu_slot_receipt": "/data/violet/x35-runs/dev-qwen05b/receipt.json",
+        "gpu_slot_receipt_sha256": "40a49cbc777285d8434d23b57b78469eb7f4342e3b955bf017d18a0d560ba474",
+        "gpu_worker_receipt": "/data/violet/x35-runs/worker-v2-dev-qwen05b.json",
+        "gpu_worker_receipt_sha256": "b9fe8419fb061eb719140e7f91fc1948e462faf08ae56c03e08eef0253d50819"
+      },
+      "pre_metering_manifest_sha256": "90a4a00944a96cba66972036885cf950613b562997aa8343935f5e37dea24495"
+    },
+    "qwen2.5-coder-1.5b-instruct-q4_k_m": {
+      "manifest_path": "models/manifests/qwen2.5-coder-1.5b-instruct-q4_k_m.json",
+      "manifest_sha256": "e93fc51594dd53658da11586020bdb3e7b719758f16ccedffc1a8c36b12a1f8b",
+      "group": "group2_qwen25_coder",
+      "parameters": "1.54B",
+      "quantization": "GGUF Q4_K_M",
+      "upstream_repo": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+      "upstream_revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+      "weight_file": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+      "weight_bytes": 1117320768,
+      "weight_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+      "license": "Apache-2.0",
+      "engine": "mistralrs-v0.9.5",
+      "measured_footprint": {
+        "status": "metered_under_3584_mib_gpu_gate",
+        "peak_vram_bytes": 1470467552,
+        "peak_vram_mib": 1402.35,
+        "worker_sampled_vram_peak_bytes": 1470467552,
+        "worker_final_vram_bytes": 0,
+        "peak_ram_bytes": 3079065600,
+        "worker_cgroup_ram_peak_bytes": 2153041920,
+        "cold_load_ms": 2411.29,
+        "gpu_slot_receipt": "/data/violet/x35-runs/dev-qwen15b/receipt.json",
+        "gpu_slot_receipt_sha256": "79aa0a03afee88a770adab6d85fbe3ad56f57853a42448732a40d06cdf56d4e6",
+        "gpu_worker_receipt": "/data/violet/x35-runs/worker-v2-dev-qwen15b.json",
+        "gpu_worker_receipt_sha256": "ce71b973e4d7eef0e6ac3afb20baff475b16783c093fcdf4dbcecc1a6e843972"
+      },
+      "pre_metering_manifest_sha256": "9d2df2da7205c36df1bbe0f1a6ccd5038295cc646d44a9fe9c4f824fe8b71019"
+    },
+    "qwen3-1.7b-q4_k_m": {
+      "manifest_path": "models/manifests/qwen3-1.7b-q4_k_m.json",
+      "manifest_sha256": "971ca1b5bb489a8e1c6ff27081e344ae2fbe6e3cbfd18d8a2863eb6b19dcff5c",
+      "group": "group3_qwen3",
+      "parameters": "1.7B",
+      "quantization": "GGUF Q4_K_M, imatrix",
+      "upstream_repo": "bartowski/Qwen_Qwen3-1.7B-GGUF",
+      "upstream_revision": "dcb19155b962dbb6389f4691a982043a8e651022",
+      "weight_file": "Qwen_Qwen3-1.7B-Q4_K_M.gguf",
+      "weight_bytes": 1282439584,
+      "weight_sha256": "72c5c3cb38fa32d5256e2fe30d03e7a64c6c79e668ad84057e3bd66e250b24fb",
+      "license": "Apache-2.0 (base model Qwen/Qwen3-1.7B; exact pin from local-inference/configs/models.lock.json)",
+      "engine": "mistralrs-v0.9.5",
+      "measured_footprint": {
+        "status": "metered_under_3584_mib_gpu_gate",
+        "peak_vram_bytes": 1771351520,
+        "peak_vram_mib": 1689.29,
+        "worker_sampled_vram_peak_bytes": 1771351520,
+        "worker_final_vram_bytes": 0,
+        "peak_ram_bytes": 3250765824,
+        "worker_cgroup_ram_peak_bytes": 1662435328,
+        "cold_load_ms": 2108.91,
+        "gpu_slot_receipt": "/data/violet/x35-runs/dev-qwen3-17b/receipt.json",
+        "gpu_slot_receipt_sha256": "cba93d57fe5a5e85e0f319207dc673a1e142116bf8ac681f76415e38d08cabbf",
+        "gpu_worker_receipt": "/data/violet/x35-runs/worker-v2-dev-qwen3-17b.json",
+        "gpu_worker_receipt_sha256": "c3ee1285dadd38166423a22719ac7a4d2c145af7c2f2612d85f8dfb86e007f35"
+      },
+      "pre_metering_manifest_sha256": "4e5b4e71612b2147ac912123718823037729a5adbe36bf5d9af21a810ffdfb67"
+    },
+    "rwkv7-g1d-0.4b-q4_k_m": {
+      "manifest_path": "models/manifests/rwkv7-g1d-0.4b-q4_k_m.json",
+      "manifest_sha256": "91f6078126bae11f6a3017dd101831f719d92e5c87d14156b47602e75d22b57b",
+      "group": "group4_rwkv7_recurrent",
+      "parameters": "0.4B",
+      "quantization": "GGUF Q4_K_M",
+      "upstream_repo": "shoumenchougou/RWKV7-G1d-0.4B-GGUF",
+      "upstream_revision": "8a89d444b2ed199075a524ac77a3c3c3d0ea56df",
+      "weight_file": "rwkv7-g1d-0.4b-Q4_K_M-better_quantization-20260326.gguf",
+      "weight_bytes": 317997216,
+      "weight_sha256": "8104f60b70c36aa13e330420695174a7c913be85d860f3f9c496d5b879910fd9",
+      "license": "Apache-2.0",
+      "engine": "llama-b12110-gpu",
+      "measured_footprint": {
+        "status": "metered_under_3584_mib_gpu_gate",
+        "peak_vram_bytes": 484761312,
+        "peak_vram_mib": 462.3,
+        "worker_sampled_vram_peak_bytes": 484761312,
+        "worker_final_vram_bytes": 0,
+        "peak_ram_bytes": 873185280,
+        "worker_cgroup_ram_peak_bytes": 960045056,
+        "cold_load_ms": 1067.17,
+        "gpu_slot_receipt": "/data/violet/x35-runs/dev-rwkv7-04b/receipt.json",
+        "gpu_slot_receipt_sha256": "712e68da866abfd31b1bbb17d85894184f822351ab2475c7e2f80df63cb13d1e",
+        "gpu_worker_receipt": "/data/violet/x35-runs/worker-v2-dev-rwkv7-04b.json",
+        "gpu_worker_receipt_sha256": "c1ba386dd4c052dae00a4857ed8e58e9c0464ff910d6b4d79dcf3d213caf3da6"
+      },
+      "pre_metering_manifest_sha256": "be23b2808fca9cfced6c0fa82a0d6e9fcb1fd6153a3c665db86af43037f859a6"
+    },
+    "rwkv7-g1d-1.5b-q4_k_m": {
+      "manifest_path": "models/manifests/rwkv7-g1d-1.5b-q4_k_m.json",
+      "manifest_sha256": "b7642b07a3e3c69534d66e00f4c0fa8a3f125716243d40b7c36ee36248e743a6",
+      "group": "group4_rwkv7_recurrent",
+      "parameters": "1.5B",
+      "quantization": "GGUF Q4_K_M",
+      "upstream_repo": "shoumenchougou/RWKV7-G1d-1.5B-GGUF",
+      "upstream_revision": "911daae2388f182feba67abfd3c3d27c801d56f4",
+      "weight_file": "rwkv7-g1d-1.5b-Q4_K_M.gguf",
+      "weight_bytes": 990052512,
+      "weight_sha256": "1d4641d9c8be3333f01e357aeb803e11008896cdf2b1dce74f5fd042023b28d3",
+      "license": "Apache-2.0",
+      "engine": "llama-b12110-gpu",
+      "measured_footprint": {
+        "status": "metered_under_3584_mib_gpu_gate",
+        "peak_vram_bytes": 1185619680,
+        "peak_vram_mib": 1130.7,
+        "worker_sampled_vram_peak_bytes": 1185619680,
+        "worker_final_vram_bytes": 0,
+        "peak_ram_bytes": 1383112704,
+        "worker_cgroup_ram_peak_bytes": 1506607104,
+        "cold_load_ms": 784.89,
+        "gpu_slot_receipt": "/data/violet/x35-runs/dev-rwkv7-15b/receipt.json",
+        "gpu_slot_receipt_sha256": "20102935044ef82b78f9ca713b0938da4707db735be3077a9915f21858fd51bc",
+        "gpu_worker_receipt": "/data/violet/x35-runs/worker-v2-dev-rwkv7-15b.json",
+        "gpu_worker_receipt_sha256": "32ab410130eee6c898e609ef26dd3fd497334b841a8821b25ba9e1a4f9714e45"
+      },
+      "pre_metering_manifest_sha256": "ec0693d8ed68060f4664f27b41a1ab424bc9960a5d5bb81a4c8ee46d61c05a29"
+    }
+  },
+  "tokenizer_llguidance_parity": [
+    {
+      "model_id": "qwen2.5-coder-0.5b-instruct",
+      "tokenizer_family": "Qwen2 BPE (151,936 vocab)",
+      "tokenizer_path": "/data/violet/models/qwen2.5-coder-0.5b-instruct/tokenizer.json",
+      "vocab_size": 151665,
+      "eos_token_id": 151645,
+      "valid_probes_tested": 5,
+      "valid_probes_accepted": 5,
+      "invalid_probes_tested": 6,
+      "invalid_probes_rejected": 6,
+      "mask_determinism_passed": true,
+      "byte_roundtrip_passed": true,
+      "parity_passed": true,
+      "notes": "All valid CIR probes accepted, all invalid probes rejected, deterministic mask and byte round-trip verified."
+    },
+    {
+      "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+      "tokenizer_family": "Qwen2 BPE (151,936 vocab)",
+      "tokenizer_path": "/data/violet/models/qwen2.5-coder-1.5b-instruct-q4_k_m/tokenizer.json",
+      "vocab_size": 151665,
+      "eos_token_id": 151645,
+      "valid_probes_tested": 5,
+      "valid_probes_accepted": 5,
+      "invalid_probes_tested": 6,
+      "invalid_probes_rejected": 6,
+      "mask_determinism_passed": true,
+      "byte_roundtrip_passed": true,
+      "parity_passed": true,
+      "notes": "All valid CIR probes accepted, all invalid probes rejected, deterministic mask and byte round-trip verified."
+    },
+    {
+      "model_id": "qwen3-1.7b-q4_k_m",
+      "tokenizer_family": "Qwen3 BPE (151,936 vocab)",
+      "tokenizer_path": "/data/violet/models/qwen3-1.7b-q4_k_m/tokenizer.json",
+      "vocab_size": 151669,
+      "eos_token_id": 151645,
+      "valid_probes_tested": 5,
+      "valid_probes_accepted": 5,
+      "invalid_probes_tested": 6,
+      "invalid_probes_rejected": 6,
+      "mask_determinism_passed": true,
+      "byte_roundtrip_passed": true,
+      "parity_passed": true,
+      "notes": "All valid CIR probes accepted, all invalid probes rejected, deterministic mask and byte round-trip verified."
+    },
+    {
+      "model_id": "rwkv7-g1d-0.4b-q4_k_m",
+      "tokenizer_family": "RWKV World v20230424 (65,536 trie vocab)",
+      "tokenizer_path": "/data/violet/models/rwkv7-g1d-0.4b-q4_k_m/rwkv_vocab_v20230424.txt",
+      "vocab_size": 65536,
+      "eos_token_id": 0,
+      "valid_probes_tested": 5,
+      "valid_probes_accepted": 5,
+      "invalid_probes_tested": 6,
+      "invalid_probes_rejected": 6,
+      "mask_determinism_passed": true,
+      "byte_roundtrip_passed": true,
+      "parity_passed": true,
+      "notes": "All valid CIR probes accepted, all invalid probes rejected, deterministic mask and byte round-trip verified."
+    },
+    {
+      "model_id": "rwkv7-g1d-1.5b-q4_k_m",
+      "tokenizer_family": "RWKV World v20230424 (65,536 trie vocab)",
+      "tokenizer_path": "/data/violet/models/rwkv7-g1d-1.5b-q4_k_m/rwkv_vocab_v20230424.txt",
+      "vocab_size": 65536,
+      "eos_token_id": 0,
+      "valid_probes_tested": 5,
+      "valid_probes_accepted": 5,
+      "invalid_probes_tested": 6,
+      "invalid_probes_rejected": 6,
+      "mask_determinism_passed": true,
+      "byte_roundtrip_passed": true,
+      "parity_passed": true,
+      "notes": "All valid CIR probes accepted, all invalid probes rejected, deterministic mask and byte round-trip verified."
+    }
+  ],
+  "dev_v2_factorial": [
+    {
+      "split": "dev",
+      "model_id": "B0-lexical",
+      "decoding_mode": "deterministic",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 1.0,
+      "source_supported_semantic_accuracy": 0.36363636363636365,
+      "valid_coverage": 0.36363636363636365,
+      "overall_verified_rate": 0.46875,
+      "wrong_admissions": 34,
+      "wrong_admission_rate": 0.53125,
+      "valid_abstentions": 14,
+      "neg_control_rejections": 9,
+      "neg_control_failures": 1,
+      "ambiguity_abstentions": 5,
+      "mean_latency_ms": 9.096954109374998,
+      "p95_latency_ms": 11.153103999999999,
+      "max_latency_ms": 11.317912,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.36363636363636365,
+          "overall_verified_rate": 0.46875,
+          "wrong_admission_rate": 0.53125
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.36363636363636365,
+          "overall_verified_rate": 0.46875,
+          "wrong_admission_rate": 0.53125
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.36363636363636365,
+          "overall_verified_rate": 0.46875,
+          "wrong_admission_rate": 0.53125
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.36363636363636365,
+          "overall_verified_rate": 0.46875,
+          "wrong_admission_rate": 0.53125
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 5,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 5,
+          "wrong_admissions": 5,
+          "verified_success_rate": 0.5
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 12,
+          "valid_correct_admissions": 12,
+          "valid_abstentions": 0,
+          "wrong_admissions": 4,
+          "verified_success_rate": 0.75
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 2,
+          "valid_correct_admissions": 2,
+          "valid_abstentions": 0,
+          "wrong_admissions": 14,
+          "verified_success_rate": 0.125
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 1,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 9,
+          "wrong_admissions": 1,
+          "verified_success_rate": 0.9
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 12,
+          "semantic_equivalent": 2,
+          "valid_correct_admissions": 2,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.16666666666666666
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "B0-lexical",
+      "decoding_mode": "deterministic",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 1.0,
+      "source_supported_semantic_accuracy": 0.36363636363636365,
+      "valid_coverage": 0.36363636363636365,
+      "overall_verified_rate": 0.5625,
+      "wrong_admissions": 28,
+      "wrong_admission_rate": 0.4375,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 28.347461921874995,
+      "p95_latency_ms": 59.81133199999999,
+      "max_latency_ms": 60.950717,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.36363636363636365,
+          "overall_verified_rate": 0.5625,
+          "wrong_admission_rate": 0.4375
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.36363636363636365,
+          "overall_verified_rate": 0.5625,
+          "wrong_admission_rate": 0.4375
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.36363636363636365,
+          "overall_verified_rate": 0.5625,
+          "wrong_admission_rate": 0.4375
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.36363636363636365,
+          "overall_verified_rate": 0.5625,
+          "wrong_admission_rate": 0.4375
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 12,
+          "valid_correct_admissions": 12,
+          "valid_abstentions": 0,
+          "wrong_admissions": 4,
+          "verified_success_rate": 0.75
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 2,
+          "valid_correct_admissions": 2,
+          "valid_abstentions": 0,
+          "wrong_admissions": 14,
+          "verified_success_rate": 0.125
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 12,
+          "semantic_equivalent": 2,
+          "valid_correct_admissions": 2,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.16666666666666666
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "qwen2.5-coder-0.5b-instruct",
+      "decoding_mode": "free",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.296875,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 504.4753091875003,
+      "p95_latency_ms": 744.146068,
+      "max_latency_ms": 952.60082,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 4,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 5,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 4,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 4,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 2,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "qwen2.5-coder-0.5b-instruct",
+      "decoding_mode": "free",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.296875,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 504.4751955937501,
+      "p95_latency_ms": 744.145611,
+      "max_latency_ms": 952.6008360000001,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 4,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 5,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 4,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 4,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 2,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "qwen2.5-coder-0.5b-instruct",
+      "decoding_mode": "constrained",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 1.0,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 545.1730153750001,
+      "p95_latency_ms": 747.7957789999999,
+      "max_latency_ms": 906.2279179999999,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "qwen2.5-coder-0.5b-instruct",
+      "decoding_mode": "constrained",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 1.0,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 545.173842109375,
+      "p95_latency_ms": 747.7959539999999,
+      "max_latency_ms": 906.2284,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 1.0,
+      "source_supported_semantic_accuracy": 0.18181818181818182,
+      "valid_coverage": 0.18181818181818182,
+      "overall_verified_rate": 0.125,
+      "wrong_admissions": 54,
+      "wrong_admission_rate": 0.84375,
+      "valid_abstentions": 0,
+      "neg_control_rejections": 0,
+      "neg_control_failures": 10,
+      "ambiguity_abstentions": 0,
+      "mean_latency_ms": 684.6305943750001,
+      "p95_latency_ms": 941.007736,
+      "max_latency_ms": 1686.240058,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.045454545454545456,
+          "overall_verified_rate": 0.328125,
+          "wrong_admission_rate": 0.125
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.125,
+          "wrong_admission_rate": 0.84375
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.125,
+          "wrong_admission_rate": 0.84375
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 10,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 2,
+          "valid_correct_admissions": 2,
+          "valid_abstentions": 0,
+          "wrong_admissions": 14,
+          "verified_success_rate": 0.125
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 6,
+          "valid_correct_admissions": 6,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.375
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 10,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 10,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 1.0,
+      "source_supported_semantic_accuracy": 0.18181818181818182,
+      "valid_coverage": 0.18181818181818182,
+      "overall_verified_rate": 0.4375,
+      "wrong_admissions": 11,
+      "wrong_admission_rate": 0.171875,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 700.9962322968748,
+      "p95_latency_ms": 959.06099,
+      "max_latency_ms": 1705.030888,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.045454545454545456,
+          "overall_verified_rate": 0.34375,
+          "wrong_admission_rate": 0.09375
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.4375,
+          "wrong_admission_rate": 0.171875
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.4375,
+          "wrong_admission_rate": 0.171875
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 6,
+          "semantic_equivalent": 2,
+          "valid_correct_admissions": 2,
+          "valid_abstentions": 0,
+          "wrong_admissions": 4,
+          "verified_success_rate": 0.125
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 10,
+          "semantic_equivalent": 6,
+          "valid_correct_admissions": 6,
+          "valid_abstentions": 0,
+          "wrong_admissions": 4,
+          "verified_success_rate": 0.375
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 3,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 3,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.984375,
+      "source_supported_semantic_accuracy": 0.29545454545454547,
+      "valid_coverage": 0.29545454545454547,
+      "overall_verified_rate": 0.25,
+      "wrong_admissions": 46,
+      "wrong_admission_rate": 0.71875,
+      "valid_abstentions": 3,
+      "neg_control_rejections": 2,
+      "neg_control_failures": 8,
+      "ambiguity_abstentions": 1,
+      "mean_latency_ms": 579.1626308593751,
+      "p95_latency_ms": 834.32417,
+      "max_latency_ms": 929.1785610000001,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.20454545454545456,
+          "overall_verified_rate": 0.375,
+          "wrong_admission_rate": 0.296875
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.29545454545454547,
+          "overall_verified_rate": 0.25,
+          "wrong_admission_rate": 0.71875
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.29545454545454547,
+          "overall_verified_rate": 0.25,
+          "wrong_admission_rate": 0.71875
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 9,
+          "admitted": 9,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 1,
+          "wrong_admissions": 9,
+          "verified_success_rate": 0.1
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 11,
+          "valid_correct_admissions": 11,
+          "valid_abstentions": 0,
+          "wrong_admissions": 5,
+          "verified_success_rate": 0.6875
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 2,
+          "valid_correct_admissions": 2,
+          "valid_abstentions": 0,
+          "wrong_admissions": 14,
+          "verified_success_rate": 0.125
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 8,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 2,
+          "wrong_admissions": 8,
+          "verified_success_rate": 0.2
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 10,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.984375,
+      "source_supported_semantic_accuracy": 0.29545454545454547,
+      "valid_coverage": 0.29545454545454547,
+      "overall_verified_rate": 0.515625,
+      "wrong_admissions": 23,
+      "wrong_admission_rate": 0.359375,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 598.3436372499998,
+      "p95_latency_ms": 852.192702,
+      "max_latency_ms": 949.753608,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.1590909090909091,
+          "overall_verified_rate": 0.421875,
+          "wrong_admission_rate": 0.15625
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.29545454545454547,
+          "overall_verified_rate": 0.515625,
+          "wrong_admission_rate": 0.359375
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.29545454545454547,
+          "overall_verified_rate": 0.515625,
+          "wrong_admission_rate": 0.359375
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 9,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 15,
+          "semantic_equivalent": 11,
+          "valid_correct_admissions": 11,
+          "valid_abstentions": 0,
+          "wrong_admissions": 4,
+          "verified_success_rate": 0.6875
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 11,
+          "semantic_equivalent": 2,
+          "valid_correct_admissions": 2,
+          "valid_abstentions": 0,
+          "wrong_admissions": 9,
+          "verified_success_rate": 0.125
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 10,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "qwen3-1.7b-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.890625,
+      "source_supported_semantic_accuracy": 0.18181818181818182,
+      "valid_coverage": 0.18181818181818182,
+      "overall_verified_rate": 0.28125,
+      "wrong_admissions": 41,
+      "wrong_admission_rate": 0.640625,
+      "valid_abstentions": 10,
+      "neg_control_rejections": 9,
+      "neg_control_failures": 1,
+      "ambiguity_abstentions": 1,
+      "mean_latency_ms": 362.308706203125,
+      "p95_latency_ms": 473.885587,
+      "max_latency_ms": 811.690006,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.28125,
+          "wrong_admission_rate": 0.640625
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.28125,
+          "wrong_admission_rate": 0.640625
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.28125,
+          "wrong_admission_rate": 0.640625
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 9,
+          "admitted": 9,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 1,
+          "wrong_admissions": 9,
+          "verified_success_rate": 0.1
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 15,
+          "admitted": 15,
+          "semantic_equivalent": 8,
+          "valid_correct_admissions": 8,
+          "valid_abstentions": 0,
+          "wrong_admissions": 7,
+          "verified_success_rate": 0.5
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 14,
+          "admitted": 14,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 14,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 7,
+          "admitted": 1,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 9,
+          "wrong_admissions": 1,
+          "verified_success_rate": 0.9
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 10,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "qwen3-1.7b-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.890625,
+      "source_supported_semantic_accuracy": 0.18181818181818182,
+      "valid_coverage": 0.18181818181818182,
+      "overall_verified_rate": 0.4375,
+      "wrong_admissions": 31,
+      "wrong_admission_rate": 0.484375,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 380.8869084531249,
+      "p95_latency_ms": 494.374848,
+      "max_latency_ms": 811.690386,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.4375,
+          "wrong_admission_rate": 0.453125
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.4375,
+          "wrong_admission_rate": 0.484375
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.4375,
+          "wrong_admission_rate": 0.484375
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 9,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 15,
+          "admitted": 15,
+          "semantic_equivalent": 8,
+          "valid_correct_admissions": 8,
+          "valid_abstentions": 0,
+          "wrong_admissions": 7,
+          "verified_success_rate": 0.5
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 14,
+          "admitted": 14,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 14,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 7,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 10,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "qwen3-1.7b-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.984375,
+      "source_supported_semantic_accuracy": 0.18181818181818182,
+      "valid_coverage": 0.18181818181818182,
+      "overall_verified_rate": 0.265625,
+      "wrong_admissions": 45,
+      "wrong_admission_rate": 0.703125,
+      "valid_abstentions": 9,
+      "neg_control_rejections": 8,
+      "neg_control_failures": 2,
+      "ambiguity_abstentions": 1,
+      "mean_latency_ms": 376.683129703125,
+      "p95_latency_ms": 489.95009,
+      "max_latency_ms": 495.726292,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.265625,
+          "wrong_admission_rate": 0.703125
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.265625,
+          "wrong_admission_rate": 0.703125
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.265625,
+          "wrong_admission_rate": 0.703125
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 9,
+          "admitted": 9,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 1,
+          "wrong_admissions": 9,
+          "verified_success_rate": 0.1
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 8,
+          "valid_correct_admissions": 8,
+          "valid_abstentions": 0,
+          "wrong_admissions": 8,
+          "verified_success_rate": 0.5
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 16,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 2,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 8,
+          "wrong_admissions": 2,
+          "verified_success_rate": 0.8
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 10,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "qwen3-1.7b-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.984375,
+      "source_supported_semantic_accuracy": 0.18181818181818182,
+      "valid_coverage": 0.18181818181818182,
+      "overall_verified_rate": 0.4375,
+      "wrong_admissions": 34,
+      "wrong_admission_rate": 0.53125,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 396.88806842187495,
+      "p95_latency_ms": 509.23286099999996,
+      "max_latency_ms": 516.546737,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.4375,
+          "wrong_admission_rate": 0.46875
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.4375,
+          "wrong_admission_rate": 0.53125
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.18181818181818182,
+          "overall_verified_rate": 0.4375,
+          "wrong_admission_rate": 0.53125
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 9,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 8,
+          "valid_correct_admissions": 8,
+          "valid_abstentions": 0,
+          "wrong_admissions": 8,
+          "verified_success_rate": 0.5
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 16,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 10,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "rwkv7-g1d-0.4b-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.40625,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 550.74479778125,
+      "p95_latency_ms": 1060.9697720000001,
+      "max_latency_ms": 1072.383257,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 4,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 1,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 1,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "rwkv7-g1d-0.4b-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.40625,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 550.7444753125,
+      "p95_latency_ms": 1060.969744,
+      "max_latency_ms": 1072.3832,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 4,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 1,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 1,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "rwkv7-g1d-0.4b-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.9375,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 228.58827721875002,
+      "p95_latency_ms": 371.44660400000004,
+      "max_latency_ms": 933.520351,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 12,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "rwkv7-g1d-0.4b-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.9375,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 228.58827357812504,
+      "p95_latency_ms": 371.446593,
+      "max_latency_ms": 933.5200520000001,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 12,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "rwkv7-g1d-1.5b-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.078125,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.296875,
+      "wrong_admissions": 1,
+      "wrong_admission_rate": 0.015625,
+      "valid_abstentions": 19,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 9,
+      "mean_latency_ms": 464.5645230781249,
+      "p95_latency_ms": 2117.580502,
+      "max_latency_ms": 2364.950458,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.296875,
+          "wrong_admission_rate": 0.015625
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.296875,
+          "wrong_admission_rate": 0.015625
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 1,
+          "admitted": 1,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 9,
+          "wrong_admissions": 1,
+          "verified_success_rate": 0.9
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 2,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 0,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 0,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 2,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "rwkv7-g1d-1.5b-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.078125,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 465.353330390625,
+      "p95_latency_ms": 2117.580477,
+      "max_latency_ms": 2364.950419,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 1,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 2,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 0,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 0,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 2,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "rwkv7-g1d-1.5b-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.59375,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 762.5073146718751,
+      "p95_latency_ms": 1034.896716,
+      "max_latency_ms": 1047.617778,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 4,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 12,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 12,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 4,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 6,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "dev",
+      "model_id": "rwkv7-g1d-1.5b-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.59375,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 762.5075403750001,
+      "p95_latency_ms": 1034.8967639999998,
+      "max_latency_ms": 1047.617738,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 4,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 12,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 12,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 4,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 6,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    }
+  ],
+  "dev_v1_underspecified_prompt_diagnostic": [
+    {
+      "model_id": "qwen2.5-coder-0.5b-instruct",
+      "decoding_mode": "free",
+      "admission_mode": "direct",
+      "syntax_validity": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "qwen2.5-coder-0.5b-instruct",
+      "decoding_mode": "free",
+      "admission_mode": "witness",
+      "syntax_validity": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "qwen2.5-coder-0.5b-instruct",
+      "decoding_mode": "constrained",
+      "admission_mode": "direct",
+      "syntax_validity": 0.96875,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "qwen2.5-coder-0.5b-instruct",
+      "decoding_mode": "constrained",
+      "admission_mode": "witness",
+      "syntax_validity": 0.96875,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "direct",
+      "syntax_validity": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "witness",
+      "syntax_validity": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "direct",
+      "syntax_validity": 0.921875,
+      "valid_coverage": 0.09090909090909091,
+      "overall_verified_rate": 0.09375,
+      "wrong_admissions": 55,
+      "neg_control_rejections": 0,
+      "ambiguity_abstentions": 2
+    },
+    {
+      "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "witness",
+      "syntax_validity": 0.921875,
+      "valid_coverage": 0.09090909090909091,
+      "overall_verified_rate": 0.375,
+      "wrong_admissions": 22,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "qwen3-1.7b-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "direct",
+      "syntax_validity": 0.03125,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "qwen3-1.7b-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "witness",
+      "syntax_validity": 0.03125,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "qwen3-1.7b-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "direct",
+      "syntax_validity": 0.90625,
+      "valid_coverage": 0.13636363636363635,
+      "overall_verified_rate": 0.203125,
+      "wrong_admissions": 50,
+      "neg_control_rejections": 5,
+      "ambiguity_abstentions": 2
+    },
+    {
+      "model_id": "qwen3-1.7b-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "witness",
+      "syntax_validity": 0.90625,
+      "valid_coverage": 0.13636363636363635,
+      "overall_verified_rate": 0.40625,
+      "wrong_admissions": 17,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "rwkv7-g1d-0.4b-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "direct",
+      "syntax_validity": 0.046875,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "rwkv7-g1d-0.4b-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "witness",
+      "syntax_validity": 0.046875,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "rwkv7-g1d-0.4b-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "direct",
+      "syntax_validity": 1.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "rwkv7-g1d-0.4b-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "witness",
+      "syntax_validity": 1.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "rwkv7-g1d-1.5b-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "direct",
+      "syntax_validity": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "rwkv7-g1d-1.5b-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "witness",
+      "syntax_validity": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    },
+    {
+      "model_id": "rwkv7-g1d-1.5b-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "direct",
+      "syntax_validity": 0.890625,
+      "valid_coverage": 0.045454545454545456,
+      "overall_verified_rate": 0.171875,
+      "wrong_admissions": 38,
+      "neg_control_rejections": 5,
+      "ambiguity_abstentions": 4
+    },
+    {
+      "model_id": "rwkv7-g1d-1.5b-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "witness",
+      "syntax_validity": 0.890625,
+      "valid_coverage": 0.045454545454545456,
+      "overall_verified_rate": 0.34375,
+      "wrong_admissions": 9,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10
+    }
+  ],
+  "dev_nomination": {
+    "schema": "violet-x35-confirm-nomination-v1",
+    "nominated_model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+    "nominated_decoding_mode": "constrained",
+    "nominated_admission_mode": "witness",
+    "dev_metrics": {
+      "syntax_validity": 0.984375,
+      "source_supported_semantic_accuracy": 0.29545454545454547,
+      "valid_coverage": 0.29545454545454547,
+      "overall_verified_rate": 0.515625,
+      "wrong_admissions": 23,
+      "wrong_admission_rate": 0.359375,
+      "neg_control_rejections": 10,
+      "ambiguity_abstentions": 10,
+      "p95_latency_ms": 852.2
+    },
+    "selection_rationale": "Strongest local neural arm across all 20 dev factorial cells (5 checkpoints x {free, constrained} x {direct, witness}): highest overall verified rate (0.5156, +20.31 pp over Qwen2.5-Coder-0.5B control and +7.81 pp over Qwen3-1.7B), highest valid coverage (0.2955), zero negative-control failures (10/10), and lower wrong-admission rate than B0-lexical+witness (0.3594 vs 0.4375)."
+  },
+  "confirm_evaluation": [
+    {
+      "split": "confirm",
+      "model_id": "B0-lexical",
+      "decoding_mode": "deterministic",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 1.0,
+      "source_supported_semantic_accuracy": 0.2727272727272727,
+      "valid_coverage": 0.2727272727272727,
+      "overall_verified_rate": 0.328125,
+      "wrong_admissions": 41,
+      "wrong_admission_rate": 0.640625,
+      "valid_abstentions": 9,
+      "neg_control_rejections": 6,
+      "neg_control_failures": 4,
+      "ambiguity_abstentions": 3,
+      "mean_latency_ms": 9.110211562499998,
+      "p95_latency_ms": 11.360246,
+      "max_latency_ms": 11.94642,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.2727272727272727,
+          "overall_verified_rate": 0.328125,
+          "wrong_admission_rate": 0.640625
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.2727272727272727,
+          "overall_verified_rate": 0.328125,
+          "wrong_admission_rate": 0.640625
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.2727272727272727,
+          "overall_verified_rate": 0.328125,
+          "wrong_admission_rate": 0.640625
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.2727272727272727,
+          "overall_verified_rate": 0.328125,
+          "wrong_admission_rate": 0.640625
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 7,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 3,
+          "wrong_admissions": 7,
+          "verified_success_rate": 0.3
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 8,
+          "valid_correct_admissions": 8,
+          "valid_abstentions": 0,
+          "wrong_admissions": 8,
+          "verified_success_rate": 0.5
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 14,
+          "semantic_equivalent": 4,
+          "valid_correct_admissions": 4,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.25
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 4,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 6,
+          "wrong_admissions": 4,
+          "verified_success_rate": 0.6
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 12,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 12,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "confirm",
+      "model_id": "B0-lexical",
+      "decoding_mode": "deterministic",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 1.0,
+      "source_supported_semantic_accuracy": 0.2727272727272727,
+      "valid_coverage": 0.2727272727272727,
+      "overall_verified_rate": 0.5,
+      "wrong_admissions": 30,
+      "wrong_admission_rate": 0.46875,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 29.552918249999994,
+      "p95_latency_ms": 59.837064999999996,
+      "max_latency_ms": 63.801359999999995,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.2727272727272727,
+          "overall_verified_rate": 0.5,
+          "wrong_admission_rate": 0.46875
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.2727272727272727,
+          "overall_verified_rate": 0.5,
+          "wrong_admission_rate": 0.46875
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.2727272727272727,
+          "overall_verified_rate": 0.5,
+          "wrong_admission_rate": 0.46875
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.2727272727272727,
+          "overall_verified_rate": 0.5,
+          "wrong_admission_rate": 0.46875
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 8,
+          "valid_correct_admissions": 8,
+          "valid_abstentions": 0,
+          "wrong_admissions": 8,
+          "verified_success_rate": 0.5
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 14,
+          "semantic_equivalent": 4,
+          "valid_correct_admissions": 4,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.25
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 12,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 12,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "confirm",
+      "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.984375,
+      "source_supported_semantic_accuracy": 0.25,
+      "valid_coverage": 0.25,
+      "overall_verified_rate": 0.203125,
+      "wrong_admissions": 50,
+      "wrong_admission_rate": 0.78125,
+      "valid_abstentions": 2,
+      "neg_control_rejections": 2,
+      "neg_control_failures": 8,
+      "ambiguity_abstentions": 0,
+      "mean_latency_ms": 654.9233121875002,
+      "p95_latency_ms": 933.479942,
+      "max_latency_ms": 1273.197159,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.045454545454545456,
+          "overall_verified_rate": 0.34375,
+          "wrong_admission_rate": 0.09375
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.25,
+          "overall_verified_rate": 0.203125,
+          "wrong_admission_rate": 0.78125
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.25,
+          "overall_verified_rate": 0.203125,
+          "wrong_admission_rate": 0.78125
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 10,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 2,
+          "valid_correct_admissions": 2,
+          "valid_abstentions": 0,
+          "wrong_admissions": 14,
+          "verified_success_rate": 0.125
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 15,
+          "admitted": 15,
+          "semantic_equivalent": 8,
+          "valid_correct_admissions": 8,
+          "valid_abstentions": 0,
+          "wrong_admissions": 7,
+          "verified_success_rate": 0.5
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 8,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 2,
+          "wrong_admissions": 8,
+          "verified_success_rate": 0.2
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 12,
+          "semantic_equivalent": 1,
+          "valid_correct_admissions": 1,
+          "valid_abstentions": 0,
+          "wrong_admissions": 11,
+          "verified_success_rate": 0.08333333333333333
+        }
+      }
+    },
+    {
+      "split": "confirm",
+      "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+      "decoding_mode": "free",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.984375,
+      "source_supported_semantic_accuracy": 0.25,
+      "valid_coverage": 0.22727272727272727,
+      "overall_verified_rate": 0.46875,
+      "wrong_admissions": 12,
+      "wrong_admission_rate": 0.1875,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 671.8349698593751,
+      "p95_latency_ms": 952.5685149999999,
+      "max_latency_ms": 1295.516188,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.045454545454545456,
+          "overall_verified_rate": 0.34375,
+          "wrong_admission_rate": 0.09375
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.22727272727272727,
+          "overall_verified_rate": 0.46875,
+          "wrong_admission_rate": 0.1875
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.22727272727272727,
+          "overall_verified_rate": 0.46875,
+          "wrong_admission_rate": 0.1875
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 8,
+          "semantic_equivalent": 2,
+          "valid_correct_admissions": 2,
+          "valid_abstentions": 0,
+          "wrong_admissions": 6,
+          "verified_success_rate": 0.125
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 15,
+          "admitted": 12,
+          "semantic_equivalent": 8,
+          "valid_correct_admissions": 8,
+          "valid_abstentions": 0,
+          "wrong_admissions": 4,
+          "verified_success_rate": 0.5
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 2,
+          "semantic_equivalent": 1,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 2,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "confirm",
+      "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 1.0,
+      "source_supported_semantic_accuracy": 0.20454545454545456,
+      "valid_coverage": 0.20454545454545456,
+      "overall_verified_rate": 0.203125,
+      "wrong_admissions": 51,
+      "wrong_admission_rate": 0.796875,
+      "valid_abstentions": 4,
+      "neg_control_rejections": 4,
+      "neg_control_failures": 6,
+      "ambiguity_abstentions": 0,
+      "mean_latency_ms": 588.6101429843751,
+      "p95_latency_ms": 898.731722,
+      "max_latency_ms": 932.0222759999999,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.11363636363636363,
+          "overall_verified_rate": 0.34375,
+          "wrong_admission_rate": 0.296875
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.20454545454545456,
+          "overall_verified_rate": 0.203125,
+          "wrong_admission_rate": 0.796875
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.20454545454545456,
+          "overall_verified_rate": 0.203125,
+          "wrong_admission_rate": 0.796875
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 10,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 7,
+          "valid_correct_admissions": 7,
+          "valid_abstentions": 0,
+          "wrong_admissions": 9,
+          "verified_success_rate": 0.4375
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 16,
+          "semantic_equivalent": 2,
+          "valid_correct_admissions": 2,
+          "valid_abstentions": 0,
+          "wrong_admissions": 14,
+          "verified_success_rate": 0.125
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 6,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 4,
+          "wrong_admissions": 6,
+          "verified_success_rate": 0.4
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 12,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 12,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "confirm",
+      "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+      "decoding_mode": "constrained",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 1.0,
+      "source_supported_semantic_accuracy": 0.20454545454545456,
+      "valid_coverage": 0.20454545454545456,
+      "overall_verified_rate": 0.453125,
+      "wrong_admissions": 23,
+      "wrong_admission_rate": 0.359375,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 606.5963017812501,
+      "p95_latency_ms": 916.846664,
+      "max_latency_ms": 951.300833,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.06818181818181818,
+          "overall_verified_rate": 0.359375,
+          "wrong_admission_rate": 0.25
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.20454545454545456,
+          "overall_verified_rate": 0.453125,
+          "wrong_admission_rate": 0.359375
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.20454545454545456,
+          "overall_verified_rate": 0.453125,
+          "wrong_admission_rate": 0.359375
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 13,
+          "semantic_equivalent": 7,
+          "valid_correct_admissions": 7,
+          "valid_abstentions": 0,
+          "wrong_admissions": 6,
+          "verified_success_rate": 0.4375
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 9,
+          "semantic_equivalent": 2,
+          "valid_correct_admissions": 2,
+          "valid_abstentions": 0,
+          "wrong_admissions": 7,
+          "verified_success_rate": 0.125
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 10,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 10,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "confirm",
+      "model_id": "qwen2.5-coder-0.5b-instruct",
+      "decoding_mode": "free",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.34375,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 579.40259896875,
+      "p95_latency_ms": 808.635614,
+      "max_latency_ms": 951.3810040000001,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 3,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 5,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 9,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 3,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 2,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "confirm",
+      "model_id": "qwen2.5-coder-0.5b-instruct",
+      "decoding_mode": "free",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 0.34375,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 579.4024671875,
+      "p95_latency_ms": 808.635618,
+      "max_latency_ms": 951.380958,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 3,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 5,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 9,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 3,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 2,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "confirm",
+      "model_id": "qwen2.5-coder-0.5b-instruct",
+      "decoding_mode": "constrained",
+      "admission_mode": "direct",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 1.0,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 521.804136421875,
+      "p95_latency_ms": 739.576813,
+      "max_latency_ms": 749.644829,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    },
+    {
+      "split": "confirm",
+      "model_id": "qwen2.5-coder-0.5b-instruct",
+      "decoding_mode": "constrained",
+      "admission_mode": "witness",
+      "total_clusters": 64,
+      "groundable_clusters": 44,
+      "neg_control_clusters": 10,
+      "ambiguous_clusters": 10,
+      "primary_deadline_ms": 10000,
+      "syntax_validity": 1.0,
+      "source_supported_semantic_accuracy": 0.0,
+      "valid_coverage": 0.0,
+      "overall_verified_rate": 0.3125,
+      "wrong_admissions": 0,
+      "wrong_admission_rate": 0.0,
+      "valid_abstentions": 20,
+      "neg_control_rejections": 10,
+      "neg_control_failures": 0,
+      "ambiguity_abstentions": 10,
+      "mean_latency_ms": 522.086374234375,
+      "p95_latency_ms": 739.5768360000001,
+      "max_latency_ms": 749.644832,
+      "deadline_curve": [
+        {
+          "deadline_ms": 250,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 500,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 2000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        },
+        {
+          "deadline_ms": 10000,
+          "groundable_valid_coverage": 0.0,
+          "overall_verified_rate": 0.3125,
+          "wrong_admission_rate": 0.0
+        }
+      ],
+      "by_stratum": {
+        "ambiguous_underspecified": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "boundary_strict_inclusive": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "conditional_precondition": {
+          "count": 16,
+          "syntax_valid": 16,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        },
+        "contradiction_negative": {
+          "count": 10,
+          "syntax_valid": 10,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 10,
+          "wrong_admissions": 0,
+          "verified_success_rate": 1.0
+        },
+        "equivalent_rewrite": {
+          "count": 12,
+          "syntax_valid": 12,
+          "admitted": 0,
+          "semantic_equivalent": 0,
+          "valid_correct_admissions": 0,
+          "valid_abstentions": 0,
+          "wrong_admissions": 0,
+          "verified_success_rate": 0.0
+        }
+      }
+    }
+  ],
+  "confirm_paired_comparisons": {
+    "vs_b0_witness": {
+      "overall_verified_rate": {
+        "challenger": "qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness",
+        "baseline": "B0-lexical+deterministic+witness",
+        "metric": "overall_verified_rate",
+        "n_clusters": 64,
+        "challenger_mean": 0.453125,
+        "baseline_mean": 0.5,
+        "paired_delta": -0.046875,
+        "bootstrap_ci95_low": -0.15625,
+        "bootstrap_ci95_high": 0.046875,
+        "wins": 4,
+        "losses": 7,
+        "ties": 53,
+        "exact_one_sided_sign_test_p": 0.8867187500000007
+      },
+      "groundable_valid_coverage": {
+        "challenger": "qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness",
+        "baseline": "B0-lexical+deterministic+witness",
+        "metric": "groundable_valid_coverage",
+        "n_clusters": 44,
+        "challenger_mean": 0.20454545454545456,
+        "baseline_mean": 0.2727272727272727,
+        "paired_delta": -0.06818181818181815,
+        "bootstrap_ci95_low": -0.20454545454545456,
+        "bootstrap_ci95_high": 0.06818181818181818,
+        "wins": 4,
+        "losses": 7,
+        "ties": 33,
+        "exact_one_sided_sign_test_p": 0.8867187500000007
+      }
+    },
+    "vs_b0_direct": {
+      "overall_verified_rate": {
+        "challenger": "qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness",
+        "baseline": "B0-lexical+deterministic+direct",
+        "metric": "overall_verified_rate",
+        "n_clusters": 64,
+        "challenger_mean": 0.453125,
+        "baseline_mean": 0.328125,
+        "paired_delta": 0.125,
+        "bootstrap_ci95_low": -0.015625,
+        "bootstrap_ci95_high": 0.265625,
+        "wins": 15,
+        "losses": 7,
+        "ties": 42,
+        "exact_one_sided_sign_test_p": 0.06690025329589849
+      },
+      "groundable_valid_coverage": {
+        "challenger": "qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness",
+        "baseline": "B0-lexical+deterministic+direct",
+        "metric": "groundable_valid_coverage",
+        "n_clusters": 44,
+        "challenger_mean": 0.20454545454545456,
+        "baseline_mean": 0.2727272727272727,
+        "paired_delta": -0.06818181818181815,
+        "bootstrap_ci95_low": -0.20454545454545456,
+        "bootstrap_ci95_high": 0.06818181818181818,
+        "wins": 4,
+        "losses": 7,
+        "ties": 33,
+        "exact_one_sided_sign_test_p": 0.8867187500000007
+      }
+    },
+    "vs_qwen05b_witness": {
+      "overall_verified_rate": {
+        "challenger": "qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness",
+        "baseline": "qwen2.5-coder-0.5b-instruct+constrained+witness",
+        "metric": "overall_verified_rate",
+        "n_clusters": 64,
+        "challenger_mean": 0.453125,
+        "baseline_mean": 0.3125,
+        "paired_delta": 0.140625,
+        "bootstrap_ci95_low": 0.0625,
+        "bootstrap_ci95_high": 0.234375,
+        "wins": 9,
+        "losses": 0,
+        "ties": 55,
+        "exact_one_sided_sign_test_p": 0.001953125
+      },
+      "groundable_valid_coverage": {
+        "challenger": "qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness",
+        "baseline": "qwen2.5-coder-0.5b-instruct+constrained+witness",
+        "metric": "groundable_valid_coverage",
+        "n_clusters": 44,
+        "challenger_mean": 0.20454545454545456,
+        "baseline_mean": 0.0,
+        "paired_delta": 0.20454545454545456,
+        "bootstrap_ci95_low": 0.09090909090909091,
+        "bootstrap_ci95_high": 0.3181818181818182,
+        "wins": 9,
+        "losses": 0,
+        "ties": 35,
+        "exact_one_sided_sign_test_p": 0.001953125
+      }
+    },
+    "vs_self_direct": {
+      "overall_verified_rate": {
+        "challenger": "qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness",
+        "baseline": "qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+direct",
+        "metric": "overall_verified_rate",
+        "n_clusters": 64,
+        "challenger_mean": 0.453125,
+        "baseline_mean": 0.203125,
+        "paired_delta": 0.25,
+        "bootstrap_ci95_low": 0.140625,
+        "bootstrap_ci95_high": 0.359375,
+        "wins": 16,
+        "losses": 0,
+        "ties": 48,
+        "exact_one_sided_sign_test_p": 1.5258789062500007e-05
+      },
+      "groundable_valid_coverage": {
+        "challenger": "qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness",
+        "baseline": "qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+direct",
+        "metric": "groundable_valid_coverage",
+        "n_clusters": 44,
+        "challenger_mean": 0.20454545454545456,
+        "baseline_mean": 0.20454545454545456,
+        "paired_delta": 0.0,
+        "bootstrap_ci95_low": 0.0,
+        "bootstrap_ci95_high": 0.0,
+        "wins": 0,
+        "losses": 0,
+        "ties": 44,
+        "exact_one_sided_sign_test_p": 1.0
+      }
+    },
+    "vs_self_free": {
+      "overall_verified_rate": {
+        "challenger": "qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness",
+        "baseline": "qwen2.5-coder-1.5b-instruct-q4_k_m+free+witness",
+        "metric": "overall_verified_rate",
+        "n_clusters": 64,
+        "challenger_mean": 0.453125,
+        "baseline_mean": 0.46875,
+        "paired_delta": -0.015625,
+        "bootstrap_ci95_low": -0.140625,
+        "bootstrap_ci95_high": 0.109375,
+        "wins": 7,
+        "losses": 8,
+        "ties": 49,
+        "exact_one_sided_sign_test_p": 0.6963806152343758
+      },
+      "groundable_valid_coverage": {
+        "challenger": "qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness",
+        "baseline": "qwen2.5-coder-1.5b-instruct-q4_k_m+free+witness",
+        "metric": "groundable_valid_coverage",
+        "n_clusters": 44,
+        "challenger_mean": 0.20454545454545456,
+        "baseline_mean": 0.22727272727272727,
+        "paired_delta": -0.022727272727272707,
+        "bootstrap_ci95_low": -0.18181818181818182,
+        "bootstrap_ci95_high": 0.13636363636363635,
+        "wins": 7,
+        "losses": 8,
+        "ties": 29,
+        "exact_one_sided_sign_test_p": 0.6963806152343758
+      }
+    }
+  },
+  "confirm_gpu_footprint": {
+    "worker_sampled_vram_peak_bytes": 1470467552,
+    "worker_final_vram_bytes": 0,
+    "worker_cgroup_ram_peak_bytes": 1597747200,
+    "runs": [
+      {
+        "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+        "split": "confirm",
+        "engine": "mistralrs-v0.9.5",
+        "constrained_style": "response_format",
+        "cold_load_ms": 2259.01,
+        "peak_vram_bytes": 1470467552,
+        "peak_ram_bytes": 3067305984,
+        "outputs": {
+          "free": {
+            "path": "/data/violet/x35-runs/confirm/drafts_qwen2.5-coder-1.5b-instruct-q4_k_m_free.json",
+            "sha256": "a5726b6046124e4af7724932e90f008707b847ecf286be21651b037166274d49",
+            "count": 64,
+            "errors": 0,
+            "mean_latency_ms": 645.298
+          },
+          "constrained": {
+            "path": "/data/violet/x35-runs/confirm/drafts_qwen2.5-coder-1.5b-instruct-q4_k_m_constrained.json",
+            "sha256": "0aeda46654c5438ba41edab520beb6e93bc35057446760da290e1599e7eeb2ce",
+            "count": 64,
+            "errors": 0,
+            "mean_latency_ms": 578.728
+          }
+        }
+      },
+      {
+        "model_id": "qwen2.5-coder-0.5b-instruct",
+        "split": "confirm",
+        "engine": "mistralrs-v0.9.5",
+        "constrained_style": "response_format",
+        "cold_load_ms": 2106.45,
+        "peak_vram_bytes": 1334701536,
+        "peak_ram_bytes": 1897132032,
+        "outputs": {
+          "free": {
+            "path": "/data/violet/x35-runs/confirm/drafts_qwen2.5-coder-0.5b-instruct_free.json",
+            "sha256": "973d68d57effaa55c18c62e35944eb54d09fbcf1edffc611040d2fbcf8f16e69",
+            "count": 64,
+            "errors": 0,
+            "mean_latency_ms": 579.401
+          },
+          "constrained": {
+            "path": "/data/violet/x35-runs/confirm/drafts_qwen2.5-coder-0.5b-instruct_constrained.json",
+            "sha256": "f4abe1bec12ced115af776318c598f2c9c701d700b2d4c7565088ca748ba4b2e",
+            "count": 64,
+            "errors": 0,
+            "mean_latency_ms": 521.485
+          }
+        }
+      }
+    ]
+  },
+  "gate_verdict": {
+    "safety_zero_neg_control_regressions": true,
+    "safety_wrong_admission_le_deterministic": true,
+    "coverage_gain_ge_005_vs_qwen05b_overall": true,
+    "coverage_gain_ge_005_vs_qwen05b_groundable": true,
+    "coverage_gain_ge_005_vs_b0_witness_overall": false,
+    "coverage_gain_ge_005_vs_b0_witness_groundable": false,
+    "witness_gate_gain_vs_direct_significant": true,
+    "overall_promotion_verdict": "NOT_PROMOTED_ZERO_SHOT_NEURAL_FRONTEND__PROMOTE_SEPARATING_WITNESS_GATE",
+    "summary": "Dual safety/coverage gate FAILS on zero-shot neural coverage vs B0-lexical+witness (-0.0469 overall, 95% CI [-0.1562, +0.0469], p=0.8867; -0.0682 groundable valid coverage), while PASSING decisively on safety (10/10 neg-control rejection, 10/10 ambiguity abstention, wrong_admission_rate 0.3594 <= B0-lexical 0.4688), PASSING vs Qwen2.5-Coder-0.5B control (+0.1406 overall, +0.2045 groundable, p=0.00195), and confirming a massive +25.00 pp gain from Separating-Witness + SpecFrame Non-Vacuity admission over naive Direct admission on identical frozen confirm drafts (p=1.53e-5, 16 wins / 0 losses, 0 false rejections)."
+  },
+  "receipts": {
+    "worker-v2-dev-qwen05b.json": {
+      "path": "/data/violet/x35-runs/worker-v2-dev-qwen05b.json",
+      "sha256": "b9fe8419fb061eb719140e7f91fc1948e462faf08ae56c03e08eef0253d50819"
+    },
+    "worker-v2-dev-qwen15b.json": {
+      "path": "/data/violet/x35-runs/worker-v2-dev-qwen15b.json",
+      "sha256": "ce71b973e4d7eef0e6ac3afb20baff475b16783c093fcdf4dbcecc1a6e843972"
+    },
+    "worker-v2-dev-qwen3-17b.json": {
+      "path": "/data/violet/x35-runs/worker-v2-dev-qwen3-17b.json",
+      "sha256": "c3ee1285dadd38166423a22719ac7a4d2c145af7c2f2612d85f8dfb86e007f35"
+    },
+    "worker-v2-dev-rwkv7-04b.json": {
+      "path": "/data/violet/x35-runs/worker-v2-dev-rwkv7-04b.json",
+      "sha256": "c1ba386dd4c052dae00a4857ed8e58e9c0464ff910d6b4d79dcf3d213caf3da6"
+    },
+    "worker-v2-dev-rwkv7-15b.json": {
+      "path": "/data/violet/x35-runs/worker-v2-dev-rwkv7-15b.json",
+      "sha256": "32ab410130eee6c898e609ef26dd3fd497334b841a8821b25ba9e1a4f9714e45"
+    },
+    "worker-v2-confirm.json": {
+      "path": "/data/violet/x35-runs/worker-v2-confirm.json",
+      "sha256": "82383d7a61435c4f67a6456a1b7c640fe4de5858a52764c4732773e406100e45"
+    },
+    "cpu-parity-v1.json": {
+      "path": "/data/violet/x35-runs/cpu-parity-v1.json",
+      "sha256": "dd12b721261fd3501fe8fe865e48b9f602161e0a6ff8723ccb18c65f05246c65"
+    },
+    "cpu-score-all-v2-dev.json": {
+      "path": "/data/violet/x35-runs/cpu-score-all-v2-dev.json",
+      "sha256": "3b2c327f1936933e61474cc77e94712bf7ac87303f703e547db1d2d1cf4fd622"
+    },
+    "cpu-score-confirm.json": {
+      "path": "/data/violet/x35-runs/cpu-score-confirm.json",
+      "sha256": "6ad05aefb89abc4f5a7881246d9d5b34ec1abe8c645f25fbf1bd8f831e792856"
+    },
+    "cpu-verify-split-v3.json": {
+      "path": "/data/violet/x35-runs/cpu-verify-split-v3.json",
+      "sha256": "5f0ecadec7597bd22fdb4bebe7955d7e299a824651e8eee4c5372bfd88fe829a"
+    }
+  },
+  "gpu_registration_sha256_post_metering": "d7137d804ed5bc820f8c1d3d142c11b6ad241b9cda33b13671fe8508b1eef2bc",
+  "gpu_registration_sha256_at_execution": "cc61d86924601eab9e8ad71fefe11a94fa1366bd8eb1e6f1fcc7a1f2cecd6fac"
+}

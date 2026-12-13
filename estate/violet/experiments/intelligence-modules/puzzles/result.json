@@ -1,0 +1,1108 @@
+{
+  "scope": "Public native puzzle feasibility, with up to sixteen source-order examples per workload.",
+  "pair_score": "Correct proposal choice from two supplied options. Index 0 breaks exact energy ties.",
+  "recursive_score": "Clue-only output at one or four fixed ACT steps. Maze shortest-path and Sudoku legality supplement exact reference matching.",
+  "staging": {
+    "sudoku": {
+      "cases": {
+        "path": "module-survey-01/puzzles/sudoku.cases.jsonl",
+        "sha256": "090d8ade033832732623d40ca8f49ef95061ecf85bf86ed184efc2b1dfc45115"
+      },
+      "pairs": {
+        "path": "module-survey-01/puzzles/sudoku.pairs.jsonl",
+        "sha256": "18da85b506c2fb5eff77e2aa2ab30588180f224f2b3e6ca1c08d995a714545c6"
+      },
+      "keys": {
+        "path": "module-survey-01/puzzles/sudoku.keys.jsonl",
+        "sha256": "22e660941fa01e0a07441c6ad53398c5c0acdea0eb8f974c5dda9da510e44824"
+      }
+    },
+    "graph": {
+      "cases": {
+        "path": "module-survey-01/puzzles/graph.cases.jsonl",
+        "sha256": "1e266e79fc8c872490e7d9cf4e90c99e1854d491b4ebc679c016273de75ce9cd"
+      },
+      "pairs": {
+        "path": "module-survey-01/puzzles/graph.pairs.jsonl",
+        "sha256": "72aa7b052f19913917872def8539dce701c4bbff9530dc5aec5a7e7b6b4f694b"
+      },
+      "keys": {
+        "path": "module-survey-01/puzzles/graph.keys.jsonl",
+        "sha256": "181e2276f903c90face3e8f41bf3477fbbfe8c7dea8bb7d67e06f6b619d4ad1d"
+      }
+    },
+    "maze_hard": {
+      "cases": {
+        "path": "module-survey-01/puzzles/maze_hard.cases.jsonl",
+        "sha256": "8e75a709d926688c9c6fe5cc651b819f868b6268e0a2c563c098e7669940e5e1"
+      },
+      "pairs": {
+        "path": "module-survey-01/puzzles/maze_hard.pairs.jsonl",
+        "sha256": "8e7188f312ee1462ee5720d92fa20c76258fd6bea677f8b9ed44f5fa2740cf25"
+      },
+      "keys": {
+        "path": "module-survey-01/puzzles/maze_hard.keys.jsonl",
+        "sha256": "3591b4cb1050e14b2b0046efdebf07a21f013ec8cdddf55897144bd7d8f7a633"
+      }
+    },
+    "maze_unique": {
+      "cases": {
+        "path": "module-survey-01/puzzles/maze_unique.cases.jsonl",
+        "sha256": "866b537d89a6ff622afe98e0b530386bbabe38b195142617c13bdeea98901d60"
+      },
+      "pairs": {
+        "path": "module-survey-01/puzzles/maze_unique.pairs.jsonl",
+        "sha256": "09d399ec7a8e63d1c694d15a831177f714e978c05fd72ecfa4a1a44c551551bd"
+      },
+      "keys": {
+        "path": "module-survey-01/puzzles/maze_unique.keys.jsonl",
+        "sha256": "e0d49e560fd39a93bff1f7d787fea32deee32fbd6cb424ff315151783dfc2349"
+      }
+    },
+    "pencil": {
+      "cases": {
+        "path": "module-survey-01/puzzles/pencil.cases.jsonl",
+        "sha256": "aa518930e2a0dc082b89493ea577a21932808d3164b5a9125d69bec29f36a31f"
+      },
+      "keys": {
+        "path": "module-survey-01/puzzles/pencil.keys.jsonl",
+        "sha256": "4ad12c0025d57bc0994bcd649d5483d10089f405c920885d31ddfeddac710cec"
+      }
+    },
+    "source_selection": {
+      "path": "module-survey-01/puzzles/selection.json",
+      "sha256": "4de39e3801da2756a0783ea6cc69a25e1998d502b2d754d5dc7c1f9ab8cb5752"
+    },
+    "source_worker": {
+      "path": "module-survey-01/puzzles/select-01.worker.json",
+      "sha256": "93419b0d23e3aa40f36883a012792e255ec2680b2d483d24dbd64c7c55bd03aa"
+    },
+    "pencil_selection": {
+      "path": "module-survey-01/puzzles/pencil-selection.json",
+      "sha256": "6a25f6acaf6ac0bddc87d9bbdc67787b665823ed6cfd778e5d4955fd85854caf"
+    },
+    "pencil_builder_worker": {
+      "path": "module-survey-01/puzzles/ppbench-build-01.worker.json",
+      "sha256": "86d6926b67020004b40f3779e11230054864dc6d779426e2c7942208236001b3"
+    }
+  },
+  "native_arms": [
+    {
+      "checkpoint_id": "cram/graph-coloring",
+      "task": "graph",
+      "depth": 2,
+      "n": 16,
+      "candidate_exit": 0,
+      "elapsed_seconds": 1.865259,
+      "checkpoint_sha256": "6bf00e991ab2b61b15a7a152641e96bd36213f4f6a8dfe1cdd4d185c6c8c600b",
+      "checkpoint_revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "implementation_revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "frozen_source_revision": "15fcb38a6adde5d2530d0c4f9a06bc7572400881",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/cram-graph-2-03.run.json",
+        "sha256": "58433fc93bd6994aaebf8b2fa7f7b4e7a49a9f9e6ec6f9d25c4b7c367e90e0d1"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/cram-graph-2-03.worker.json",
+        "sha256": "e5da7852ba1d305dcd4744db3e6612f054454ee9ee0d185e726e1ee2f9087478"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/graph.pairs.jsonl",
+        "sha256": "72aa7b052f19913917872def8539dce701c4bbff9530dc5aec5a7e7b6b4f694b"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/cram-graph-2-03.stderr",
+        "sha256": "7df2e4277912f98819f99c4a7e544322c7bcc553b41771df39277d807c3d48a9"
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/cram-graph-2-03.jsonl",
+        "sha256": "b52e31d3f7c453d6ed04ba20d7beebb5297db9ac58f3082376352d9d4cce68d1"
+      },
+      "score": {
+        "correct": 16,
+        "incorrect": 0,
+        "total": 16
+      },
+      "native_evaluations": 32,
+      "adapter_elapsed_seconds": 0.01050245700753294,
+      "energy_ties": 0
+    },
+    {
+      "checkpoint_id": "cram/maze-unique",
+      "task": "maze_unique",
+      "depth": 2,
+      "n": 16,
+      "candidate_exit": 0,
+      "elapsed_seconds": 2.433379,
+      "checkpoint_sha256": "5baa6f849928f3745b9f28f0561ea8dc9aee1eceb4e3e23190e5995869ba204d",
+      "checkpoint_revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "implementation_revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "frozen_source_revision": "d5a0535fa6d63b3b316545af2ff12d47ab7ce004",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/cram-maze_unique-2-04.run.json",
+        "sha256": "53a684d71788be5546447ee8ffc901346eba389ef5a7c7bc1fbff6b532817f28"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/cram-maze_unique-2-04.worker.json",
+        "sha256": "8924321db8af00aae520ae5c627bd0a7d0a25e3a63a25db77a644342b622bbea"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/maze_unique.pairs.jsonl",
+        "sha256": "09d399ec7a8e63d1c694d15a831177f714e978c05fd72ecfa4a1a44c551551bd"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/cram-maze_unique-2-04.stderr",
+        "sha256": "fe4da1ba74bfbaba994e28eb7f359e817bed17f91ab22758d24a70b243d6b36d"
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/cram-maze_unique-2-04.jsonl",
+        "sha256": "5bd9156dd5c3c4d1b6eeb028babbc761948c3f9d222972c8dcb2565ecb25bfaa"
+      },
+      "score": {
+        "correct": 16,
+        "incorrect": 0,
+        "total": 16
+      },
+      "native_evaluations": 32,
+      "adapter_elapsed_seconds": 0.8400903389992891,
+      "energy_ties": 0
+    },
+    {
+      "checkpoint_id": "cram/sudoku-extreme",
+      "task": "sudoku",
+      "depth": 2,
+      "n": 16,
+      "candidate_exit": 0,
+      "elapsed_seconds": 1.432628,
+      "checkpoint_sha256": "8ec939cd02c31bc39afde211b0a46f3b7fa9934ef358f291fbf2327ddc11f911",
+      "checkpoint_revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "implementation_revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "frozen_source_revision": "15fcb38a6adde5d2530d0c4f9a06bc7572400881",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/cram-sudoku-2-03.run.json",
+        "sha256": "3909a49f209e2ed3bdb688ce675027b2769b286b13b2bafe7f491c4dd9c8f2c7"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/cram-sudoku-2-03.worker.json",
+        "sha256": "ef88fd274bc1003ffa2cfa39f51d44eb3f890dfc3267f29f7ccfc4dbb9de8e02"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/sudoku.pairs.jsonl",
+        "sha256": "18da85b506c2fb5eff77e2aa2ab30588180f224f2b3e6ca1c08d995a714545c6"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/cram-sudoku-2-03.stderr",
+        "sha256": "31b161a96c1c67887c16f2b79045cf5d62bac2aef5767569e34d4a0c14d8796a"
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/cram-sudoku-2-03.jsonl",
+        "sha256": "a608292b72a2530c15ddeaad43241491476a3b1031ef485aae0e990dfab60e74"
+      },
+      "score": {
+        "correct": 16,
+        "incorrect": 0,
+        "total": 16
+      },
+      "native_evaluations": 32,
+      "adapter_elapsed_seconds": 0.19433436100371182,
+      "energy_ties": 0
+    },
+    {
+      "checkpoint_id": "ebr/graph-coloring",
+      "task": "graph",
+      "depth": 2,
+      "n": 16,
+      "candidate_exit": 0,
+      "elapsed_seconds": 1.914957,
+      "checkpoint_sha256": "0014171682b385586aa8c47e9ccf16d3eabba1c12d76b54b4875fadc0bfa0ece",
+      "checkpoint_revision": "da0172a51409281079094bb5f6d19b5bdc1c44bb",
+      "implementation_revision": "5036bda850a3db12f0db381935d1a4cbbfda9c30",
+      "frozen_source_revision": "d5a0535fa6d63b3b316545af2ff12d47ab7ce004",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/ebr-graph-2-04.run.json",
+        "sha256": "87e74ce7a08f43f7503640351b116ae00c503c50ee4c802e4c680d414d80af5b"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/ebr-graph-2-04.worker.json",
+        "sha256": "23fe3027c8d2c44593d30da5868caa3a2effbc2b2f6c07f97aef0ab1b49efd2c"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/graph.pairs.jsonl",
+        "sha256": "72aa7b052f19913917872def8539dce701c4bbff9530dc5aec5a7e7b6b4f694b"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/ebr-graph-2-04.stderr",
+        "sha256": "cc2ccf84ccc7670e4d1860319a4eacd400606d63d9db604bd870aafeacee80a1"
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/ebr-graph-2-04.jsonl",
+        "sha256": "b52e31d3f7c453d6ed04ba20d7beebb5297db9ac58f3082376352d9d4cce68d1"
+      },
+      "score": {
+        "correct": 16,
+        "incorrect": 0,
+        "total": 16
+      },
+      "native_evaluations": 32,
+      "adapter_elapsed_seconds": 0.46304985499591567,
+      "energy_ties": 0
+    },
+    {
+      "checkpoint_id": "ebr/maze-hard",
+      "task": "maze_hard",
+      "depth": 2,
+      "n": 16,
+      "candidate_exit": 0,
+      "elapsed_seconds": 5.003469,
+      "checkpoint_sha256": "812d1092870f30a7becc169a3526ec43b0c48a532107f69cd3cca2c8feb87cde",
+      "checkpoint_revision": "da0172a51409281079094bb5f6d19b5bdc1c44bb",
+      "implementation_revision": "5036bda850a3db12f0db381935d1a4cbbfda9c30",
+      "frozen_source_revision": "d5a0535fa6d63b3b316545af2ff12d47ab7ce004",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/ebr-maze_hard-2-04.run.json",
+        "sha256": "47a76b7a5b32c444a3aadbaca08d604f8d279c462112b25f8cd7306b526f9e3d"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/ebr-maze_hard-2-04.worker.json",
+        "sha256": "ca7c425a7341dc883c3ec51fd433df0bb08d6afc7eff6b9b768b36f552ac7c28"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/maze_hard.pairs.jsonl",
+        "sha256": "8e7188f312ee1462ee5720d92fa20c76258fd6bea677f8b9ed44f5fa2740cf25"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/ebr-maze_hard-2-04.stderr",
+        "sha256": "ccc85332696ae58bee51ad68d9c3ac1579d8cfdf5057fa146203efd7ac539437"
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/ebr-maze_hard-2-04.jsonl",
+        "sha256": "2686f4d1aedf47dfb3835f8a760ee8463339ffe578b2105c62117f650e624107"
+      },
+      "score": {
+        "correct": 0,
+        "incorrect": 16,
+        "total": 16
+      },
+      "native_evaluations": 32,
+      "adapter_elapsed_seconds": 3.6663663090002956,
+      "energy_ties": 0
+    },
+    {
+      "checkpoint_id": "ebr/sudoku-extreme",
+      "task": "sudoku",
+      "depth": 2,
+      "n": 16,
+      "candidate_exit": 0,
+      "elapsed_seconds": 1.765028,
+      "checkpoint_sha256": "541e57489d8239e36f4124ab63e6ce1ca73322d352e64e8b507f35a83016bd7a",
+      "checkpoint_revision": "da0172a51409281079094bb5f6d19b5bdc1c44bb",
+      "implementation_revision": "5036bda850a3db12f0db381935d1a4cbbfda9c30",
+      "frozen_source_revision": "d5a0535fa6d63b3b316545af2ff12d47ab7ce004",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/ebr-sudoku-2-04.run.json",
+        "sha256": "20c510168edc1ae442d424b0f52b4dc1a81fa5e8a76b2a881cc7d8f4e3285667"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/ebr-sudoku-2-04.worker.json",
+        "sha256": "8c07d31ff06725e80643b1abaeb6ad2000e1cce89fb45e9b98cac6f46141f7bb"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/sudoku.pairs.jsonl",
+        "sha256": "18da85b506c2fb5eff77e2aa2ab30588180f224f2b3e6ca1c08d995a714545c6"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/ebr-sudoku-2-04.stderr",
+        "sha256": "546366081bf30401ea5bfa403405f109997f6cf7343974dd7bd0b60af3e79f05"
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/ebr-sudoku-2-04.jsonl",
+        "sha256": "de2a33bb1d69e8a35fc0e280291a5029489d0caa684146fab430cf0b46ca4ffb"
+      },
+      "score": {
+        "correct": 15,
+        "incorrect": 1,
+        "total": 16
+      },
+      "native_evaluations": 32,
+      "adapter_elapsed_seconds": 0.43766759800200816,
+      "energy_ties": 0
+    },
+    {
+      "checkpoint_id": "hrm-maze",
+      "task": "maze_hard",
+      "depth": 1,
+      "n": 16,
+      "candidate_exit": 0,
+      "elapsed_seconds": 48.345666,
+      "checkpoint_sha256": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe",
+      "checkpoint_revision": "0091ad91ff3f32b3562a5ac25a9bd06ad9154b2e",
+      "implementation_revision": "ac15626f8db096a63c775b84c9dc868776a6feda",
+      "frozen_source_revision": "d5a0535fa6d63b3b316545af2ff12d47ab7ce004",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/hrm-maze_hard-1-04.run.json",
+        "sha256": "b08f5abf07187a50624d0c54f7cc57dd051a01684f1f0bfafecf346962b2cc21"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/hrm-maze_hard-1-04.worker.json",
+        "sha256": "24745614b486f0da6dd8647d00868907d6b300c445f3487386f347e827bfe893"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/maze_hard.cases.jsonl",
+        "sha256": "8e75a709d926688c9c6fe5cc651b819f868b6268e0a2c563c098e7669940e5e1"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/hrm-maze_hard-1-04.stderr",
+        "sha256": "a83772c8e30af38f13e955c9c1aab687a384fcf79c7c9a7ec97719b05fa33d87"
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/hrm-maze_hard-1-04.jsonl",
+        "sha256": "64fc5ea33a16ce004d0ae55c8d07c0ad078d808708557853d704d2ede7bb7217"
+      },
+      "score": {
+        "exact_reference": 3,
+        "abstained": 12,
+        "total": 16,
+        "valid": 4,
+        "shortest": 3
+      },
+      "native_evaluations": 16,
+      "adapter_elapsed_seconds": 46.86707536800532,
+      "compute_dtype": "float32"
+    },
+    {
+      "checkpoint_id": "hrm-maze",
+      "task": "maze_hard",
+      "depth": 4,
+      "n": 16,
+      "candidate_exit": 0,
+      "elapsed_seconds": 190.053686,
+      "checkpoint_sha256": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe",
+      "checkpoint_revision": "0091ad91ff3f32b3562a5ac25a9bd06ad9154b2e",
+      "implementation_revision": "ac15626f8db096a63c775b84c9dc868776a6feda",
+      "frozen_source_revision": "d5a0535fa6d63b3b316545af2ff12d47ab7ce004",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/hrm-maze_hard-4-04.run.json",
+        "sha256": "53f64688cdb804077373ad616ef62deafa5648b564187d3b8810c548e22e686c"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/hrm-maze_hard-4-04.worker.json",
+        "sha256": "69fb5280e420e126ce4bde0856618907f562c95437f29675d1e499df7ebb05b9"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/maze_hard.cases.jsonl",
+        "sha256": "8e75a709d926688c9c6fe5cc651b819f868b6268e0a2c563c098e7669940e5e1"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/hrm-maze_hard-4-04.stderr",
+        "sha256": "f876181b9106d138f286a3577de97e7eacea77b905403daa61bd0336469de438"
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/hrm-maze_hard-4-04.jsonl",
+        "sha256": "81bb73a0e7301396299f14f5477b492277519f6b9c37bb6afb75cc2400a31672"
+      },
+      "score": {
+        "exact_reference": 14,
+        "abstained": 1,
+        "total": 16,
+        "valid": 15,
+        "shortest": 14
+      },
+      "native_evaluations": 64,
+      "adapter_elapsed_seconds": 188.52706645301078,
+      "compute_dtype": "float32"
+    },
+    {
+      "checkpoint_id": "trm/attention-ppbench",
+      "task": "pencil",
+      "depth": 1,
+      "n": 16,
+      "candidate_exit": 0,
+      "elapsed_seconds": 10.407055,
+      "checkpoint_sha256": "4e3446ca5f29da351c6d5b3cb52b2df8d113c84b67856a138ad2c43b4160ff7c",
+      "checkpoint_revision": "26c3f66aa6554991e8f35f1950b54cd7d84874d0",
+      "implementation_revision": "c01103738605ba39d1430519b1ee0c62f4c707f8",
+      "frozen_source_revision": "d5a0535fa6d63b3b316545af2ff12d47ab7ce004",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/trm-pencil-1-04.run.json",
+        "sha256": "db18b67eaef5ebf12e51dabf7f277d19edeedc3713b9538d5ce3b4003edc69ea"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/trm-pencil-1-04.worker.json",
+        "sha256": "81a3e54739092eb01c84db417f7be5e6a1da1a377f6ecd5f186b06d25f182171"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/pencil.cases.jsonl",
+        "sha256": "aa518930e2a0dc082b89493ea577a21932808d3164b5a9125d69bec29f36a31f"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/trm-pencil-1-04.stderr",
+        "sha256": "d2581816a4d5104221351df89da0b97cbabcec8ec049d16bbcb29eed40dc3fe9"
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/trm-pencil-1-04.jsonl",
+        "sha256": "8b69b8371df7e66956d19129c2dabe1d88bd6b9356925875cdeb3f1337c67881"
+      },
+      "score": {
+        "exact_reference": 7,
+        "abstained": 0,
+        "total": 16
+      },
+      "native_evaluations": 16,
+      "adapter_elapsed_seconds": 8.92206545699446,
+      "compute_dtype": "float32"
+    },
+    {
+      "checkpoint_id": "trm/attention-ppbench",
+      "task": "pencil",
+      "depth": 4,
+      "n": 16,
+      "candidate_exit": 0,
+      "elapsed_seconds": 35.136839,
+      "checkpoint_sha256": "4e3446ca5f29da351c6d5b3cb52b2df8d113c84b67856a138ad2c43b4160ff7c",
+      "checkpoint_revision": "26c3f66aa6554991e8f35f1950b54cd7d84874d0",
+      "implementation_revision": "c01103738605ba39d1430519b1ee0c62f4c707f8",
+      "frozen_source_revision": "d5a0535fa6d63b3b316545af2ff12d47ab7ce004",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/trm-pencil-4-04.run.json",
+        "sha256": "5108bc021dbfa85c93a0bf47bdd5b7f7c5c630dd264726134ff4c03e4631fe53"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/trm-pencil-4-04.worker.json",
+        "sha256": "e3c46c2a97072e140e5204b6acb534af70bef142e0a12a79f816229c25deadc0"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/pencil.cases.jsonl",
+        "sha256": "aa518930e2a0dc082b89493ea577a21932808d3164b5a9125d69bec29f36a31f"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/trm-pencil-4-04.stderr",
+        "sha256": "bc9bfcb60320cd8c355e7e8c805c478b409f08b3d2b140be7cda03a70b386462"
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/trm-pencil-4-04.jsonl",
+        "sha256": "6ba777c1b2a06fa619c17ce51987b2b3f27129c5e5cabd26d0a91e2bc5452a77"
+      },
+      "score": {
+        "exact_reference": 14,
+        "abstained": 0,
+        "total": 16
+      },
+      "native_evaluations": 64,
+      "adapter_elapsed_seconds": 33.73251967600663,
+      "compute_dtype": "float32"
+    },
+    {
+      "checkpoint_id": "trm/mlp-sudoku-extreme",
+      "task": "sudoku",
+      "depth": 1,
+      "n": 16,
+      "candidate_exit": 0,
+      "elapsed_seconds": 8.369415,
+      "checkpoint_sha256": "b456fbfbeb443bb84d0eec47b7b271d771fef6d189a0d6efd820a7c1b64702b8",
+      "checkpoint_revision": "26c3f66aa6554991e8f35f1950b54cd7d84874d0",
+      "implementation_revision": "c01103738605ba39d1430519b1ee0c62f4c707f8",
+      "frozen_source_revision": "d5a0535fa6d63b3b316545af2ff12d47ab7ce004",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/trm-sudoku-1-04.run.json",
+        "sha256": "e5d9e91f15aa2e3874464b8dea4a3b5a37ab1429e87faab08233689141e70ef4"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/trm-sudoku-1-04.worker.json",
+        "sha256": "022c81221afe3b35bdb7849238c7e5f68549a3e48084c41dc3e821a64af935f0"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/sudoku.cases.jsonl",
+        "sha256": "090d8ade033832732623d40ca8f49ef95061ecf85bf86ed184efc2b1dfc45115"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/trm-sudoku-1-04.stderr",
+        "sha256": "495ef642b724473e9357660fec3736f8d2f6435c8324fbe99999e8babb9e4636"
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/trm-sudoku-1-04.jsonl",
+        "sha256": "fe55157796d0c641d2a8828238ed6dcbdb33046150ab3649ac397b42535a92e6"
+      },
+      "score": {
+        "exact_reference": 4,
+        "abstained": 0,
+        "total": 16,
+        "valid": 4
+      },
+      "native_evaluations": 16,
+      "adapter_elapsed_seconds": 6.981002872998943,
+      "compute_dtype": "float32"
+    },
+    {
+      "checkpoint_id": "trm/mlp-sudoku-extreme",
+      "task": "sudoku",
+      "depth": 4,
+      "n": 16,
+      "candidate_exit": 0,
+      "elapsed_seconds": 28.182957,
+      "checkpoint_sha256": "b456fbfbeb443bb84d0eec47b7b271d771fef6d189a0d6efd820a7c1b64702b8",
+      "checkpoint_revision": "26c3f66aa6554991e8f35f1950b54cd7d84874d0",
+      "implementation_revision": "c01103738605ba39d1430519b1ee0c62f4c707f8",
+      "frozen_source_revision": "d5a0535fa6d63b3b316545af2ff12d47ab7ce004",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/trm-sudoku-4-04.run.json",
+        "sha256": "295d62fb3ff793e819e9cf14703e3740002b8050b038e008eb2b5951196ae42b"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/trm-sudoku-4-04.worker.json",
+        "sha256": "aa45e00b9235c4981c7d71b5018919b9faec563258c8f46264bd9222b9a8a534"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/sudoku.cases.jsonl",
+        "sha256": "090d8ade033832732623d40ca8f49ef95061ecf85bf86ed184efc2b1dfc45115"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/trm-sudoku-4-04.stderr",
+        "sha256": "31b781828e285a91f944124759ee4021425a787b6f8d28ff10338819be94e48e"
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/trm-sudoku-4-04.jsonl",
+        "sha256": "b64ec28a60e08efd6b25d03d2914b61c600fb8bc0315ef8e0fc3f275b412ddec"
+      },
+      "score": {
+        "exact_reference": 13,
+        "abstained": 0,
+        "total": 16,
+        "valid": 13
+      },
+      "native_evaluations": 64,
+      "adapter_elapsed_seconds": 26.89468376900186,
+      "compute_dtype": "float32"
+    }
+  ],
+  "failed_native_attempts": [
+    {
+      "checkpoint_id": "cram/graph-coloring",
+      "task": "graph",
+      "depth": 2,
+      "n": 16,
+      "candidate_exit": 1,
+      "elapsed_seconds": 0.431841,
+      "checkpoint_sha256": "6bf00e991ab2b61b15a7a152641e96bd36213f4f6a8dfe1cdd4d185c6c8c600b",
+      "checkpoint_revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "implementation_revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "frozen_source_revision": "d647120fab98d69f87fdba7304d5edccc359d79e",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/cram-graph-2-02.run.json",
+        "sha256": "f5ec63023f4221611d71e959b73f9245599b7cd733f99807d3b9060ce4b579e5"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/cram-graph-2-02.worker.json",
+        "sha256": "642df6951ca60646339f5bac1d2cb2bcfa278a9e03209744eb473120d148d6cb"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/graph.pairs.jsonl",
+        "sha256": "72aa7b052f19913917872def8539dce701c4bbff9530dc5aec5a7e7b6b4f694b"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/cram-graph-2-02.stderr",
+        "sha256": "86f3bb3ae35e595fa44207cbb4f07dde6a034660ee86ca1fa74f4825ae9ef684"
+      },
+      "error": [
+        "RuntimeError: Unable to open /dev/urandom"
+      ]
+    },
+    {
+      "checkpoint_id": "cram/sudoku-extreme",
+      "task": "sudoku",
+      "depth": 2,
+      "n": 16,
+      "candidate_exit": 1,
+      "elapsed_seconds": 0.664234,
+      "checkpoint_sha256": "8ec939cd02c31bc39afde211b0a46f3b7fa9934ef358f291fbf2327ddc11f911",
+      "checkpoint_revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "implementation_revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "frozen_source_revision": "1919b6dd164be5b4ba24f31350a38e144aba77f7",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/cram-sudoku-2-01.run.json",
+        "sha256": "f521a6f05c945b0ddb80fbad4c06a237688f41326372db133ba4285863b8749b"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/cram-sudoku-2-01.worker.json",
+        "sha256": "64cf3867ca31f3701d1e805ef7bad9f4849d558d1dd8a8412ab1973ab47c406e"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/sudoku.pairs.jsonl",
+        "sha256": "18da85b506c2fb5eff77e2aa2ab30588180f224f2b3e6ca1c08d995a714545c6"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/cram-sudoku-2-01.stderr",
+        "sha256": "86f3bb3ae35e595fa44207cbb4f07dde6a034660ee86ca1fa74f4825ae9ef684"
+      },
+      "error": [
+        "RuntimeError: Unable to open /dev/urandom"
+      ]
+    },
+    {
+      "checkpoint_id": "cram/sudoku-extreme",
+      "task": "sudoku",
+      "depth": 2,
+      "n": 16,
+      "candidate_exit": 1,
+      "elapsed_seconds": 0.431768,
+      "checkpoint_sha256": "8ec939cd02c31bc39afde211b0a46f3b7fa9934ef358f291fbf2327ddc11f911",
+      "checkpoint_revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "implementation_revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "frozen_source_revision": "d647120fab98d69f87fdba7304d5edccc359d79e",
+      "attempt_receipt": {
+        "path": "module-survey-01/puzzles/cram-sudoku-2-02.run.json",
+        "sha256": "4101563dcd61a2c15d9b84ca7be32e5b0e3942a26ad0327db71cac6bdead767f"
+      },
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/cram-sudoku-2-02.worker.json",
+        "sha256": "903e993bda3e70fdd5c7428b1ae0b4134eb0e18ae24651e8c84c1c57499a8056"
+      },
+      "input": {
+        "path": "module-survey-01/puzzles/sudoku.pairs.jsonl",
+        "sha256": "18da85b506c2fb5eff77e2aa2ab30588180f224f2b3e6ca1c08d995a714545c6"
+      },
+      "stderr": {
+        "path": "module-survey-01/puzzles/cram-sudoku-2-02.stderr",
+        "sha256": "86f3bb3ae35e595fa44207cbb4f07dde6a034660ee86ca1fa74f4825ae9ef684"
+      },
+      "error": [
+        "RuntimeError: Unable to open /dev/urandom"
+      ]
+    },
+    {
+      "worker_status": "interrupted",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "experiments/intelligence-modules/puzzles/run.py",
+        "trm",
+        "pencil",
+        "1",
+        "/data/violet/public-models/module-survey-01/puzzles/pencil.cases.jsonl",
+        "/data/violet/public-models/module-survey-01/puzzles/trm-pencil-1-01",
+        "77661cf0c7bb6b3db456a433881cbe021ec5b493"
+      ],
+      "elapsed_seconds": 101.576151,
+      "worker_receipt": {
+        "path": "module-survey-01/puzzles/trm-pencil-1-01.worker.json",
+        "sha256": "eacd1a51b953326c126b858cf9bd12d6ea396db6f6f9d9464210d1a099d6261b"
+      }
+    }
+  ],
+  "exact_controls": {
+    "sudoku": {
+      "score": {
+        "exact_reference": 16,
+        "abstained": 0,
+        "total": 16,
+        "valid": 16
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/sudoku-exact-01.jsonl",
+        "sha256": "a43a708adf76a804806a4b751d84ac94c448cdd6c6246035e9fb3f9bf8dd2d86"
+      },
+      "receipt": {
+        "path": "module-survey-01/puzzles/sudoku-exact-01.control.json",
+        "sha256": "577d8b7e4934cab74bffc34f3b26bbc46f978babbf3cee7b96215e87b06fcf1a"
+      }
+    },
+    "maze_hard": {
+      "score": {
+        "exact_reference": 0,
+        "abstained": 0,
+        "total": 16,
+        "valid": 16,
+        "shortest": 16
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/maze_hard-exact-01.jsonl",
+        "sha256": "a089d7f7ea30513de9ca9b8a13c34770b3d8dc1d0f60ea5730a293bf44127305"
+      },
+      "receipt": {
+        "path": "module-survey-01/puzzles/maze_hard-exact-01.control.json",
+        "sha256": "774364e1140bdeb88a0ca50b6fd24afb8fd27fda438e91dd56cb41dd9bce477e"
+      }
+    },
+    "maze_unique": {
+      "score": {
+        "exact_reference": 16,
+        "abstained": 0,
+        "total": 16,
+        "valid": 16,
+        "shortest": 16
+      },
+      "prediction": {
+        "path": "module-survey-01/puzzles/maze_unique-exact-01.jsonl",
+        "sha256": "b87cca0d31ce0b6dec3bc2ec7103fe13ba81aa558a95678815b0306af7005666"
+      },
+      "receipt": {
+        "path": "module-survey-01/puzzles/maze_unique-exact-01.control.json",
+        "sha256": "50ea307b5073e074aa44ff50cd22f333a3a74fb544f0a8c0371f8bc07837b81f"
+      }
+    },
+    "worker": {
+      "path": "module-survey-01/puzzles/exact-controls-01.worker.json",
+      "sha256": "6d1d823f0e1e47cc1c793bc2a67b12932484c71cab689109ede5f9df7a53a764"
+    },
+    "sudoku_solver_source": {
+      "path": "module-survey-01/puzzles/sudoku-control-source.rs",
+      "sha256": "4cd28a8d80a40d31709bf31f1da4859bf149f13f6245727128da979ff4844086"
+    },
+    "pencil": {
+      "score": {
+        "known_good": {
+          "cases": 16,
+          "token_exact": 16,
+          "static_token_valid": 16,
+          "pzpr_complete": 16
+        },
+        "known_broken": {
+          "cases": 16,
+          "token_exact": 0,
+          "static_token_valid": 16,
+          "pzpr_complete": 0
+        },
+        "trm-pencil-1-04.jsonl": {
+          "cases": 16,
+          "token_exact": 7,
+          "static_token_valid": 16,
+          "pzpr_complete": 7
+        },
+        "trm-pencil-4-04.jsonl": {
+          "cases": 16,
+          "token_exact": 14,
+          "static_token_valid": 16,
+          "pzpr_complete": 14
+        }
+      },
+      "receipt": {
+        "path": "module-survey-01/puzzles/ppbench-controls-01.json",
+        "sha256": "61f5c539ceb2d2f52d74f7c2b16ac25d8674b06974fdec0c26514fd687f5ee75"
+      },
+      "worker": {
+        "path": "module-survey-01/puzzles/ppbench-controls-01.worker.json",
+        "sha256": "18d7ec787289ddfc3af3c4f97d5be97321a4eff6ec4fb140beed390b2871ab9c"
+      }
+    }
+  },
+  "calculation_traces": {
+    "cram/graph-coloring": {
+      "trace": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/cram-graph.json",
+        "sha256": "bbe35795d2e76d473d9f908af66874422daa7e505a74019c5dde5e503119104b"
+      },
+      "worker": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/cram-graph.worker.json",
+        "sha256": "d27f954dcf39af49583fde21a05427472863d0ffda4eb17fee904baa2c78996a"
+      },
+      "observed_stages": {
+        "condition_couplings_on_adjacency": 1,
+        "expand_symmetric_coupling": 1,
+        "pair_and_bias_energy": 1
+      },
+      "parameter_tensors": 3,
+      "case_id": "graph-000000"
+    },
+    "cram/maze-unique": {
+      "trace": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/cram-maze_unique.json",
+        "sha256": "1e92297974f4df3b52f52bf1d355d1d98f331ea4a7dd78ea3eda160efc284a22"
+      },
+      "worker": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/cram-maze_unique.worker.json",
+        "sha256": "cee5ec0ed00097f06a3c87c95762382609dc6df0add75cd5a2ac5906a8bcc98c"
+      },
+      "observed_stages": {
+        "one_hot_path_membership": 1,
+        "assemble_translational_kernel": 1,
+        "spatial_pair_and_free_cell_energy": 1
+      },
+      "parameter_tensors": 2,
+      "case_id": "maze_unique-000000"
+    },
+    "cram/sudoku-extreme": {
+      "trace": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/cram-sudoku.json",
+        "sha256": "ed9883481f63d454ecb756b88aaa3fe118c4df3445bde8e750843a86eae64a4d"
+      },
+      "worker": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/cram-sudoku.worker.json",
+        "sha256": "53133cb4197a301b367049f965d28db0d5a4497bf43ad159be6cab23eab2ee3e"
+      },
+      "observed_stages": {
+        "expand_symmetric_coupling": 1,
+        "one_hot_pair_and_bias_energy": 1
+      },
+      "parameter_tensors": 4,
+      "case_id": "sudoku-000000"
+    },
+    "ebr/graph-coloring": {
+      "trace": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/ebr-graph.json",
+        "sha256": "6b2e59107d08e65f4ca626f4c5fcaf371f25728aac7bfe8bae1a3ab95da3735d"
+      },
+      "worker": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/ebr-graph.worker.json",
+        "sha256": "5d73c80bd5df1f6ee2352d1b54cd1b6208b2e9decef712af64760574861833c0"
+      },
+      "observed_stages": {
+        "initialize_latent": 1,
+        "embed_puzzle_tokens": 1,
+        "scalar_energy": 21,
+        "differentiate_energy": 21,
+        "projected_descent_microstep": 21,
+        "decode_latent": 1,
+        "measure_convergence": 1
+      },
+      "parameter_tensors": 15,
+      "case_id": "graph-000000"
+    },
+    "ebr/maze-hard": {
+      "trace": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/ebr-maze_hard.json",
+        "sha256": "35498a91fe1d02d3b2a28c95671a943ee884a4499deb08c0e17bce4be8d52608"
+      },
+      "worker": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/ebr-maze_hard.worker.json",
+        "sha256": "ed849c507ce17ce7c083602da169348835c8ddaaa6ef9feb4b60c6a43557b2db"
+      },
+      "observed_stages": {
+        "initialize_latent": 1,
+        "embed_puzzle_tokens": 1,
+        "scalar_energy": 21,
+        "differentiate_energy": 21,
+        "projected_descent_microstep": 21,
+        "decode_latent": 1,
+        "measure_convergence": 1
+      },
+      "parameter_tensors": 15,
+      "case_id": "maze_hard-000000"
+    },
+    "ebr/sudoku-extreme": {
+      "trace": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/ebr-sudoku.json",
+        "sha256": "259645242a767b4a05cdaa0931a8020e77e00daa0438773c164ef4ae525d4cf2"
+      },
+      "worker": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/ebr-sudoku.worker.json",
+        "sha256": "edf2aed042fefc6f5fb0717e590124ef62cc91fe805c9263ed6ec92c566de5fa"
+      },
+      "observed_stages": {
+        "initialize_latent": 1,
+        "embed_puzzle_tokens": 1,
+        "scalar_energy": 21,
+        "differentiate_energy": 21,
+        "projected_descent_microstep": 21,
+        "decode_latent": 1,
+        "measure_convergence": 1
+      },
+      "parameter_tensors": 15,
+      "case_id": "sudoku-000000"
+    },
+    "hrm-maze": {
+      "trace": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/hrm-maze_hard-02.json",
+        "sha256": "f5bc7dddb5e0ba3ff44e3b8a7a1358c3a80898ba767aa7560e08485b4b475db6"
+      },
+      "worker": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/hrm-maze_hard-02.worker.json",
+        "sha256": "6058397b5bc3ad9dac0da4be1fae3fe629252724f276270550331b41689bb520"
+      },
+      "observed_stages": {
+        "initialize_recursive_carry": 1,
+        "inner.embed_tokens": 4,
+        "inner.puzzle_emb": 4,
+        "embed_puzzle_and_identifier": 4,
+        "inner.L_level": 16,
+        "inner.H_level": 8,
+        "inner.lm_head": 4,
+        "inner.q_head": 4,
+        "inner_recursive_update": 4,
+        "outer_act_step": 4
+      },
+      "parameter_tensors": 39,
+      "case_id": "maze_hard-000000"
+    },
+    "trm/attention-ppbench": {
+      "trace": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/trm-pencil-02.json",
+        "sha256": "23f4395ad6948fd8855c64c840d21b6d60d1be3d0523eea9f6980adc258ed860"
+      },
+      "worker": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/trm-pencil-02.worker.json",
+        "sha256": "7ea0899b117a233a071403d96d144ac78261bad57452eaa568a1970518a6fd61"
+      },
+      "observed_stages": {
+        "initialize_recursive_carry": 1,
+        "inner.embed_tokens": 4,
+        "inner.puzzle_emb": 4,
+        "embed_puzzle_and_identifier": 4,
+        "inner.L_level": 84,
+        "inner.lm_head": 4,
+        "inner.q_head": 4,
+        "inner_recursive_update": 4,
+        "outer_act_step": 4
+      },
+      "parameter_tensors": 15,
+      "case_id": "pencil-000000"
+    },
+    "trm/mlp-sudoku-extreme": {
+      "trace": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/trm-sudoku-02.json",
+        "sha256": "ba1076bbeb23d2331728cbc9911c648ad7adb7f2805197f99d6211812795e5df"
+      },
+      "worker": {
+        "path": "module-survey-01/observations/runtime/puzzles-01/trm-sudoku-02.worker.json",
+        "sha256": "d34a6f00761a5b4ed34b21269afcb5ffed644a5b0855704982d8ab0f38ba1afb"
+      },
+      "observed_stages": {
+        "initialize_recursive_carry": 1,
+        "inner.embed_tokens": 4,
+        "inner.puzzle_emb": 4,
+        "embed_puzzle_and_identifier": 4,
+        "inner.L_level": 84,
+        "inner.lm_head": 4,
+        "inner.q_head": 4,
+        "inner_recursive_update": 4,
+        "outer_act_step": 4
+      },
+      "parameter_tensors": 15,
+      "case_id": "sudoku-000000"
+    }
+  },
+  "auxiliary_replays": {
+    "cram": [
+      {
+        "path": "module-survey-01/verification/cram.txt",
+        "sha256": "303d09628c30d23f82e2180f8810f4b5197bc680d2413b2399443df5a1931e5a"
+      },
+      {
+        "path": "module-survey-01/verification/cram.worker.json",
+        "sha256": "81c6b028162ccaa3ddb16e735f09d9733568678509c7d863dcde956e0563e71d"
+      }
+    ],
+    "cram-maze": [
+      {
+        "path": "module-survey-01/verification/cram-maze.txt",
+        "sha256": "16568fc0eb495fdbb0b3625c2372de081d6eae5fd3938b013139888514740d53"
+      },
+      {
+        "path": "module-survey-01/verification/cram-maze.worker.json",
+        "sha256": "b13f05d241fb0a347701ce8058bd3a5ffe4ab612f22edc7994bf3ae7f9c84457"
+      }
+    ],
+    "ebr": [
+      {
+        "path": "module-survey-01/verification/ebr.txt",
+        "sha256": "3603cd66d1fac57a83a1520f78096b9214ca69c942134ad2d5e187b6314876f2"
+      },
+      {
+        "path": "module-survey-01/verification/ebr.worker.json",
+        "sha256": "0c5796cf0e2ac454df21511b13ef3c1b7d7a058696fc2f6e2fb55d43db426bd4"
+      }
+    ],
+    "exact": [
+      {
+        "path": "module-survey-01/verification/exact.txt",
+        "sha256": "433e0378326d7c0d756045ae0124fc7084294d74cdbc0a9137f15b17abf3ebc8"
+      },
+      {
+        "path": "module-survey-01/verification/exact.worker.json",
+        "sha256": "54d552d3cf57652518b8bd6ecd6e84ac97988e0af85a252b8945b7da03d1f3d2"
+      }
+    ],
+    "native-puzzles": [
+      {
+        "path": "module-survey-01/verification/native-puzzles.txt",
+        "sha256": "269595586cf33d5d8efadcc3993568e32e3ed6133907b7abc25e3af678657710"
+      },
+      {
+        "path": "module-survey-01/verification/native-puzzles.worker.json",
+        "sha256": "fa31877495bf2923ed6e70de1cac41ac994e90f307142b768b9a45bbf15fd7ac"
+      }
+    ],
+    "hrm-1": [
+      {
+        "path": "module-survey-01/verification/hrm-1.txt",
+        "sha256": "dc3b17d9ac404ab24b138b869f7dafb1cd3401233d467c718155ea4a8a124914"
+      },
+      {
+        "path": "module-survey-01/verification/hrm-1.worker.json",
+        "sha256": "11958d7eb8696f33431fe5f03dc5ab2085044e579ed9bb1f95637e820e543d9c"
+      }
+    ],
+    "hrm-4": [
+      {
+        "path": "module-survey-01/verification/hrm-4.txt",
+        "sha256": "6ce4c56dac1497417c38ed03dd9f65922c086370f5389642b1cd2afa25d68761"
+      },
+      {
+        "path": "module-survey-01/verification/hrm-4.worker.json",
+        "sha256": "4470ad9ef780b0453c240fdc23cb4387adbd70283ad3a53b6fd980ace99bc184"
+      }
+    ],
+    "ebr_maze_option_order": {
+      "audit": {
+        "path": "module-survey-01/puzzles/recheck/maze-reverse.audit.json",
+        "sha256": "8609a855fa3f8e523052541b55c06a675f675160743c80c54131693c8e0a09f0"
+      },
+      "outcome": {
+        "cases_checked_against_source_rows": 16,
+        "broken_chosen_after_swap": 16,
+        "minimum_valid_minus_broken_energy": 0.0166015625,
+        "maximum_valid_minus_broken_energy": 0.071533203125,
+        "maximum_energy_difference_under_permutation": 0.0,
+        "original_predictions_sha256": "2686f4d1aedf47dfb3835f8a760ee8463339ffe578b2105c62117f650e624107",
+        "swapped_predictions_sha256": "e88c16d6d63ddcb7a19ff01207051691bbce8ab94cb202abeb1b7ea1ed3b747b"
+      },
+      "worker": {
+        "path": "module-survey-01/puzzles/recheck/maze-reverse.worker.json",
+        "sha256": "9bee88b6fbf2e43574e541fd5c63ca41163b3351cc90be27b8a8198e9c57b894"
+      }
+    },
+    "failed_calculation_trace_attempts": [
+      {
+        "worker": {
+          "path": "module-survey-01/observations/runtime/puzzles-01/hrm-maze_hard.worker.json",
+          "sha256": "082f78ec867b93d39effb081cf89986b7093d127d53187db003242b730e2835b"
+        },
+        "stderr": {
+          "path": "module-survey-01/observations/runtime/puzzles-01/hrm-maze_hard.stderr",
+          "sha256": "bd4d871da14649e5cec3cdf175f915a67fdd66aa9c1db9bf8b0718dedc8cd078"
+        }
+      },
+      {
+        "worker": {
+          "path": "module-survey-01/observations/runtime/puzzles-01/trm-pencil.worker.json",
+          "sha256": "281a2ce42d5f5d093a6311b07400b74f2d5b263166a702ea4cd85e56f3e0bb07"
+        },
+        "stderr": {
+          "path": "module-survey-01/observations/runtime/puzzles-01/trm-pencil.stderr",
+          "sha256": "079dca5315a1fcfd9cf92aec38053098bd9b9e8711de3bfdcbe15d771b2d0a9c"
+        }
+      },
+      {
+        "worker": {
+          "path": "module-survey-01/observations/runtime/puzzles-01/trm-sudoku.worker.json",
+          "sha256": "5f78184d0735bc88d5bbc194f79733c1c94a2c49505597953feba00a461faafe"
+        },
+        "stderr": {
+          "path": "module-survey-01/observations/runtime/puzzles-01/trm-sudoku.stderr",
+          "sha256": "079dca5315a1fcfd9cf92aec38053098bd9b9e8711de3bfdcbe15d771b2d0a9c"
+        }
+      }
+    ]
+  },
+  "checkpoints_with_native_predictions": [
+    "cram/graph-coloring",
+    "cram/maze-unique",
+    "cram/sudoku-extreme",
+    "ebr/graph-coloring",
+    "ebr/maze-hard",
+    "ebr/sudoku-extreme",
+    "hrm-maze",
+    "trm/attention-ppbench",
+    "trm/mlp-sudoku-extreme"
+  ],
+  "checkpoints_without_native_predictions": [],
+  "checkpoints_without_traces": []
+}

@@ -1,0 +1,35 @@
+{
+  "as_of": "2026-11-18T06:10:12+00:00",
+  "worker": "/user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service",
+  "gpu": {
+    "command": [
+      "nvidia-smi",
+      "-i",
+      "0",
+      "--query-gpu=name,driver_version,memory.total",
+      "--format=csv,noheader"
+    ],
+    "exit": 0,
+    "reply": "NVIDIA GeForce RTX 3060 Laptop GPU, 615.78.08, 6144 MiB"
+  },
+  "limit": {
+    "command": [
+      "nvidia-smi",
+      "memory-limits",
+      "--get",
+      "-i",
+      "0",
+      "--namespace",
+      "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service"
+    ],
+    "exit": 0,
+    "reply": "GPU 0: NVIDIA GeForce RTX 3060 Laptop GPU (UUID: <device-id>)\nUnable to get memory limit: Not Supported"
+  },
+  "controller_files": {
+    "dmem.max": false,
+    "misc.max": false
+  },
+  "allocation_trials": 0,
+  "gate": "unqualified",
+  "scope": "Read-only inventory. Qualifying an allocation path requires a separate controlled trial."
+}

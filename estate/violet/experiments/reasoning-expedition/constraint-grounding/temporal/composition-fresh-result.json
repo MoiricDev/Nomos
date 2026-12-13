@@ -1,0 +1,305 @@
+{
+  "bounded_workers": {
+    "enrollment": {
+      "elapsed_seconds": 0.06411,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 24346624,
+      "physical_cores": 1
+    },
+    "full_temporal": {
+      "elapsed_seconds": 0.204251,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 48459776,
+      "physical_cores": 1
+    },
+    "hosted": {
+      "elapsed_seconds": 148.265303,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 59711488,
+      "physical_cores": 1
+    },
+    "independent_score": {
+      "elapsed_seconds": 1.401482,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 24186880,
+      "physical_cores": 1
+    },
+    "native": {
+      "elapsed_seconds": 4.317042,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 116371456,
+      "physical_cores": 1
+    },
+    "preflight": {
+      "elapsed_seconds": 0.064071,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 19972096,
+      "physical_cores": 1
+    },
+    "projection": {
+      "elapsed_seconds": 1.603279,
+      "kernel": "7.3.4-200.fc44.x86_64",
+      "memory_peak_bytes": 76132352,
+      "physical_cores": 1
+    }
+  },
+  "by_arm": {
+    "composed": {
+      "exact_statuses": {
+        "distinct": 9,
+        "empty_difference": 1,
+        "equal_tree": 12
+      },
+      "policy_held_ambiguous": 4,
+      "prompt_bytes": 199233,
+      "provider_usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 145152,
+        "input_tokens": 330869,
+        "output_tokens": 838,
+        "reasoning_output_tokens": 0
+      },
+      "published_pair_pass_but_distinct": 6,
+      "stratified_qualified": {
+        "repeat": 1,
+        "singleton": 4,
+        "three": 4,
+        "two": 4
+      },
+      "summed_call_seconds": 73.01,
+      "unambiguous_atom_set_and_exact_behavior_matches": 13
+    },
+    "standalone": {
+      "exact_statuses": {
+        "distinct": 13,
+        "empty_difference": 1,
+        "equal_tree": 7
+      },
+      "policy_held_ambiguous": 4,
+      "prompt_bytes": 195501,
+      "provider_usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 119296,
+        "input_tokens": 329896,
+        "output_tokens": 907,
+        "reasoning_output_tokens": 0
+      },
+      "published_pair_pass_but_distinct": 6,
+      "stratified_qualified": {
+        "repeat": 1,
+        "singleton": 2,
+        "three": 1,
+        "two": 3
+      },
+      "summed_call_seconds": 74.46,
+      "unambiguous_atom_set_and_exact_behavior_matches": 7
+    }
+  },
+  "dataset_sha256": "5d03afef8441ac35464300d140d3985e852e7e098c5fa36888daa031abca786e",
+  "fabric011y": {
+    "enrollment": 2306,
+    "full_temporal": 2309,
+    "hosted": 2304,
+    "independent_score": 2308,
+    "native": 2305,
+    "preflight": 2307,
+    "projection": 2303
+  },
+  "full_temporal_diagnostic": {
+    "admitted_drafts": 43,
+    "controls": {
+      "equivalent": {
+        "atoms": {
+          "p": "a0"
+        },
+        "proposal": "(! (G (! a0)))",
+        "reference": "(F a0)",
+        "status": "empty_difference"
+      },
+      "recurrent": {
+        "atoms": {
+          "p": "a0"
+        },
+        "loop_entry": 0,
+        "proposal": "(F (G a0))",
+        "proposal_bit": 0,
+        "reference": "(G (F a0))",
+        "reference_bit": 1,
+        "status": "distinct",
+        "witness": [
+          [
+            "p"
+          ],
+          []
+        ]
+      }
+    },
+    "distribution": "https://conda.anaconda.org/conda-forge/linux-64/spot-2.16.3-py314hc75f4c6_0.conda",
+    "new_mismatches_against_bounded_score": 0,
+    "new_model_calls": 0,
+    "scope": "Complete Boolean-language check with canonical actions and arbitrary infinite histories. The identical trees require no automaton. Spot translates and checks the others. Each concrete separating cycle is replayed on an independent finite-graph fixed-point evaluator.",
+    "spot_version": "2.16.3"
+  },
+  "hosted": {
+    "auth_route": "ChatGPT sign-in",
+    "cli": "codex-cli 0.167.1",
+    "delivered": 48,
+    "model": "gpt-6-luna",
+    "reasoning_effort": "low",
+    "total_calls": 48
+  },
+  "pinned_sha256": {
+    "full_temporal_checker": "91a3ee37cfd8a2d6f3ca05fbc21f763909975dd38f92b1ca4f90134bb665b77d",
+    "full_temporal_result": "857de4e443220fe357428a493fecdb9f9e5f4232348d53af1a15976a03f2351b",
+    "hosted_receipt": "9efaac822edb8c80350b2005b1d897853b1a38522eb0bf38882c04b37b3907d6",
+    "independent_formula_parser": "4fa7408e63230488d4afc7f6554e1d9e5c9106a6c9edd903900f48d897531cc1",
+    "independent_roster": "215a73dd3f5663774870c3dfdc9bec57195c979bbbdf64b72122b291ca9ca338",
+    "independent_score": "41664c97a12dd49284bf291ec3571e1730857ece360b768906e819a239b241a7",
+    "independent_scorer": "e75ad879583bae1d40bb2a87e0cba32544bb09f16803e5ff89966dbecd7ece50",
+    "manifest": "6b41f8eee6c1bdfe249da43098a5cde8f5d32c185b4f771ebdf5e6d0cf2b72ee",
+    "native_seal": "1da780b887cff61727dd52812b0a3d34c7d9e18e448d2ec6bef4fd41cb83619a",
+    "prior_span_scan": "06afe0cda9fc1d50bbacc7abb6d7e36416808e0f38493eb12052dcf54cd8ae61",
+    "requests": "8c94802a5e4b28935cd2a95797636b8a7f87d0cfcb5301bc9fb0e999834792a8",
+    "scorer_addendum": "c3d1a3564b1ac7bc3d208e963697195e34781bf6a1788947577e652ec65339a8",
+    "spot_distribution": "fe4581ab48f801c5243f3fb4e78532806a769716bf7ab7853c8978396252d8c1"
+  },
+  "publisher_catalog_sha256": {
+    "object_names.txt": "afe3e9c13ab76f1b02d49147ce2e902c71ed4a3405a8a3123d9e9e5f414ce7c6",
+    "scenarios.yaml": "dd673ddc824b774c82c90bd1827787bb568d77c7c80bd13d664d8a613d7f4838",
+    "warehouse_actions.txt": "07b8b8b58edfd4fb3d2a4e8853f51128bc89fa9c56a90e00cfbf79b0d2c2a670"
+  },
+  "publisher_revision": "383baea8210b93fe9fa7d14edd4757e5b3464e82",
+  "registered": {
+    "arms": {
+      "composed": {
+        "action_lowered": 0,
+        "ambiguous_raw_guesses": 2,
+        "ambiguous_raw_holds": 2,
+        "author_pair_correct": 19,
+        "delivered": 24,
+        "full_domain_agreement": 13,
+        "gate_admitted": 22,
+        "gate_hold": 2,
+        "qualified_correct": 13,
+        "raw_model_holds": 2,
+        "reference_atom_set_correct": 20,
+        "total": 24
+      },
+      "standalone": {
+        "action_lowered": 3,
+        "ambiguous_raw_guesses": 4,
+        "ambiguous_raw_holds": 0,
+        "author_pair_correct": 14,
+        "delivered": 24,
+        "full_domain_agreement": 8,
+        "gate_admitted": 21,
+        "gate_binding": 1,
+        "gate_formula": 1,
+        "gate_hold": 1,
+        "qualified_correct": 7,
+        "raw_model_holds": 1,
+        "reference_atom_set_correct": 16,
+        "total": 24
+      }
+    },
+    "improved_pairs": [
+      {
+        "distinguishing_history": [
+          [
+            "get_help"
+          ]
+        ],
+        "proposal_bit": 0,
+        "publisher_id": 9066,
+        "reference_bit": 1,
+        "standalone_atom_set_correct": true,
+        "standalone_gate": "admitted",
+        "standalone_source_pair_correct": true,
+        "stratum": "three"
+      },
+      {
+        "distinguishing_history": null,
+        "proposal_bit": null,
+        "publisher_id": 6747,
+        "reference_bit": null,
+        "standalone_atom_set_correct": null,
+        "standalone_gate": "formula",
+        "standalone_source_pair_correct": null,
+        "stratum": "two"
+      },
+      {
+        "distinguishing_history": [
+          [
+            "deliver(cow,loading_dock)",
+            "get_help",
+            "idle"
+          ]
+        ],
+        "proposal_bit": 0,
+        "publisher_id": 9589,
+        "reference_bit": 1,
+        "standalone_atom_set_correct": false,
+        "standalone_gate": "admitted",
+        "standalone_source_pair_correct": false,
+        "stratum": "three"
+      },
+      {
+        "distinguishing_history": [
+          [
+            "search(tv_monitor)"
+          ],
+          []
+        ],
+        "proposal_bit": 0,
+        "publisher_id": 6072,
+        "reference_bit": 1,
+        "standalone_atom_set_correct": true,
+        "standalone_gate": "admitted",
+        "standalone_source_pair_correct": false,
+        "stratum": "singleton"
+      },
+      {
+        "distinguishing_history": [
+          [
+            "deliver(teddy-bear,loading_dock)"
+          ]
+        ],
+        "proposal_bit": 1,
+        "publisher_id": 784,
+        "reference_bit": 0,
+        "standalone_atom_set_correct": false,
+        "standalone_gate": "admitted",
+        "standalone_source_pair_correct": false,
+        "stratum": "singleton"
+      },
+      {
+        "distinguishing_history": [
+          [
+            "get_help",
+            "idle",
+            "pickup(hot_dog)"
+          ]
+        ],
+        "proposal_bit": 0,
+        "publisher_id": 3617,
+        "reference_bit": 1,
+        "standalone_atom_set_correct": false,
+        "standalone_gate": "admitted",
+        "standalone_source_pair_correct": false,
+        "stratum": "three"
+      }
+    ],
+    "paired": {
+      "assistance_evidence": true,
+      "losses": 0,
+      "net": 6,
+      "one_sided_exact_p": 0.015625,
+      "unambiguous_cases": 20,
+      "wins": 6
+    },
+    "proposal_history_comparisons": 289342,
+    "scope": "fresh 24-instruction development sample; 20 unambiguous paired primary cases; bounded concurrent action subsets length<=4, not physical reachability"
+  },
+  "registered_revision": "9799608e22dd3b9263a07fc09fa6814e971a9d77",
+  "schema": "violet-vltl-composition-fresh-evidence-v1"
+}

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd -- "$(dirname -- "$0")" && pwd)"
+stage="$(realpath -- "${1:?staged path required}")"
+results="$(realpath -- "${2:?results path required}")"
+upstream="$(realpath -- "${3:?upstream evaluator path required}")"
+toolchain="$(dirname "$(dirname "$(rustup which --toolchain 1.100.0 rustc)")")"
+group="$(cat /proc/self/cgroup)"
+[[ "$group" == */violet-research.service ]]
+[[ -z "$(ls -A -- "$results")" ]]
+cmp -- "$root/selection.json" "$stage/manifest.json"
+(
+    cd "$upstream"
+    sha256sum --check "$root/upstream-files.sha256"
+)
+exec bwrap --clearenv --unshare-net --unshare-pid --die-with-parent \
+    --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
+    --dev /dev --proc /proc --tmpfs /tmp --ro-bind "$toolchain" /toolchain \
+    --ro-bind "$root" /pilot --ro-bind "$stage" /staged --ro-bind "$upstream" /upstream \
+    --bind "$results" /results --setenv HOME /tmp --setenv TMPDIR /tmp \
+    --setenv PATH /toolchain/bin:/usr/bin --setenv PYTHONPATH /upstream --chdir /tmp \
+    -- python3 -B /pilot/conformance.py

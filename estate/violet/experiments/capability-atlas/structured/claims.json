@@ -1,0 +1,120 @@
+[
+  {
+    "module": "cram/sudoku-extreme",
+    "capability": "Does native Sudoku energy distinguish a solved board from a one-cell violation?",
+    "site": "symmetric_pair_coupling",
+    "tensors": [
+      "W"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Zeroing changed 16/16 fresh signed margins by more than 0.0001. Strict good ordering was 16/16 at baseline and 0/16 after zeroing, with 16 edited ties. Restore was bit-exact on all 32 old and fresh pairs.",
+    "limitation": "Two supplied proposals per public board. No puzzle generation or search was measured.",
+    "result": "experiments/capability-atlas/structured/result.json",
+    "checkpoint_id": "cram/sudoku-extreme"
+  },
+  {
+    "module": "cram/graph-coloring",
+    "capability": "Does native graph energy distinguish a valid coloring from an edge conflict?",
+    "site": "adjacency_conditioned_pair_coupling",
+    "tensors": [
+      "D"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Zeroing changed 16/16 fresh signed margins by more than 0.0001. Strict good ordering was 16/16 at baseline and 10/16 after zeroing, with 0 edited ties. Restore was bit-exact on all 32 old and fresh pairs.",
+    "limitation": "Two supplied proposals per public board. No puzzle generation or search was measured.",
+    "result": "experiments/capability-atlas/structured/result.json",
+    "checkpoint_id": "cram/graph-coloring"
+  },
+  {
+    "module": "cram/maze-unique",
+    "capability": "Does native Maze-Unique energy distinguish the sourced path from a broken path?",
+    "site": "translated_local_pair_cost",
+    "tensors": [
+      "T"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Zeroing changed 16/16 fresh signed margins by more than 0.0001. Strict good ordering was 16/16 at baseline and 16/16 after zeroing, with 0 edited ties. Restore was bit-exact on all 32 old and fresh pairs.",
+    "limitation": "Two supplied proposals per public board. No puzzle generation or search was measured.",
+    "result": "experiments/capability-atlas/structured/result.json",
+    "checkpoint_id": "cram/maze-unique"
+  },
+  {
+    "module": "ebr/sudoku-extreme",
+    "capability": "How does scalar energy drive Sudoku latent descent?",
+    "site": "per_cell_scalar_energy_projection",
+    "tensors": [
+      "ema.shadow.model.inner.level.energy.energy_head.output.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Zeroing the EMA projection zeroed the first native gradient on 4/4 fresh boards. Depth 2 logits RMSE exceeded 0.0001 on 4/4 boards. The first-board restore was bit-exact.",
+    "limitation": "Single projection and fixed seed. The short CPU rollout and public board count limit task claims.",
+    "result": "experiments/capability-atlas/structured/result.json",
+    "checkpoint_id": "ebr/sudoku-extreme"
+  },
+  {
+    "module": "ebr/graph-coloring",
+    "capability": "How does scalar energy drive graph-coloring latent descent?",
+    "site": "per_cell_scalar_energy_projection",
+    "tensors": [
+      "ema.shadow.model.inner.level.energy.energy_head.output.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Zeroing the EMA projection zeroed the first native gradient on 4/4 fresh boards. Depth 2 logits RMSE exceeded 0.0001 on 4/4 boards. The first-board restore was bit-exact.",
+    "limitation": "Single projection and fixed seed. The short CPU rollout and public board count limit task claims.",
+    "result": "experiments/capability-atlas/structured/result.json",
+    "checkpoint_id": "ebr/graph-coloring"
+  },
+  {
+    "module": "ebr/maze-hard",
+    "capability": "How does scalar energy drive Maze-Hard latent descent?",
+    "site": "per_cell_scalar_energy_projection",
+    "tensors": [
+      "ema.shadow.model.inner.level.energy.energy_head.output.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Zeroing the EMA projection zeroed the first native gradient on 4/4 fresh boards. Depth 2 logits RMSE exceeded 0.0001 on 4/4 boards. The first-board restore was bit-exact.",
+    "limitation": "Single projection and fixed seed. The short CPU rollout and public board count limit task claims.",
+    "result": "experiments/capability-atlas/structured/result.json",
+    "checkpoint_id": "ebr/maze-hard"
+  },
+  {
+    "module": "trm/mlp-sudoku-extreme",
+    "capability": "How does token mixing affect recursive Sudoku representations?",
+    "site": "shared_recurrent_token_mixer_projection",
+    "tensors": [
+      "_orig_mod.model.inner.L_level.layers.0.mlp_t.down_proj.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Zeroing the projection zeroed the same-input first native output on 4/4 fresh boards. Depth 4 logits RMSE exceeded 0.0001 on 4/4 boards. The first-board restore was bit-exact.",
+    "limitation": "CPU float32 public spot check. Local projection edits and depth changes measure different interventions.",
+    "result": "experiments/capability-atlas/structured/result.json",
+    "checkpoint_id": "trm/mlp-sudoku-extreme"
+  },
+  {
+    "module": "trm/attention-ppbench",
+    "capability": "How does the attention projection affect recursive PPBench representations?",
+    "site": "shared_recurrent_attention_projection",
+    "tensors": [
+      "_orig_mod.model.inner.L_level.layers.0.self_attn.o_proj.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Zeroing the projection zeroed the same-input first native output on 4/4 fresh boards. Depth 4 logits RMSE exceeded 0.0001 on 4/4 boards. The first-board restore was bit-exact.",
+    "limitation": "CPU float32 public spot check. Local projection edits and depth changes measure different interventions.",
+    "result": "experiments/capability-atlas/structured/result.json",
+    "checkpoint_id": "trm/attention-ppbench"
+  },
+  {
+    "module": "hrm-maze",
+    "capability": "How do high- and low-level attention projections affect recursive Maze-Hard representations?",
+    "site": "high_level_attention_projection",
+    "tensors": [
+      "_orig_mod.model.inner.H_level.layers.0.self_attn.o_proj.weight",
+      "_orig_mod.model.inner.L_level.layers.0.self_attn.o_proj.weight"
+    ],
+    "evidence_kind": "weight_intervention",
+    "observation": "Zeroing the projection zeroed the same-input first native output on 4/4 fresh boards. Depth 4 logits RMSE exceeded 0.0001 on 4/4 boards. The first-board restore was bit-exact. The same-shape low-level zero edit changed depth-4 argmax tokens on 4/4 boards.",
+    "limitation": "CPU float32 public spot check. Local projection edits and depth changes measure different interventions. The stage control matches edit operation and tensor shape.",
+    "result": "experiments/capability-atlas/structured/result.json",
+    "checkpoint_id": "hrm-maze"
+  }
+]

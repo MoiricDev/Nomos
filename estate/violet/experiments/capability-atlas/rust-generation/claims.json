@@ -1,0 +1,22 @@
+[
+  {
+    "module": "qwen-coder-instruct",
+    "capability": "Generate complete Rust functions from public documentation and an incomplete function stub",
+    "site": "Released causal chat decoder with greedy next-token selection and a 128-token budget",
+    "tensors": [],
+    "evidence_kind": "task_performance",
+    "observation": "The registered body-only adapter compiled and passed 0/8. A separate replay of the same emitted Rust as complete definitions compiled and passed 2/8 unchanged MultiPL-E test suites, sum_product and string_xor. Six other definitions failed compilation, including all four outputs at the token cap.",
+    "limitation": "The two successes are post hoc framing evidence. The emitted Rust tokens, one-attempt budget, public cohort and tests remained fixed.",
+    "result": "experiments/capability-atlas/rust-generation/result.json"
+  },
+  {
+    "module": "opendcoder",
+    "capability": "Generate complete Rust function bodies from published source stubs",
+    "site": "Released bidirectional masked-diffusion decoder with 16 denoising passes and a 128-token tail",
+    "tensors": [],
+    "evidence_kind": "task_performance",
+    "observation": "All 8 stubs received one native Rust body continuation. The compiler rejected all eight; pass@1 was 0/8. The decoder left two masked tokens per case and used the release's special-token decoding.",
+    "limitation": "Eight public functions under one deterministic denoising budget. The supplemental complete-definition replay applies to emitted full definitions.",
+    "result": "experiments/capability-atlas/rust-generation/result.json"
+  }
+]

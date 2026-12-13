@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd -- "$(dirname -- "$0")" && pwd)"
+: "${1:?supply the private acquisition directory}"
+umask 077
+mkdir -p -- "$1"
+cd -- "$1"
+while IFS=$'\t' read -r file digest url; do
+    if [[ ! -e "$file" ]]; then
+        part="$(mktemp .download.XXXXXX)"
+        trap 'rm -f -- "$part"' EXIT
+        curl --fail --silent --show-error --location -- "$url" > "$part"
+        printf '%s  %s\n' "$digest" "$part" | sha256sum --check --status
+        mv -- "$part" "$file"
+        trap - EXIT
+    fi
+    printf '%s  %s\n' "$digest" "$file" | sha256sum --check
+done < "$root/sources.tsv"

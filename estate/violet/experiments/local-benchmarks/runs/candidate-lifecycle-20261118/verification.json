@@ -1,0 +1,37 @@
+{
+  "scope": "Isolated candidate build, fitting, warm prediction and patch-check child boundaries, and dispatcher resume on the shared Fedora CPU profile.",
+  "source_revision": "af8fed2a4762e36c4d772cd3235a18440f492ec9",
+  "tests": {
+    "candidate_lifecycle": 5,
+    "dispatcher": 4
+  },
+  "development_smokes": [
+    {
+      "receipt_sha256": "6ab7c444277178ae3e626349ea30c5cc70ff244172e2a45df4d6693971583a10",
+      "status": "failed",
+      "seconds": 1.064707
+    },
+    {
+      "receipt_sha256": "9866aae78c5c83d502c7e65246b3bc8c3a5ad23b4f255108639b9672c3d491b7",
+      "status": "failed",
+      "seconds": 4.403243
+    },
+    {
+      "receipt_sha256": "b13450fe00ad1294fd6d3dbf65690e663a6ca2428485c2bae057811de0a7d5e2",
+      "status": "passed",
+      "seconds": 6.404961
+    }
+  ],
+  "completed_build": {
+    "source_revision": "af8fed2a4762e36c4d772cd3235a18440f492ec9",
+    "completion_sha256": "53fd4fb2dba52533c926de9bb495195002ef52f8e8fcf83ecf54479fbca870f5",
+    "manifest_sha256": "33285b3f4f575c8042b298b4f88f8201583a57bb8891b49bd410b9e0b17a735b",
+    "frozen_artifact_sha256": {
+      "attempts/20261118T215618047249Z/attempt.json": "9acdcb993898c7a17eb4f24f070e0fc45bf8d262f840d9fb7e51c92d9091194b",
+      "attempts/20261118T215618047249Z/build/identity.json": "4c3fc51fdcff8b784336b6a94ea9ba4003ea8a8c5d04008add429bd2af2667cf",
+      "attempts/20261118T215618047249Z/build/violet-scoped-verification": "a2c8c246d114b266ab96aae9e5c52fd0ee592c564c1b898be1fca1f7dccdd43c",
+      "attempts/20261118T215618047249Z/worker.json": "56db1153a924ba83963eafd1d692a3f99d64a1f8738517ce770466719c774a36"
+    },
+    "repeated_dispatch_attempt_count": 1
+  }
+}

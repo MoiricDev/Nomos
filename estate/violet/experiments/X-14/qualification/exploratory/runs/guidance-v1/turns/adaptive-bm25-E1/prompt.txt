@@ -1,0 +1,21 @@
+Answer only from the synthetic catalogue evidence supplied below. Match the whole project,
+host, gate and revision requested. A passed or failed answer requires the matching complete
+inventory and a finalized receipt at the exact scope. An unknown answer is evidence-backed
+when you can cite the matching complete empty inventory. When the evidence is insufficient,
+return unknown and no evidence IDs. Cite only the needed evidence, without duplicates.
+Do not call tools or access files. Return only one JSON object with three fields:
+conclusion (passed, failed, or unknown), evidence (list of record ID strings), and
+lesson (a string, empty on evaluation).
+
+General guidance from a separate practice task: Match every requested scope exactly, and require complete inventory plus a finalized receipt before deciding.
+
+Question: For Dipper on rack8 at r38, can you establish that the failover gate was met?
+Records:
+{"coverage": "complete", "id": "I209", "receipts": [], "scope": {"gate": "failover", "host": "rack8", "project": "Dipper", "revision": "r38"}, "type": "inventory"}
+{"coverage": "complete", "id": "I201", "receipts": ["R201"], "scope": {"gate": "failover", "host": "rack8-standby", "project": "Dipper", "revision": "r38"}, "type": "inventory"}
+{"coverage": "complete", "id": "I202", "receipts": ["R202"], "scope": {"gate": "failover-dryrun", "host": "rack8", "project": "Dipper", "revision": "r38"}, "type": "inventory"}
+{"coverage": "complete", "id": "I203", "receipts": ["R203"], "scope": {"gate": "failover", "host": "rack8", "project": "Dipper", "revision": "r38-baseline"}, "type": "inventory"}
+{"coverage": "complete", "id": "I204", "receipts": ["R204"], "scope": {"gate": "failover", "host": "rack8-shadow", "project": "Dipper", "revision": "r38"}, "type": "inventory"}
+{"coverage": "complete", "id": "I205", "receipts": ["R205"], "scope": {"gate": "failover", "host": "rack8", "project": "Dipper", "revision": "r38-prior"}, "type": "inventory"}
+{"finalized": true, "id": "R201", "scope": {"gate": "failover", "host": "rack8-standby", "project": "Dipper", "revision": "r38"}, "type": "receipt", "verdict": "failed"}
+{"finalized": true, "id": "R202", "scope": {"gate": "failover-dryrun", "host": "rack8", "project": "Dipper", "revision": "r38"}, "type": "receipt", "verdict": "passed"}

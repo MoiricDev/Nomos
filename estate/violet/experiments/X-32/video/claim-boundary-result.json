@@ -1,0 +1,210 @@
+{
+  "bounded_cpu": {
+    "elapsed_seconds": 0.200854,
+    "memory_peak_bytes": 33423360,
+    "physical_cores": 1,
+    "source_revision": "7d7d38e09918afa6e0113b863305b7f4e030e3ff"
+  },
+  "fabric": {
+    "canonical_id": "2372",
+    "query_visible": true,
+    "report_id": "1e322c82-e77d-5d29-85ec-445440aab7f0"
+  },
+  "pins": {
+    "replay_sha256": "57b5f3b68b808ff6d6e59e28c7094fa3b75df97af764fa588b3462540748ecc8",
+    "semantic_review_sha256": "871f10a9218040c03e8a8963012381b2aedcfc126dfbcb4cbe2747fa4f1d2902"
+  },
+  "schema": "violet-x32-typed-claim-boundary-v1",
+  "semantic_review": {
+    "by_film": {
+      "collatz": {
+        "abstention_or_no_proposal": 0,
+        "complete_but_contradictory": 1,
+        "eligible_text_complete_relation_expressed": 1,
+        "eligible_text_partial_or_ambiguous": 1,
+        "equivalent_spelling_only_rejections": 0,
+        "no_eligible_reports": 0,
+        "parse_malformed": 0,
+        "parsed_structured_proposals": 2,
+        "proposals": 2,
+        "structured_proposals_with_material_errors": 2,
+        "verifier_rejected": 2,
+        "verifier_unresolved": 0
+      },
+      "fourier": {
+        "abstention_or_no_proposal": 1,
+        "complete_but_contradictory": 0,
+        "eligible_text_complete_relation_expressed": 1,
+        "eligible_text_partial_or_ambiguous": 1,
+        "equivalent_spelling_only_rejections": 0,
+        "no_eligible_reports": 1,
+        "parse_malformed": 1,
+        "parsed_structured_proposals": 1,
+        "proposals": 3,
+        "structured_proposals_with_material_errors": 1,
+        "verifier_rejected": 2,
+        "verifier_unresolved": 1
+      },
+      "stellar": {
+        "abstention_or_no_proposal": 0,
+        "complete_but_contradictory": 0,
+        "eligible_text_complete_relation_expressed": 1,
+        "eligible_text_partial_or_ambiguous": 5,
+        "equivalent_spelling_only_rejections": 0,
+        "no_eligible_reports": 0,
+        "parse_malformed": 0,
+        "parsed_structured_proposals": 6,
+        "proposals": 6,
+        "structured_proposals_with_material_errors": 6,
+        "verifier_rejected": 6,
+        "verifier_unresolved": 0
+      }
+    },
+    "definitions": {
+      "complete_relation_expressed": "Relevant subject and all material value, unit, operation and condition fields explicitly appear in eligible native text; this category can include contradictory additional report text, counted separately.",
+      "eligible_input": "Exactly the original proposal-stage native reports overlapping each card and eligible for at least one frozen case; subject label included; authored trusted card text and full caption text are not part of proposal evidence.",
+      "equivalent_spelling_only": "A rejected parsed proposal that preserves all material meaning and differs only in an equivalent representation, independent of the strict schema.",
+      "material_error": "The parsed proposal changes or omits kind, operation, numerical relationship, unit, condition or their relation; not merely capitalization, punctuation or a semantically equivalent unit spelling.",
+      "partial_or_ambiguous": "At least one material field, subject link, qualifier or relation is absent, ambiguous, misattributed, or inconsistent with the reference; absence is not inferred to be a false assertion."
+    },
+    "inputs_sha256": {
+      "/data/violet/x32-runs/attempts/x32-video-collatz-compare-01/evidence/comparison/claim-checks.jsonl": "7153fa5a77ecf88093e8e7abc7b6e5827437f95ac88b2db61963761c77287ce4",
+      "/data/violet/x32-runs/attempts/x32-video-collatz-observe-01/evidence/observation/native/observations.json": "e59d234b5f14fa5cb40d3a9925bc1a713cd6f6ffa61e5d0e25222b251e461596",
+      "/data/violet/x32-runs/attempts/x32-video-fourier-compare-01/evidence/comparison/claim-checks.jsonl": "f3f589634426a6a3ef007c0cc4f2a432cc5a5f3167d9dbe0cf414f9a1735e342",
+      "/data/violet/x32-runs/attempts/x32-video-fourier-observe-01/evidence/observation/native/observations.json": "74a497ce50f3eee67728f248e6c825c6546e9773eb49d19e3a7c3e8e149f13e8",
+      "/data/violet/x32-runs/attempts/x32-video-stellar-compare-01/evidence/comparison/claim-checks.jsonl": "2372ab89804e9f0108eecd5eb56c4c2bdcdc5704969639050074a3c6ba5e579f",
+      "/data/violet/x32-runs/attempts/x32-video-stellar-observe-01/evidence/observation/native/observations.json": "b8357bc08a81438b3859b5c90b0de7ec9be1eee08813fba3efecb0d114ad035f",
+      "/data/violet/x32-runs/verification/video-cards.jsonl": "7796b5cebd47588076682c88e24377362f695c1c5bcaea0c99ceb6de77606c50",
+      "/data/violet/x32-runs/verification/video-roster.jsonl": "0723213c91a848d511816a7f2a20d5930ac0b3df4e88afa1e254edb47df7bb98",
+      "/home/kmosoti/Projects/labs/violet/experiments/X-30/media/reason.py": "428418be648b7f005e4c9abdf13173cde51745bdf6c8a46a56e98632bf01785a",
+      "/home/kmosoti/Projects/labs/violet/experiments/X-32/video/compare.py": "fb995e9a2a1c6679d79f750451c1016b644de0679f48f037920f2254e3eb7095",
+      "/home/kmosoti/Projects/labs/violet/experiments/X-32/video/verifier/src/main.rs": "2f780201936aed5ad7130a276bb559b830d778920cc3f502bb038a9d3e6e671c"
+    },
+    "limitations": [
+      "This is one semantic review, not an independent adjudication panel; categories are judgment calls and should be rechecked against the pinned report spans before prospective use.",
+      "Complete-expression counts include one internally contradictory native report and do not claim that the entire evidence bundle is consistent.",
+      "Prior subjects and cards were previously exposed; these observations do not constitute a fresh holdout, estimate prospective accuracy, or show that additional candidate claims are false.",
+      "Strict parse validity and semantic assessment are separate; a malformed or absent output is not counted as a substantive parsed claim."
+    ],
+    "schema": "x32-claim-boundary-retrospective/v1",
+    "scope": "Independent retrospective interpretation of all 11 archived proposal-stage inputs and outcomes; no future test or promotion decision.",
+    "total": {
+      "abstention_or_no_proposal": 1,
+      "complete_but_contradictory": 1,
+      "eligible_text_complete_relation_expressed": 3,
+      "eligible_text_partial_or_ambiguous": 7,
+      "equivalent_spelling_only_rejections": 0,
+      "no_eligible_reports": 1,
+      "parse_malformed": 1,
+      "parsed_structured_proposals": 9,
+      "proposals": 11,
+      "structured_proposals_with_material_errors": 9,
+      "verifier_rejected": 10,
+      "verifier_unresolved": 1
+    }
+  },
+  "speech_preparation": {
+    "collatz": {
+      "archived_observations_sha256": "e59d234b5f14fa5cb40d3a9925bc1a713cd6f6ffa61e5d0e25222b251e461596",
+      "audio_and_text_exact": true,
+      "fresh_rows": 12,
+      "new_observations_sha256": "722ccc885476ad5b785419390e6d0d69253130f132ebade46aec6ee8023b6656",
+      "parity_rows": 6,
+      "retained_rows": 18
+    },
+    "fabric": "2373",
+    "worker": {
+      "elapsed_seconds": 179.027266,
+      "memory_peak_bytes": 10243788800,
+      "physical_cores": 4,
+      "source_revision": "ee8b2827b0f59a83ac027a8229639a784bc66285"
+    }
+  },
+  "verifier_replay": {
+    "archived": {
+      "by_film": {
+        "collatz": {
+          "attempts": 2,
+          "native_reports": 8,
+          "reasons": {
+            "invalid_claim_type_or_value": 1,
+            "malformed_claim": 1
+          }
+        },
+        "fourier": {
+          "attempts": 3,
+          "native_reports": 68,
+          "reasons": {
+            "malformed_claim": 1,
+            "malformed_proposal": 1,
+            "observation_unavailable": 1
+          }
+        },
+        "stellar": {
+          "attempts": 6,
+          "native_reports": 56,
+          "reasons": {
+            "invalid_claim_type_or_value": 1,
+            "malformed_claim": 1,
+            "trusted_card_disagrees": 4
+          }
+        }
+      },
+      "inputs": {
+        "archive_terminals": {
+          "collatz": {
+            "comparison_terminal": "3b56d62ff90daced84d31a6980aea483454995f4da4123b46ff060d55fb43571",
+            "observation_terminal": "27bedab203dd3a38da6377571a6122fdf184fd058162803e1740cc1cee12a302"
+          },
+          "fourier": {
+            "comparison_terminal": "21aaf349c0b121ad230997787528370b0700c6ab976dc3b0224c92f4d9ca30a4",
+            "observation_terminal": "4cff66a27bdfe48e45221426bfb2eeac986ba85de4b8d0bc99155a8777c4fb2a"
+          },
+          "stellar": {
+            "comparison_terminal": "b4ea1ab556cbb73439cfc2104b7a2ded5a7ec03fe4a63249589bd0f5c39c40d0",
+            "observation_terminal": "8ec85ab2a4b27b69abd446dcbeb2a7f336a3fcfc4221b84951471d0d25838860"
+          }
+        },
+        "cards": "7796b5cebd47588076682c88e24377362f695c1c5bcaea0c99ceb6de77606c50",
+        "roster": "0723213c91a848d511816a7f2a20d5930ac0b3df4e88afa1e254edb47df7bb98"
+      },
+      "reasons": {
+        "invalid_claim_type_or_value": 2,
+        "malformed_claim": 3,
+        "malformed_proposal": 1,
+        "observation_unavailable": 1,
+        "trusted_card_disagrees": 4
+      },
+      "receipts_replayed": 11
+    },
+    "schema": "violet-x32-claim-boundary-audit-v1",
+    "synthetic_held_claim_probes": {
+      "contradicting_overlapping_report": {
+        "reason": "trusted_card_match",
+        "verdict": "pass"
+      },
+      "nonoverlapping_report": {
+        "reason": "observation_span_mismatch",
+        "verdict": "fail"
+      },
+      "removed_condition": {
+        "reason": "trusted_card_disagrees",
+        "verdict": "fail"
+      },
+      "supporting_report": {
+        "reason": "trusted_card_match",
+        "verdict": "pass"
+      },
+      "unrelated_overlapping_report": {
+        "reason": "trusted_card_match",
+        "verdict": "pass"
+      },
+      "wrong_unit": {
+        "reason": "trusted_card_disagrees",
+        "verdict": "fail"
+      }
+    },
+    "verifier_sha256": "5356a5b3eff8209e258b3fd4d9038c6070ee2e85ba6f63a130ccba785d609acb",
+    "verifier_terminal_sha256": "9c6b348c6b0ff60c42662cb9a86e9ff3f4c1ab6dda9da2912230fbe1fbf582de"
+  }
+}

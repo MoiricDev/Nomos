@@ -1,0 +1,139 @@
+{
+  "schema": "violet/x26-interoperability/v1",
+  "status": "passed",
+  "core_source_revision": "e1bdfe057fc459762853dc9caee2f26ba9a8276d",
+  "controller_revision": "5537f09b779467a09c90a9c0a3fdb7c2d07b3362",
+  "conformance": {
+    "path": "/data/violet/public-models/module-survey-01/core/conformance.json",
+    "sha256": "9a494ec7510711e3a920e12ce06bc35af59843b901a28603da9949d504321c8d"
+  },
+  "replay_worker": {
+    "path": "/data/violet/public-models/module-survey-01/core/conformance.worker.json",
+    "sha256": "5749eb507bd274b59881b7a6436fc54152dd16cc8de80f280e60349daaf27ac7"
+  },
+  "build_worker": {
+    "path": "/data/violet/public-models/module-survey-01/core/final-build.worker.json",
+    "sha256": "9595705ec08adf41718bd3ad9b744d5084c0469e63c9f03f0ac4c33640d7d7f5"
+  },
+  "binary_sha256": "5f08567e3e7e400a357418fc6b536fd869a17d6660f3fd4ac3c9614ca9a12418",
+  "replay_batches": 45,
+  "validated_replies": 644,
+  "modules_replayed": 36,
+  "replies_by_module": {
+    "coconut-prontoqa": 16,
+    "coconut-prontoqa-direct": 16,
+    "coconut-prontoqa-zero": 16,
+    "codi-gpt2": 17,
+    "codi-gpt2-zero": 16,
+    "cram-graph-pair": 16,
+    "cram-maze-unique-pair": 16,
+    "cram-sudoku-pair": 16,
+    "dfm-oracle": 15,
+    "ebr-graph-pair": 16,
+    "ebr-maze-hard-pair": 16,
+    "ebr-sudoku-pair": 16,
+    "gpt2": 9,
+    "gpt2-gsm8k": 16,
+    "gpt2-prontoqa": 16,
+    "graph-reachability-reference": 1,
+    "hrm-maze": 32,
+    "lead-sentence": 16,
+    "lewm-pusht": 16,
+    "lewm-pusht-persistence": 16,
+    "lewm-pusht-shuffled": 16,
+    "luna-low-xsum": 16,
+    "mamba-130m": 9,
+    "maze-classical": 32,
+    "memory-replay": 7,
+    "ncm-sudoku-easy": 16,
+    "ncm-tinystories": 2,
+    "ncm-xsum": 38,
+    "opendcoder": 16,
+    "qwen-coder-instruct": 37,
+    "rust-grammar-proposals": 16,
+    "rust-retrieval-proposals": 16,
+    "sudoku-classical": 32,
+    "trm-pencil": 32,
+    "trm-sudoku": 32,
+    "typed-admission-control": 13
+  },
+  "sudoku_routes": [
+    {
+      "edge": [
+        "ncm-sudoku-easy",
+        "sudoku-grid-checker"
+      ],
+      "fixture": "sudoku-easy-ncm",
+      "validated": 16,
+      "valid_grids": 16,
+      "givens_preserved": 16,
+      "reverse_order_replay": true
+    },
+    {
+      "edge": [
+        "sudoku-classical",
+        "sudoku-grid-checker"
+      ],
+      "fixture": "sudoku-extreme-classical",
+      "validated": 16,
+      "valid_grids": 16,
+      "givens_preserved": 16,
+      "reverse_order_replay": true
+    },
+    {
+      "edge": [
+        "sudoku-classical",
+        "sudoku-grid-checker"
+      ],
+      "fixture": "sudoku-easy-classical",
+      "validated": 16,
+      "valid_grids": 16,
+      "givens_preserved": 16,
+      "reverse_order_replay": true
+    }
+  ],
+  "live_tinystories": {
+    "count": 1,
+    "raw_tokens": 128,
+    "unchanged_seed_and_reply": true,
+    "native_ids_equal": true,
+    "worker": {
+      "path": "/data/violet/public-models/module-survey-01/core/invoke-seed-42-v2.worker.json",
+      "sha256": "68b35d04aedb24c1feb7154b40dede82a1314e07fb5427b8176118dcf07f40ac"
+    },
+    "cli_stdout": {
+      "path": "/data/violet/public-models/module-survey-01/core/invoke-seed-42-v2.stdout",
+      "sha256": "dd513718f51e53be240f75c3609621fb02c92399f6cead0f2c96c7d3c9e0d2a1"
+    },
+    "launcher_stdout": {
+      "path": "/data/violet/public-models/module-survey-01/core/invoke-seed-42-v2/launcher.stdout",
+      "sha256": "050763e0bd0533c5e265d9a18317d381dc1f4d472bb5c62f55769b0dce3888dc"
+    }
+  },
+  "negative_checks": {
+    "absent_id": "missing sudoku-easy-0015",
+    "duplicate_reply": "duplicate reply ID",
+    "envelope_reference": "row 1: unknown field `reference`, expected `id` or `case` at line 1 column 69",
+    "invalid_boxes": {
+      "kind": "sudoku_grid_validity",
+      "valid": false
+    },
+    "invalid_columns": {
+      "kind": "sudoku_grid_validity",
+      "valid": false
+    },
+    "invalid_rows": {
+      "kind": "sudoku_grid_validity",
+      "valid": false
+    },
+    "ncm-tinystories → ncm-xsum": "ncm-tinystories returns story, ncm-xsum accepts article",
+    "ncm-xsum → ncm-xsum": "ncm-xsum returns summary, ncm-xsum accepts article",
+    "nested_reference": "article : Additional properties are not allowed ('reference' was unexpected)",
+    "pair_answer_key": "sudoku_energy_pair /puzzle: Additional properties are not allowed ('reference' was unexpected)",
+    "story_seed_type": "story_seed /seed: \"42\" is not of type \"integer\"",
+    "sudoku_trailing_newline": "sudoku_solution /cells: \"111111111111111111111111111111111111111111111111111111111111111111111111111111111\\n\" is longer than 81 characters",
+    "trm-sudoku → sudoku-grid-checker": "trm-sudoku returns sudoku_readout, sudoku-grid-checker accepts sudoku_solution",
+    "truncated_replies": "request and prediction counts differ",
+    "unknown_module_empty_batch": "unknown module unregistered-module"
+  }
+}

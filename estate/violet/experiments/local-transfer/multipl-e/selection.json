@@ -1,0 +1,32 @@
+{
+  "dataset_sha256": "92dba15e4da4deb4dbae5e15ce1712c95ec5a63c3ead69886271470309d9d314",
+  "original_rust_tasks": 156,
+  "excluded_id": 0,
+  "eligible_tasks": 155,
+  "selection": [
+    {
+      "id": "HumanEval_1_separate_paren_groups",
+      "number": 1,
+      "prompt_sha256": "958b5eecd4dd4e6bc6d9a54204a425e7eac88587f3c5861209dcc44a3aba86bf",
+      "tests_sha256": "ca7cadd5466c5252984c3f9b36639ad0364facb81af4169c916248ac8f14322a"
+    },
+    {
+      "id": "HumanEval_2_truncate_number",
+      "number": 2,
+      "prompt_sha256": "8b702db776d850b03850d4da84ced31cccf3ef0a9f39cf04d2af3d659e483d71",
+      "tests_sha256": "4de6fb338bdd1ca2494504635105e620ae175cbf29939b82d1fc84fb06bb8fb9"
+    },
+    {
+      "id": "HumanEval_3_below_zero",
+      "number": 3,
+      "prompt_sha256": "237c910347e7837bb20f1f70b11a353ddb0702c74f7da393faf888b1f70d2e85",
+      "tests_sha256": "14ed732d9f02b112aaf330a544427590786b667212738ff09160636959130673"
+    },
+    {
+      "id": "HumanEval_4_mean_absolute_deviation",
+      "number": 4,
+      "prompt_sha256": "277511232d45b32f59579915fe97aa2e532e537c8c75970fa9f325c5214a01ea",
+      "tests_sha256": "2afe017fd5ccbe51772f0af3d183a7208a6e21e33e7f3ed0ee5d3cf4f01fc412"
+    }
+  ]
+}

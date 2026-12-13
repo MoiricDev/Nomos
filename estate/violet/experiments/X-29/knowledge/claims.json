@@ -1,0 +1,258 @@
+{
+  "claims": [
+    {
+      "id": "clm_b4ff1e4bb76a40c2b442e6962681ecde",
+      "text": "On six complete LongMemEval development histories at 32 KiB, all five local variants produced identical answers and evidence, with zero structured bindings admitted. On the two histories repeated at 4 KiB, all five agreed within budget, but both answers and cited evidence changed relative to 32 KiB. This is a capacity effect on outputs; correctness was not graded in this comparison.",
+      "reviewer": "x29-terra",
+      "query": "\"LongMemEval\" AND \"structured\" AND \"KiB\"",
+      "evidence": {
+        "evd_7ab48a8d9d83486187c11b038c328af3": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/memory-capacity.md",
+          "sha256": "cceaae0e71ec1732adce4cacc6d9158d46afe178fb513b78d13371d204fbb9c8"
+        }
+      }
+    },
+    {
+      "id": "clm_031d674578fa4383ae465452bed9e22b",
+      "text": "On the same 14 public CLadder development questions the finite causal operator scored 13/14, association-only 10/14, always Yes 12/14, Qwen 0.5B direct 2/14, Qwen 1.5B direct 9/14 and Luna Low 0/14 under the frozen parser. Thirteen Luna responses were format-invalid and its single valid No was wrong. This is development evidence.",
+      "reviewer": "x29-terra",
+      "query": "\"CLadder\" AND \"Qwen\" AND \"Luna\"",
+      "evidence": {
+        "evd_062d0f4816964f2d8c69843af664328d": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/causal-comparison.md",
+          "sha256": "971ee763afa0fa59fe90515cb6f2b7c1ebc5fed021ea05dd255cb73aebcba39c"
+        }
+      }
+    },
+    {
+      "id": "clm_2f7c28a724de4929bc2d503e6ff38cfa",
+      "text": "On 87 enrolled CLadder questions, the causal operator scored 30/39 on interventions versus 19 for association-only, 15 for direct Qwen 1.5B and 21 for always No. On counterfactuals it scored 15/33 versus 7, 16 and 20 respectively. Always Yes scored 18/39 and 13/33 on those rungs. Luna scored 0/39 and 1/33 with 86/87 format-invalid. Only nine groups covered both higher rungs; conclusions are descriptive.",
+      "reviewer": "x29-terra",
+      "query": "\"CLadder\" AND \"87\" AND \"16\"",
+      "evidence": {
+        "evd_689771430f8d4d129cff0061457aeab9": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/causal-native-controls.md",
+          "sha256": "0475df9b62205bb18c6ed1f0033be248ab7379ab0155ad182ebe407a4e02cdb1"
+        }
+      }
+    },
+    {
+      "id": "clm_372087e8cc5143bb89d8a4c0a4b47f58",
+      "text": "On 32 supplied graph-coloring choice pairs, the native CRAM energy ranked the valid coloring ahead of its corruption on 32 of 32 pairs. Zeroing the tested component gave 23 of 32.",
+      "reviewer": "x29-terra",
+      "query": "\"CRAM\" AND \"23\" AND \"32\"",
+      "evidence": {
+        "evd_b50fb2da8c364076a1c8cd3912a391ad": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/native-replay.md",
+          "sha256": "d4b0b97e48c869aa333631c80c228fde59fc47f39011f864232ea00f9fb54950"
+        }
+      }
+    },
+    {
+      "id": "clm_f5697b7607fc40458e1b0791def9f9c3",
+      "text": "On four native graph-coloring cases, both tested EBR depths produced four valid solutions each. Zeroing the tested component produced none.",
+      "reviewer": "x29-terra",
+      "query": "\"EBR\" AND \"depths\"",
+      "evidence": {
+        "evd_b50fb2da8c364076a1c8cd3912a391ad": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/native-replay.md",
+          "sha256": "d4b0b97e48c869aa333631c80c228fde59fc47f39011f864232ea00f9fb54950"
+        }
+      }
+    },
+    {
+      "id": "clm_ca80ed7935f845869dfe2ffa9a956f76",
+      "text": "Given full probability tables in a restricted finite causal language, the Rust causal operator answered 270/270 utterances correctly and association-only answered 252/270 across 20 generated parent models. Both members were correct on 30/30 feasible opposite-answer pairs for causal, 22/30 for association and 0/30 for always-No. Fifty of 80 intended reversals were unavailable. This measures explicit causal calculation on those models.",
+      "reviewer": "x29-terra",
+      "query": "\"causal\" AND \"270\" AND \"252\"",
+      "evidence": {
+        "evd_c9aca0cc740141168b79e99c002b16a7": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/causal-finite.md",
+          "sha256": "301185e2bd0614064721f71385e54cdc6619d196c2f845fb69eb126472e05fe9"
+        }
+      }
+    },
+    {
+      "id": "clm_7ce6f07470ab404ab537e2f7143f3d0f",
+      "text": "On 24 logged PushT training-corpus clips, LeWM lowered step-40 mean embedding error from 0.04068244 for persistence to 0.00444610, with lower error on every clip. The recorded action sequence ranked first, counting tied first ranks, on 2 of 24.",
+      "reviewer": "x29-terra",
+      "query": "\"LeWM\" AND \"0.04068244\"",
+      "evidence": {
+        "evd_b50fb2da8c364076a1c8cd3912a391ad": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/native-replay.md",
+          "sha256": "d4b0b97e48c869aa333631c80c228fde59fc47f39011f864232ea00f9fb54950"
+        }
+      }
+    },
+    {
+      "id": "clm_0f978d706c134fba9423423e507bf682",
+      "text": "The LongMemEval S question-only interface omitted the separate source question_date. On 60 histories in eight shared-session components all five local policies produced identical answers and evidence. A calibrated alternative Astra-high judge scored each 1/60, passing all 12 calibration controls and all 15 repeats. Four structured binding updates per policy went unused in final answers. The harness reported restoration on 300 trajectories and calculated 29,491\u201332,588 serialized bytes per scanned retained journal, exceeding the 4,096-byte allowance. The effect of the omitted date on individual misses is unresolved.",
+      "reviewer": "x29-terra",
+      "query": "\"LongMemEval\" AND \"60\" AND \"300\"",
+      "evidence": {
+        "evd_80dd31ae4266408c928e3a11c365ee49": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/memory-query-projection.md",
+          "sha256": "c2b59465aac517b8c8dd1a30189fec0cf10a48ef70746c784fec89d163faef18"
+        }
+      }
+    },
+    {
+      "id": "clm_da7e71e8a73040b8b0a3ac6675948a0e",
+      "text": "On 30 frozen Rust operator-choice items, Qwen baseline, targeted weight-space program, matched sham and restored arms each scored 22/30. Baseline and restored prediction files were byte-identical. The endpoint was operator-label selection.",
+      "reviewer": "x29-terra",
+      "query": "\"operator\" AND \"22\" AND \"30\"",
+      "evidence": {
+        "evd_7e02576d906044eb9c979f245f5434b8": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/weight-operator.md",
+          "sha256": "6dea094da28ac6c35a7a196400aa9885f6ebb2b32ff5f4e4098cc4646db2755d"
+        }
+      }
+    },
+    {
+      "id": "clm_610a501440fc4280ac72cfd9aa457a95",
+      "text": "Under the X-29 design assumptions of 25% ties and 70% wins among non-tied independent clusters, a single sign comparison clears the first Holm cutoff with probability 7.0% at ten clusters and 13.3% at sixteen. These are design calculations about sensitivity.",
+      "reviewer": "x29-terra",
+      "query": "\"Holm\" AND \"sensitivity\"",
+      "evidence": {
+        "evd_a80a95ad82d7424aa45bc20739ec5147": {
+          "path": "Sources/Labs/violet/experiments/X-29/runs/design-power/README.md",
+          "sha256": "3ec8964356f92776c5973fb953c510f34b04a7cc2e75ac8a66766b1a549c1386"
+        }
+      }
+    },
+    {
+      "id": "clm_3862b5dc2ee341e7b7eebe00387e5e0b",
+      "text": "In a 12-case, single-template pilot, both symbol-enabled arms and the guarded timestamped journal rejected the wrong-source update and selected the correct toy delivery before restart on 12/12 cases. They recovered the selected current value after restart. The plain timestamp control failed 12/12 current deliveries.",
+      "reviewer": "x29-terra",
+      "query": "\"restart\" AND \"guarded\"",
+      "evidence": {
+        "evd_a9ad39efd50e49999f167322faf85af7": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/symbol-restart.md",
+          "sha256": "f26bfe3317f71678a02dee4a9343cb443c8821699600c7a056b0cc05d0397eeb"
+        }
+      }
+    },
+    {
+      "id": "clm_87d17e713cf14ad6856a013e231619f1",
+      "text": "On native source tasks the selected Rust rule module scored 83/84 COGS logical forms with rules enabled versus 58/84 disabled, 0/32 versus 1/32 complete ConceptARC tasks, and 31/96 versus 36/96 raw CoGenT image questions. The direct local control tied the disabled scores. Every CoGenT PNG exceeded 32 KiB, and source parent independence was unavailable. The measured advantage is scoped to this COGS parser.",
+      "reviewer": "x29-terra",
+      "query": "\"COGS\" AND \"83\" AND \"58\"",
+      "evidence": {
+        "evd_bdfc0b9c7a2c41a49e2fa6f646896e35": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/rule-native.md",
+          "sha256": "0d27780e1405066a1d4d12e96b691a4b07776233a079d2a24158d8de19b291ac"
+        }
+      }
+    },
+    {
+      "id": "clm_bdd37f41c71c46b5934cdae22cc3a851",
+      "text": "On 16 public CoGenT questions, the fixed r1 rule executor scored 4/16 from original images and 16/16 from privileged benchmark object descriptions. On separate native panels it scored 0/16 ConceptARC tasks and 72/84 COGS sentences. These are development results.",
+      "reviewer": "x29-terra",
+      "query": "\"CoGenT\" AND \"16\" AND \"privileged\"",
+      "evidence": {
+        "evd_3e9f971beb334eff9e9e998477fa6c97": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/rule-development.md",
+          "sha256": "da2658276ebc40643e3334ec8460941796dd717fa6a306be9aeee7c9ad8a82b3"
+        }
+      }
+    },
+    {
+      "id": "clm_6a5a8c90bc304944963380152968fc1d",
+      "text": "On 60 ScienceWorld variations from 30 public task templates, all five local policies issued the same action sequence on each variation and earned identical native scores. Each policy averaged 11.15/100 progress and completed 0/60 goals. Per policy 54 stopped at the action cap and six returned the simulator failure sentinel, scored zero.",
+      "reviewer": "x29-terra",
+      "query": "\"ScienceWorld\" AND \"11.15\" AND \"60\"",
+      "evidence": {
+        "evd_bdb6925d662c4fdea4b51305bb281fa7": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/scienceworld-native.md",
+          "sha256": "8971fdbbae4b78e12ad6e014f08d4ac0aedf1200ee5e571feab31eeb3026f9ec"
+        }
+      }
+    },
+    {
+      "id": "clm_dc7212465d6e4afeab66d2802c3915e0",
+      "text": "On eight FLORES English-to-French devtest sentences, shuffling SONAR sentence vectors reduced chrF++ from 68.55 to 15.69, and restoration reproduced every original translation. Marian scored 74.48 on the same eight sentences.",
+      "reviewer": "x29-terra",
+      "query": "\"SONAR\" AND \"68.55\" AND \"15.69\"",
+      "evidence": {
+        "evd_4a02ded7147748d4b00dbe56e58972c5": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/translation-codes.md",
+          "sha256": "edeef597327fdf357f63e5a14b9250035e182406124e4d32a6ce34b4127f80a7"
+        }
+      }
+    },
+    {
+      "id": "clm_88502e7ab61a40e88e1789e7779a5ef0",
+      "text": "On four public Something-Something V2 validation clips, the released V-JEPA 2 encoder and head put the correct action first on three and in the first five on all four with ordered video. With one frame repeated, none of the four correct labels was in the first five. This comparison changes motion and available frame content together.",
+      "reviewer": "x29-terra",
+      "query": "\"V-JEPA\" AND \"clips\" AND \"ordered\"",
+      "evidence": {
+        "evd_ab218e534e3142f4aa13d84dde7d85e9": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/video-motion.md",
+          "sha256": "33c613e887f4ed6e4777b930c39eb0e19cae7f6ca2ba8fc43ab8cca1641b5420"
+        }
+      }
+    },
+    {
+      "id": "clm_105a069739514f30802f83b027227834",
+      "text": "For 96 original CoGenT image/question cases, the SmolVLM-256M primary rule yielded 80 valid delivered answers, 53 exact, and 16 unavailable. A separately verified readback including 13 complete rows from timed-out batches yielded 93 delivered, 61 exact, and three unavailable. All PNGs exceeded 32 KiB, the upstream generating parents were unavailable, and the separate crossed-image qualification passed 0/2 complete pairs. Both comparisons are descriptive.",
+      "reviewer": "x29-terra",
+      "query": "\"CoGenT\" AND \"53\" AND \"61\"",
+      "evidence": {
+        "evd_4c6315919c434779847d9d0c39249b76": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/visual-native.md",
+          "sha256": "c909f94090d5ad6ed10076f4d794ab9731e6f01a58bf9fc7549b8e5643417470"
+        }
+      }
+    },
+    {
+      "id": "clm_d39708dcdd5349fa96502f7a69f39331",
+      "text": "In V-JEPA Table 2 the authors held batch size at 3,072 and training at 90,000 updates while comparing pretraining corpora. For ViT-L/16, K710 alone and the three-source mixture scored 75.8% versus 73.7% on Kinetics-400 and 63.2% versus 66.2% on Something-Something v2.",
+      "reviewer": "x29-terra",
+      "query": "\"V-JEPA\" AND \"75.8\" AND \"73.7\"",
+      "evidence": {
+        "evd_104a2894a0664bfaa1d52bef870d5265": {
+          "path": "Sources/Labs/violet/experiments/X-29/knowledge/vjepa-correction.md",
+          "sha256": "c8169137f275ef7742e0f87a94832ec7301bc96d77614c3c6bd65ec1ebddc74d"
+        }
+      }
+    }
+  ],
+  "supersessions": [
+    {
+      "id": "rel_15842cc055034f21a2caddb0c836bf21",
+      "from": "clm_031d674578fa4383ae465452bed9e22b",
+      "to": "clm_f7352f04be5649e096085bda83737692",
+      "kind": "supersedes",
+      "previous_text": "On 14 public CLadder development questions, independent grading gave the prose-to-causal-model operator 13 correct and its association-only control 10 correct on the same evidence, counting invalid answers in both denominators.",
+      "previous_revision": 3,
+      "query": "\"CLadder\" AND \"13\""
+    },
+    {
+      "id": "rel_8f86c89ae5704d00834d9667b8c87bcd",
+      "from": "clm_d3cc28ebb835494596bcc0c6b5b94ce8",
+      "to": "clm_daa4cbe283684ec5ba321c48ea34629f",
+      "kind": "supersedes",
+      "previous_text": "On 60 enrolled LongMemEval S histories, all five policies returned the same answer and evidence on every question. The harness reported restoration on 300 trajectories. Each policy admitted four structured bindings and no final query used one. For each retained journal scanned, the harness calculated a serialized size of 29,491\u201332,588 bytes, above the registered 4,096-byte allowance on all 300 trajectories. Physical memory I/O was uninstrumented. Absolute semantic accuracy requires separate grading.",
+      "previous_revision": 3,
+      "query": "\"LongMemEval\" AND \"60\" AND \"300\""
+    },
+    {
+      "id": "rel_303f32555518465f974966d3d518e954",
+      "from": "clm_0f978d706c134fba9423423e507bf682",
+      "to": "clm_d3cc28ebb835494596bcc0c6b5b94ce8",
+      "kind": "supersedes",
+      "previous_text": "On 60 LongMemEval S histories, all five policies returned identical answers and evidence. Each policy recorded four structured binding updates and used none in a final answer. The harness reported restoration on 300 trajectories and computed 29,491\u201332,588 serialized bytes for each retained journal scanned, over its 4,096-byte allowance. With 12/12 calibration controls and 15/15 study repeats passed, the independent alternative Astra-high judge scored every policy 1/60; this is a descriptive grade on eight shared-session components.",
+      "previous_revision": 3,
+      "query": "\"LongMemEval\" AND \"60\" AND \"300\""
+    },
+    {
+      "id": "rel_fa19beefd0684f218c75423b0d62d7a8",
+      "from": "clm_2f7c28a724de4929bc2d503e6ff38cfa",
+      "to": "clm_f41a87237f664a2b936edf6d5a6a4ff3",
+      "kind": "supersedes",
+      "previous_text": "On the enrolled 87-row CLadder panel, causal and association-only operators scored 30/39 versus 19/39 on interventions and 15/33 versus 7/33 on counterfactuals. Direct Qwen 1.5B scored 15/39 and 16/33 respectively. Luna scored 0/39 and 1/33 under its strict parser, with 86/87 responses format-invalid. Only nine groups had both higher rungs; these scores are descriptive.",
+      "previous_revision": 3,
+      "query": "\"CLadder\" AND \"87\" AND \"16\""
+    }
+  ]
+}

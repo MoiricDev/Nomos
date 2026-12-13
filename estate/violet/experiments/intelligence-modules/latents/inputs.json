@@ -1,0 +1,91 @@
+{
+  "modules": [
+    {
+      "id": "lewm-pusht",
+      "repository": "quentinll/lewm-pusht",
+      "revision": "22b330c28c27ead4bfd1888615af1340e3fe9052",
+      "implementation": "https://github.com/lucas-maes/le-wm/tree/8edfeb336732b5f3ce7b8b210d0ba370a09e2cac",
+      "task": "pusht_next_embedding",
+      "prediction_kind": "latent_embedding",
+      "split": "Published converted PushT expert train, first clip of first 16 episodes",
+      "original_data_revision": "655cd446b9929369d7d406001da85c15d1457850",
+      "lance_data_revision": "f15d59fd877b9556445a1209b2bc08891547380c",
+      "lance_manifest_sha256": "611be7c7b17b8fc7adea511b6693ee9cffe541ff4720fe02c7cdbed45f8400c7",
+      "lance_fragments_sha256": [
+        "6a3041d1443a2a2bcea20d9900077f20d1b1d99a0bdb57aa3a0ea81d42714426",
+        "b47da682f07efc62a8d6631172b0141c82842fdc74191c42fca45ca4b9963e52",
+        "085ec7fe7bf0fffb807866b970e6f744a9987fad826678e20af2bf4d5e2216ad"
+      ],
+      "reference_encoder_revision": "22b330c28c27ead4bfd1888615af1340e3fe9052",
+      "reference_encoder_scope": "encoder + projector",
+      "embedding_dimensions": 192,
+      "weight_files": [
+        {
+          "path": "weights.pt",
+          "bytes": 72290721,
+          "sha256": "48938400ae3464c9680731287f583a9cb516f55a8ec64ea13a91be47fb15b607"
+        }
+      ]
+    },
+    {
+      "id": "coconut-prontoqa",
+      "repository": "connordilgren/gpt2-prontoqa-multimode-coconut",
+      "revision": "4ec759a9f9b8a8e7e1a8d1e3e2d43eef969ac83f",
+      "implementation": "https://github.com/connordilgren/are-lrms-easily-interpretable/tree/3c0c004e2cec09bdb26861c4fe5e39d2b0278cfe",
+      "task": "prontoqa_boolean",
+      "prediction_kind": "boolean_answer",
+      "split": "PrOntoQA test, first 16 in repository JSON order",
+      "data_revision": "3c0c004e2cec09bdb26861c4fe5e39d2b0278cfe",
+      "data_path": "data/prontoqa_test.json",
+      "data_sha256": "9ad2006edf9af085cb5451243b4987007e72b205063ee10b416e9698cf69c49b",
+      "weight_files": [
+        {
+          "path": "checkpoint_37",
+          "bytes": 806633890,
+          "sha256": "e538861b7301519516ac695ae2e1482f62c7d08b22d9ab4659dcb37ee9864991"
+        }
+      ]
+    },
+    {
+      "id": "codi-gpt2",
+      "repository": "zen-E/CODI-gpt2",
+      "revision": "fd641b3d3edc59e4f534b55588e906588c9e36bb",
+      "implementation": "https://github.com/zhenyi4/CODI/tree/2c2314662c63e9f482ebc46614ffe9af17a241e5",
+      "task": "gsm8k_numeric",
+      "prediction_kind": "numeric_answer",
+      "split": "openai/gsm8k main test, first 16 in Parquet row order",
+      "data_revision": "740312add88f781978c0658806c59bc2815b9866",
+      "data_path": "main/test-00000-of-00001.parquet",
+      "data_sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59",
+      "weight_files": [
+        {
+          "path": "pytorch_model.bin",
+          "bytes": 406398137,
+          "sha256": "fd223b14932b8b66605c2a688e7d7193058ff2b40b2c6f6c1547c227d06d8417"
+        }
+      ]
+    },
+    {
+      "id": "gpt2",
+      "repository": "openai-community/gpt2",
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "implementation": "https://huggingface.co/openai-community/gpt2",
+      "task": [
+        "prontoqa_boolean",
+        "gsm8k_numeric"
+      ],
+      "prediction_kind": [
+        "boolean_answer",
+        "numeric_answer"
+      ],
+      "role": "text control and local tokenizer dependency",
+      "weight_files": [
+        {
+          "path": "model.safetensors",
+          "bytes": 548105171,
+          "sha256": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707"
+        }
+      ]
+    }
+  ]
+}

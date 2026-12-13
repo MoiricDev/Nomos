@@ -1,0 +1,11 @@
+{
+  "cram/sudoku": {"tensor": "W", "stage": "symmetric_pair_coupling", "arms": ["baseline", "half", "zero", "restore"], "depths": [], "n": 32},
+  "cram/graph": {"tensor": "D", "stage": "adjacency_conditioned_pair_coupling", "arms": ["baseline", "half", "zero", "restore"], "depths": [], "n": 32},
+  "cram/maze_unique": {"tensor": "T", "stage": "translated_local_pair_cost", "arms": ["baseline", "half", "zero", "restore"], "depths": [], "n": 32},
+  "ebr/sudoku": {"tensor": "model.inner.level.energy.energy_head.output.weight", "stage": "per_cell_scalar_energy_projection", "arms": ["baseline", "half", "zero", "restore"], "depths": [1, 2], "n": 4},
+  "ebr/graph": {"tensor": "model.inner.level.energy.energy_head.output.weight", "stage": "per_cell_scalar_energy_projection", "arms": ["baseline", "half", "zero", "restore"], "depths": [1, 2], "n": 4},
+  "ebr/maze_hard": {"tensor": "model.inner.level.energy.energy_head.output.weight", "stage": "per_cell_scalar_energy_projection", "arms": ["baseline", "half", "zero", "restore"], "depths": [1, 2], "n": 4},
+  "trm/sudoku": {"tensor": "inner.L_level.layers.0.mlp_t.down_proj.weight", "stage": "shared_recurrent_token_mixer_projection", "arms": ["baseline", "half", "zero", "restore"], "depths": [1, 4], "n": 4},
+  "trm/pencil": {"tensor": "inner.L_level.layers.0.self_attn.o_proj.weight", "stage": "shared_recurrent_attention_projection", "arms": ["baseline", "half", "zero", "restore"], "depths": [1, 4], "n": 4},
+  "hrm/maze_hard": {"tensor": "inner.H_level.layers.0.self_attn.o_proj.weight", "sham_tensor": "inner.L_level.layers.0.self_attn.o_proj.weight", "stage": "high_level_attention_projection", "arms": ["baseline", "zero", "sham", "restore"], "depths": [1, 4], "n": 4}
+}

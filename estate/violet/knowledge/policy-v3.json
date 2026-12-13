@@ -1,0 +1,15 @@
+{
+  "revision": "fedora-shared-v3",
+  "effective_date": "2026-11-18",
+  "ram_bytes": 16000000000,
+  "vram_bytes": 4000000000,
+  "swap_bytes": 0,
+  "cpu_quota": null,
+  "max_workers": 1,
+  "cpu_weight": 10,
+  "io_weight": 10,
+  "nice": 10,
+  "gpu_qualification": "current-boot X-00 receipt required; refreshed automatically on demand",
+  "gpu_operating_mib": 3584,
+  "qualification_evidence": "experiments/X-00/runs"
+}

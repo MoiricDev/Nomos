@@ -1,0 +1,56 @@
+{
+  "schema": "violet-model-manifest-v1",
+  "id": "qwen3-1.7b-q4_k_m",
+  "group": "group3_qwen3",
+  "architecture": "qwen3",
+  "parameters": "1.7B",
+  "upstream_repo": "bartowski/Qwen_Qwen3-1.7B-GGUF",
+  "upstream_revision": "dcb19155b962dbb6389f4691a982043a8e651022",
+  "base_model": "Qwen/Qwen3-1.7B",
+  "base_model_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+  "license": "Apache-2.0 (base model Qwen/Qwen3-1.7B; exact pin from local-inference/configs/models.lock.json)",
+  "quantization": "GGUF Q4_K_M, imatrix",
+  "tokenizer": {
+    "family": "Qwen3 BPE (151,936 vocab)",
+    "file": "tokenizer.json",
+    "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "bytes": 11422654,
+    "llguidance_compatible": true
+  },
+  "local_dir": "/data/violet/models/qwen3-1.7b-q4_k_m",
+  "primary_weight": {
+    "file": "Qwen_Qwen3-1.7B-Q4_K_M.gguf",
+    "bytes": 1282439584,
+    "sha256": "72c5c3cb38fa32d5256e2fe30d03e7a64c6c79e668ad84057e3bd66e250b24fb"
+  },
+  "auxiliary_files": {
+    "config.json": {
+      "bytes": 726,
+      "sha256": "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197"
+    },
+    "tokenizer_config.json": {
+      "bytes": 9732,
+      "sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    }
+  },
+  "runtime": {
+    "engine": "mistralrs-v0.9.5",
+    "engine_binary": "/home/kmosoti/Projects/local-inference/artifacts/engines/mistralrs-v0.9.5/mistralrs",
+    "engine_binary_sha256": "9452703109416f422c1bf99bf7ae3d51200445f868801ec8c5b59e5cadd34172",
+    "constrained_backend": "llguidance-1.4.0 (native mistral.rs) + llguidance-1.9.1 parity"
+  },
+  "measured_footprint": {
+    "status": "metered_under_3584_mib_gpu_gate",
+    "peak_vram_bytes": 1771351520,
+    "peak_vram_mib": 1689.29,
+    "worker_sampled_vram_peak_bytes": 1771351520,
+    "worker_final_vram_bytes": 0,
+    "peak_ram_bytes": 3250765824,
+    "worker_cgroup_ram_peak_bytes": 1662435328,
+    "cold_load_ms": 2108.91,
+    "gpu_slot_receipt": "/data/violet/x35-runs/dev-qwen3-17b/receipt.json",
+    "gpu_slot_receipt_sha256": "cba93d57fe5a5e85e0f319207dc673a1e142116bf8ac681f76415e38d08cabbf",
+    "gpu_worker_receipt": "/data/violet/x35-runs/worker-v2-dev-qwen3-17b.json",
+    "gpu_worker_receipt_sha256": "c3ee1285dadd38166423a22719ac7a4d2c145af7c2f2612d85f8dfb86e007f35"
+  }
+}

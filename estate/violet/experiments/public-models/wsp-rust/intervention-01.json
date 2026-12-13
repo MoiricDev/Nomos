@@ -1,0 +1,142 @@
+{
+  "study": "X-25",
+  "scope": "Frozen BF16 edit and matched control, selected on calibration only. Practice flips are descriptive.",
+  "source_commit": "8ff2d4c9c0fd182cefb718f611889565d866d29d",
+  "protocol_commit": "8920e41600f2aa43eb8a6d1d73dc4c07fac20ef5",
+  "protocol_sha256": "850318cc5da012cba30a7b3348ad7cb045bc313114cb42392aa2629eb8a39e49",
+  "fit_sha256": "d680763e7d621000029969c0dbe350d0bd2bd4f606270ddc1a9c753c8d3619a7",
+  "calibration_sha256": "e7ae5af4ef5c386551213d655a0a4ded830bbc64dd7361c9d1956e652f36559b",
+  "calibration_n": 73,
+  "searched": 58368,
+  "selected": {
+    "alpha": -2.0,
+    "channel": 247,
+    "direction": 1,
+    "ranking_loss": 0.39273565219151796
+  },
+  "tensor": "model.layers.23.mlp.down_proj.weight",
+  "readout": "== minus !=; positive activation steers toward equality, negative activation toward inequality, subject to final normalization.",
+  "target": {
+    "tensor": "model.layers.23.mlp.down_proj.weight",
+    "channel": 247,
+    "changed_words": 895,
+    "verified_words": 896,
+    "untouched_bytes_verified": 988096032,
+    "parent_sha256": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44",
+    "sha256": "604afc08e72937fd4bc84a4748c412c7b65239661779049f713edc99ae3feabd",
+    "column_manifest_sha256": "f2016366beda12e2f53ff2a525c6162ec6820ef83939dc689296f78522870100"
+  },
+  "sham": {
+    "tensor": "model.layers.23.mlp.down_proj.weight",
+    "channel": 247,
+    "changed_words": 896,
+    "verified_words": 896,
+    "untouched_bytes_verified": 988096032,
+    "parent_sha256": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44",
+    "sha256": "ac13f858d74da97051e92576e9b55daf7efd1ad41fc9ed9c9967d28fc206157d",
+    "column_manifest_sha256": "8d2325d2b3bcc39de4a7331268008c6e84404ea702b5414b288dbccddeffb710"
+  },
+  "realized_sham_to_target_norm_ratio": 0.9998894480758224,
+  "realized_cosine": 6.64453734838473e-06,
+  "raw_target_examples": [
+    {
+      "after": 0.1728515625,
+      "after_bf16": "0x3e31",
+      "before": -0.0194091796875,
+      "before_bf16": "0xbc9f",
+      "coordinate": 565,
+      "delta": 0.1922607421875,
+      "direction": 0.09599481324242051
+    },
+    {
+      "after": -0.1923828125,
+      "after_bf16": "0xbe45",
+      "before": -0.00142669677734375,
+      "before_bf16": "0xbabb",
+      "coordinate": 176,
+      "delta": -0.19095611572265625,
+      "direction": -0.09538440399350688
+    },
+    {
+      "after": 0.1884765625,
+      "after_bf16": "0x3e41",
+      "before": 0.0012664794921875,
+      "before_bf16": "0x3aa6",
+      "coordinate": 662,
+      "delta": 0.1872100830078125,
+      "direction": 0.09357947505794366
+    }
+  ],
+  "column_table": {
+    "file": "/data/violet/public-models/wsp-rust-01/column-247.tsv",
+    "sha256": "b6985081fecd2fc33be7957242bde0e7fef8993a34872b8c763d77170e2dfaa5",
+    "rows": 896,
+    "bytes_compared": "All 896 BF16 words of each of the three actual checkpoints compared to fit manifest. The raw export includes BF16 hex and decoded decimal values."
+  },
+  "calibration": {
+    "parent": {
+      "correct": 59,
+      "binary_loss": 0.4516572488645052
+    },
+    "target": {
+      "correct": 60,
+      "binary_loss": 0.39273565219151796
+    },
+    "sham": {
+      "correct": 57,
+      "binary_loss": 0.452712271881607
+    },
+    "pair_definitions": [
+      [
+        "+",
+        "-"
+      ],
+      [
+        "==",
+        "!="
+      ]
+    ],
+    "target_index": "Zero-based index inside pair",
+    "witnesses": [
+      {
+        "baseline_margin": 0.5162665067655822,
+        "capture_native_margin": 0.5162668228149414,
+        "channel_activation": -0.5724440217018127,
+        "id": "Rust/123",
+        "pair": 1,
+        "sham_margin": 0.5161315134736999,
+        "target": 1,
+        "target_margin": -0.5191769032870153,
+        "source_snippet": "while n [gap] 1"
+      },
+      {
+        "baseline_margin": 1.2175686288583152,
+        "capture_native_margin": 1.217569351196289,
+        "channel_activation": -1.232946515083313,
+        "id": "Rust/125",
+        "pair": 1,
+        "sham_margin": 1.2171207918672793,
+        "target": 0,
+        "target_margin": -0.9378480251750895,
+        "source_snippet": "alphabet.get(c).unwrap() % 2 [gap] 1"
+      },
+      {
+        "baseline_margin": 2.1065060286635764,
+        "capture_native_margin": 2.106511116027832,
+        "channel_activation": -2.138129234313965,
+        "id": "Rust/160",
+        "pair": 1,
+        "sham_margin": 2.1026109885662367,
+        "target": 1,
+        "target_margin": -1.407767200161278,
+        "source_snippet": "while posto[posto[i] as usize] [gap] posto[i]"
+      }
+    ]
+  },
+  "fresh_panel": {
+    "upstream_commit": "0a9b22d667da5a226bf480b0152ae29dfba99545",
+    "heldout_sha256": "cab4cc0007d1bfefe555ca3489ba44f7c78be80826c021b4d0fdffebebc86afa",
+    "key_sha256": "8cfc9163e6589d5389000ca63155b8c5d58bba55642dd3e3aa442e515c2cd8b1",
+    "n": 30
+  }
+}

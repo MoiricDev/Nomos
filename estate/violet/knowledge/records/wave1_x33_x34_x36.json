@@ -1,0 +1,913 @@
+{
+  "schema": "violet/kb-records-shard/v2",
+  "shard_id": "wave1-x33-x34-x36-v1",
+  "attempts": [
+    {
+      "attempt_id": "ATT-X33-KB-STORAGE",
+      "study": "X-33",
+      "host_profile": "fedora-blade",
+      "policy_revision": "fedora-shared-v3",
+      "git_sha": "57bc0034",
+      "input_sha256": "bd82f192d1eb02c0049f02709913966d07788d5f7044cef9c3fa1f812fbf6d53",
+      "evaluator_sha256": "bda491cf89c37db32848573b69a159d4b6c963c45a3ec11acc46ca8d89a6c0c6",
+      "terminal_status": "passed",
+      "receipt_path": "/data/violet/x33-runs/x33-tests-v2.json",
+      "fabric_row": null
+    },
+    {
+      "attempt_id": "ATT-X33-FORMAL",
+      "study": "X-33",
+      "host_profile": "fedora-blade",
+      "policy_revision": "fedora-shared-v3",
+      "git_sha": "57bc0034",
+      "input_sha256": "dc97f3b2c9faca4d2c8f7edb26c29ecb0b58c314c8c37b1821b713ad69a7c654",
+      "evaluator_sha256": "1199586d757f9d50a9429dcc3a0815313d30fa0769ace4b89f1235de47e7c3db",
+      "terminal_status": "passed",
+      "receipt_path": "/data/violet/x33-runs/formal-audit-worker-v2.json",
+      "fabric_row": null
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "study": "X-34",
+      "host_profile": "fedora-blade",
+      "policy_revision": "fedora-shared-v3",
+      "git_sha": "954c4470",
+      "input_sha256": "52ab6d320e39c76338d348c56c9b5d48b2a3034842d0328f1b69534435aa0941",
+      "evaluator_sha256": "29d2e4c8b06f4656bda1bbd317e20cbfe12e1d75270aae52e2d4a9be4a577ddc",
+      "terminal_status": "passed",
+      "receipt_path": "/data/violet/x34-runs/x34-study-worker.json",
+      "fabric_row": null
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "study": "X-34",
+      "host_profile": "fedora-blade",
+      "policy_revision": "fedora-shared-v3",
+      "git_sha": "954c4470",
+      "input_sha256": "52ab6d320e39c76338d348c56c9b5d48b2a3034842d0328f1b69534435aa0941",
+      "evaluator_sha256": "29d2e4c8b06f4656bda1bbd317e20cbfe12e1d75270aae52e2d4a9be4a577ddc",
+      "terminal_status": "passed",
+      "receipt_path": "experiments/X-34/result.json",
+      "fabric_row": null
+    },
+    {
+      "attempt_id": "ATT-X36-GATE-CLOSURE",
+      "study": "X-36",
+      "host_profile": "fedora-blade",
+      "policy_revision": "fedora-shared-v3",
+      "git_sha": "954c4470",
+      "input_sha256": "29d2e4c8b06f4656bda1bbd317e20cbfe12e1d75270aae52e2d4a9be4a577ddc",
+      "evaluator_sha256": "52ab6d320e39c76338d348c56c9b5d48b2a3034842d0328f1b69534435aa0941",
+      "terminal_status": "passed",
+      "receipt_path": "experiments/X-34/result.md",
+      "fabric_row": null
+    }
+  ],
+  "metric_cells": [
+    {
+      "attempt_id": "ATT-X33-KB-STORAGE",
+      "arm_id": "kb_and_storage_suite",
+      "fit_id": "stdlib",
+      "cohort_id": "x33-tests-9",
+      "stratum_id": "all",
+      "budget_id": "cpu",
+      "metric_id": "tests_passed",
+      "value": 9.0,
+      "denominator": 9
+    },
+    {
+      "attempt_id": "ATT-X33-KB-STORAGE",
+      "arm_id": "drive_invalid_grant_evict",
+      "fit_id": "fail_closed",
+      "cohort_id": "data-violet",
+      "stratum_id": "live-probe",
+      "budget_id": "10s",
+      "metric_id": "evicted_bytes",
+      "value": 0.0,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X33-FORMAL",
+      "arm_id": "leonardo_formal_lean424",
+      "fit_id": "kernel-axioms",
+      "cohort_id": "x33-formal-5",
+      "stratum_id": "all",
+      "budget_id": "offline",
+      "metric_id": "theorems_verified",
+      "value": 5.0,
+      "denominator": 5
+    },
+    {
+      "attempt_id": "ATT-X33-FORMAL",
+      "arm_id": "diff_lattice_exhaustive",
+      "fit_id": "kernel-decide",
+      "cohort_id": "4-observables",
+      "stratum_id": "pairs",
+      "budget_id": "offline",
+      "metric_id": "classified_pairs",
+      "value": 256.0,
+      "denominator": 256
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "B0-cdcl",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "250ms",
+      "metric_id": "certified_completed",
+      "value": 53.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "B0-reduced",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "250ms",
+      "metric_id": "certified_completed",
+      "value": 55.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "H-cheap",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "250ms",
+      "metric_id": "certified_completed",
+      "value": 56.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "Oracle-menu",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "250ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "B0-cdcl",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "500ms",
+      "metric_id": "certified_completed",
+      "value": 58.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "B0-reduced",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "500ms",
+      "metric_id": "certified_completed",
+      "value": 56.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "H-cheap",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "500ms",
+      "metric_id": "certified_completed",
+      "value": 56.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "Oracle-menu",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "500ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "B0-cdcl",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "B0-reduced",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "H-cheap",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "Oracle-menu",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "B0-cdcl",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "10000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "B0-reduced",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "10000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "H-cheap",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "10000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "Oracle-menu",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "all",
+      "budget_id": "10000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "B0-cdcl",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "checked_unsat",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "B0-reduced",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "checked_unsat",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "H-cheap",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "checked_unsat",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "Oracle-menu",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "checked_unsat",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "B0-cdcl",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "forced_chain",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "B0-reduced",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "forced_chain",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "H-cheap",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "forced_chain",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "Oracle-menu",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "forced_chain",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "B0-cdcl",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "phase_transition_hard",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 32.0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "B0-reduced",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "phase_transition_hard",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 32.0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "H-cheap",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "phase_transition_hard",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 32.0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-DEV",
+      "arm_id": "Oracle-menu",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-dev-64",
+      "stratum_id": "phase_transition_hard",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 32.0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "B0-cdcl",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "250ms",
+      "metric_id": "certified_completed",
+      "value": 54.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "B0-reduced",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "250ms",
+      "metric_id": "certified_completed",
+      "value": 57.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "H-cheap",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "250ms",
+      "metric_id": "certified_completed",
+      "value": 56.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "Oracle-menu",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "250ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "B0-cdcl",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "500ms",
+      "metric_id": "certified_completed",
+      "value": 57.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "B0-reduced",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "500ms",
+      "metric_id": "certified_completed",
+      "value": 57.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "H-cheap",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "500ms",
+      "metric_id": "certified_completed",
+      "value": 56.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "Oracle-menu",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "500ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "B0-cdcl",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 63.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "B0-reduced",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "H-cheap",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "Oracle-menu",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "B0-cdcl",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "10000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "B0-reduced",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "10000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "H-cheap",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "10000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "Oracle-menu",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "all",
+      "budget_id": "10000ms",
+      "metric_id": "certified_completed",
+      "value": 64.0,
+      "denominator": 64
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "B0-cdcl",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "checked_unsat",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "B0-reduced",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "checked_unsat",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "H-cheap",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "checked_unsat",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "Oracle-menu",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "checked_unsat",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "B0-cdcl",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "forced_chain",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "B0-reduced",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "forced_chain",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "H-cheap",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "forced_chain",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "Oracle-menu",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "forced_chain",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 16.0,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "B0-cdcl",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "phase_transition_hard",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 31.0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "B0-reduced",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "phase_transition_hard",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 32.0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "H-cheap",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "phase_transition_hard",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 32.0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X34-CORE-CONFIRM",
+      "arm_id": "Oracle-menu",
+      "fit_id": "native-varisat-0.2.2",
+      "cohort_id": "x34-confirm-64",
+      "stratum_id": "phase_transition_hard",
+      "budget_id": "2000ms",
+      "metric_id": "certified_completed",
+      "value": 32.0,
+      "denominator": 32
+    }
+  ],
+  "analyses": [
+    {
+      "analysis_id": "AN-X33-FORMAL-AND-KB",
+      "study": "X-33",
+      "challenger_arm": "leonardo_formal_kb_storage_v2",
+      "control_arm": "epoch1_unformalized_kb",
+      "cohort_id": "x33-wave1-verification",
+      "cluster_unit": "obligation_and_test",
+      "n_clusters": 14,
+      "budget_id": "cpu",
+      "estimand": "5 Lean 4.24.0 proofs (0 sorry, 2 negative controls rejected) + KB v2 STRICT/hypergraph/Atlas + 9/9 storage/KB tests + 0 B eviction on Drive invalid_grant",
+      "point_delta": 1.0,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "proved",
+      "disposition": "promoted"
+    },
+    {
+      "analysis_id": "AN-X34-ORACLE-HEADROOM-DEV",
+      "study": "X-34",
+      "challenger_arm": "Oracle-menu",
+      "control_arm": "max(B0-reduced,H-cheap)",
+      "cohort_id": "x34-dev-64",
+      "cluster_unit": "cluster",
+      "n_clusters": 64,
+      "budget_id": "2000ms-warm",
+      "estimand": "Dev 2,000 ms primary certified completion: all four arms 1.0000 (delta +0.0000 < +0.05; descriptive 250ms 1.0000 vs 0.8750, 500ms 1.0000 vs 0.9062; block_flips=0)",
+      "point_delta": 0.0,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "not_promoted"
+    },
+    {
+      "analysis_id": "AN-X34-ORACLE-HEADROOM-CONFIRM",
+      "study": "X-34",
+      "challenger_arm": "Oracle-menu",
+      "control_arm": "max(B0-reduced,H-cheap)",
+      "cohort_id": "x34-confirm-64",
+      "cluster_unit": "cluster",
+      "n_clusters": 64,
+      "budget_id": "2000ms-warm",
+      "estimand": "Confirm 2,000 ms primary: B0-reduced=1.0000, H-cheap=1.0000, Oracle-menu=1.0000 (delta +0.0000; B0-cdcl=0.9844; descriptive 250ms 1.0000 vs 0.8906 [+10.94pp], 500ms 1.0000 vs 0.8906 [+10.94pp]); CLOSE INTERFACE",
+      "point_delta": 0.0,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "not_promoted"
+    },
+    {
+      "analysis_id": "AN-X36-GNN-GATE-CLOSURE",
+      "study": "X-36",
+      "challenger_arm": "leonardo_r_gnn_conditional",
+      "control_arm": "b0_reduced_and_h_cheap",
+      "cohort_id": "x34-dev-confirm-gate",
+      "cluster_unit": "cluster",
+      "n_clusters": 64,
+      "budget_id": "pre-gpu-gate",
+      "estimand": "Conditional Leonardo-R 2-8M GNN closed prior to GPU spend because Study X-34 dev & confirm headroom at 2,000 ms primary was +0.0000 (< +0.05 gate)",
+      "point_delta": 0.0,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "bounded",
+      "disposition": "not_promoted"
+    }
+  ],
+  "epistemic_lineage": [
+    {
+      "edge_id": "EL-020",
+      "seq_order": 20,
+      "as_of": "2026-11-24",
+      "actor": "Terra",
+      "source_id": "AN-X33-FORMAL-AND-KB",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "C-006",
+      "target_kind": "claim",
+      "target_disposition": "scoped_only",
+      "reason": "Study X-33 proved the five bounded Leonardo verification and storage invariants in Lean 4.24.0 (256-pair DiffLattice kernel check) and fail-closed Drive invalid_grant enforcement.",
+      "reopen_trigger": "Formal extensions beyond finite CIR/support-hypergraph semantics or refreshed Drive token restore check.",
+      "evidence_path": "experiments/X-33/formal/README.md"
+    },
+    {
+      "edge_id": "EL-021",
+      "seq_order": 21,
+      "as_of": "2026-11-24",
+      "actor": "Sol",
+      "source_id": "AN-X34-ORACLE-HEADROOM-CONFIRM",
+      "source_kind": "analysis",
+      "relation": "falsifies",
+      "target_id": "X-36",
+      "target_kind": "experiment",
+      "target_disposition": "scoped_only",
+      "reason": "Study X-34 measured +0.0000 oracle headroom at the 2,000 ms primary deadline on both dev (N=64) and disjoint confirm (N=64) because B0-reduced and H-cheap already scored 1.0000, closing conditional Leonardo-R GPU training pre-spend.",
+      "reopen_trigger": "Reopen only at a subsecond 250-500 ms deadline (+10.94 pp confirm / +9.38 to +12.50 pp dev descriptive headroom) or on a harder residual problem menu where oracle headroom clears >= +0.05.",
+      "evidence_path": "experiments/X-34/result.json"
+    },
+    {
+      "edge_id": "EL-022",
+      "seq_order": 22,
+      "as_of": "2026-11-24",
+      "actor": "Sol",
+      "source_id": "AN-X34-ORACLE-HEADROOM-CONFIRM",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "H-004",
+      "target_kind": "hypothesis",
+      "target_disposition": "scoped_only",
+      "reason": "At 2,000 ms primary on versioned dependency/resource-cap resolution (K=6), cheap heuristic ordering ties oracle ordering (1.0000 vs 1.0000); subsecond headroom appears only at 250-500 ms.",
+      "reopen_trigger": "Test subsecond 250-500 ms regime or harder residual instances where deterministic pre-reduction leaves >0.05 gap.",
+      "evidence_path": "experiments/X-34/result.md"
+    }
+  ],
+  "support_groups": [
+    {
+      "group_id": "SG-FOUNDATION-V-X33-RESULT",
+      "record_id": "V-X33-RESULT",
+      "rationale": "Verified Study X-33 worker receipts and 9/9 KB/storage suite"
+    },
+    {
+      "group_id": "SG-FOUNDATION-V-X33-FORMAL",
+      "record_id": "V-X33-FORMAL",
+      "rationale": "Isolated Lean 4.24.0 axiom audit with zero sorry/custom axioms"
+    },
+    {
+      "group_id": "SG-FOUNDATION-V-X34-RESULT",
+      "record_id": "V-X34-RESULT",
+      "rationale": "Signed 64-dev / 64-confirm bounded Study X-34 CPU benchmark receipt"
+    },
+    {
+      "group_id": "SG-AN-X33",
+      "record_id": "AN-X33-FORMAL-AND-KB",
+      "rationale": "Joint empirical suite + Lean formal portfolio verification"
+    },
+    {
+      "group_id": "SG-AN-X34-DEV",
+      "record_id": "AN-X34-ORACLE-HEADROOM-DEV",
+      "rationale": "Study X-34 dev cohort receipt (N=64)"
+    },
+    {
+      "group_id": "SG-AN-X34-CONFIRM",
+      "record_id": "AN-X34-ORACLE-HEADROOM-CONFIRM",
+      "rationale": "Study X-34 disjoint confirm cohort receipt (N=64)"
+    },
+    {
+      "group_id": "SG-AN-X36-GATE",
+      "record_id": "AN-X36-GNN-GATE-CLOSURE",
+      "rationale": "Preregistered Study X-34 primary 2s gate closure"
+    }
+  ],
+  "support_group_members": [
+    {
+      "group_id": "SG-AN-X33",
+      "premise_id": "V-X33-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X33",
+      "premise_id": "V-X33-FORMAL"
+    },
+    {
+      "group_id": "SG-AN-X34-DEV",
+      "premise_id": "V-X34-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X34-CONFIRM",
+      "premise_id": "V-X34-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X36-GATE",
+      "premise_id": "AN-X34-ORACLE-HEADROOM-DEV"
+    },
+    {
+      "group_id": "SG-AN-X36-GATE",
+      "premise_id": "AN-X34-ORACLE-HEADROOM-CONFIRM"
+    }
+  ],
+  "storage_bundles": []
+}

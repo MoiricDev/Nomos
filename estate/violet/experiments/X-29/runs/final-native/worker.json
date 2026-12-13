@@ -1,0 +1,72 @@
+{
+  "status": "passed",
+  "started_at": "2026-11-20T12:12:29+00:00",
+  "source_revision": "6c7ab5df6b81318daca12990e6c467e15ec91621",
+  "command": [
+    "bash",
+    "-euc",
+    "\n    out=$1\n    base=/data/violet/x29-runs/statistics/paired-h2-release\n    h1=/data/violet/x29-runs/h1/all-native-grading-v1\n    sw=/data/violet/x29-runs/h3/scienceworld-independent-v1\n    lm=/data/violet/x29-runs/h3/longmem-independent-v1\n    stat=/data/violet/x29-runs/statistics/target-v3/release/violet-x29-statistics\n    printf \"%s  %s\\n\" f2375e88f4597a4d1736ab96ebce178107f71e04375c10e98e63b32ec65749c0 \"$stat\" | sha256sum -c\n    printf \"%s  %s\\n\" 6176f00ce7234559e61322fe51f9da5724c0bf4bd315d100839b8f9f280cbe78 experiments/X-29/statistics/join-custody-releases.py \\\n        9ce2d70df91d79d185c5d2ae95ba6ca03dba44d630e1ace81b20b27841df2190 experiments/X-29/statistics/closure-gates.json | sha256sum -c\n    python3 -B experiments/X-29/statistics/join-custody-releases.py \\\n      --base-cohort \"c54d57d036607e396ba8955c13ddef4fdbbd68bb5a77ae7001df9b5e84324702@$base/manifest.json\" \\\n      --base-grades \"0eda827ac94062d12d86f23703902394e6fd382926bfe71a022d74b871e1f142@$base/grades-v2.json\" \\\n      --cohort \"4cadf608edebabccb6554f4bdb2bd11a4ec80042643d792777b7c15842e22607@$h1/cohorts.json\" \\\n      --evidence \"bc260892a82254b2a1df7b916d764905d4d8b9516f9aca9e3bdde7afb11abf3a@$h1/evidence.json\" \\\n      --cohort \"a8b2770bb2d0e5e1c8c7488dd8837303670af71732251b7d85d03a265e43ada7@$sw/cohorts.json\" \\\n      --evidence \"d5df2d1bfdc5189ae104269c8e6b856dd55a5f2cd9832329453e6d683d556dd6@$sw/evidence.json\" \\\n      --cohort \"d3929405b1c90aae7d483144eda9e493857ff34c00543bd8a36fe69e8dfc8ea3@$lm/cohorts.json\" \\\n      --evidence \"d451d93f4d601fb231e85ec8d20e184d627b549e5a37356ae4b529dc2f3f7c48@$lm/evidence.json\" \\\n      --update experiments/X-29/statistics/closure-gates.json --out \"$out/bound\" > \"$out/input-digests.txt\"\n    \"$stat\" \"$out/bound/manifest.json\" \"$out/bound/grades.json\" > \"$out/decision.json\"\n    chmod 0400 \"$out/decision.json\" \"$out/input-digests.txt\"\n    cat \"$out/input-digests.txt\"\n    sha256sum \"$out/decision.json\"\n",
+    "final-native",
+    "/data/violet/x29-runs/statistics/final-native-v1"
+  ],
+  "cwd": "/data/violet/x29-work/qualifier",
+  "policy": {
+    "revision": "fedora-shared-v3",
+    "effective_date": "2026-11-18",
+    "ram_bytes": 16000000000,
+    "vram_bytes": 4000000000,
+    "swap_bytes": 0,
+    "cpu_quota": null,
+    "max_workers": 1,
+    "cpu_weight": 10,
+    "io_weight": 10,
+    "nice": 10,
+    "gpu_qualification": "current-boot X-00 receipt required; refreshed automatically on demand",
+    "gpu_operating_mib": 3584,
+    "qualification_evidence": "experiments/X-00/runs"
+  },
+  "kernel": "7.3.4-200.fc44.x86_64",
+  "policy_sha256": "784c22fa7acf4c6d3b26165c3a145ae14b6c9e8361d02a1544a14676bfc1d6d9",
+  "runner_sha256": "8c436df3c9ce56e7e23bd3ca8798e5d038e24784e56e70d44231e88fc98d960d",
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service",
+  "effective": {
+    "memory.max": "16000000000",
+    "memory.swap.max": "0",
+    "cpu.max": "max 100000",
+    "cpu.weight": "10",
+    "io.weight": "default 10",
+    "cpu_hierarchy": {
+      "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+      "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+      "user.slice/user-1000.slice/user@1000.service": "max 100000",
+      "user.slice/user-1000.slice": "max 100000",
+      "user.slice": "max 100000"
+    },
+    "effective_ram_bytes": 16000000000,
+    "available_cpus": 12,
+    "nice": 10,
+    "cuda_visible": ""
+  },
+  "worker_started_at": "2026-11-20T12:12:29+00:00",
+  "command_cpu": {
+    "usage_usec_before": 36818,
+    "usage_usec_after": 97026,
+    "elapsed_seconds": 0.063736,
+    "usage_usec": 60208,
+    "core_equivalents": 0.944653
+  },
+  "worker_exit": 0,
+  "elapsed_seconds": 0.063736,
+  "memory_peak_bytes": 21311488,
+  "memory_events": [
+    "low 0",
+    "high 0",
+    "max 0",
+    "oom 0",
+    "oom_kill 0",
+    "oom_group_kill 0",
+    "sock_throttled 0"
+  ],
+  "finished_at": "2026-11-20T12:12:29+00:00",
+  "service_exit": 0
+}

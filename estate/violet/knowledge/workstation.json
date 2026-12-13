@@ -1,0 +1,117 @@
+{
+  "period_start": "2026-11-17T18:38:30-06:00",
+  "period_end": "2026-11-17T18:38:30-06:00",
+  "scope": "Point observation on the shared workstation and a transient unprivileged user service. Inventory and control readback only.",
+  "os": "Fedora Linux 44 (Workstation Edition)",
+  "kernel": "7.2.13-200.fc44.x86_64",
+  "systemd": "systemd 259 (259.10-1.fc44)",
+  "cpu": {
+    "Model name": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+    "CPU(s)": "12",
+    "Thread(s) per core": "2",
+    "Core(s) per socket": "6",
+    "Socket(s)": "1"
+  },
+  "memory_kib": {
+    "MemTotal": 32706912,
+    "MemAvailable": 23063592,
+    "SwapTotal": 8388604,
+    "SwapFree": 2643100
+  },
+  "ac_online": "1",
+  "volume_free_gib": {
+    "workspace": 303.7,
+    "data": 222.1
+  },
+  "data_mount": "/data ext4",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "driver_version": "615.78.08",
+    "compute_cap": "8.6",
+    "memory.total": "6144",
+    "memory.reserved": "287",
+    "memory.used": "63",
+    "memory.free": "5795",
+    "utilization.gpu": "0",
+    "temperature.gpu": "48",
+    "display_active": "Disabled",
+    "compute_mode": "Default"
+  },
+  "gpu_units": "memory in MiB, utilization in percent, temperature in degrees Celsius",
+  "gpu_query": [
+    "nvidia-smi",
+    "--query-gpu=name,driver_version,compute_cap,memory.total,memory.reserved,memory.used,memory.free,utilization.gpu,temperature.gpu,display_active,compute_mode",
+    "--format=csv,noheader,nounits"
+  ],
+  "driver_version_query": [
+    "NVIDIA-SMI version  : 615.78.08",
+    "NVML version        : 615.78",
+    "DRIVER version      : Deprecated, see \"KMD version\" instead",
+    "CUDA version        : Deprecated, see \"CUDA UMD version\" instead",
+    "KMD version         : 615.78.08",
+    "CUDA UMD version    : 13.4"
+  ],
+  "nvcc_on_shell_path": false,
+  "mps_control_on_shell_path": true,
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "cgroup_root_controllers": [
+    "cpuset",
+    "cpu",
+    "io",
+    "memory",
+    "hugetlb",
+    "pids",
+    "rdma",
+    "misc",
+    "dmem"
+  ],
+  "user_manager_controllers": [
+    "cpu",
+    "io",
+    "memory",
+    "pids"
+  ],
+  "user_manager_subtree_control": [
+    "cpu",
+    "io",
+    "memory",
+    "pids"
+  ],
+  "worker_properties": [
+    "CPUQuota=50%",
+    "CPUWeight=10",
+    "MemoryHigh=768M",
+    "MemoryMax=1G",
+    "MemorySwapMax=0",
+    "TasksMax=32",
+    "IOWeight=10",
+    "Nice=10",
+    "IOSchedulingClass=idle",
+    "RuntimeMaxSec=5min",
+    "TimeoutStopSec=5s",
+    "KillMode=control-group"
+  ],
+  "worker_observations": {
+    "cgroup_files": {
+      "cpu.max": "50000 100000",
+      "cpu.weight": "10",
+      "memory.high": "805306368",
+      "memory.max": "1073741824",
+      "memory.swap.max": "0",
+      "pids.max": "32",
+      "io.weight": "default 10"
+    },
+    "nice": 10,
+    "cuda_visible_devices": "",
+    "dmem.max_present": false,
+    "misc.max_present": false,
+    "gpu_limit_get_status": 0,
+    "gpu_limit_get_reply": "GPU 0: NVIDIA GeForce RTX 3060 Laptop GPU (UUID: <device-id>)\nUnable to get memory limit: Not Supported"
+  },
+  "methods": [
+    "/etc/os-release, uname, lscpu -J, /proc/meminfo, statvfs, AC0/online",
+    "nvidia-smi metadata queries; no CUDA allocation",
+    "cgroup v2 files read inside systemd-run --user service; nvidia-smi memory-limits --get -i 0 --namespace <worker-cgroup>",
+    "nvcc/mps-control PATH lookup only; no toolkit-wide search"
+  ]
+}

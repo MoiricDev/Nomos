@@ -1,0 +1,16 @@
+# Bolmo 1B and OLMo 2 1B continuation likelihood
+
+The two released models scored all eight fixed WikiText-2 raw test continuations in the [protocol](protocol.md). On the same 215 original UTF-8 bytes, Bolmo 1B recorded 1.118290 bits per byte and OLMo 2 1B recorded 0.667313. OLMo assigned lower negative log likelihood to all eight continuations. The aggregate paired difference is 0.450978 bits per byte.
+
+| Release and FP32 CPU path | Cases | Weight bytes | Worker peak bytes | Worker elapsed (s) | Total NLL (bits) | Bits per byte |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bolmo 1B, native byte decoder with greedy latent boundaries | 8/8 | 5,875,678,192 | 5,018,963,968 | 32.747 | 240.432438 | 1.118290 |
+| OLMo 2 1B, eager canonical subword path | 8/8 | 5,939,687,552 | 5,854,846,976 | 15.277 | 143.472246 | 0.667313 |
+
+Bolmo scored 215 next-byte events and summed the two native boundary variants of each observed byte before the released decoder chose a boundary to feed back. OLMo scored 55 canonical subword events. Its continuation boundaries passed exact token-sequence alignment and byte round trips. These scores describe the released paths and pretraining histories. The measured grain is the original continuation byte. Global segmentation marginals, architecture effects and broad benchmark generalization remain unresolved. [Ai2 paper](https://arxiv.org/html/2512.15586) · [Bolmo weights](https://huggingface.co/allenai/Bolmo-1B/tree/452690a8cfab1dd1ec27b74f2667632f17a21b46) · [OLMo 2 weights](https://huggingface.co/allenai/OLMo-2-0425-1B/tree/a1847dff35000b4271fa70afc5db10fd29fedbdf)
+
+Both used four physical cores on the Intel Core i7-10750H, with isolated sandboxes and a 16 GB no-swap cap. Bolmo took 1.872 s to initialize the model and tokenizer after imports, 5.524 s on the first case and a median of 2.367 s on later cases. OLMo took 1.247 s, 2.039 s and 0.701 s respectively. Startup was measured in fresh processes with filesystem cache state uncontrolled. Worker peak includes charged filesystem cache and descendants. The elapsed time includes different native scoring work per case, with sequential byte decode for Bolmo and one causal prefill for OLMo.
+
+Bolmo first stopped while importing the upstream mLSTM package, which imports Triton type definitions on the CPU path. The second attempt loaded the weights and stopped when Transformers 5.14.1 requested a model configuration for the offline tokenizer-only Dolma2 release. The successful third attempt used the pinned Triton wheel and a local class declaration matching Dolma2’s published `GPT2Tokenizer` setting. Transformers logged its generic Mistral-regex warning for an offline config without a Transformers version. The warning branch applies to this config without inspecting its regex, and applies no rewrite unless requested. The test checked all scored continuations against the expected byte IDs and the released decoder’s returned IDs. [Input manifest](inputs.sha256) · [Result and retained failure receipts](result.json)
+
+The default reporting adapter hit its active generation limit on the successful Bolmo receipt. The signed X-29 Fabric campaign accepted and read back the same receipt as canonical record 1478. It also read back OLMo 2 and both failed setup attempts. [Reporting evidence](result.json)

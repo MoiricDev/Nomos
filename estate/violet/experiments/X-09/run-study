@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -eu
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+evaluator=$1
+output=$2
+audit="$here/../X-02/runs/capacity-matched-v1/audit.json"
+digest=$(python3 -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["export_sha256"]["evaluator.jsonl"])' "$audit")
+printf '%s  %s\n' "$digest" "$evaluator" | sha256sum -c --status
+umask 077
+mkdir "$output"
+cargo +1.100.0 run --locked --offline --quiet --manifest-path "$here/Cargo.toml" -- \
+    "$evaluator" "$digest" > "$output/report.json"
+python3 -B "$here/verify.py" "$evaluator" "$output/report.json" > "$output/verification.log"
+cat "$output/verification.log"

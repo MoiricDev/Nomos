@@ -1,0 +1,68 @@
+{
+  "checkpoint": {
+    "repository": "RetentionLabs/TTT-Linear-125M-Base-Books-2k",
+    "revision": "8925d60c24c836b38952e9ef5ecdc445156a7884",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 1096,
+        "sha256": "4fcc06f53b94a505ca62f640657cfd64780153938d7dd8eade71c6198eac4867"
+      },
+      {
+        "path": "README.md",
+        "size": 3968,
+        "sha256": "41439f6b9d8ec87c42cba1a4940780dd61e7cfceb63a4103a62b43f009d06198"
+      },
+      {
+        "path": "config.json",
+        "size": 878,
+        "sha256": "6d8080c8c86755d69fe74eb966f1c95951e0353fcf41774936cc9f90ed9f30b8"
+      },
+      {
+        "path": "generation_config.json",
+        "size": 255,
+        "sha256": "55d1f814c4fb8395edf66d4ce12939037bee06dde596f044ffe30828fe3e68e3"
+      },
+      {
+        "path": "model.safetensors",
+        "size": 220883112,
+        "sha256": "80145a2d6fe137802d6142b870e67a9bf078a817641817abe3b930ac3b983775"
+      },
+      {
+        "path": "modeling_ttt.py",
+        "size": 72155,
+        "sha256": "7afecb505c070014247d37ff2519cf04942ebbfcdea6770218117ea3d1023357"
+      },
+      {
+        "path": "special_tokens_map.json",
+        "size": 461,
+        "sha256": "3a5de3b1335d71fe010310aa87c6c2cb357506eeefa23bd8fec18d6a525b276d"
+      },
+      {
+        "path": "tokenizer.json",
+        "size": 3619016,
+        "sha256": "c88bda6bdd84543eadebdf4bd2ec325ae43b71a3ff1fead6a766562c00b29bd8"
+      },
+      {
+        "path": "tokenizer_config.json",
+        "size": 1021,
+        "sha256": "ae0abe9212fe5b26f29af4d72deda984ee774264152165804d2fc7d9108e9338"
+      }
+    ]
+  },
+  "upstream_projection_sha256": "cf037b1f58a02c40f86d936e83417a10f5629ff70a96a195b9277c04dba1afd4",
+  "input_sha256": "499ded5e703e829ef609f890a1f33c6b4db5041637713a6ca35114c183e25220",
+  "case_ids": [
+    "wikitext2-1",
+    "wikitext2-32",
+    "wikitext2-116",
+    "wikitext2-177",
+    "wikitext2-264",
+    "wikitext2-295",
+    "wikitext2-322",
+    "wikitext2-447"
+  ],
+  "contexts_tokens": 48,
+  "prefix_tokens": 32,
+  "worker_timeout_seconds": 110
+}

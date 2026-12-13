@@ -1,0 +1,63 @@
+{
+  "status": "passed",
+  "started_at": "2026-11-18T06:32:36+00:00",
+  "source_revision": "9495fcc52f28857ff518161b3c6c9715db648308",
+  "command": [
+    "bash",
+    "-eu",
+    "-c",
+    "\n    out=$1\n    study=experiments/X-14\n    previous=$study/runs/validation-v2\n    python3 -m unittest discover -s \"$study\" -p test_score.py -v\n    git show dc24b62d67484064395e50cede1ff04bc02af975:knowledge/violet.sqlite3 > \"$out/baseline.sqlite3\"\n    python3 \"$study/score.py\" \"$out/baseline.sqlite3\" \"$study/validation/questions.jsonl\" \\\n        \"$study/validation/sealed/answer-key.jsonl\" \"$previous/typed.json\" \"$previous/bm25.json\" \\\n        \"$out/score.json\" --strict\n",
+    "bash",
+    "/tmp/violet-abstentions.XehB8FWJ"
+  ],
+  "cwd": "/home/kmosoti/Documents/Codex/2026-11-17-call-this-project-violet-can-you/violet",
+  "policy": {
+    "revision": "fedora-shared-v1",
+    "effective_date": "2026-11-18",
+    "ram_bytes": 4000000000,
+    "vram_bytes": 2000000000,
+    "swap_bytes": 0,
+    "cpu_quota": null,
+    "max_workers": 1,
+    "cpu_weight": 10,
+    "io_weight": 10,
+    "nice": 10,
+    "gpu_qualification": "open",
+    "qualification_evidence": "knowledge/workstation.json"
+  },
+  "kernel": "7.2.13-200.fc44.x86_64",
+  "policy_sha256": "f7b4182d33d640309cc2c4d85c87b6c2e9ed320773a0eff70cf29a27f0b2f01e",
+  "runner_sha256": "22fecb5a5f47915a74c595561f9bef60180aad27507f56d6c90b9b2d3fc6bfe2",
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service",
+  "effective": {
+    "memory.max": "3999997952",
+    "memory.swap.max": "0",
+    "cpu.max": "max 100000",
+    "cpu.weight": "10",
+    "io.weight": "default 10",
+    "cpu_hierarchy": {
+      "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+      "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+      "user.slice/user-1000.slice/user@1000.service": "max 100000",
+      "user.slice/user-1000.slice": "max 100000",
+      "user.slice": "max 100000"
+    },
+    "nice": 10,
+    "cuda_visible": ""
+  },
+  "worker_started_at": "2026-11-18T06:32:36+00:00",
+  "worker_exit": 0,
+  "elapsed_seconds": 0.125333,
+  "memory_peak_bytes": 23289856,
+  "memory_events": [
+    "low 0",
+    "high 0",
+    "max 0",
+    "oom 0",
+    "oom_kill 0",
+    "oom_group_kill 0",
+    "sock_throttled 0"
+  ],
+  "finished_at": "2026-11-18T06:32:36+00:00",
+  "service_exit": 0
+}

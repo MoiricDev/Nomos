@@ -1,0 +1,65 @@
+{
+  "schema": "violet-x44-screen-rust-gpu-v1",
+  "slots": [
+    "x44-screen-x39-15b-full",
+    "x44-screen-theta0-sft1",
+    "x44-screen-arm1-verifier-sft",
+    "x44-screen-arm2-rloo"
+  ],
+  "binary": "/data/violet/x44-screen/bin/leonardo-flywheel",
+  "binary_sha256": "bf8600f6a0b4f0600b5f0a2269448afdcb7d471ccee38bba9f3e4f361b43a9aa",
+  "prompts_paths": {
+    "canonical": "/data/violet/x44-screen/prompts_canonical.json",
+    "alpha_direct_panel_a": "/data/violet/x44-screen/prompts_alpha_direct_panel_a.json",
+    "alpha_direct_panel_b": "/data/violet/x44-screen/prompts_alpha_direct_panel_b.json",
+    "alpha_bound": "/data/violet/x44-screen/prompts_alpha_bound.json",
+    "raw": "/data/violet/x44-screen/prompts_raw.json"
+  },
+  "prompts_sha256": {
+    "canonical": "f3d6fc3464388a7efe93707b6441ea4d3babac1ea890bd6787445950ed01c69c",
+    "alpha_direct_panel_a": "74c0a4fce0e82cdf05dadb46c75c5ca989f31323338841e7b4c0b8239b05a2ad",
+    "alpha_direct_panel_b": "eec1ff17286350bf1da3d514b22a9ba79e431c06f548134d5fd28f18400f2cad",
+    "alpha_bound": "579d5ff6b389691408a7c7d89460551aa16f7ab3c57e8e51a61e4a78cc5939bc",
+    "raw": "db9c5aa613f1e9c9702a1ca034bd79e093da662893c74141b06c4cb73bba5539"
+  },
+  "checkpoints": {
+    "x39-15b-full": {
+      "dir": "/data/violet/x39-runs/models/violet/x39/qwen15b-full-merged",
+      "weights_sha256": "0b9dd25710f01ffb0468a9537b641e4b54cee5d05de2d8d9608f51cc698e976c",
+      "train_receipt_sha256": "10b459ede0d9595992152e22bfa1ac0a1c72e4aef8752ff04138ff4a5b494d86",
+      "uqff_file": "/data/violet/x39-runs/models/violet/x39/qwen15b-full-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "69a96a2a26611020e2facf2f72bb73ed6daa6cb6b1603187933732cbceda627a",
+      "run_menu3": true
+    },
+    "theta0-sft1": {
+      "dir": "/data/violet/x43-runs/models/violet/x43/theta0-sft1-merged",
+      "weights_sha256": "893f7503c74e5a7b58e3ece78cf966fe456db90f4a1f8c3cb3aa546092d3b64f",
+      "train_receipt_sha256": "15d87ac165f5226f1fb22fa8fa7a9c739b10f2e2599cdeb3d14e14042fdce0dc",
+      "uqff_file": "/data/violet/x43-runs/models/violet/x43/theta0-sft1-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "e7368b2f71d46efb4cc7c02e0bef320604d69ae5d382647fc961257ef0a11aee",
+      "run_menu3": true
+    },
+    "arm1-verifier-sft": {
+      "dir": "/data/violet/x43-runs/models/violet/x43/arm1-verifier-sft-merged",
+      "weights_sha256": "4abf98d4f1969123e67c4c2c8a86913f798e3364d66f131791f41622d7af1b31",
+      "train_receipt_sha256": "f9d8aea7028a3859c054f4428e42f35b079af45f022f24d46188b79da637e1ba",
+      "uqff_file": "/data/violet/x43-runs/models/violet/x43/arm1-verifier-sft-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "61f9f40bd84dfcd62c8027e9d9b84fd365b81981497db728e7192efd59eb36f1",
+      "run_menu3": false
+    },
+    "arm2-rloo": {
+      "dir": "/data/violet/x43-runs/models/violet/x43/arm2-rloo-merged",
+      "weights_sha256": "64ff420738498bc02d737441ead107daa0936038f9f13d3439de73a0f1aa295f",
+      "train_receipt_sha256": "71e9f889843c73280f7501702fdc753d2a2f67ca14dfd9559d9e0c4d604e13a1",
+      "uqff_file": "/data/violet/x43-runs/models/violet/x43/arm2-rloo-uqff-q8_0/q8_0-0.uqff",
+      "uqff_sha256": "33e9f4e63fec298eb4aa3ed7c0ecd2bc1a63b96b230d962dd8a6e2eb19ef927b",
+      "run_menu3": false
+    }
+  },
+  "engines": {
+    "mistralrs-v0.9.5": {
+      "binary": "/home/kmosoti/Projects/local-inference/artifacts/engines/mistralrs-v0.9.5/mistralrs",
+      "sha256": "9452703109416f422c1bf99bf7ae3d51200445f868801ec8c5b59e5cadd34172"
+    }
+  }
+}

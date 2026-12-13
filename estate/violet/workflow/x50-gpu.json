@@ -1,0 +1,28 @@
+{
+  "schema": "violet-x50-blade-rehearsal-v1",
+  "revisions": {
+    "barb": "804c334f849951e84044f9808e7bb92747ddb04f",
+    "metron": "306ba7eac37414b6448199e9f6fc3a67c0eb8e6e"
+  },
+  "artifacts": {
+    "barb_infer": "3e2af324fc5f52809f802325780f21be485a1fc3a4ad242d5a1c99ab7e55de05",
+    "metron_agent": "5f385163640dee93804711e419f582379563d83b32072c4d43b10aa7312b2755",
+    "libdevice": "7e46db290976f7d8988b85c8820a135595ede636faa1ca7de63e67f8c775456f"
+  },
+  "models": {
+    "modernbert_config": "1609d59e627c33eaed524b4f01e546d42e84190a079a5a5ded84b212c41c324f",
+    "modernbert_tokenizer": "9fd55248d51d33976b324fc11592e28071da7d41e0e9401dfb7082e30574b7b1",
+    "modernbert_weights": "340ac08b74eef0d7bdec2d7981a6a3d4249bf0e6aab60634b72ad02c2b8023a9",
+    "qwen_config": "88f9a17863c05fb313515d2ff74b1098e0c35579f99068e32beda00618508ae0",
+    "qwen_generation_config": "1a628a5775bc69cde01c6749a531150ca4d3189652c618a174f7077923acf3b1",
+    "qwen_tokenizer": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "qwen_weights": "c1b9b30e907950516ba3c646bdf570d8084c25a6410a0cdca80cf04b11bc13a8",
+    "v5_manifest": "be3294b6d2244d2e446f48050edc8bb71f258c5bb11737a4d70da4332fa3a29e",
+    "v5_weights": "802b7555eb05af2f28f2e8aba390d520867447c888815c5360db04ec2aed24c1"
+  },
+  "fixtures": {
+    "smoke": "242d64c5019b2bc4386012bb6421937b9b2591f60b27efd2f796b097a9828874",
+    "qualification": "8678cd51e0f6f5d6bfaa8c52703f5a39c3941e938f908237d28303b83fd09ba2",
+    "diagnostic": "acbb0d881a207a7245493bb1fc01a3b1ab06071d1e0952d6e9f4131741fadebf"
+  }
+}

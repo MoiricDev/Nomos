@@ -1,0 +1,8 @@
+{
+  "episode": "synthetic-x30",
+  "questions": [
+    {"id": "initial-left", "kind": "evidence", "pair": null, "at_ms": 30000, "question": "What color is the shape on the left in the initial scene? Give one color word."},
+    {"id": "latest-left", "kind": "evidence", "pair": null, "at_ms": 35000, "question": "What color is the shape on the left at the end? Give one color word."},
+    {"id": "initial-right", "kind": "evidence", "pair": null, "at_ms": 30000, "question": "What color is the shape on the right in the initial scene? Give one color word."}
+  ]
+}

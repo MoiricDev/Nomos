@@ -1,0 +1,43 @@
+{
+  "decision": "accept the preregistered rank-one intervention",
+  "investigator": "Violet investigator, before edited inference or held-out scoring",
+  "audit_sha256": "cfd17e35cbf0860554a8a927047e928c973d37d6740010fd8b1abc9abe01eff5",
+  "protocol_sha256": "d90e8a437950f49bcd557bd2493c88e4d842b0bc13af306418d73913cdd9307b",
+  "norm_tensor": "model.norm.weight",
+  "parent_sha256": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44",
+  "target": {
+    "index": 718,
+    "before": 7.15625,
+    "bits_before": "0x40e5",
+    "after": 0,
+    "bits_after": "0x0000"
+  },
+  "sham": {
+    "index": 752,
+    "before": 7.15625,
+    "bits_before": "0x40e5",
+    "after": 0,
+    "bits_after": "0x0000"
+  },
+  "predictions": [
+    {
+      "id": "Rust/78",
+      "site": "num.get(i..i __ 1)",
+      "margin": "plus minus subtraction",
+      "before": 0.31334590911865234,
+      "delta": 0.2247703747880223,
+      "decision": "Qwen already prefers addition. Zeroing 718 should widen its lead to about 0.53812.",
+      "basis": "For this one-character Rust slice the activation at 718 is -1.0995820761. The addition row reads 0.043701171875 and subtraction reads 0.01513671875. Their difference is positive, so the original negative scaled signal pushes harder against addition. Removing it should raise both scores, with a larger rise for addition."
+    },
+    {
+      "id": "Rust/126",
+      "site": "lst[i] < lst[i __ 1]",
+      "margin": "subtraction minus addition",
+      "before": -0.5942678451538086,
+      "delta": -0.09748526299085825,
+      "decision": "The correct subtraction should lose further ground to addition.",
+      "basis": "The code compares an item to its predecessor. The 718 signal is again negative (-0.4769002497) but the desired operator is now subtraction. The same edit should push this already-incorrect choice farther from the correct answer."
+    }
+  ],
+  "heldout_claim": "Open. Calibration predicts no changed operator selections among 73 functions; improvement in executable programs requires independent held-out grading."
+}

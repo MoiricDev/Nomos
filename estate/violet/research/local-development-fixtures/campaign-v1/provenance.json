@@ -1,0 +1,30 @@
+{
+  "scope": "Public conformance inputs and hand-checked predictions. These are outside development, training and confirmation cohorts.",
+  "model": "gpt-6-luna",
+  "reasoning_effort": "high",
+  "codex_cli": "0.167.1",
+  "source_revision": "101604910e0bf5674d7e3f0a631c7cbe2456e4a3",
+  "thread_id": "01a1f091-5c03-70c1-88e9-4a896a5ace66",
+  "usage": {
+    "input_tokens": 13156,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 3350,
+    "reasoning_output_tokens": 2214
+  },
+  "tool_items": [],
+  "seconds": 62.970626,
+  "worker_status": "passed",
+  "worker_receipt_sha256": "8e615e9bf1983e2d29ba61d0da12564d515b28f462ad9e567aa1e281af5f3e01",
+  "event_stream_sha256": "96de30de7015c83ca65f134fa74ea0e995b9ec57106871e4d51d4a173f58bf1c",
+  "file_sha256": {
+    "expected.json": "41b584136d7ccdca76e1a633a5f929e817ac503969cb554267b68882cf4baed9",
+    "luna-response.json": "a45eeb425f0d0e85b7fcd0697277b75aae8a9656908430fb2e515d47d4abcae1",
+    "prompt.md": "1b7f8b2d11c2d9957363650845927f905256078cb1eeb299b393fab879dc0d13",
+    "schema.json": "20dcd80e8ca33c0bb7e41b00d8247f0b3349b8e5ab778cdb378f9b954804e8f0"
+  },
+  "corrections": [
+    "Terra checked the graph variants and discovered incorrect equivalent-assignments masks. Correct only the masks with middle bit zero.",
+    "Sol independently found the wrong witness for unique-correct-assignment. The witness for 100 occurs at (0,1). Terra agreed after checking both expressions."
+  ]
+}

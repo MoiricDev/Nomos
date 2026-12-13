@@ -1,0 +1,513 @@
+{
+  "schema": 1,
+  "bundles": [
+    {
+      "id": "ncm-xsum",
+      "track": "next-concept",
+      "source": "hf",
+      "repository": "hazyresearch/ncm-checkpoints",
+      "revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+      "license": "MIT",
+      "implementation": "https://github.com/HazyResearch/ncm/tree/c70274273f489abc73832b2b98584a8483b6b203",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 1235,
+          "git_blob": "49e9759f0e958edad744c6e88601ecbb96cf1852"
+        },
+        {
+          "path": "xsum/README.md",
+          "bytes": 201,
+          "git_blob": "29b138492ddb9f75c54e5cbc04d62e5a2c23a5b8"
+        },
+        {
+          "path": "xsum/config.yaml",
+          "bytes": 2345,
+          "git_blob": "0394a34c0dee9e36e60318d61f7de1bd9c7fa489"
+        },
+        {
+          "path": "xsum/generator.pt",
+          "bytes": 354355211,
+          "sha256": "f152f390253de886e46303654f01b9e7a2586e609ba3d6b5e86d5969903b1fd4"
+        },
+        {
+          "path": "xsum/tokenizer.pt",
+          "bytes": 299626079,
+          "sha256": "1f806ddaf8e023d1933e95efeabcaaf99f795576c0a05045f1a0f9389ab34fa7"
+        }
+      ]
+    },
+    {
+      "id": "ncm-tinystories",
+      "track": "next-concept",
+      "source": "hf",
+      "repository": "hazyresearch/ncm-checkpoints",
+      "revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+      "license": "MIT",
+      "implementation": "https://github.com/HazyResearch/ncm/tree/c70274273f489abc73832b2b98584a8483b6b203",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 1235,
+          "git_blob": "49e9759f0e958edad744c6e88601ecbb96cf1852"
+        },
+        {
+          "path": "tinystories/README.md",
+          "bytes": 255,
+          "git_blob": "a760ed41df5bf0d834cca743ebc3aad5b797f01f"
+        },
+        {
+          "path": "tinystories/bpe_merges_8192.pickle",
+          "bytes": 108277,
+          "sha256": "0d4cab13f2e7b684b75eaa290a52e596ba87744ef13d943cf3a50a5a8e080ec1"
+        },
+        {
+          "path": "tinystories/bpe_vocab_8192.pickle",
+          "bytes": 95122,
+          "sha256": "fb176b4c68108e4b5ef61b9ff2af3731600124e3e160970a6bd78cd0a5d3ff6c"
+        },
+        {
+          "path": "tinystories/config.yaml",
+          "bytes": 2483,
+          "git_blob": "1e1ea4cc0f2626f056c0005bb117579ff4d46263"
+        },
+        {
+          "path": "tinystories/generator.pt",
+          "bytes": 356160651,
+          "sha256": "0acaf4f795390f9f7ccc8f84047867619a1d00e291681e299b855d7e563be6ff"
+        },
+        {
+          "path": "tinystories/tokenizer.pt",
+          "bytes": 221861835,
+          "sha256": "76e26003719db32dc3d542518951c286be07d6a5881f29ad5152d299764b0f81"
+        }
+      ]
+    },
+    {
+      "id": "ncm-sudoku-easy",
+      "track": "next-concept",
+      "source": "hf",
+      "repository": "hazyresearch/ncm-checkpoints",
+      "revision": "d342ce8aaea58830eef3b8ad473664673e41f692",
+      "license": "MIT",
+      "implementation": "https://github.com/HazyResearch/ncm/tree/c70274273f489abc73832b2b98584a8483b6b203",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 1235,
+          "git_blob": "49e9759f0e958edad744c6e88601ecbb96cf1852"
+        },
+        {
+          "path": "sudoku/easy/config.yaml",
+          "bytes": 1980,
+          "git_blob": "adef40fc50a296bf598ecf6fee092bc571715c34"
+        },
+        {
+          "path": "sudoku/easy/generator.pt",
+          "bytes": 102560203,
+          "sha256": "1cefebcd1eae0e210b7e991fdce0e86964d0e897e94a3b432d1008ab92d9926e"
+        },
+        {
+          "path": "sudoku/easy/tokenizer.pt",
+          "bytes": 59816209,
+          "sha256": "3f9c87e99fd49900929cd650181f55bf00530280416992b11ddc4ea869b39d68"
+        }
+      ]
+    },
+    {
+      "id": "lewm-pusht",
+      "track": "joint-embedding",
+      "source": "hf",
+      "repository": "quentinll/lewm-pusht",
+      "revision": "22b330c28c27ead4bfd1888615af1340e3fe9052",
+      "license": "MIT",
+      "implementation": "https://github.com/lucas-maes/le-wm/tree/8edfeb336732b5f3ce7b8b210d0ba370a09e2cac",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 178,
+          "git_blob": "ff45e6fb2af057489eacebcb263f372061bdcab2"
+        },
+        {
+          "path": "config.json",
+          "bytes": 1313,
+          "git_blob": "2e534ee5c6286721c0ef967e24bddbfde482abf9"
+        },
+        {
+          "path": "weights.pt",
+          "bytes": 72290721,
+          "sha256": "48938400ae3464c9680731287f583a9cb516f55a8ec64ea13a91be47fb15b607"
+        }
+      ]
+    },
+    {
+      "id": "cram",
+      "track": "energy-based",
+      "source": "github",
+      "repository": "Prefrontal-AI/CRAM",
+      "revision": "62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "license": "Apache-2.0",
+      "implementation": "https://github.com/Prefrontal-AI/CRAM/tree/62bbe830c7d6f87f2ba18f30a28039258b986454",
+      "files": [
+        {
+          "path": "LICENSE",
+          "bytes": 11358,
+          "git_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+        },
+        {
+          "path": "checkpoints/README.md",
+          "bytes": 6881,
+          "git_blob": "d5fb527b4152e52c936c428285006cdcd164f5e4"
+        },
+        {
+          "path": "checkpoints/graph-coloring-8/model/final.json",
+          "bytes": 3500,
+          "git_blob": "1119f1745de61da30a7a1fa52dc4d4709e64fdb9"
+        },
+        {
+          "path": "checkpoints/graph-coloring-8/model/model.json",
+          "bytes": 165,
+          "git_blob": "581c11a7154a100b5548fa035121a35146e8b435"
+        },
+        {
+          "path": "checkpoints/graph-coloring-8/model/model.npz",
+          "bytes": 30794,
+          "git_blob": "a1f3c7f404098b080bb35d1dd930b0afb4c36d55"
+        },
+        {
+          "path": "checkpoints/manifest.json",
+          "bytes": 15990,
+          "git_blob": "a83c1e42c6f4fc93a4c48cdeeac24a10f531535e"
+        },
+        {
+          "path": "checkpoints/maze-unique/seed0/config.json",
+          "bytes": 329,
+          "git_blob": "f18d3f3242b83f35e52d9f273d67491c845fe7d7"
+        },
+        {
+          "path": "checkpoints/maze-unique/seed0/final.json",
+          "bytes": 163,
+          "git_blob": "1e1fcd1f5a2a0f415d876bac618288c34fe8ed66"
+        },
+        {
+          "path": "checkpoints/maze-unique/seed0/model.pt",
+          "bytes": 1877,
+          "git_blob": "634436abb9a97cdbcf05690dac6d0b67a3c11ea6"
+        },
+        {
+          "path": "checkpoints/sudoku-extreme/seed0/final.json",
+          "bytes": 2053,
+          "git_blob": "42b30916aa87088eb376c1d510790a9c904f2a32"
+        },
+        {
+          "path": "checkpoints/sudoku-extreme/seed0/model.pt",
+          "bytes": 2107529,
+          "git_blob": "28a24d4714894d355961c57a4c4c0f15a42fcece"
+        }
+      ]
+    },
+    {
+      "id": "ebr",
+      "track": "energy-based",
+      "source": "hf",
+      "repository": "wxingxu/ebr",
+      "revision": "da0172a51409281079094bb5f6d19b5bdc1c44bb",
+      "license": "Weights license unspecified in Hub metadata; upstream code MIT",
+      "implementation": "https://github.com/wwillchen/ebr/tree/5036bda850a3db12f0db381935d1a4cbbfda9c30",
+      "files": [
+        {
+          "path": "graph-coloring/gc8.pth",
+          "bytes": 56703704,
+          "sha256": "0014171682b385586aa8c47e9ccf16d3eabba1c12d76b54b4875fadc0bfa0ece"
+        },
+        {
+          "path": "maze-hard/maze.pth",
+          "bytes": 14202622,
+          "sha256": "812d1092870f30a7becc169a3526ec43b0c48a532107f69cd3cca2c8feb87cde"
+        },
+        {
+          "path": "sudoku-extreme/sudoku.pth",
+          "bytes": 14225006,
+          "sha256": "541e57489d8239e36f4124ab63e6ce1ca73322d352e64e8b507f35a83016bd7a"
+        }
+      ]
+    },
+    {
+      "id": "trm",
+      "track": "recursive",
+      "source": "hf",
+      "repository": "MaximeILL/GAR_ckpts",
+      "revision": "26c3f66aa6554991e8f35f1950b54cd7d84874d0",
+      "license": "Weights license unspecified in Hub metadata; upstream TRM code MIT",
+      "implementation": "https://github.com/SamsungSAILMontreal/TinyRecursiveModels/tree/c01103738605ba39d1430519b1ee0c62f4c707f8",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 2165,
+          "git_blob": "08a610838175d73a7ab03a160fc3fc9f17d9c84b"
+        },
+        {
+          "path": "TRM-Att-PPBench.pt",
+          "bytes": 29089098,
+          "sha256": "4e3446ca5f29da351c6d5b3cb52b2df8d113c84b67856a138ad2c43b4160ff7c"
+        },
+        {
+          "path": "TRM-Att-PPBench.yaml",
+          "bytes": 1116,
+          "git_blob": "2bcf41652fcded47ff9263ee87e07b5190f442f2"
+        },
+        {
+          "path": "TRM-MLP-Sudoku-Extreme.pt",
+          "bytes": 20126965,
+          "sha256": "b456fbfbeb443bb84d0eec47b7b271d771fef6d189a0d6efd820a7c1b64702b8"
+        },
+        {
+          "path": "TRM-MLP-Sudoku-Extreme.yaml",
+          "bytes": 1088,
+          "git_blob": "0a562ae572c347cd16bfaf98dfdd5140f375e6ab"
+        }
+      ]
+    },
+    {
+      "id": "hrm-maze",
+      "track": "recursive",
+      "source": "hf",
+      "repository": "sapientinc/HRM-checkpoint-maze-30x30-hard",
+      "revision": "0091ad91ff3f32b3562a5ac25a9bd06ad9154b2e",
+      "license": "Weights license unspecified in Hub metadata; upstream code Apache-2.0",
+      "implementation": "https://github.com/sapientinc/HRM/tree/ac15626f8db096a63c775b84c9dc868776a6feda",
+      "files": [
+        {
+          "path": "all_config.yaml",
+          "bytes": 850,
+          "git_blob": "a53341761f03be98ffa29d03acf0cd35bec64014"
+        },
+        {
+          "path": "checkpoint",
+          "bytes": 109103458,
+          "sha256": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe"
+        }
+      ]
+    },
+    {
+      "id": "opendcoder",
+      "track": "discrete-diffusion",
+      "source": "hf",
+      "repository": "fredzzp/open-dcoder-0.5B",
+      "revision": "d0d86d5b99960c05258bb1f8265dd91564dbac67",
+      "license": "Apache-2.0",
+      "implementation": "https://huggingface.co/fredzzp/open-dcoder-0.5B/tree/d0d86d5b99960c05258bb1f8265dd91564dbac67",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 1704,
+          "git_blob": "7e8da5c3927c699889b7abf971630300a7fb793b"
+        },
+        {
+          "path": "__init__.py",
+          "bytes": 600,
+          "git_blob": "1cd1e8433dffa0b3ba420be3e346f4f5cd062014"
+        },
+        {
+          "path": "added_tokens.json",
+          "bytes": 622,
+          "git_blob": "21782b4c17ae560a4baa91afc6ca3e0371bca0d9"
+        },
+        {
+          "path": "config.json",
+          "bytes": 723,
+          "git_blob": "d6843323789f20ab6394488c4f0cbc1ccb6b9c8e"
+        },
+        {
+          "path": "generation_config.json",
+          "bytes": 146,
+          "git_blob": "76ea5a022dcf56841e64a34f31e44d450518731d"
+        },
+        {
+          "path": "generation_utils.py",
+          "bytes": 10750,
+          "git_blob": "38b1e6ef35541cb1d06ca7f53297f839054da067"
+        },
+        {
+          "path": "merges.txt",
+          "bytes": 1671853,
+          "git_blob": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+        },
+        {
+          "path": "model.safetensors",
+          "bytes": 1260367448,
+          "sha256": "59c1a005f4b672bdd3bbdab6258b283dff3b87bab5cc4bbc0d479e8388f77b6e"
+        },
+        {
+          "path": "modeling_qwen2.py",
+          "bytes": 30939,
+          "git_blob": "3e6f99a668306bec3e022e32f00d4d8218bbef9d"
+        },
+        {
+          "path": "special_tokens_map.json",
+          "bytes": 753,
+          "git_blob": "c70e63297cb55e081f2aba8f2611dd18d426be93"
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 11422076,
+          "sha256": "4f3ead5ffbb2abfb9e51757b104af5174f59c994ff3b2ca715d344dc66ee1f4e"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 7478,
+          "git_blob": "1a116976c410be0563e4d8578131f7b48da84c28"
+        },
+        {
+          "path": "vocab.json",
+          "bytes": 2776833,
+          "git_blob": "4783fe10ac3adce15ac8f358ef5462739852c569"
+        }
+      ]
+    },
+    {
+      "id": "coconut-prontoqa",
+      "track": "continuous-latent",
+      "source": "hf",
+      "repository": "connordilgren/gpt2-prontoqa-multimode-coconut",
+      "revision": "4ec759a9f9b8a8e7e1a8d1e3e2d43eef969ac83f",
+      "license": "MIT",
+      "implementation": "https://github.com/connordilgren/are-lrms-easily-interpretable/tree/3c0c004e2cec09bdb26861c4fe5e39d2b0278cfe",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 2059,
+          "git_blob": "7950950f7e9123bba32c6c964ed34f7f3afcd7b1"
+        },
+        {
+          "path": "checkpoint_37",
+          "bytes": 806633890,
+          "sha256": "e538861b7301519516ac695ae2e1482f62c7d08b22d9ab4659dcb37ee9864991"
+        }
+      ]
+    },
+    {
+      "id": "codi-gpt2",
+      "track": "continuous-latent",
+      "source": "hf",
+      "repository": "zen-E/CODI-gpt2",
+      "revision": "fd641b3d3edc59e4f534b55588e906588c9e36bb",
+      "license": "MIT",
+      "implementation": "https://github.com/zhenyi4/CODI/tree/2c2314662c63e9f482ebc46614ffe9af17a241e5",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 218,
+          "git_blob": "a162d1ef5602be4abf4545a447ab055fcf4800e3"
+        },
+        {
+          "path": "pytorch_model.bin",
+          "bytes": 406398137,
+          "sha256": "fd223b14932b8b66605c2a688e7d7193058ff2b40b2c6f6c1547c227d06d8417"
+        }
+      ]
+    },
+    {
+      "id": "gpt2",
+      "track": "shared-base",
+      "source": "hf",
+      "repository": "openai-community/gpt2",
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "license": "MIT",
+      "implementation": "https://huggingface.co/openai-community/gpt2",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 8092,
+          "git_blob": "a16a55fda99d2f2e7b69cce5cf93ff4ad3049930"
+        },
+        {
+          "path": "config.json",
+          "bytes": 665,
+          "git_blob": "10c66461e4c109db5a2196bff4bb59be30396ed8"
+        },
+        {
+          "path": "merges.txt",
+          "bytes": 456318,
+          "git_blob": "226b0752cac7789c48f0cb3ec53eda48b7be36cc"
+        },
+        {
+          "path": "model.safetensors",
+          "bytes": 548105171,
+          "sha256": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707"
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 1355256,
+          "git_blob": "4b988bccc9dc5adacd403c00b4704976196548f8"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 26,
+          "git_blob": "be4d21d94f3b4687e5a54d84bf6ab46ed0f8defd"
+        },
+        {
+          "path": "vocab.json",
+          "bytes": 1042301,
+          "git_blob": "1f1d9aaca301414e7f6c9396df506798ff4eb9a6"
+        }
+      ]
+    },
+    {
+      "id": "qwen-coder-instruct",
+      "track": "autoregressive-control",
+      "source": "hf",
+      "repository": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+      "revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+      "license": "Apache-2.0",
+      "implementation": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct",
+      "files": [
+        {
+          "path": "LICENSE",
+          "bytes": 11343,
+          "git_blob": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab"
+        },
+        {
+          "path": "README.md",
+          "bytes": 5023,
+          "git_blob": "ac19f5b31845270145a877d1ff18c35926895c22"
+        },
+        {
+          "path": "config.json",
+          "bytes": 659,
+          "git_blob": "e2aa18293b0dd66539341467fa454878a5adb2be"
+        },
+        {
+          "path": "generation_config.json",
+          "bytes": 243,
+          "git_blob": "c28f9c697cbc09f047434efec57556505af31111"
+        },
+        {
+          "path": "merges.txt",
+          "bytes": 1671839,
+          "git_blob": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+        },
+        {
+          "path": "model.safetensors",
+          "bytes": 988097824,
+          "sha256": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44"
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 7031645,
+          "git_blob": "443909a61d429dff23010e5bddd28ff530edda00"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 7305,
+          "git_blob": "acee076f49bf3c0298e15de0909d1da7b392f0c3"
+        },
+        {
+          "path": "vocab.json",
+          "bytes": 2776833,
+          "git_blob": "4783fe10ac3adce15ac8f358ef5462739852c569"
+        }
+      ]
+    }
+  ]
+}

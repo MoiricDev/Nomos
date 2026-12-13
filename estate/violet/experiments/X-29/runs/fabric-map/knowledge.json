@@ -1,0 +1,159 @@
+{
+  "claim_manifest_sha256": "880c6e5f7fd1677f22dccc9dfd1e872bbb5c2cfed0a39d8c8dc336a787ea4334",
+  "records": [
+    {
+      "knowledge_id": "clm_b4ff1e4bb76a40c2b442e6962681ecde",
+      "report_id": "a4a222dc-1ad4-540a-ad56-5992286284d9",
+      "record_sha256": "f68e865f1a4512879cd7fbf1ab81e672cc37a2310bde0368c38275df91c2ec25",
+      "record_id": "violet.x29.knowledge.clm_b4ff1e4bb76a40c2b442e6962681ecde.fa670dd2c014",
+      "canonical_id": "1527"
+    },
+    {
+      "knowledge_id": "clm_031d674578fa4383ae465452bed9e22b",
+      "report_id": "7f9b670f-dc96-5ee7-8a6b-10a66a216651",
+      "record_sha256": "2bef727ce5077d5755221ce4266407f41aa251c85e885468b06a1eddaf19209f",
+      "record_id": "violet.x29.knowledge.clm_031d674578fa4383ae465452bed9e22b.dab86331acd2",
+      "canonical_id": "1254"
+    },
+    {
+      "knowledge_id": "clm_2f7c28a724de4929bc2d503e6ff38cfa",
+      "report_id": "9ea9b56a-0fda-5cdd-ab80-21a95fd8ed54",
+      "record_sha256": "749c5874ec20cf585d2934181cc81be748dc0f95dd92c42f26007c18b980b09f",
+      "record_id": "violet.x29.knowledge.clm_2f7c28a724de4929bc2d503e6ff38cfa.9a029f3427cb",
+      "canonical_id": "1546"
+    },
+    {
+      "knowledge_id": "clm_372087e8cc5143bb89d8a4c0a4b47f58",
+      "report_id": "dc4b952e-3ade-53b0-a551-a8668e95066d",
+      "record_sha256": "316ed16e80fb1cc1b4bafb606c75c757827ae225b662d71602aa0d4ca3a4a9ab",
+      "record_id": "violet.x29.knowledge.clm_372087e8cc5143bb89d8a4c0a4b47f58.d435d1ebda83",
+      "canonical_id": "1256"
+    },
+    {
+      "knowledge_id": "clm_f5697b7607fc40458e1b0791def9f9c3",
+      "report_id": "ad631959-d1cb-56f0-b8c3-89a81741b90c",
+      "record_sha256": "37aabdf8123dda9bffddec0abf3670cbf5321f258ed1bbf79855b9b729c0bf51",
+      "record_id": "violet.x29.knowledge.clm_f5697b7607fc40458e1b0791def9f9c3.d12faa9a5de4",
+      "canonical_id": "1258"
+    },
+    {
+      "knowledge_id": "clm_ca80ed7935f845869dfe2ffa9a956f76",
+      "report_id": "8800bb70-0481-5817-9440-8d467c2bcc68",
+      "record_sha256": "5fd2e10ba6f2fc128a689218345de10e26dab595585b5f917290eda32bea6e27",
+      "record_id": "violet.x29.knowledge.clm_ca80ed7935f845869dfe2ffa9a956f76.1a3c7b7e4da1",
+      "canonical_id": "1742"
+    },
+    {
+      "knowledge_id": "clm_7ce6f07470ab404ab537e2f7143f3d0f",
+      "report_id": "ef8454e7-9d5e-519f-860c-6345a56d2598",
+      "record_sha256": "979533da0fe1d48061c1c15587a7c00c12dd9bc1d0de867e6772e715ef9c5cae",
+      "record_id": "violet.x29.knowledge.clm_7ce6f07470ab404ab537e2f7143f3d0f.68d5884eb76a",
+      "canonical_id": "1259"
+    },
+    {
+      "knowledge_id": "clm_0f978d706c134fba9423423e507bf682",
+      "report_id": "4c4d1c61-76bc-50b4-9356-b1120395c2a1",
+      "record_sha256": "585b5f71c8de1e9e5aa08d54865014ca066148f838eb8eab875ba334a5cf37cd",
+      "record_id": "violet.x29.knowledge.clm_0f978d706c134fba9423423e507bf682.d590f71a17b4",
+      "canonical_id": "1775"
+    },
+    {
+      "knowledge_id": "clm_da7e71e8a73040b8b0a3ac6675948a0e",
+      "report_id": "406c1105-2053-508e-bef8-2e65e31c600f",
+      "record_sha256": "be54075f71997070391aca22a1b4ee3fe80c7a52fac0fb2c920d1ce202dad837",
+      "record_id": "violet.x29.knowledge.clm_da7e71e8a73040b8b0a3ac6675948a0e.7056d31f7b50",
+      "canonical_id": "1260"
+    },
+    {
+      "knowledge_id": "clm_610a501440fc4280ac72cfd9aa457a95",
+      "report_id": "7435b69d-cc70-5381-b7e8-97769d941d7f",
+      "record_sha256": "ba0bc8b1ea8cbbd6812e8606011fffbf6641c5df429a05955ee18a63f5271dc9",
+      "record_id": "violet.x29.knowledge.clm_610a501440fc4280ac72cfd9aa457a95.c427b39d2cf5",
+      "canonical_id": "1261"
+    },
+    {
+      "knowledge_id": "clm_3862b5dc2ee341e7b7eebe00387e5e0b",
+      "report_id": "8633494e-3b9a-557a-b39a-70c87be67768",
+      "record_sha256": "1151c770450450a510eab5d3a85e1339adfa74cf5847673e9bd7c49d9c552c43",
+      "record_id": "violet.x29.knowledge.clm_3862b5dc2ee341e7b7eebe00387e5e0b.0da5fd4f9b3f",
+      "canonical_id": "1262"
+    },
+    {
+      "knowledge_id": "clm_87d17e713cf14ad6856a013e231619f1",
+      "report_id": "21c80367-f446-5c32-b716-b9707db57ece",
+      "record_sha256": "024737ce55e7145c1d7a257a0db46221682016d3d5e08801fb0a98c19afc3915",
+      "record_id": "violet.x29.knowledge.clm_87d17e713cf14ad6856a013e231619f1.96d9febc10a0",
+      "canonical_id": "1752"
+    },
+    {
+      "knowledge_id": "clm_bdd37f41c71c46b5934cdae22cc3a851",
+      "report_id": "9d55d780-15e5-5675-9c73-9bc4e3ad2b7a",
+      "record_sha256": "fba4f99af29a20777b1121e34002c1e36e26893bfb635d661793dc8ecc2bc48d",
+      "record_id": "violet.x29.knowledge.clm_bdd37f41c71c46b5934cdae22cc3a851.5ae013bb55e1",
+      "canonical_id": "1263"
+    },
+    {
+      "knowledge_id": "clm_6a5a8c90bc304944963380152968fc1d",
+      "report_id": "2a566584-d209-5d78-b164-701f6964cda1",
+      "record_sha256": "df6a282fd704443bf017856cede0f5c05550b239a1a4aa3c09407659ea0a007e",
+      "record_id": "violet.x29.knowledge.clm_6a5a8c90bc304944963380152968fc1d.3ae9d0cbaa9a",
+      "canonical_id": "1733"
+    },
+    {
+      "knowledge_id": "clm_dc7212465d6e4afeab66d2802c3915e0",
+      "report_id": "8bd7a731-b4a5-5354-95af-0f3c235f2f86",
+      "record_sha256": "10614c5c9aa705c1cee1cc276acaa7865fbf3a133f88a1bc5c77e118e11aad39",
+      "record_id": "violet.x29.knowledge.clm_dc7212465d6e4afeab66d2802c3915e0.799a29b0e353",
+      "canonical_id": "1476"
+    },
+    {
+      "knowledge_id": "clm_88502e7ab61a40e88e1789e7779a5ef0",
+      "report_id": "dac5336a-44ff-5a63-b035-3fcb4db4d745",
+      "record_sha256": "cf175dd6b26d8c2e45af420c5ebf2646929f472dec5d7f3de1b87bedb44cc189",
+      "record_id": "violet.x29.knowledge.clm_88502e7ab61a40e88e1789e7779a5ef0.e14f062b1f30",
+      "canonical_id": "1430"
+    },
+    {
+      "knowledge_id": "clm_105a069739514f30802f83b027227834",
+      "report_id": "678a8287-0f9e-584f-8388-cdc53d1109c1",
+      "record_sha256": "71d19f7507f0522d8361f06ec5beee3463d424ef29872c127a7c5ac1e6a35ee5",
+      "record_id": "violet.x29.knowledge.clm_105a069739514f30802f83b027227834.035252e53f28",
+      "canonical_id": "1780"
+    },
+    {
+      "knowledge_id": "clm_d39708dcdd5349fa96502f7a69f39331",
+      "report_id": "9fdfe4b6-a30e-55be-bc2e-86e01c003761",
+      "record_sha256": "d541fc6094370ad679f4fe9be4b061e2251730c43c0418251377ecad288cbe17",
+      "record_id": "violet.x29.knowledge.clm_d39708dcdd5349fa96502f7a69f39331.4d394a9cc719",
+      "canonical_id": "1264"
+    },
+    {
+      "knowledge_id": "rel_15842cc055034f21a2caddb0c836bf21",
+      "report_id": "420aed4e-872c-5377-9694-02497d144033",
+      "record_sha256": "3874a614bdf1d9e11e29fa856cd8fcbb9c4032fc21e0d497b70d8c3ec5ce2e1f",
+      "record_id": "violet.x29.knowledge.rel_15842cc055034f21a2caddb0c836bf21.d40889702161",
+      "canonical_id": "1265"
+    },
+    {
+      "knowledge_id": "rel_8f86c89ae5704d00834d9667b8c87bcd",
+      "report_id": "2aa6a8e9-a4f7-5503-9645-cbd441142573",
+      "record_sha256": "3df67075419bdb5f4efab24f4ca4a37163115288ae0cb8913e6aadea6ab4fce0",
+      "record_id": "violet.x29.knowledge.rel_8f86c89ae5704d00834d9667b8c87bcd.f29322bfd94b",
+      "canonical_id": "1753"
+    },
+    {
+      "knowledge_id": "rel_303f32555518465f974966d3d518e954",
+      "report_id": "926b6f47-1126-5656-9f70-b1011021245a",
+      "record_sha256": "c9dabd85ecb1c1a83db4e2ec7a721d78a92f5adfc699610f8e63060166bd661b",
+      "record_id": "violet.x29.knowledge.rel_303f32555518465f974966d3d518e954.b5abee26f05f",
+      "canonical_id": "1776"
+    },
+    {
+      "knowledge_id": "rel_fa19beefd0684f218c75423b0d62d7a8",
+      "report_id": "f0e3c916-5d8d-5d9c-8642-cadfcab4f4ed",
+      "record_sha256": "301f30c489b4c55c840976977c933fbdba82736d7341d3fe98f06ca5a9ef1d69",
+      "record_id": "violet.x29.knowledge.rel_fa19beefd0684f218c75423b0d62d7a8.031c4235ca2e",
+      "canonical_id": "1547"
+    }
+  ]
+}

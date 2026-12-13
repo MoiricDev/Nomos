@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Execute one replay attempt with the Violet shared worker.
+set -euo pipefail
+cd "$(dirname -- "${BASH_SOURCE[0]}")/../../.."
+root=$(pwd -P)
+archive=${VIOLET_X29_SPECIALISTS_ARCHIVE:-/data/violet/x29-runs/specialists}
+lock=/data/violet/x29-runs/queue.lock
+umask 077
+registry=/data/violet/public-models
+atlas="$registry/capability-atlas-01"
+wsp="$registry/wsp-rust-01"
+venv=/data/violet/composite-v1/proposals/upstream/venv
+study=experiments/capability-atlas
+native="$archive/native"
+mkdir -p "$native" "$archive/workers" "$archive/logs"
+candidate=$(git rev-parse HEAD)
+job=${1:?missing replay job}
+attempt=${2:-$job}
+[[ "$attempt" =~ ^[a-z0-9][a-z0-9_-]+$ ]]
+limit=170
+cores=6
+
+case "$job" in
+    latent-weights)
+        command=(sha256sum --check "$atlas/latent/model-inputs.sha256")
+        cores=1
+        limit=45
+        ;;
+    pusht|pusht-encode|prontoqa_boolean)
+        [[ "$job" != prontoqa_boolean ]] || limit=240
+        case "$job" in pusht-encode) fixture=pusht.refs.jsonl;; *) fixture="$job.cases.jsonl";; esac
+        command=(python3 -B "$study/latent/run.py" "$job" --stream "$atlas/latent/$fixture" "$native/$attempt.predictions.jsonl" "$native/$attempt.stderr")
+        ;;
+    gsm8k-batch|gsm8k-first)
+        cases="$atlas/latent/gsm8k-chunk-00.jsonl"
+        if [[ "$job" == gsm8k-first ]]; then
+            cases="$native/gsm8k-first.cases.jsonl"
+            if [[ ! -f "$cases" ]]; then head -n 1 "$atlas/latent/gsm8k-chunk-00.jsonl" > "$cases"; fi
+            cmp "$cases" <(head -n 1 "$atlas/latent/gsm8k-chunk-00.jsonl")
+            chmod a-w "$cases"
+        fi
+        command=(python3 -B "$study/latent/run.py" gsm8k-batch --stream "$cases" "$native/$attempt.predictions.jsonl" "$native/$attempt.stderr")
+        ;;
+    cram-graph|ebr-graph|trm-pencil)
+        command=(python3 -B "$study/structured/launch.py" "${job/-//}" "$atlas/structured/fixture-01" "$native/$attempt")
+        cores=1
+        ;;
+    xsum|tinystories)
+        command=(python3 -B "$study/ncm/atlas.py" "$job" "$atlas/ncm/panels/cases/$job.jsonl" "$native/$attempt")
+        ;;
+    gpt2|mamba-130m)
+        if [[ "$job" == gpt2 ]]; then checkpoint="$registry/baselines/gpt2/607a30d783dfa663caf39e06633721c8d4cfcd7e"; else checkpoint="$registry/module-survey-01/other/mamba-1e76775f"; fi
+        mkdir -p "$native/sequence"
+        shard="$native/sequence/shard-1.jsonl"
+        if [[ ! -e "$shard" ]]; then ln -s -- "$atlas/sequence/shard-1.jsonl" "$shard" || test -f "$shard"; fi
+        cmp "$shard" "$atlas/sequence/shard-1.jsonl"
+        command=(python3 -B "$study/sequence/run.py" --archive "$native/sequence" score "$candidate" "$job" 1 "$attempt" --checkpoint "$checkpoint" --venv "$venv")
+        limit=70
+        ;;
+    w25-restore-build)
+        command=(rustc +1.100.0 --edition 2024 -O experiments/X-29/specialists/restore-wsp.rs -o "$native/restore-wsp")
+        cores=1
+        limit=30
+        ;;
+    w25-restore)
+        command=("$native/restore-wsp" "$registry/variants/qwen-coder-instruct/wsp-rust-target-01" "$wsp/fit/target.bin" "$native/w25-restored-checkpoint")
+        cores=1
+        limit=45
+        ;;
+    w25-baseline|w25-target|w25-sham|w25-restored)
+        arm=${job#w25-}
+        case "$arm" in
+            baseline|restored) expected=f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44
+            checkpoint="$registry/baselines/qwen-coder-instruct/ea3f2471cf1b1f0db85067f1ef93848e38e88c25"
+            [[ "$arm" == baseline ]] || checkpoint="$native/w25-restored-checkpoint" ;;
+            *) expected=$(jq -er .sha256 "$wsp/patch-$arm.json")
+            checkpoint="$registry/variants/qwen-coder-instruct/wsp-rust-$arm-01" ;;
+        esac
+        command=(python3 -B experiments/public-models/wsp-rust/run.py predict --checkpoint "$checkpoint" --weights-sha256 "$expected"
+            --venv "$venv" --records "$wsp/exercism/heldout.jsonl" --records-sha256 cab4cc0007d1bfefe555ca3489ba44f7c78be80826c021b4d0fdffebebc86afa --output "$native/$attempt")
+        limit=70
+        ;;
+    editflow)
+        command=(python3 -B "$study/editflow/run_editflow.py" "$atlas/editflow" "$native/$attempt")
+        limit=250
+        ;;
+    dcoder)
+        command=(python3 -B "$study/coding/infer.py" dcoder --records "$atlas/coding/cohort/cases.jsonl" --registry "$registry" --venv "$venv" --output "$native/$attempt")
+        limit=210
+        ;;
+    *) printf 'Unknown replay job %s\n' "$job" >&2; exit 2 ;;
+esac
+
+(
+    set -o noclobber
+    flock -w 1800 "$lock" "$root/workflow/run-cpu" --physical-cores "$cores" --receipt "$archive/workers/$attempt.json" -- \
+        timeout --kill-after=5s "${limit}s" "${command[@]}" > "$archive/logs/$attempt.log" 2>&1
+)

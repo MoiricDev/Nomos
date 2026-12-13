@@ -1,0 +1,73 @@
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+{
+  "alias_normalized_payload_groups": 844,
+  "boundary_replays": 6,
+  "canonical_cross_split_collisions": 0,
+  "conditions": {
+    "compositional": {
+      "distinct_candidates": 468,
+      "evaluator_traces": 640,
+      "exhaustive_one_step": 120,
+      "replayed_steps": 1280
+    },
+    "iid": {
+      "distinct_candidates": 448,
+      "evaluator_traces": 640,
+      "exhaustive_one_step": 96,
+      "replayed_steps": 1280
+    },
+    "long_horizon": {
+      "distinct_candidates": 512,
+      "evaluator_traces": 672,
+      "exhaustive_one_step": 168,
+      "replayed_steps": 5376
+    },
+    "novel_object": {
+      "distinct_candidates": 688,
+      "evaluator_traces": 960,
+      "exhaustive_one_step": 144,
+      "replayed_steps": 1920
+    },
+    "shifted_environment": {
+      "distinct_candidates": 932,
+      "evaluator_traces": 1280,
+      "exhaustive_one_step": 192,
+      "replayed_steps": 2560
+    },
+    "train": {
+      "distinct_candidates": 328,
+      "evaluator_traces": 480,
+      "exhaustive_one_step": 72,
+      "replayed_steps": 960
+    }
+  },
+  "export_sha256": {
+    "compositional.jsonl": "669c5bf471dd20ad93a0b8edbc0095424f656cff4d29bd43c62f9616e25f4868",
+    "evaluator.jsonl": "e892b960ca4771d0ee59eaa66ef9ada3fb9f0c8d9b6d29aa5e61e5f602cb0652",
+    "iid.jsonl": "3454ff6e23616a3489132aefd894053ef3dfa374a697a3119856130df1744bd2",
+    "long_horizon.jsonl": "122c33f8689c25cd3fb06f47949a4a50fefaae2c2748b865e542a8094d6239df",
+    "novel_object.jsonl": "79ab66e00de33847512d6b8ef745bd8c2c0776769401a9dadec7c6e404182aac",
+    "shifted_environment.jsonl": "b54c7b3549d5ca25c3ad50ca50a19322e361afcfa151966820cfbb309cb6492f",
+    "train.jsonl": "4680bdc1813469c1083f274d4d89210880ef2329500f9e12973b7a370381f3df"
+  },
+  "family_groups": 18,
+  "mechanisms": [
+    "escrow",
+    "reservoir",
+    "rotor"
+  ],
+  "partial_observability_witnessed": [
+    "escrow",
+    "reservoir",
+    "rotor"
+  ],
+  "shift_transition_differences": {
+    "escrow": 3,
+    "reservoir": 12,
+    "rotor": 24
+  }
+}

@@ -1,0 +1,1317 @@
+{
+  "study": "X-23",
+  "date": "2026-11-19",
+  "decision": "not_promoted",
+  "chosen_arm": null,
+  "protocol_revision": "3211e243dc9c3369c3b2df6bf7822fdf364d3119",
+  "protocol_sha256": "95910794c7a2202d3bb365c4926baa5668eb1811899989352a78e93c26e72e4a",
+  "scope": "Two reused development blocks. One independently scored outcome per case/arm on all 81 inputs. Confirmation and transfer comparison remained unspent.",
+  "staging_order": "Some native and Open-dCoder second-block primary predictions were computed before the first review. Their scores remained unseen. Astra requested the same configuration, and the four second-block model ablations and Luna ran after preregistration.",
+  "arms": {
+    "fixed-full": {
+      "covered": 32,
+      "first": 3,
+      "invalid": 0,
+      "total_ms": 4.119471
+    },
+    "grammar-8": {
+      "covered": 30,
+      "first": 22,
+      "invalid": 0,
+      "total_ms": 4.83169
+    },
+    "grammar-8-fixed": {
+      "covered": 30,
+      "first": 11,
+      "invalid": 0,
+      "total_ms": 5.110623
+    },
+    "grammar-8-unary": {
+      "covered": 30,
+      "first": 28,
+      "invalid": 0,
+      "total_ms": 10.531460000000001
+    },
+    "luna-low": {
+      "covered": 5,
+      "first": 5,
+      "invalid": 0,
+      "total_ms": 93587.0
+    },
+    "mix-grammar-opendcoder-4x4": {
+      "covered": 30,
+      "first": 22,
+      "invalid": 0,
+      "total_ms": 19703.180779
+    },
+    "mix-grammar-opendcoder-4x4-fixed": {
+      "covered": 30,
+      "first": 7,
+      "invalid": 0,
+      "total_ms": 20190.74654
+    },
+    "mix-grammar-opendcoder-4x4-unary": {
+      "covered": 30,
+      "first": 28,
+      "invalid": 0,
+      "total_ms": 20007.251529
+    },
+    "mix-grammar-retrieval-4x4": {
+      "covered": 29,
+      "first": 21,
+      "invalid": 0,
+      "total_ms": 7.3970270000000005
+    },
+    "mix-grammar-retrieval-4x4-fixed": {
+      "covered": 29,
+      "first": 8,
+      "invalid": 0,
+      "total_ms": 6.33345
+    },
+    "mix-grammar-retrieval-4x4-unary": {
+      "covered": 29,
+      "first": 28,
+      "invalid": 0,
+      "total_ms": 12.08659
+    },
+    "opendcoder-8": {
+      "covered": 17,
+      "first": 14,
+      "invalid": 0,
+      "total_ms": 20369.573214
+    },
+    "opendcoder-8-fixed": {
+      "covered": 17,
+      "first": 2,
+      "invalid": 0,
+      "total_ms": 19932.556841
+    },
+    "opendcoder-8-unary": {
+      "covered": 17,
+      "first": 16,
+      "invalid": 0,
+      "total_ms": 19980.624484
+    },
+    "public-full": {
+      "covered": 32,
+      "first": 22,
+      "invalid": 0,
+      "total_ms": 4.912598
+    },
+    "retrieval-8": {
+      "covered": 18,
+      "first": 17,
+      "invalid": 0,
+      "total_ms": 4.783925
+    },
+    "retrieval-8-fixed": {
+      "covered": 18,
+      "first": 4,
+      "invalid": 0,
+      "total_ms": 6.280947
+    },
+    "retrieval-8-unary": {
+      "covered": 18,
+      "first": 17,
+      "invalid": 0,
+      "total_ms": 12.987578
+    },
+    "unary-full": {
+      "covered": 32,
+      "first": 28,
+      "invalid": 0,
+      "total_ms": 9.242459
+    }
+  },
+  "strongest_grammar": "grammar-8-unary",
+  "blocks": {
+    "dev-01": {
+      "n": 16,
+      "groups": 16,
+      "counts": {
+        "fixed-full": {
+          "first": 2,
+          "covered": 16,
+          "missed_by_selector": 14,
+          "invalid": 0
+        },
+        "grammar-8": {
+          "first": 12,
+          "covered": 15,
+          "missed_by_selector": 3,
+          "invalid": 0
+        },
+        "grammar-8-fixed": {
+          "first": 5,
+          "covered": 15,
+          "missed_by_selector": 10,
+          "invalid": 0
+        },
+        "grammar-8-unary": {
+          "first": 14,
+          "covered": 15,
+          "missed_by_selector": 1,
+          "invalid": 0
+        },
+        "luna-low": {
+          "first": 5,
+          "covered": 5,
+          "missed_by_selector": 0,
+          "invalid": 0
+        },
+        "mix-grammar-opendcoder-4x4": {
+          "first": 12,
+          "covered": 15,
+          "missed_by_selector": 3,
+          "invalid": 0
+        },
+        "mix-grammar-opendcoder-4x4-fixed": {
+          "first": 2,
+          "covered": 15,
+          "missed_by_selector": 13,
+          "invalid": 0
+        },
+        "mix-grammar-opendcoder-4x4-unary": {
+          "first": 14,
+          "covered": 15,
+          "missed_by_selector": 1,
+          "invalid": 0
+        },
+        "mix-grammar-retrieval-4x4": {
+          "first": 11,
+          "covered": 14,
+          "missed_by_selector": 3,
+          "invalid": 0
+        },
+        "mix-grammar-retrieval-4x4-fixed": {
+          "first": 5,
+          "covered": 14,
+          "missed_by_selector": 9,
+          "invalid": 0
+        },
+        "mix-grammar-retrieval-4x4-unary": {
+          "first": 14,
+          "covered": 14,
+          "missed_by_selector": 0,
+          "invalid": 0
+        },
+        "opendcoder-8": {
+          "first": 7,
+          "covered": 9,
+          "missed_by_selector": 2,
+          "invalid": 0
+        },
+        "opendcoder-8-fixed": {
+          "first": 1,
+          "covered": 9,
+          "missed_by_selector": 8,
+          "invalid": 0
+        },
+        "opendcoder-8-unary": {
+          "first": 8,
+          "covered": 9,
+          "missed_by_selector": 1,
+          "invalid": 0
+        },
+        "public-full": {
+          "first": 12,
+          "covered": 16,
+          "missed_by_selector": 4,
+          "invalid": 0
+        },
+        "retrieval-8": {
+          "first": 9,
+          "covered": 9,
+          "missed_by_selector": 0,
+          "invalid": 0
+        },
+        "retrieval-8-fixed": {
+          "first": 2,
+          "covered": 9,
+          "missed_by_selector": 7,
+          "invalid": 0
+        },
+        "retrieval-8-unary": {
+          "first": 9,
+          "covered": 9,
+          "missed_by_selector": 0,
+          "invalid": 0
+        },
+        "unary-full": {
+          "first": 14,
+          "covered": 16,
+          "missed_by_selector": 2,
+          "invalid": 0
+        }
+      },
+      "paired_vs_grammar_8": {
+        "fixed-full": {
+          "covered": {
+            "lost": 0,
+            "net": 1,
+            "rescued": 1
+          },
+          "first": {
+            "lost": 10,
+            "net": -10,
+            "rescued": 0
+          }
+        },
+        "grammar-8": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          }
+        },
+        "grammar-8-fixed": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 8,
+            "net": -7,
+            "rescued": 1
+          }
+        },
+        "grammar-8-unary": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 1,
+            "net": 2,
+            "rescued": 3
+          }
+        },
+        "luna-low": {
+          "covered": {
+            "lost": 10,
+            "net": -10,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 7,
+            "net": -7,
+            "rescued": 0
+          }
+        },
+        "mix-grammar-opendcoder-4x4": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          }
+        },
+        "mix-grammar-opendcoder-4x4-fixed": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 10,
+            "net": -10,
+            "rescued": 0
+          }
+        },
+        "mix-grammar-opendcoder-4x4-unary": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 1,
+            "net": 2,
+            "rescued": 3
+          }
+        },
+        "mix-grammar-retrieval-4x4": {
+          "covered": {
+            "lost": 1,
+            "net": -1,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 1,
+            "net": -1,
+            "rescued": 0
+          }
+        },
+        "mix-grammar-retrieval-4x4-fixed": {
+          "covered": {
+            "lost": 1,
+            "net": -1,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 7,
+            "net": -7,
+            "rescued": 0
+          }
+        },
+        "mix-grammar-retrieval-4x4-unary": {
+          "covered": {
+            "lost": 1,
+            "net": -1,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 1,
+            "net": 2,
+            "rescued": 3
+          }
+        },
+        "opendcoder-8": {
+          "covered": {
+            "lost": 6,
+            "net": -6,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 5,
+            "net": -5,
+            "rescued": 0
+          }
+        },
+        "opendcoder-8-fixed": {
+          "covered": {
+            "lost": 6,
+            "net": -6,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 11,
+            "net": -11,
+            "rescued": 0
+          }
+        },
+        "opendcoder-8-unary": {
+          "covered": {
+            "lost": 6,
+            "net": -6,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 6,
+            "net": -4,
+            "rescued": 2
+          }
+        },
+        "public-full": {
+          "covered": {
+            "lost": 0,
+            "net": 1,
+            "rescued": 1
+          },
+          "first": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          }
+        },
+        "retrieval-8": {
+          "covered": {
+            "lost": 6,
+            "net": -6,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 4,
+            "net": -3,
+            "rescued": 1
+          }
+        },
+        "retrieval-8-fixed": {
+          "covered": {
+            "lost": 6,
+            "net": -6,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 10,
+            "net": -10,
+            "rescued": 0
+          }
+        },
+        "retrieval-8-unary": {
+          "covered": {
+            "lost": 6,
+            "net": -6,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 4,
+            "net": -3,
+            "rescued": 1
+          }
+        },
+        "unary-full": {
+          "covered": {
+            "lost": 0,
+            "net": 1,
+            "rescued": 1
+          },
+          "first": {
+            "lost": 1,
+            "net": 2,
+            "rescued": 3
+          }
+        }
+      },
+      "bindings": {
+        "artifact": "scoring/dev-01/bindings.json",
+        "sha256": "fabdce64b2e3b4315f59b4c8fb7de140174286a5f98f568d0d2926ae97418e70"
+      },
+      "scores_sha256": "f8a2ba4b28a4caf5a65cfb900eeb3dc8aedba61f8880cbe64d72d0aef34f0a9b",
+      "independent_replay": {
+        "artifact": "custody/dev-01-independent-outcome-v3.json",
+        "sha256": "b48ce014dc93c1ae8f03c09b96977b74ff311e2fdaf5c9f5401886aececf9b04"
+      },
+      "local_methods": {
+        "artifact": "scoring/dev-01/methods.json",
+        "sha256": "b1388f6197ff027bdaeb5ee4d472c38a47caa785de299e6a6d4d40ee9e05bb71"
+      },
+      "provider_evidence": {
+        "artifact": "providers/dev-01.verified.json",
+        "sha256": "e0b9a5b82311b9f60b1ab641ca05632343830349aaa7e7067b1cd2207e316e0f"
+      },
+      "proposal_parity": {
+        "artifact": "proposals/verify-all-dev-01.json",
+        "sha256": "736ddda174a019d8307bcc92aff0f29a7721686896b455307a344ff732f07e5a"
+      }
+    },
+    "dev-02": {
+      "n": 16,
+      "groups": 16,
+      "counts": {
+        "fixed-full": {
+          "first": 1,
+          "covered": 16,
+          "missed_by_selector": 15,
+          "invalid": 0
+        },
+        "grammar-8": {
+          "first": 10,
+          "covered": 15,
+          "missed_by_selector": 5,
+          "invalid": 0
+        },
+        "grammar-8-fixed": {
+          "first": 6,
+          "covered": 15,
+          "missed_by_selector": 9,
+          "invalid": 0
+        },
+        "grammar-8-unary": {
+          "first": 14,
+          "covered": 15,
+          "missed_by_selector": 1,
+          "invalid": 0
+        },
+        "luna-low": {
+          "first": 0,
+          "covered": 0,
+          "missed_by_selector": 0,
+          "invalid": 0
+        },
+        "mix-grammar-opendcoder-4x4": {
+          "first": 10,
+          "covered": 15,
+          "missed_by_selector": 5,
+          "invalid": 0
+        },
+        "mix-grammar-opendcoder-4x4-fixed": {
+          "first": 5,
+          "covered": 15,
+          "missed_by_selector": 10,
+          "invalid": 0
+        },
+        "mix-grammar-opendcoder-4x4-unary": {
+          "first": 14,
+          "covered": 15,
+          "missed_by_selector": 1,
+          "invalid": 0
+        },
+        "mix-grammar-retrieval-4x4": {
+          "first": 10,
+          "covered": 15,
+          "missed_by_selector": 5,
+          "invalid": 0
+        },
+        "mix-grammar-retrieval-4x4-fixed": {
+          "first": 3,
+          "covered": 15,
+          "missed_by_selector": 12,
+          "invalid": 0
+        },
+        "mix-grammar-retrieval-4x4-unary": {
+          "first": 14,
+          "covered": 15,
+          "missed_by_selector": 1,
+          "invalid": 0
+        },
+        "opendcoder-8": {
+          "first": 7,
+          "covered": 8,
+          "missed_by_selector": 1,
+          "invalid": 0
+        },
+        "opendcoder-8-fixed": {
+          "first": 1,
+          "covered": 8,
+          "missed_by_selector": 7,
+          "invalid": 0
+        },
+        "opendcoder-8-unary": {
+          "first": 8,
+          "covered": 8,
+          "missed_by_selector": 0,
+          "invalid": 0
+        },
+        "public-full": {
+          "first": 10,
+          "covered": 16,
+          "missed_by_selector": 6,
+          "invalid": 0
+        },
+        "retrieval-8": {
+          "first": 8,
+          "covered": 9,
+          "missed_by_selector": 1,
+          "invalid": 0
+        },
+        "retrieval-8-fixed": {
+          "first": 2,
+          "covered": 9,
+          "missed_by_selector": 7,
+          "invalid": 0
+        },
+        "retrieval-8-unary": {
+          "first": 8,
+          "covered": 9,
+          "missed_by_selector": 1,
+          "invalid": 0
+        },
+        "unary-full": {
+          "first": 14,
+          "covered": 16,
+          "missed_by_selector": 2,
+          "invalid": 0
+        }
+      },
+      "paired_vs_grammar_8": {
+        "fixed-full": {
+          "covered": {
+            "lost": 0,
+            "net": 1,
+            "rescued": 1
+          },
+          "first": {
+            "lost": 9,
+            "net": -9,
+            "rescued": 0
+          }
+        },
+        "grammar-8": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          }
+        },
+        "grammar-8-fixed": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 5,
+            "net": -4,
+            "rescued": 1
+          }
+        },
+        "grammar-8-unary": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 0,
+            "net": 4,
+            "rescued": 4
+          }
+        },
+        "luna-low": {
+          "covered": {
+            "lost": 15,
+            "net": -15,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 10,
+            "net": -10,
+            "rescued": 0
+          }
+        },
+        "mix-grammar-opendcoder-4x4": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          }
+        },
+        "mix-grammar-opendcoder-4x4-fixed": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 6,
+            "net": -5,
+            "rescued": 1
+          }
+        },
+        "mix-grammar-opendcoder-4x4-unary": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 0,
+            "net": 4,
+            "rescued": 4
+          }
+        },
+        "mix-grammar-retrieval-4x4": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          }
+        },
+        "mix-grammar-retrieval-4x4-fixed": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 8,
+            "net": -7,
+            "rescued": 1
+          }
+        },
+        "mix-grammar-retrieval-4x4-unary": {
+          "covered": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 0,
+            "net": 4,
+            "rescued": 4
+          }
+        },
+        "opendcoder-8": {
+          "covered": {
+            "lost": 7,
+            "net": -7,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 3,
+            "net": -3,
+            "rescued": 0
+          }
+        },
+        "opendcoder-8-fixed": {
+          "covered": {
+            "lost": 7,
+            "net": -7,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 9,
+            "net": -9,
+            "rescued": 0
+          }
+        },
+        "opendcoder-8-unary": {
+          "covered": {
+            "lost": 7,
+            "net": -7,
+            "rescued": 0
+          },
+          "first": {
+            "lost": 3,
+            "net": -2,
+            "rescued": 1
+          }
+        },
+        "public-full": {
+          "covered": {
+            "lost": 0,
+            "net": 1,
+            "rescued": 1
+          },
+          "first": {
+            "lost": 0,
+            "net": 0,
+            "rescued": 0
+          }
+        },
+        "retrieval-8": {
+          "covered": {
+            "lost": 7,
+            "net": -6,
+            "rescued": 1
+          },
+          "first": {
+            "lost": 4,
+            "net": -2,
+            "rescued": 2
+          }
+        },
+        "retrieval-8-fixed": {
+          "covered": {
+            "lost": 7,
+            "net": -6,
+            "rescued": 1
+          },
+          "first": {
+            "lost": 9,
+            "net": -8,
+            "rescued": 1
+          }
+        },
+        "retrieval-8-unary": {
+          "covered": {
+            "lost": 7,
+            "net": -6,
+            "rescued": 1
+          },
+          "first": {
+            "lost": 4,
+            "net": -2,
+            "rescued": 2
+          }
+        },
+        "unary-full": {
+          "covered": {
+            "lost": 0,
+            "net": 1,
+            "rescued": 1
+          },
+          "first": {
+            "lost": 0,
+            "net": 4,
+            "rescued": 4
+          }
+        }
+      },
+      "bindings": {
+        "artifact": "scoring/dev-02/bindings.json",
+        "sha256": "21565ab43bc3e983b146c3caed7d328539985d3104795e28fe2123384a689c7d"
+      },
+      "scores_sha256": "90ea4aaead47f5a0b367e03c427ea5266455d85058ed5992ad9ed438db676f6b",
+      "independent_replay": {
+        "artifact": "custody/dev-02-independent-outcome-v3.json",
+        "sha256": "b1ca5bf1262d0576c2a4e27b57f506cf25f126d21360f1b346d771537e58235d"
+      },
+      "local_methods": {
+        "artifact": "scoring/dev-02/methods.json",
+        "sha256": "b1388f6197ff027bdaeb5ee4d472c38a47caa785de299e6a6d4d40ee9e05bb71"
+      },
+      "provider_evidence": {
+        "artifact": "providers/dev-02.verified.json",
+        "sha256": "de268592389618f6a1bed5cb3003bbfead1ce9c01da8c3a7890c5574807c4e77"
+      },
+      "proposal_parity": {
+        "artifact": "proposals/verify-all-dev-02.json",
+        "sha256": "736ddda174a019d8307bcc92aff0f29a7721686896b455307a344ff732f07e5a"
+      }
+    }
+  },
+  "public_sources": {
+    "retrieval": {
+      "contexts": 675,
+      "license_admitted": 2809,
+      "license_counts": {
+        "apache-2.0": 603,
+        "bsd-2-clause": 73,
+        "bsd-3-clause": 53,
+        "cc0-1.0": 8,
+        "isc": 6,
+        "mit": 564,
+        "unlicense": 13
+      },
+      "observations": 12394,
+      "repositories": 1036,
+      "rows": 2996,
+      "usable_distinct_edits": 1320
+    },
+    "opendcoder_repository": "fredzzp/open-dcoder-0.5B",
+    "opendcoder_revision": "d0d86d5b99960c05258bb1f8265dd91564dbac67",
+    "weights_sha256": "59c1a005f4b672bdd3bbdab6258b283dff3b87bab5cc4bbc0d479e8388f77b6e"
+  },
+  "local_timing": "Active end-to-end candidate timing after startup. Local model ran CPU FP32 with cold initialization reported separately.",
+  "provider": {
+    "model": "gpt-6-luna",
+    "effort": "low",
+    "behavior_sha256": "6ff27ab6b507e11975c900a009b6ad8d70edc384cb05045fde0a58c1b3b529c2",
+    "limits": "Backend revision and lower-layer retries are unobservable. The original first-block adapter executable was replaced. Its contemporaneous digest and source pin are recorded.",
+    "qualification_correct": 0,
+    "usage": {
+      "qualification": {
+        "charges": 4,
+        "completed": 4,
+        "elapsed_ms": 10366
+      },
+      "development": {
+        "charges": 32,
+        "completed": 32,
+        "elapsed_ms": 93587
+      },
+      "bounded": {
+        "charges": 0,
+        "completed": 0,
+        "elapsed_ms": 0
+      },
+      "humanevalfix": {
+        "charges": 0,
+        "completed": 0,
+        "elapsed_ms": 0
+      },
+      "swe": {
+        "charges": 0,
+        "completed": 0,
+        "elapsed_ms": 0
+      },
+      "review": {
+        "charges": 4,
+        "completed": 4,
+        "elapsed_ms": 255804
+      }
+    }
+  },
+  "followups": {
+    "source-attribution": {
+      "measurements": {
+        "dev-01": {
+          "mix-grammar-opendcoder-4x4": {
+            "external_exclusive_valid_any": 1,
+            "external_only_covered": 1,
+            "external_only_selected_public": 1,
+            "external_only_selected_unary": 0,
+            "grammar_eight_covered": 15,
+            "grammar_four_covered": 14,
+            "mix_coverage_losses_grammar_eight": 0,
+            "mix_coverage_rescues_grammar_eight": 0,
+            "mix_covered": 15,
+            "mix_first_losses_grammar_eight": 0,
+            "mix_first_rescues_grammar_eight": 0
+          },
+          "mix-grammar-retrieval-4x4": {
+            "external_exclusive_valid_any": 3,
+            "external_only_covered": 0,
+            "external_only_selected_public": 0,
+            "external_only_selected_unary": 0,
+            "grammar_eight_covered": 15,
+            "grammar_four_covered": 14,
+            "mix_coverage_losses_grammar_eight": 1,
+            "mix_coverage_rescues_grammar_eight": 0,
+            "mix_covered": 14,
+            "mix_first_losses_grammar_eight": 1,
+            "mix_first_rescues_grammar_eight": 0
+          }
+        },
+        "dev-02": {
+          "mix-grammar-opendcoder-4x4": {
+            "external_exclusive_valid_any": 1,
+            "external_only_covered": 0,
+            "external_only_selected_public": 0,
+            "external_only_selected_unary": 0,
+            "grammar_eight_covered": 15,
+            "grammar_four_covered": 15,
+            "mix_coverage_losses_grammar_eight": 0,
+            "mix_coverage_rescues_grammar_eight": 0,
+            "mix_covered": 15,
+            "mix_first_losses_grammar_eight": 0,
+            "mix_first_rescues_grammar_eight": 0
+          },
+          "mix-grammar-retrieval-4x4": {
+            "external_exclusive_valid_any": 1,
+            "external_only_covered": 0,
+            "external_only_selected_public": 0,
+            "external_only_selected_unary": 0,
+            "grammar_eight_covered": 15,
+            "grammar_four_covered": 15,
+            "mix_coverage_losses_grammar_eight": 0,
+            "mix_coverage_rescues_grammar_eight": 0,
+            "mix_covered": 15,
+            "mix_first_losses_grammar_eight": 0,
+            "mix_first_rescues_grammar_eight": 0
+          }
+        }
+      },
+      "artifacts": {
+        "independent_worker": {
+          "artifact": "custody/attribution/worker.json",
+          "sha256": "78f2c75f4ed7a0772869eef1b857fa0d9160a71410180483925340a35e5bd9e9"
+        },
+        "dev-01_score": {
+          "artifact": "custody/attribution/dev-01-report.json",
+          "sha256": "03a26685d53339d4c83f905aac6b3126792f4295a10261f997fb367cdfd54abd"
+        },
+        "dev-01_source_replay": {
+          "artifact": "proposals/verify-source-quota-replay-dev-01.json",
+          "sha256": "dd09ed12c4cb20b0ed82520cbf098f43857d0a347f51452b2d54beceec4e6144"
+        },
+        "dev-02_score": {
+          "artifact": "custody/attribution/dev-02-report.json",
+          "sha256": "04f42d3c6399ab26b58283b902c4c013674a53b4d74b0c44ab383536e4a350e0"
+        },
+        "dev-02_source_replay": {
+          "artifact": "proposals/verify-source-quota-replay-dev-02.json",
+          "sha256": "62d1d225105220d8e985c126882daa46e18f8c9bcff20791d6c6ad5579698750"
+        }
+      }
+    },
+    "selector-data": {
+      "measurements": {
+        "cases": 32,
+        "first_correct": {
+          "grammar-8-unary-512-diverse": 26,
+          "grammar-8-unary-512-original": 28
+        },
+        "covered": {
+          "grammar-8-unary-512-diverse": 30,
+          "grammar-8-unary-512-original": 30
+        },
+        "diverse_rescues": 0,
+        "diverse_losses": 2,
+        "tiny_fit_passed": true,
+        "diverse_public_feature_types": 269,
+        "historical_rows_in_diverse": 243,
+        "original_public_feature_types": 250,
+        "original_rows_in_diverse": 269,
+        "slot_width_counts": {
+          "3": 256,
+          "4": 256
+        },
+        "total": 512,
+        "original_weights": 994,
+        "diverse_weights": 1118
+      },
+      "artifacts": {
+        "independent_scores": {
+          "artifact": "custody/data-pivot/summary.json",
+          "sha256": "9d3fbb45f8516355864d40ab211bacabed97c2ab1f52b0888b589d2d1149ef4c"
+        },
+        "independent_worker": {
+          "artifact": "custody/data-pivot/worker.json",
+          "sha256": "390efddf7b281d591606f17ea743ae468367272ab074644cf1c7ffc62456d03a"
+        },
+        "prediction_identity": {
+          "artifact": "proposals/data-pivot/candidate-identity.json",
+          "sha256": "9046ffe42763a43e90139e936f0de4c5a4c4e876454ef3a83f4d17a933702dce"
+        },
+        "sampling": {
+          "artifact": "proposals/data-pivot/diversify.json",
+          "sha256": "b11dd205e0db2bfa06f6ba6fc0ecc71adc1a90a1e573dbca871e292881e0d903"
+        },
+        "tiny_control": {
+          "artifact": "proposals/data-pivot/tiny-check.json",
+          "sha256": "639894e6b2df576c43b683ad86a0ac129bd7913f6a18f5747b30d3d5d7c0b7ff"
+        },
+        "original_fit": {
+          "artifact": "proposals/data-pivot/fit-original/identity.json",
+          "sha256": "1547b2bf22de9fbe9f9266240dcff978315cd9fe11108c12030c1dcc44153b6c"
+        },
+        "diverse_fit": {
+          "artifact": "proposals/data-pivot/fit-diverse/identity.json",
+          "sha256": "2e001b7920a7c86a4635116c8ae854adcceec9290f35516df8d9c5f1a6bd66d3"
+        }
+      }
+    }
+  },
+  "selector_score_reversals": {
+    "correct_minus_incorrect_energy": [
+      {
+        "diverse": 0.32650927523904927,
+        "original": -0.2213412684162145
+      },
+      {
+        "diverse": 0.09781753553467878,
+        "original": -0.17704368345161936
+      }
+    ],
+    "development_losses": 2,
+    "frozen_explanation_sha256": "d45f891a35feb04c215ab396b244ddce41c28141a70fb8d471c7146bb056d61c",
+    "independent_arithmetic_sha256": "deaeef92f9ebc0972630cf3a1902da1caee2b0f27ce7f1f2372242652268884f",
+    "prediction_sha256": "a8c96fe66d165e4fe89015827c7aadf2083cab8badb1447ba7739de789d1066b",
+    "scope": "Two original-to-diverse losses on reused development cases. A smaller energy is preferred.",
+    "strict_reversals": 2,
+    "tie_decisions": 0
+  },
+  "independent_selector_feature_replay": {
+    "artifact": "custody/data-pivot/selector-replay-v3.json",
+    "sha256": "c2c9b5dae7781d6bd9fed3bc6808fb233adbf6d3f3cd9fc9dd7711f9c29ec319"
+  },
+  "final_decision": {
+    "authority": "Preregistered development gate",
+    "confirmation_cases_used": 0,
+    "kind": "decision",
+    "last_pi_review_sha256": "dac20c9011b9ba9db23154ef95c165cd8859520d2b39c80f2bcafc0404780cdc",
+    "last_test_sha256": "3dae090f56fb35e54c96f9919296e9ff4caaca2723fe799afc290ca6bc12d73e",
+    "native_transfer_candidate_calls": 0,
+    "nomination_sha256": "b402cf0762e651e17506b8945cfe79c748268605fc5d37a3c7f0cc616ded4267",
+    "primary": "not_promoted",
+    "record_id": "composite-v1.campaign.decision",
+    "scope": "Development cycle closed. Learned grammar ranking remains the local reference.",
+    "stage": "campaign"
+  },
+  "pi_review": {
+    "qualification": {
+      "decision": "proceed",
+      "summary": "Proceed to the first paired development block. Qualification passed. The comparative prediction in composite-v1.qualification.prediction remains untested, and resource reallocation is authorized only after a paired block.",
+      "rival_explanation": "A weaker standalone source may repair cases grammar misses often enough to offset the repairs lost by dropping four grammar proposals. If the source-blind selector chooses those added repairs, the mix can also gain correct first fixes.",
+      "next_test": "Freeze a versioned prediction before the first paired 16-case block. On the same cases, compare grammar alone, each external source alone, and each four-plus-four mix under the fixed proposal budget and source-blind selector. For each mix, count grammar misses rescued, grammar-covered cases lost, paired wins and losses on correct first fixes, and covered cases where the selector chose incorrectly. Report block counts separately and assess the frozen 32-case prediction across both blocks."
+    },
+    "dev-01": {
+      "decision": "inconclusive",
+      "summary": "Complete the second paired block. The first 16 cases favor the frozen prediction, but the decision on that prediction uses 32. The retrieval mix has already missed its per-block proposer-expansion gate.",
+      "rival_explanation": "The first block offered only one grammar miss. The second block could contain several misses that an external source repairs, with the source-blind selector choosing enough of those repairs to improve correct first fixes.",
+      "next_test": "Before viewing the second block, freeze a versioned prediction that both mixes will finish below +2 net cases on each endpoint and that each standalone external source will finish below grammar on coverage. Repeat the paired comparison on the remaining 16 development cases with the same proposal budget and source-blind selector. Report rescues, losses, correct first fixes, and covered selection errors by block and across all 32 cases, keeping hidden data and confirmation gates fixed."
+    },
+    "dev-02": {
+      "decision": "revise",
+      "summary": "The frozen prediction held on all 32 development cases. Neither mix rescued a grammar coverage miss or gained a correct first fix over grammar-8, and both standalone external sources covered fewer cases. The paired evidence favors shifting development effort toward selection on the grammar pool.",
+      "rival_explanation": "The external proposals may replace useful grammar proposals displaced by the 4+4 split. Equal aggregate performance can conceal that contribution. Rare complementarity is plausible because standalone retrieval rescued one grammar coverage miss while losing 13 grammar-covered cases. [both_blocks.paired_vs_grammar_8.retrieval-8.covered]",
+      "next_test": "Freeze a versioned prediction that the four grammar proposals in each mixed pool already cover every case that mix covers. Using archived development proposals and their source and correctness labels, count by block the cases where only the external four supplied a correct fix. On those cases, tally how often the selector put that fix first."
+    },
+    "development-followups": {
+      "decision": "revise",
+      "summary": "Revise the development conclusions. OpenDcoder replaced coverage lost when grammar was cut from eight slots to four on one case, falsifying the frozen duplication prediction. Neither tested mix expanded coverage over grammar-8. The diverse training sample also missed its prediction, producing two fewer first fixes on the same 32 cases.",
+      "rival_explanation": "The unary features may assign the same representation to plausible correct and incorrect repairs. Increasing the number of feature types across training examples can leave such pairs indistinguishable.",
+      "next_test": "Freeze a versioned prediction that both selector losses involved a strict score reversal. Using the archived pools and fits, compare the original correct winner with the diverse fit’s incorrect winner on each loss. Record their unary feature vectors, both fits’ scores, and the frozen tie-break order."
+    }
+  },
+  "transfer_qualification": {
+    "humanevalfix": {
+      "accounting": {
+        "admitted": 155,
+        "negative_controls_sha256": "f0f4dddfc84bf92f9b2bc83af3e09856f8bb39fd58bea62071fe26bd86789192",
+        "previously_exposed_original_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "qualification_sha256": "bd8b48ce6457c868b73c96ec6965dee29dfe3f7fecc39a879de069edabfdb042",
+        "source_sha256": "02570ed6a11d8801d26a9aae0db87cdc0fc6f4a7eb68adb3a9e37fb4f752da57",
+        "source_tasks": 164
+      },
+      "interface_screen": {
+        "abstentions": 155,
+        "candidate_calls": 0,
+        "denominator": 155,
+        "public_manifest_sha256": "6dbabd2dc5fbe1d49e4ebdffa4cce029b59e25c2ccf4dd194def0b05089effdd",
+        "reasons": {
+          "missing_four_public_examples_in_x16_domain": 5,
+          "signature_outside_x16": 150
+        },
+        "representable": 0,
+        "stage": "humanevalfix"
+      }
+    },
+    "swe": {
+      "accounting": {
+        "admitted": 7,
+        "by_repository": {
+          "clap-rs/clap": 2,
+          "sharkdp/bat": 2,
+          "sharkdp/fd": 2,
+          "tokio-rs/bytes": 1
+        },
+        "qualification_sha256": "0e7d0e8795ff406cb2afd9b3de21a3fb1701d3b4d602986497e5badd02c05565",
+        "review_sha256": "2007fc11b3511e4cc165a9684ed65089bc75d75cf8e5b601971204e167029246",
+        "reviewed_and_nonoverlapping_tasks": 10,
+        "source_tasks": 239
+      },
+      "interface_screen": {
+        "abstentions": 7,
+        "adapter_sha256": "64ef05d656cecb2aec3fcb02d9a0f55f1d597cd22688ecced3e9a10f8158b98a",
+        "candidate_calls": 0,
+        "denominator": 7,
+        "public_manifest_sha256": "bf4220c215b9f8f8fc4cf72fa842f07bcf31642084cf121baaadc401e1a896d5",
+        "reasons": {
+          "repository_diff_required": 7
+        },
+        "representable": 0,
+        "stage": "swe"
+      }
+    }
+  },
+  "fabric_release": {
+    "binaries": {
+      "fabric": "101fb9019da5c5069cd035a89cdd5ae37629739836c01ed03c5660077d883088",
+      "fabric-adapter": "37f38bdd73595b2e6efd1e4739d45b6edfb4a319897f2e3a994d54a5c639480d",
+      "fabric-mcp": "553f7a4e04afda79ff388c80a1d4118e9cbe9adfcd1c3e918ca7b17358cf27ae",
+      "fabric-query": "cc7d18345db776290dd80a62f7a16464f9dc288402804eaec99888a6ebac31ef",
+      "fabric-server": "ed2e75e98b665812504be2a867dc82eaa2b4e2459e423644cbde8f0abfb70b54",
+      "spindle": "a5234732d6b72d97b0089675d660d194bd70e94215e4806f968e4b36398d3329"
+    },
+    "package": "fabrico11y 0.1.0 0.alpha.2.fc44 x86_64",
+    "public_key_sha256": "f6e3d943ef409c297b7beda518c9405d87c0576630c85a47a1fac39f1c8e4681",
+    "rpm_sha256": "14b180a38119844d2e64ecbfff30b8451d77611a58193a691a9c0c7cc5645f56",
+    "signature_verified": true,
+    "signing_fingerprint": "095824e8ab07adaa19c217337c3199e78c2fdb1a",
+    "tag": "v0.1.0-alpha.2",
+    "tag_revision": "18b8ffd51c22219e9ec7e3b5365ef1f56934a9d9"
+  },
+  "fabric_records": {
+    "composite-v1.campaign.decision": {
+      "report_id": "3ca4d84d-5e76-5492-9d50-33670a7bb6e3",
+      "canonical_id": "126",
+      "record_sha256": "cf6798cb44125d96bd303e6a57fd7f85eed250ba5bae01963d19862b37cbe01d"
+    },
+    "composite-v1.dev-01.decision": {
+      "report_id": "88fda88a-316e-5748-97d6-c11a406f2f79",
+      "canonical_id": "38",
+      "record_sha256": "546be162ddb2c4b8d759f3ca1ca8af1865e606f5a1b0ab6df89db077eff4fbf7"
+    },
+    "composite-v1.dev-01.observation": {
+      "report_id": "6b506f9a-222a-5d6b-8306-1bfa43b786b6",
+      "canonical_id": "37",
+      "record_sha256": "1c030da27d86ed0eedf518a40a6f2fcfc0deff637e1a8564be7b210c3d5186c6"
+    },
+    "composite-v1.dev-01.prediction": {
+      "report_id": "c654b8d5-e4fe-5c9a-b05d-4f0e90873711",
+      "canonical_id": "5",
+      "record_sha256": "93d29255041dc7552f2f098dad526e3cb97b4b9ce11b1cc6bed08357fb1bbb0e"
+    },
+    "composite-v1.dev-02.decision": {
+      "report_id": "e17794dc-4606-5952-805e-be652213a360",
+      "canonical_id": "41",
+      "record_sha256": "295d6e6c3b1c455604b7061d428d496156c591349cd80d0d2853e8eb22659405"
+    },
+    "composite-v1.dev-02.nomination": {
+      "report_id": "b29d1d1b-1a5b-5bcc-a18d-13721a60fde5",
+      "canonical_id": "43",
+      "record_sha256": "4c4655ae85ce3bb4884dd2d9662398fcbab0f4220be0866c70f78e11aca752b3"
+    },
+    "composite-v1.dev-02.observation": {
+      "report_id": "b6b7c5b2-5359-592d-939a-08e51bb4c215",
+      "canonical_id": "40",
+      "record_sha256": "2f80c0376aa430299f35ad776c88917e0edaf95bef74cd5e2317d20f8cba8eec"
+    },
+    "composite-v1.dev-02.prediction": {
+      "report_id": "71c5b5c0-cea8-5192-ae71-a2e3c34ae4e2",
+      "canonical_id": "39",
+      "record_sha256": "2d0ed730cbe30811f040f97e8c94b9396e5d7c2e42da6f3d1095302d664dbaa6"
+    },
+    "composite-v1.development-followups.decision": {
+      "report_id": "8e152db8-f234-54c4-a875-73ea9745f639",
+      "canonical_id": "88",
+      "record_sha256": "7e9f28122df301feebff3eaa3dbe4162a207c0a7621d9a43540ec778c3609871"
+    },
+    "composite-v1.development-followups.observation": {
+      "report_id": "a37e6d3e-7c63-5561-8458-06023c37d880",
+      "canonical_id": "87",
+      "record_sha256": "097c171d7c2c09f3050f0680202fdaf3628a7229f7f7c222c34f1934c5b09ae9"
+    },
+    "composite-v1.development-followups.prediction": {
+      "report_id": "f2646e89-d852-5e2b-bf03-85c8988b0b48",
+      "canonical_id": "86",
+      "record_sha256": "613ea438410ae29ea4f1c670cfc9d1748bce19189e7aa09def089ed127f1af35"
+    },
+    "composite-v1.qualification.decision": {
+      "report_id": "6830cf7c-07b4-53e6-9d2b-ee43dbfe841c",
+      "canonical_id": "4",
+      "record_sha256": "171d252da39be0bd5da33cfec61e297a7c288fc17d041b5ed101685f987d9aa9"
+    },
+    "composite-v1.qualification.observation": {
+      "report_id": "8f82c2d9-48d7-5b83-a17b-bb49dd29cb03",
+      "canonical_id": "3",
+      "record_sha256": "58d7592d6e551c236a4a2bc2e64f783fef50692c832c3cf0a6c928d8c68af8e6"
+    },
+    "composite-v1.qualification.prediction": {
+      "report_id": "212475c2-7eaa-5021-adc7-0efd1093fccc",
+      "canonical_id": "2",
+      "record_sha256": "053769c16069df514182e525deebec27c8817ac3c8c1dcd5343225b470b69a3e"
+    },
+    "composite-v1.selector-data.observation": {
+      "report_id": "8a335c0e-841b-547d-8cd5-70cf43918fce",
+      "canonical_id": "85",
+      "record_sha256": "2931172af9cd7300a5b474e44ae5f0107c71c0e8ba365fdd25b6ce2294c969f8"
+    },
+    "composite-v1.selector-data.prediction": {
+      "report_id": "e2ab67f4-5dda-5d53-a533-faf471aca134",
+      "canonical_id": "42",
+      "record_sha256": "d0346510fa9a221bd2e7c32dcccf20491632951a613b51a5cb5fb8104b4f496c"
+    },
+    "composite-v1.selector-reversals.observation": {
+      "report_id": "dfe6b2cd-688c-5a2b-b6d6-74147388e3fe",
+      "canonical_id": "125",
+      "record_sha256": "2ffb2f9cfe0e323c70f9e9eddf7692a72ec8d3d9b994a1dc04c2f71967b52a73"
+    },
+    "composite-v1.selector-reversals.prediction": {
+      "report_id": "47d1f589-de2e-5bd4-8d85-260afd3c158c",
+      "canonical_id": "89",
+      "record_sha256": "c2f289c0881be4ab998d5f65e2c5aa86309a38a35e9687e589dada2ca4fb6560"
+    },
+    "composite-v1.source-attribution.observation": {
+      "report_id": "133d334b-54f9-59b5-903d-20c9c1fd2c52",
+      "canonical_id": "84",
+      "record_sha256": "ab89f78cc135bc47588aea1eb71b0c86108cd9ef1f5bb1f0605826db53cdcb41"
+    },
+    "composite-v1.source-attribution.prediction": {
+      "report_id": "c6ad1fde-27a4-5973-a523-4dd1ec3bf41a",
+      "canonical_id": "44",
+      "record_sha256": "043a9d20af35d5824594ee18920e4e7e97ab2c6fe821fcbeaa6f68a4cc2eb850"
+    },
+    "composite-v1.transfer-qualification.observation": {
+      "report_id": "5c2243a5-96f2-5df0-8ae9-f80b0a428205",
+      "canonical_id": "90",
+      "record_sha256": "a42b11a3a8cb2de08cf2c311d7fd85f918ef1604bff8729e27eb3b99b90594b8"
+    }
+  }
+}

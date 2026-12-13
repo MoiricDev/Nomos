@@ -1,0 +1,269 @@
+{
+  "advance_gate": {
+    "answer_gain": 0,
+    "passed": false,
+    "sources_with_strict_grounding_gain": 0,
+    "strict_grounding_gain": 0
+  },
+  "counts": {
+    "interior_reversed": {
+      "answer_selected": 6,
+      "cases": 6,
+      "correct": 0,
+      "geometry_and_correct": 0,
+      "iop": 1,
+      "iou": 1,
+      "native_grounded": 0,
+      "same_span": 1,
+      "strict_grounded": 0,
+      "sufficient": 0
+    },
+    "ordered": {
+      "answer_selected": 5,
+      "cases": 6,
+      "correct": 0,
+      "geometry_and_correct": 0,
+      "iop": 1,
+      "iou": 1,
+      "native_grounded": 0,
+      "same_span": 1,
+      "strict_grounded": 0,
+      "sufficient": 0
+    },
+    "text_only": {
+      "answer_selected": 5,
+      "cases": 6,
+      "correct": 0,
+      "geometry_and_correct": 0,
+      "iop": 0,
+      "iou": 0,
+      "native_grounded": 0,
+      "same_span": 0,
+      "strict_grounded": null,
+      "sufficient": null
+    }
+  },
+  "diagnosis": {
+    "case_count": 6,
+    "choice_location_oracles": {
+      "interior_reversed": {
+        "any_quarter_correct": 1,
+        "cases": 6,
+        "eligible_quarter_correct": 1,
+        "eligible_quarter_correct_on_visible_support_cases": 1
+      },
+      "ordered": {
+        "any_quarter_correct": 1,
+        "cases": 6,
+        "eligible_quarter_correct": 1,
+        "eligible_quarter_correct_on_visible_support_cases": 1
+      }
+    },
+    "geometry_sha256": "867bc4ef35c43233c146053a134e21a3fd3639f1ccf02a0277ab739f54b849ae",
+    "headroom_marks_sha256": "01ae6de5ea252596b97d3e8e0c9e9ef271a69693323c554aff086e8885a3ceb5",
+    "paired_changes": {
+      "matched_raw_logit_vectors": 48,
+      "matched_raw_logit_vectors_changed": 48,
+      "selected_answers_changed": 2,
+      "selected_citations_changed": 1
+    },
+    "predictions_sha256": "ee5706d47e5fb80fc4dcf710df73b57feb3b2e0515dd501e3e54606c111d1f7e",
+    "schema": "violet-x30-motion-location-oracle-diagnostic-v1",
+    "scope": "Post-inference diagnosis using benchmark labels. The choice with a geometry oracle uses the existing answer at the unique eligible quarter.",
+    "selection_sha256": "200389a0a4c2d0c6705d4d9b907b702f11081063f4da4ef1eb36c12b976dd893"
+  },
+  "evidence_sha256": {
+    "checkpoint.release.json": "ceb965a50d72a8360d7760c286af185c7af8aebac28671a537d29d938314113d",
+    "custody/commitment.json": "3e5f6f9b4275a327133e81d34aedeba13709e361677124071b833806f0397031",
+    "custody/scorer/geometry.json": "867bc4ef35c43233c146053a134e21a3fd3639f1ccf02a0277ab739f54b849ae",
+    "custody/scorer/independent-score.json": "3d1f96d8e23480d26f1be1af506de4bab099e9673206445f17b665f784bd2a61",
+    "custody/scorer/independent-score.py": "671944a7210d099cf8dc5be062b374f7cd831cb9d687755349534ae49c33eaff",
+    "custody/scorer/projection-review.json": "06c09b09d675ec4cc4081df3f466bc7fe4d9ff45a45d71f029ed1ae90610277d",
+    "dependencies/release.json": "8f067b0ac197f98e3cffac24377a47df063b270b54791d191dab70dab387b41e",
+    "headroom/packet/verdicts.json": "9096638c039ff1a4712aa9baf9ed2e0b23286b0e6566c085c10bb2d7e1f321f6",
+    "headroom/result.json": "caaa09649fe5a278440142dc590536882db132dedec2a326075118918705d32f",
+    "headroom/verify.py": "15061f93577b761a872ea6aa3eb82c9c6e2415c30b0d34a847653f96f40d3ef5",
+    "main/final-result.json": "a90639cecb6b6dc4430ff69fe6c490f66efb953db5776bef7f4659f29ead4585",
+    "main/gpu-v1/predictions.jsonl": "ee5706d47e5fb80fc4dcf710df73b57feb3b2e0515dd501e3e54606c111d1f7e",
+    "main/gpu-v1/receipt.json": "1086f0e7be47984f9b0b98ca9fd2e478604cc88f5ebe488b8bc779926b8186ff",
+    "main/gpu.worker.json": "3c294634d24e20317206477c018edf2f368455ccb2c9dceb9a2cf69bcece1e34",
+    "main/input/requests.json": "bb1db462c396a6cee5ea3131b7c6da7018d9cf75f1a6386baa38aec8ae11bd5a",
+    "main/oracle-result.json": "f1042ecaf4675e54111b36b907a860c9c1a9d3eecd71a300227973111f2bc316",
+    "main/oracle.py": "cac0fb71f1175eac3cf874d66e68d74aa896d6669272bd4ca928a5f5b9fad942",
+    "main/plan.json": "1fea27d1d37b9269b7d1b94525bdc4e2ac98a163e4cc3336a0ac39a4bfc688e5",
+    "main/selection.json": "200389a0a4c2d0c6705d4d9b907b702f11081063f4da4ef1eb36c12b976dd893",
+    "probe/gpu-v1/predictions.jsonl": "9d7d07f8ba5ec034d190449f1a37fb03e3362ec13a729b13d4332ab68af3d045",
+    "probe/gpu-v1/receipt.json": "814b017307c3d47f722a4ff680ada437b35a4c3cce945d90d03de58faca7494e",
+    "probe/gpu.worker.json": "b4b48059f4d5ebc45a79cdabdd4e17d8d3e3d61c4c2294a463c34d87cfad7342",
+    "probe/input/requests.json": "8c94a6741906b1174ddc0e393d3ad518d00084b90aaa51f9bd9ad03201c1e052",
+    "probe/plan.json": "a80e34b7638b88e6b20992638d73ad0f625e13931cf69e49dad6ab5811281632",
+    "probe/probe-result.json": "b07f232fa5c26d01f7ba19ad0819f5a7612d538448c21716e96ef4c9668db6ec",
+    "projection-replay.json": "7f18c0edc0ecd1f491e41f0c95760385525be9dc2c0adf14f83c73d0e24ad824",
+    "semantic-review/marks.json": "e30c9914ba1d456c86312bf425b183e50f9d88e9b5e225a5b6d00c116a762fe7",
+    "semantic-review/packet/verdicts.json": "4d7d9bd9440ef2308930e4a4b7a2ba885b85da59024c98ae30ee754ca1085cf8"
+  },
+  "fabric": {
+    "headroom": {
+      "canonical_id": "2134",
+      "record_id": "composite-v1.worker.x30-motion-v1-headroom-20261122",
+      "record_sha256": "9b0e9beab245a7a5a0ec3ced09123bd91033f6de5a1b43e890c9d42b02c42a93"
+    },
+    "main-final-score": {
+      "canonical_id": "2136",
+      "record_id": "composite-v1.worker.x30-motion-v1-main-final-score-20261122",
+      "record_sha256": "706ab6219282ea87ed382ff7255443bd12db92c34e1e8d9bd24d41b0621bfcca"
+    },
+    "main-geometry": {
+      "canonical_id": "2133",
+      "record_id": "composite-v1.worker.x30-motion-v1-main-geometry-20261122",
+      "record_sha256": "0e66b0daa05bf75a720a7ddd626e2c91aedaaf88faaf68aee29c61201474ccc5"
+    },
+    "main-gpu": {
+      "canonical_id": "2131",
+      "record_id": "composite-v1.worker.x30-motion-v1-main-gpu-20261122",
+      "record_sha256": "c9e8546f0d6f426ce14f69e7b5f5a3f8982ffab8d996e7b3c43f80b4d3a6ab11"
+    },
+    "main-project": {
+      "canonical_id": "2128",
+      "record_id": "composite-v1.worker.x30-motion-v1-main-project-20261122",
+      "record_sha256": "8a0799b4ab4e985de25a35713980696676d4a1a28c41d31605200685c0a9b660"
+    },
+    "main-select": {
+      "canonical_id": "2132",
+      "record_id": "composite-v1.worker.x30-motion-v1-main-select-20261122",
+      "record_sha256": "141bc06b0195fac655b74e720bdba306e67092cc12de79596321b3849ac49b15"
+    },
+    "oracle": {
+      "canonical_id": "2135",
+      "record_id": "composite-v1.worker.x30-motion-v1-oracle-20261122",
+      "record_sha256": "bb798e45e17d7c4bb06e2f1be54715394228945f28d76799ba35f126cbb3d10d"
+    },
+    "probe-gpu": {
+      "canonical_id": "2129",
+      "record_id": "composite-v1.worker.x30-motion-v1-probe-gpu-20261122",
+      "record_sha256": "61e3d0fdfc471fd605edb384cdd3cd8d1e14f51dc9f19f90128d42a3a4aabc82"
+    },
+    "probe-project": {
+      "canonical_id": "2127",
+      "record_id": "composite-v1.worker.x30-motion-v1-probe-project-20261122",
+      "record_sha256": "54b0b45124474f3f4c15a988e0410caab14ef86f5874d38fafdaa43d841515d0"
+    },
+    "probe-score": {
+      "canonical_id": "2130",
+      "record_id": "composite-v1.worker.x30-motion-v1-probe-score-20261122",
+      "record_sha256": "33d77c94029ff91dd994dd7dcd3b947afcb3317f1abe5257252f3cec2e5f8eef"
+    },
+    "projection-replay": {
+      "canonical_id": "2137",
+      "record_id": "composite-v1.worker.x30-motion-v1-projection-replay-20261122",
+      "record_sha256": "cc0a55ba030044f2e4bae21fac0e1b10df41a1146f6ab4eb97d3f232a136fa55"
+    }
+  },
+  "headroom": {
+    "cases": 6,
+    "direct_supported_by_reviewer": 2,
+    "enrollment_screen": true,
+    "geometry_possible": 6,
+    "key_matched_support": 2,
+    "key_sha256": "db4de5b4a923119de37df7630d279da41f69fe24e40bad17092f55b08bc8b5d9",
+    "mapping_sha256": "4b184071431103df5d6d9f62aa7df19bdfa45e100da8ee17bcd4953845a17950",
+    "marks_sha256": "01ae6de5ea252596b97d3e8e0c9e9ef271a69693323c554aff086e8885a3ceb5",
+    "scope": "Unique geometrically qualified quarter per original question, chronological eight-frame sampled view.",
+    "sources": 3,
+    "support_source_count": 2,
+    "verdicts_sha256": "9096638c039ff1a4712aa9baf9ed2e0b23286b0e6566c085c10bb2d7e1f321f6"
+  },
+  "probe": {
+    "paired_correct": 0,
+    "pairs": 2,
+    "visual_responses": [
+      "E",
+      "E",
+      "E",
+      "E"
+    ]
+  },
+  "runtime": {
+    "main": {
+      "predictions": 102,
+      "runtime": {
+        "ambient_after": {
+          "free_bytes": 5035720704,
+          "total_bytes": 6108020736
+        },
+        "ambient_before": {
+          "free_bytes": 5924913152,
+          "total_bytes": 6108020736
+        },
+        "attention": "sdpa",
+        "batch_size": 1,
+        "cuda_device_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+        "dtype": "torch.float16",
+        "inference_ns": 47229944275,
+        "kind": "runtime",
+        "model_load_ns": 806632253,
+        "namespace_pid": 2,
+        "peak_cuda_allocated_bytes": 740249088,
+        "peak_cuda_reserved_bytes": 849346560,
+        "peak_rss_kib": 2340888,
+        "startup_ns": 5133178898,
+        "versions": {
+          "cuda": "12.6",
+          "docopt": "0.6.2",
+          "num2words": "0.5.14",
+          "numpy": "2.5.5",
+          "python": "3.12.16",
+          "torch": "2.8.0+cu126",
+          "transformers": "4.51.3"
+        }
+      },
+      "sandbox_wall_seconds": 53.209603462,
+      "source_revision": "7d7172183d59c7fbe6b899fb80b7cca9d65212ed",
+      "worker_elapsed_seconds": 76.424723,
+      "worker_final_bytes": 0,
+      "worker_hard_bytes": 3758096384,
+      "worker_peak_bytes": 1002352096
+    },
+    "probe": {
+      "predictions": 5,
+      "runtime": {
+        "ambient_after": {
+          "free_bytes": 5035720704,
+          "total_bytes": 6108020736
+        },
+        "ambient_before": {
+          "free_bytes": 5924913152,
+          "total_bytes": 6108020736
+        },
+        "attention": "sdpa",
+        "batch_size": 1,
+        "cuda_device_name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+        "dtype": "torch.float16",
+        "inference_ns": 2506681099,
+        "kind": "runtime",
+        "model_load_ns": 689115284,
+        "namespace_pid": 2,
+        "peak_cuda_allocated_bytes": 740203008,
+        "peak_cuda_reserved_bytes": 849346560,
+        "peak_rss_kib": 2342188,
+        "startup_ns": 4943086656,
+        "versions": {
+          "cuda": "12.6",
+          "docopt": "0.6.2",
+          "num2words": "0.5.14",
+          "numpy": "2.5.5",
+          "python": "3.12.16",
+          "torch": "2.8.0+cu126",
+          "transformers": "4.51.3"
+        }
+      },
+      "sandbox_wall_seconds": 8.235858571,
+      "source_revision": "7d7172183d59c7fbe6b899fb80b7cca9d65212ed",
+      "worker_elapsed_seconds": 28.916166,
+      "worker_final_bytes": 0,
+      "worker_hard_bytes": 3758096384,
+      "worker_peak_bytes": 1002352096
+    }
+  },
+  "schema": "violet-x30-motion-video-result-v1"
+}

@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Non-blocking dual-host hardware probe for fedora-blade and g15-01."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parent.parent
+HOSTS_JSON = ROOT / "workflow" / "hosts.json"
+DEFAULT_G15_TARGETS = ("g15-01-wired", "g15")
+DEFAULT_G15_USER = "kmosoti"
+
+
+def resolve_ssh_target(alias: str, default_user: str, default_port: int) -> tuple[str, int, str]:
+    try:
+        proc = subprocess.run(
+            ["ssh", "-G", alias],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=0.3,
+            text=True,
+        )
+        if proc.returncode == 0:
+            host, port, user = alias, default_port, default_user
+            for line in proc.stdout.splitlines():
+                parts = line.split(None, 1)
+                if len(parts) != 2:
+                    continue
+                key, val = parts
+                if key == "hostname":
+                    host = val.strip()
+                elif key == "port":
+                    try:
+                        port = int(val.strip())
+                    except ValueError:
+                        pass
+                elif key == "user":
+                    user = val.strip()
+            return host, port, user
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return alias, default_port, default_user
+
+
+def probe_blade(cfg: dict) -> dict:
+    mount_point = cfg.get("data_mount", "/data")
+    expected_fs = cfg.get("data_fstype", "ext4")
+    mounts = Path("/proc/mounts").read_text() if Path("/proc/mounts").is_file() else ""
+    mount_entry = None
+    for line in mounts.splitlines():
+        parts = line.split()
+        if len(parts) >= 3 and parts[1] == mount_point:
+            mount_entry = {"device": parts[0], "mountpoint": parts[1], "fstype": parts[2]}
+            break
+    data_visible = Path(mount_point).is_dir()
+    free_gib = None
+    if data_visible:
+        try:
+            st = os.statvfs(mount_point)
+            free_gib = round((st.f_bavail * st.f_frsize) / (1024 ** 3), 2)
+        except OSError:
+            data_visible = False
+
+    mem_total_kib = None
+    if Path("/proc/meminfo").is_file():
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemTotal:"):
+                mem_total_kib = int(line.split()[1])
+                break
+
+    os_pretty = None
+    if Path("/etc/os-release").is_file():
+        for line in Path("/etc/os-release").read_text().splitlines():
+            if line.startswith("PRETTY_NAME="):
+                os_pretty = line.split("=", 1)[1].strip().strip('"')
+                break
+
+    tools = {
+        "rustc": shutil.which("rustc"),
+        "cargo": shutil.which("cargo"),
+        "z3": shutil.which("z3") or ("/usr/bin/z3" if Path("/usr/bin/z3").is_file() else None),
+        "kani": shutil.which("kani") or (
+            "/home/kmosoti/.cargo/bin/kani" if Path("/home/kmosoti/.cargo/bin/kani").is_file() else None
+        ),
+    }
+    ext4_ok = mount_entry is not None and mount_entry["fstype"] == expected_fs
+    return {
+        "host": "blade",
+        "host_id": cfg["host_id"],
+        "hostname": socket.gethostname(),
+        "os": os_pretty,
+        "logical_cpus": os.cpu_count(),
+        "mem_total_gib": round(mem_total_kib / (1024 * 1024), 2) if mem_total_kib else None,
+        "data_mount": mount_point,
+        "data_mount_entry": mount_entry,
+        "data_ext4_ok": ext4_ok,
+        "data_visible": data_visible,
+        "data_free_gib": free_gib,
+        "tools": tools,
+    }
+
+
+def probe_g15(cfg: dict) -> dict:
+    targets = list(cfg.get("targets") or DEFAULT_G15_TARGETS)
+    default_user = cfg.get("user") or cfg.get("ssh_user") or DEFAULT_G15_USER
+    default_port = int(cfg.get("ssh_port", 22))
+    spec_path = ROOT / cfg.get("isolation_spec", "experiments/X-34/g15-isolation-spec.md")
+    t0 = time.monotonic()
+    tcp_ok = False
+    active_target = None
+    resolved_endpoint = None
+    attempts = []
+
+    for alias in targets:
+        remaining = 1.4 - (time.monotonic() - t0)
+        if remaining <= 0.05:
+            attempts.append(f"{alias}: budget_exhausted")
+            break
+        host, port, user = resolve_ssh_target(alias, default_user, default_port)
+        try:
+            with socket.create_connection((host, port), timeout=min(0.65, remaining)):
+                tcp_ok = True
+                active_target = alias
+                resolved_endpoint = f"{user}@{host}:{port}"
+                attempts.append(f"{alias}({host}:{port}): ok")
+                break
+        except OSError as exc:
+            attempts.append(f"{alias}({host}:{port}): {type(exc).__name__}: {exc}")
+
+    ts_status = "skipped"
+    ts_bin = shutil.which("tailscale")
+    if ts_bin and (time.monotonic() - t0) < 1.4:
+        try:
+            proc = subprocess.run(
+                [ts_bin, "status", "--json"],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                timeout=0.4,
+                text=True,
+            )
+            ts_status = "ok" if proc.returncode == 0 else f"exit_{proc.returncode}"
+        except (OSError, subprocess.SubprocessError) as exc:
+            ts_status = f"nonblocking_{type(exc).__name__}"
+
+    elapsed_ms = round((time.monotonic() - t0) * 1000.0, 2)
+    return {
+        "host": "g15",
+        "host_id": cfg.get("host_id", "g15-01"),
+        "os": cfg.get("os", "nixos-26.05"),
+        "gpu": cfg.get("gpu", "RTX 3050 Ti 4 GiB sm_86"),
+        "user": default_user,
+        "targets": targets,
+        "active_target": active_target,
+        "resolved_endpoint": resolved_endpoint,
+        "persistent_staging_dir": cfg.get("persistent_staging_dir", "~/.cache/barb-qual"),
+        "reachable": tcp_ok,
+        "tcp_detail": "; ".join(attempts) if attempts else "no targets configured",
+        "tailscale_cli": ts_status,
+        "elapsed_ms": elapsed_ms,
+        "within_2s_budget": elapsed_ms < 2000.0,
+        "isolation_spec": str(spec_path.relative_to(ROOT)),
+        "isolation_spec_present": spec_path.is_file(),
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", choices=("all", "blade", "g15"), default="all")
+    parser.add_argument("--json", action="store_true", help="emit JSON report")
+    args = parser.parse_args()
+
+    hosts = json.loads(HOSTS_JSON.read_text())["hosts"]
+    report = {"hosts_config": "workflow/hosts.json", "probes": {}}
+    if args.host in ("all", "blade"):
+        report["probes"]["blade"] = probe_blade(hosts["blade"])
+    if args.host in ("all", "g15"):
+        report["probes"]["g15"] = probe_g15(hosts["g15"])
+
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        for name, info in report["probes"].items():
+            print(f"[{name}] {json.dumps(info, sort_keys=True)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

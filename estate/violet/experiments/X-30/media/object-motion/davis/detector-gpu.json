@@ -1,0 +1,6 @@
+{
+  "schema": "violet-x30-davis-detector-gpu-v1",
+  "detector_release_sha256": "614b49d38ca19c29e13d1d957b97a9acda3b5d9f643c51d3facb5f95a34033db",
+  "manifest_sha256": "7771c85cfddb352affa51bdc31af2e03bc774ed70e0ba6bcd09a3f57e79a2c8d",
+  "image_count": 72
+}

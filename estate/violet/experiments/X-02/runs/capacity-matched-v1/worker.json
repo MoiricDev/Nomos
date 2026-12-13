@@ -1,0 +1,63 @@
+{
+  "status": "passed",
+  "started_at": "2026-11-18T15:47:42+00:00",
+  "source_revision": "0c6243142ef95ba6380ebde654894a19aea43147",
+  "command": [
+    "experiments/X-02/families/run-release",
+    "/data/violet/corpora/capacity-matched-v1"
+  ],
+  "cwd": "/home/kmosoti/Documents/Codex/2026-11-17-call-this-project-violet-can-you/violet",
+  "policy": {
+    "revision": "fedora-shared-v2",
+    "effective_date": "2026-11-18",
+    "ram_bytes": 4000000000,
+    "vram_bytes": 2000000000,
+    "swap_bytes": 0,
+    "cpu_quota": null,
+    "max_workers": 1,
+    "cpu_weight": 10,
+    "io_weight": 10,
+    "nice": 10,
+    "gpu_qualification": "current-boot X-00 receipt required",
+    "gpu_operating_mib": 1792,
+    "gpu_driver": "620.70.06",
+    "qualification_evidence": "experiments/X-00/runs"
+  },
+  "kernel": "7.3.4-200.fc44.x86_64",
+  "policy_sha256": "25ab3b21345998bcbcb4213cdb6cb25a540324bf5fe0a033e4fec1a53079a50b",
+  "runner_sha256": "0a8557955e1af33b3fc3685785da301f6b040efaa54f2848e07d0ede397d07b9",
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service",
+  "effective": {
+    "memory.max": "3999997952",
+    "memory.swap.max": "0",
+    "cpu.max": "max 100000",
+    "cpu.weight": "10",
+    "io.weight": "default 10",
+    "cpu_hierarchy": {
+      "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+      "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+      "user.slice/user-1000.slice/user@1000.service": "max 100000",
+      "user.slice/user-1000.slice": "max 100000",
+      "user.slice": "max 100000"
+    },
+    "effective_ram_bytes": 3999997952,
+    "available_cpus": 12,
+    "nice": 10,
+    "cuda_visible": ""
+  },
+  "worker_started_at": "2026-11-18T15:47:42+00:00",
+  "worker_exit": 0,
+  "elapsed_seconds": 0.600979,
+  "memory_peak_bytes": 55414784,
+  "memory_events": [
+    "low 0",
+    "high 0",
+    "max 0",
+    "oom 0",
+    "oom_kill 0",
+    "oom_group_kill 0",
+    "sock_throttled 0"
+  ],
+  "finished_at": "2026-11-18T15:47:42+00:00",
+  "service_exit": 0
+}

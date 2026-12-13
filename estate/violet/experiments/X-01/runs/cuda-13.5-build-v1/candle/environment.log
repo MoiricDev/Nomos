@@ -1,0 +1,14 @@
+backend=candle
+toolkit=13.5
+toolkit_root=/home/kmosoti/.cache/violet/fedora-44-r620-cu135/native/usr/local/cuda-13.5
+cudarc_binding=13040
+compute_capability=86
+build_jobs=2
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Mon_Oct_12_19:25:48_PDT_2026
+Cuda compilation tools, release 13.5, V13.5.37
+Build cuda_13.5.r13.5/compiler.39125733_0
+7b478439de1eab664b8a3b98f2ba2653bcf2de892c44af472b5ee8a1366e9cd7  /home/kmosoti/.cache/violet/fedora-44-r620-cu135/native/usr/local/cuda-13.5/bin/nvcc
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)

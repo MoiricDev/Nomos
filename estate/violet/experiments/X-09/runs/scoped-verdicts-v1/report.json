@@ -1,0 +1,101 @@
+{
+  "claims": [
+    {
+      "evidence": {
+        "checked_transitions": 216
+      },
+      "id": "reservoir_state_closure",
+      "scope": {
+        "actions": [
+          "raise",
+          "take",
+          "reverse"
+        ],
+        "capacities": [
+          3,
+          5,
+          7
+        ],
+        "horizon": 1,
+        "mechanism": "reservoir",
+        "shifted": [
+          false,
+          true
+        ]
+      },
+      "verdict": "Proved"
+    },
+    {
+      "evidence": {
+        "action": "take",
+        "after": [
+          0,
+          0
+        ],
+        "before": [
+          2,
+          0
+        ],
+        "capacity": 3,
+        "group": "df31d29c15af81241a37b05d061d773d31827cfa3a664256689ac681d9ca36f5",
+        "shifted": true,
+        "step": 1
+      },
+      "id": "reservoir_unit_motion",
+      "scope": {
+        "actions": [
+          "raise",
+          "take",
+          "reverse"
+        ],
+        "capacities": [
+          3,
+          5,
+          7
+        ],
+        "horizon": 1,
+        "mechanism": "reservoir",
+        "shifted": [
+          false,
+          true
+        ]
+      },
+      "verdict": "Refuted"
+    },
+    {
+      "evidence": {
+        "available_groups": 54,
+        "checked_steps": 144,
+        "checked_traces": 18,
+        "groups": [
+          "786d1db06c59fe62a04a9385e48e1d8db366bbf8e00b9b310f1c518d9b375666",
+          "21edcf0a4ad859f3b6613e57de76c0ebf2869f35c43e2e20536791ca431a6c2e",
+          "20d3b976e2cd8582a85bde86a1fbc63e851780cbcb78190291dfc8d6b5bcbdc6",
+          "4ad54c2368af02225150f4a41b3554fb18df555304c632202a00d0e5229c03ad",
+          "b3e3ac49d3980be20600bf7abf8d23e57a0761c010b82c91bd260074845e9400",
+          "9c619b67f6bccad512aab1eaad16fab53ba94d35bdeb6be7a9794bd172c22738"
+        ]
+      },
+      "id": "long_rotor_replay",
+      "scope": {
+        "mechanism": "rotor",
+        "partition": "long_horizon",
+        "sample_groups": 6
+      },
+      "verdict": "Tested"
+    },
+    {
+      "evidence": {
+        "observed_rows": 0
+      },
+      "id": "unreleased_rotor_capacity",
+      "scope": {
+        "capacity": 9,
+        "mechanism": "rotor"
+      },
+      "verdict": "Unknown"
+    }
+  ],
+  "evaluator_sha256": "39700aac2ab6817df1407e543f83cca66839837cb21592ebe741afceb005e497",
+  "schema": 1
+}

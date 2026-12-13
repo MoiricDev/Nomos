@@ -1,0 +1,30 @@
+{
+  "arm": "adaptive-typed",
+  "completed": true,
+  "exit": 0,
+  "id": "E0",
+  "model": "gpt-6-luna",
+  "prompt_sha256": "92eb5cfe045c90ec71974b57db0c6c86ed4c6af513a0b6d25c01e1d603609625",
+  "response": {
+    "conclusion": "failed",
+    "evidence": [
+      "I109",
+      "R109"
+    ],
+    "lesson": "Match the full scope and verify complete inventory plus a finalized receipt before reporting an outcome."
+  },
+  "retrieval": [
+    "I109",
+    "R109"
+  ],
+  "seconds": 2.77696,
+  "session": "01a1edbc-7baa-75b0-8653-7a5b03f0f4b1",
+  "tool_items": [],
+  "usage": {
+    "cache_write_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "input_tokens": 17010,
+    "output_tokens": 46,
+    "reasoning_output_tokens": 0
+  }
+}

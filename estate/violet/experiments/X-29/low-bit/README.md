@@ -1,0 +1,26 @@
+# Released low-bit models on the X-29 CPU worker
+
+The official BitNet I2_S runtime completed the eight bounded GSM8K requests at 10.77 warm output tokens per second end to end, compared with 1.89 for the official packed weights in Transformers. Both produced zero valid standalone integer answers. The released LittleBit-2 factors also reached a real CPU forward path, completing seven requests before timeout.
+
+The [protocol](protocol.md) binds the first eight GSM8K test cases, answer-only prompt, greedy 24-token cap and three physical cores per arm on an Intel Core i7-10750H. Each arm started in a new process with an uncontrolled filesystem cache. Readiness includes model and tokenizer initialization. Warm measurements include completed requests after the first. Throughput includes prompt handling. Artifact size covers the weight payload and peak is the worker cgroup charge, including descendants and any charged filesystem cache.
+
+| Released weights and runtime | Completed | Valid format | Correct | Weight bytes | Peak bytes | Ready / first / warm median (s) | Warm output tokens/s | Worker elapsed (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| Microsoft I2_S GGUF, Microsoft CPU kernel | 8/8 | 0/8 | 0/8 | 1,187,801,280 | 1,959,755,776 | 9.417 / 2.400 / 2.190 | 10.770 | 28.135 |
+| Microsoft packed weights, Torch CPU eager | 8/8 | 0/8 | 0/8 | 1,178,623,988 | 6,120,710,144 | 11.143 / 13.521 / 12.215 | 1.893 | 114.195 |
+| Microsoft BF16 master, Torch online ternary forward | 0/8 | 0/8 | 0/8 | 4,825,679,400 | 5,600,583,680 | 10.519 / — / — | — | 210.006 |
+| Community LittleBit-2 Qwen3-8B, Torch factor forward | 7/8 | 0/8 | 0/8 | 2,968,804,064 | 9,934,798,848 | 19.648 / 27.632 / 24.203 | 0.954 | 210.016 |
+
+[Microsoft I2_S GGUF](https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/tree/a1f2f1c765812aa8af3f6eda4a313707064bba15) · [Microsoft packed safetensors](https://huggingface.co/microsoft/bitnet-b1.58-2B-4T/tree/04c3b9ad9361b824064a1f25ea60a8be9599b127) · [Microsoft BF16 master](https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-bf16/tree/276681394656abdadb8e80e5b2c3db5e5d7fcaff) · [Community LittleBit-2 Qwen3-8B](https://huggingface.co/LittleBitLLM/littlebit-qwen3-8b-0.55bpw/tree/6b2c47aa9707e624e2e737d16d64a66be8090ae9)
+
+The two completed BitNet paths used the same input token IDs and returned different text on all eight cases. Their speed ratio, 5.69×, describes the two complete runtimes at this prompt and cap. Native I2_S decode alone processed 18.53 warm tokens/s, excluding prompt processing. The matched BF16 master reaches readiness and then times out with no completed requests, without an observed OOM. Its forward computes ternary projection weights online, so it serves as a storage and runtime control. These strict answer-format counts are a small development check, and neither benchmark accuracy nor equivalence across execution paths follows from them.
+
+The community LittleBit-2 checkpoint serializes 1,008 packed factors. They occupy 466,255,872 bytes plus 12,056,832 bytes of scales for 6,945,767,424 original projection parameters, or 0.550911 projection bits per original parameter including scales. The full checkpoint also contains the embeddings, output head and other tensors. The CPU path unpacks the released factors and uses the upstream factor operations with ordinary Torch matrix products. Three of seven completed responses were whitespace only. A full-resident BF16 Qwen3-8B control exceeds the 16 GB worker cap by weight payload alone, leaving the family without a measured matched CPU speed or quality comparison. A released Samsung paper checkpoint for LittleBit or LittleBit-2 was not identified.
+
+Two I2_S builds stopped in optional web UI asset processing. The headless build disables that optional target and retains Microsoft’s model kernels. LittleBit-2 initially stopped at an upstream circular import and succeeded in reaching inference after the adapter restored the upstream entrypoint import order. The [result manifest](result.json) binds the terminal runs, frozen outputs and independent grades. The local archive retains failed runs, logs and the sealed answers.
+
+## LittleBit-2 text likelihood
+
+The same released factors scored all eight fixed WikiText-2 test continuations in the [text protocol](../bolmo/protocol.md). The native canonical BPE path assigned 258.783423 bits to 215 UTF-8 bytes across 57 tokens, or 1.203644 bits per byte. Each case passed exact continuation boundary alignment and byte round-trip checks. This teacher-forced diagnostic uses one causal prefill per case. It establishes that the released factor path can score the public text despite the failed greedy answer-format screen. Both results remain scoped to their separate tasks. The compression effect remains unmeasured without a matched full-resident Qwen3-8B CPU comparison.
+
+With three pinned cores, initialization took 18.608 s, the first score took 6.519 s and the warm median case took 6.260 s. The full command took 83.058 s and peaked at 9,731,284,992 worker bytes. The signed Fabric campaign read back the terminal worker receipt as canonical record 1532. [Raw output and receipt hashes](result.json)

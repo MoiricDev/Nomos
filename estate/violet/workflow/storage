@@ -1,0 +1,1062 @@
+#!/usr/bin/env python3
+"""Violet Zero-Loss 3-Tier Storage & Retention CLI (Study X-33)."""
+
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+
+DEFAULT_STORAGE_ROOT = Path("/data/violet")
+DEFAULT_REMOTE = "moiric-google-drive:moiric-hub"
+DEFAULT_STATE_FILE = Path("/data/violet/x33-runs/storage_state.json")
+DEFAULT_RETENTION_RECEIPT = Path("/data/violet/research-retention/tesseract-violet-cache-review-v1.json")
+RCLONE_TIMEOUT_SECS = 10
+
+PROTECTED_SONAR_MARKERS = ("sonar", "sonar-speech")
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _file_sha256(path: Path) -> str:
+    h = sha256()
+    with path.open("rb") as fh:
+        while True:
+            chunk = fh.read(1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _atomic_write_json(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=str(path.parent))
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(payload, indent=2) + "\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_path, path)
+    except Exception:
+        if tmp_path.exists():
+            tmp_path.unlink()
+        raise
+
+
+def _load_state(state_file: Path) -> dict:
+    if not state_file.is_file():
+        return {"schema": "violet/storage-state/v1", "bundles": {}}
+    return json.loads(state_file.read_text(encoding="utf-8"))
+
+
+def _save_state(state_file: Path, state: dict) -> None:
+    _atomic_write_json(state_file, state)
+
+
+def _remote_base_name(remote: str) -> str:
+    if ":" in remote and not remote.startswith("/"):
+        return remote.split(":", 1)[0] + ":"
+    return remote
+
+
+def _reconnect_command(remote: str) -> str:
+    if ":" in remote and not remote.startswith("/"):
+        return f"rclone config reconnect {_remote_base_name(remote)}"
+    return f"# local or direct remote {remote}"
+
+
+def _probe_remote(remote: str, timeout_s: int = RCLONE_TIMEOUT_SECS) -> dict:
+    cmd = ["rclone", "lsd", remote]
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return {
+            "remote": remote,
+            "healthy": False,
+            "error_kind": "timeout",
+            "returncode": 124,
+            "detail": f"rclone lsd timed out after {timeout_s}s",
+            "reconnect_cmd": _reconnect_command(remote),
+            "directories": [],
+        }
+    except FileNotFoundError:
+        return {
+            "remote": remote,
+            "healthy": False,
+            "error_kind": "missing_rclone",
+            "returncode": 127,
+            "detail": "rclone binary not found in PATH",
+            "reconnect_cmd": _reconnect_command(remote),
+            "directories": [],
+        }
+
+    stderr = proc.stderr.strip()
+    stdout = proc.stdout.strip()
+    if proc.returncode != 0:
+        low = (stderr + "\n" + stdout).lower()
+        if "invalid_grant" in low or "couldn't fetch token" in low or "token expired" in low:
+            error_kind = "invalid_grant"
+        elif "didn't find section in config file" in low or "directory not found" in low:
+            error_kind = "remote_not_found"
+        else:
+            error_kind = "rclone_error"
+        return {
+            "remote": remote,
+            "healthy": False,
+            "error_kind": error_kind,
+            "returncode": proc.returncode,
+            "detail": stderr or stdout or f"rclone exited with {proc.returncode}",
+            "reconnect_cmd": _reconnect_command(remote),
+            "directories": [],
+        }
+
+    dirs = [line.split()[-1] for line in stdout.splitlines() if line.strip()]
+    return {
+        "remote": remote,
+        "healthy": True,
+        "error_kind": None,
+        "returncode": 0,
+        "detail": "ok",
+        "reconnect_cmd": None,
+        "directories": dirs,
+    }
+
+
+def _disk_stats(root: Path) -> dict:
+    target = root if root.exists() else root.parent
+    st = os.statvfs(str(target))
+    total = st.f_frsize * st.f_blocks
+    avail = st.f_frsize * st.f_bavail
+    used = total - (st.f_frsize * st.f_bfree)
+    fs_info = {}
+    try:
+        proc = subprocess.run(
+            ["findmnt", "-J", "-T", str(target)],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            data = json.loads(proc.stdout)
+            filesystems = data.get("filesystems", [])
+            if filesystems:
+                fs_info = {
+                    "target": filesystems[0].get("target"),
+                    "source": filesystems[0].get("source"),
+                    "fstype": filesystems[0].get("fstype"),
+                }
+    except Exception:
+        pass
+    return {
+        "path": str(root),
+        "filesystem": fs_info,
+        "total_bytes": total,
+        "used_bytes": used,
+        "free_bytes": avail,
+        "free_gib": round(avail / (1024 ** 3), 2),
+        "used_pct": round((used / total) * 100.0, 2) if total else 0.0,
+    }
+
+
+def _scan_inode_tree(root: Path) -> dict:
+    """Inode-deduplicated walk counting physical block bytes, exclusive vs shared hardlinks."""
+    # Map inode_key -> {"bytes": int, "logical": int, "nlink": int, "top_buckets": set[str], "paths": int}
+    inodes: dict[tuple[int, int], dict] = {}
+    dir_count = 0
+    file_count = 0
+    symlink_count = 0
+    errors: list[str] = []
+
+    incremental_dirs: dict[str, set[tuple[int, int]]] = {}
+    bucket_inodes: dict[str, set[tuple[int, int]]] = {}
+
+    if not root.is_dir():
+        raise FileNotFoundError(f"Storage root directory does not exist: {root}")
+
+    for current, dirs, files in os.walk(str(root), followlinks=False):
+        cur_path = Path(current)
+        try:
+            rel_cur = cur_path.relative_to(root)
+        except ValueError:
+            continue
+        top_bucket = rel_cur.parts[0] if rel_cur.parts else "."
+        dir_count += 1
+
+        # Detect incremental Rust cache directories (`*/target/**/incremental`)
+        enclosing_incr = None
+        if "incremental" in rel_cur.parts and "target" in rel_cur.parts:
+            idx = rel_cur.parts.index("incremental")
+            if "target" in rel_cur.parts[:idx]:
+                enclosing_incr = str(root.joinpath(*rel_cur.parts[: idx + 1]))
+                incremental_dirs.setdefault(enclosing_incr, set())
+
+        for name in files:
+            fpath = cur_path / name
+            try:
+                st = os.lstat(str(fpath))
+            except OSError as exc:
+                errors.append(f"{fpath}: {exc}")
+                continue
+            if os.path.islink(str(fpath)) or stat.S_ISLNK(st.st_mode):
+                symlink_count += 1
+                continue
+            if not stat.S_ISREG(st.st_mode):
+                continue
+            file_count += 1
+            key = (st.st_dev, st.st_ino)
+            phys_bytes = st.st_blocks * 512
+            rec = inodes.get(key)
+            if rec is None:
+                rec = {
+                    "phys_bytes": phys_bytes,
+                    "logical_bytes": st.st_size,
+                    "nlink": st.st_nlink,
+                    "top_buckets": {top_bucket},
+                    "seen_paths": 1,
+                }
+                inodes[key] = rec
+            else:
+                rec["top_buckets"].add(top_bucket)
+                rec["seen_paths"] += 1
+            bucket_inodes.setdefault(top_bucket, set()).add(key)
+
+            if enclosing_incr is not None:
+                incremental_dirs[enclosing_incr].add(key)
+
+    total_phys = sum(v["phys_bytes"] for v in inodes.values())
+    total_logical = sum(v["logical_bytes"] for v in inodes.values())
+    hardlink_multi_seen = sum(1 for v in inodes.values() if v["seen_paths"] > 1 or v["nlink"] > 1)
+
+    buckets = []
+    for bname, keys in sorted(bucket_inodes.items()):
+        excl = 0
+        shared = 0
+        for k in keys:
+            info = inodes[k]
+            if len(info["top_buckets"]) > 1 or info["nlink"] > info["seen_paths"]:
+                shared += info["phys_bytes"]
+            else:
+                excl += info["phys_bytes"]
+        # Classify top-level custody policy
+        low = bname.lower()
+        if low in PROTECTED_SONAR_MARKERS or bname in {"research-retention", "x33-runs", "atlas", "swarm-worker.lock"}:
+            custody = "local_custody_restricted"
+        elif low.endswith("-runs") or bname in {"hf", "cache", "leonardo-target"}:
+            custody = "cold_eligible"
+        else:
+            custody = "warm_retained"
+        buckets.append(
+            {
+                "name": bname,
+                "path": str(root / bname),
+                "custody_class": custody,
+                "unique_inodes": len(keys),
+                "exclusive_bytes": excl,
+                "shared_hardlink_bytes": shared,
+                "total_phys_bytes": excl + shared,
+            }
+        )
+    buckets.sort(key=lambda r: r["total_phys_bytes"], reverse=True)
+
+    incr_summary = []
+    for ipath, keys in sorted(incremental_dirs.items()):
+        excl = sum(inodes[k]["phys_bytes"] for k in keys if len(inodes[k]["top_buckets"]) == 1)
+        shared = sum(inodes[k]["phys_bytes"] for k in keys if len(inodes[k]["top_buckets"]) > 1)
+        incr_summary.append(
+            {
+                "path": ipath,
+                "files": len(keys),
+                "exclusive_bytes": excl,
+                "shared_hardlink_bytes": shared,
+            }
+        )
+
+    return {
+        "root": str(root),
+        "dirs": dir_count,
+        "regular_files_seen": file_count,
+        "symlinks": symlink_count,
+        "unique_inodes": len(inodes),
+        "hardlinked_inodes": hardlink_multi_seen,
+        "deduplicated_phys_bytes": total_phys,
+        "deduplicated_logical_bytes": total_logical,
+        "buckets": buckets,
+        "incremental_caches": incr_summary,
+        "incremental_total_bytes": sum(r["exclusive_bytes"] for r in incr_summary),
+        "errors": errors,
+    }
+
+
+def _check_preserved_hashes(receipt_path: Path) -> list[dict]:
+    if not receipt_path.is_file():
+        return []
+    data = json.loads(receipt_path.read_text(encoding="utf-8"))
+    preserved = data.get("preserved_hashes", {})
+    out = []
+    for path_str, expected_sha in sorted(preserved.items()):
+        p = Path(path_str)
+        exists = p.is_file()
+        actual = _file_sha256(p) if exists else None
+        out.append(
+            {
+                "path": path_str,
+                "expected_sha256": expected_sha,
+                "exists": exists,
+                "actual_sha256": actual,
+                "verified": bool(exists and actual == expected_sha),
+            }
+        )
+    return out
+
+
+def cmd_inventory(args: argparse.Namespace) -> int:
+    root = Path(args.root).resolve()
+    receipt = Path(args.retention_receipt).resolve()
+    scan = _scan_inode_tree(root)
+    preserved = _check_preserved_hashes(receipt)
+    disk = _disk_stats(root)
+    payload = {
+        "disk": disk,
+        "scan": scan,
+        "preserved_hashes": preserved,
+        "all_preserved_ok": all(p["verified"] for p in preserved) if preserved else True,
+    }
+    if args.json:
+        print(json.dumps(payload, indent=2))
+        return 0
+
+    gib = scan["deduplicated_phys_bytes"] / (1024 ** 3)
+    incr_mib = scan["incremental_total_bytes"] / (1024 ** 2)
+    print(f"Storage Inventory: {root} ({disk['free_gib']} GiB free, {disk['used_pct']}% used)")
+    print(
+        f"  Unique inodes: {scan['unique_inodes']} ({gib:.2f} GiB deduplicated phys) | "
+        f"hardlinked inodes: {scan['hardlinked_inodes']} | symlinks: {scan['symlinks']}"
+    )
+    print(
+        f"  Incremental Cargo caches: {len(scan['incremental_caches'])} dirs, "
+        f"{incr_mib:.2f} MiB ({scan['incremental_total_bytes']} B)"
+    )
+    if preserved:
+        ok_cnt = sum(1 for p in preserved if p["verified"])
+        print(f"  Preserved retention hashes ({receipt.name}): {ok_cnt}/{len(preserved)} matched")
+    print("\n  Top Buckets (deduplicated physical bytes):")
+    for b in scan["buckets"][:15]:
+        bgib = b["exclusive_bytes"] / (1024 ** 3)
+        sgib = b["shared_hardlink_bytes"] / (1024 ** 3)
+        print(
+            f"    {b['name']:24s} [{b['custody_class']:24s}] excl={bgib:6.2f} GiB "
+            f"shared={sgib:5.2f} GiB inodes={b['unique_inodes']}"
+        )
+    return 0
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    root = Path(args.root).resolve()
+    state_file = Path(args.state_file).resolve()
+    remote = args.remote
+    disk = _disk_stats(root)
+    probe = _probe_remote(remote)
+    state = _load_state(state_file)
+    bundles = list(state.get("bundles", {}).values())
+    by_status: dict[str, int] = {}
+    for b in bundles:
+        st = b.get("status", "unknown")
+        by_status[st] = by_status.get(st, 0) + 1
+
+    payload = {
+        "disk": disk,
+        "remote": probe,
+        "evict_allowed_global": bool(probe["healthy"]),
+        "reclaimable_now_bytes": 0 if not probe["healthy"] else sum(
+            b.get("source_phys_bytes", 0)
+            for b in bundles
+            if b.get("status") == "offloaded_verified"
+        ),
+        "state_file": str(state_file),
+        "bundle_counts": by_status,
+        "bundles": bundles,
+    }
+    if args.json:
+        print(json.dumps(payload, indent=2))
+        return 0 if probe["healthy"] else 1
+
+    print(
+        f"Storage Status: {root} | free={disk['free_gib']} GiB "
+        f"({disk['used_pct']}% used, fs={disk['filesystem'].get('fstype', 'unknown')})"
+    )
+    if probe["healthy"]:
+        print(f"  Remote: {remote} -> HEALTHY (dirs={len(probe['directories'])})")
+    else:
+        print(f"  Remote: {remote} -> UNHEALTHY ({probe['error_kind']})")
+        print(f"  Detail: {probe['detail']}")
+        print(f"  Reconnect command: {probe['reconnect_cmd']}")
+        print("  Eviction gate: FAIL-CLOSED (0 B eviction permitted until remote health & restore verification pass)")
+    print(f"  Managed bundles ({len(bundles)} in {state_file}): {by_status}")
+    return 0 if probe["healthy"] else 1
+
+
+def _build_manifest(source_path: Path) -> dict:
+    """Create deterministic SHA-256 manifest for a file or directory tree."""
+    entries = []
+    source_path = source_path.resolve()
+    seen_inodes: set[tuple[int, int]] = set()
+    phys_bytes = 0
+    if source_path.is_file() or source_path.is_symlink():
+        st = os.lstat(str(source_path))
+        if os.path.islink(str(source_path)):
+            entries.append({"rel": source_path.name, "kind": "symlink", "target": os.readlink(source_path)})
+        else:
+            seen_inodes.add((st.st_dev, st.st_ino))
+            phys_bytes += st.st_blocks * 512
+            entries.append(
+                {
+                    "rel": source_path.name,
+                    "kind": "file",
+                    "size": st.st_size,
+                    "sha256": _file_sha256(source_path),
+                }
+            )
+        root_kind = "file"
+    elif source_path.is_dir():
+        root_kind = "dir"
+        for cur, dirs, files in os.walk(str(source_path), followlinks=False):
+            dirs.sort()
+            files.sort()
+            cur_p = Path(cur)
+            for d in dirs:
+                dp = cur_p / d
+                rel = dp.relative_to(source_path).as_posix()
+                if dp.is_symlink():
+                    entries.append({"rel": rel, "kind": "symlink", "target": os.readlink(dp)})
+                else:
+                    entries.append({"rel": rel, "kind": "dir"})
+            for f in files:
+                fp = cur_p / f
+                rel = fp.relative_to(source_path).as_posix()
+                if fp.is_symlink():
+                    entries.append({"rel": rel, "kind": "symlink", "target": os.readlink(fp)})
+                else:
+                    st = os.lstat(str(fp))
+                    key = (st.st_dev, st.st_ino)
+                    if key not in seen_inodes:
+                        seen_inodes.add(key)
+                        phys_bytes += st.st_blocks * 512
+                    entries.append(
+                        {
+                            "rel": rel,
+                            "kind": "file",
+                            "size": st.st_size,
+                            "sha256": _file_sha256(fp),
+                        }
+                    )
+        entries.sort(key=lambda e: e["rel"])
+    else:
+        raise FileNotFoundError(f"Source path not found: {source_path}")
+
+    return {
+        "schema": "violet/storage-bundle-manifest/v1",
+        "source_path": str(source_path),
+        "source_name": source_path.name,
+        "root_kind": root_kind,
+        "source_phys_bytes": phys_bytes,
+        "entry_count": len(entries),
+        "entries": entries,
+    }
+
+
+def _verify_extracted_tree(extracted_dir: Path, manifest: dict) -> tuple[bool, str]:
+    root_kind = manifest["root_kind"]
+    source_name = manifest["source_name"]
+    base = extracted_dir if root_kind == "file" else (extracted_dir / source_name)
+    if root_kind == "dir" and not base.is_dir():
+        return False, f"Extracted bundle missing root directory: {source_name}"
+
+    file_count = 0
+    for entry in manifest["entries"]:
+        target = (extracted_dir / entry["rel"]) if root_kind == "file" else (base / entry["rel"])
+        kind = entry["kind"]
+        if kind == "dir":
+            if not target.is_dir():
+                return False, f"Missing directory after extract: {entry['rel']}"
+        elif kind == "symlink":
+            if not target.is_symlink() or os.readlink(target) != entry["target"]:
+                return False, f"Symlink mismatch after extract: {entry['rel']}"
+        elif kind == "file":
+            if not target.is_file():
+                return False, f"Missing file after extract: {entry['rel']}"
+            actual_sha = _file_sha256(target)
+            if actual_sha != entry["sha256"]:
+                return False, f"SHA-256 mismatch on {entry['rel']}: {actual_sha} != {entry['sha256']}"
+            file_count += 1
+    return True, f"Verified {file_count} files against manifest"
+
+
+def _verify_live_source_unchanged(source_path: Path, manifest: dict) -> tuple[bool, str]:
+    if not source_path.exists() and not source_path.is_symlink():
+        return False, f"Source path already missing: {source_path}"
+    current = _build_manifest(source_path)
+    if current["entries"] != manifest["entries"]:
+        return False, f"Source tree drifted since seal; refusing eviction of {source_path}"
+    return True, "Live source matches sealed manifest"
+
+
+def _verify_archive_locally(archive_path: Path, sha_file: Path, manifest: dict, work_parent: Path) -> None:
+    expected_line = sha_file.read_text(encoding="utf-8").strip()
+    expected_sha = expected_line.split()[0]
+    actual_sha = _file_sha256(archive_path)
+    if actual_sha != expected_sha:
+        raise RuntimeError(f"Archive SHA-256 mismatch: {actual_sha} != {expected_sha}")
+    subprocess.run(
+        ["sha256sum", "--check", "--status", sha_file.name],
+        cwd=str(archive_path.parent),
+        check=True,
+    )
+    with tempfile.TemporaryDirectory(dir=str(work_parent)) as verify_dir:
+        vdir = Path(verify_dir)
+        subprocess.run(
+            ["tar", "--zstd", "-xf", str(archive_path), "-C", str(vdir)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        ok, msg = _verify_extracted_tree(vdir, manifest)
+        if not ok:
+            raise RuntimeError(msg)
+
+
+def cmd_seal(args: argparse.Namespace) -> int:
+    source_path = Path(args.source).resolve()
+    bundle_dir = Path(args.out_dir).resolve()
+    bundle_dir.mkdir(parents=True, exist_ok=True)
+    state_file = Path(args.state_file).resolve()
+    bundle_id = args.bundle_id
+
+    if args.custody_class == "local_custody_restricted":
+        pass  # allowed to seal locally; offload remains blocked by custody policy
+
+    manifest = _build_manifest(source_path)
+    manifest_path = bundle_dir / f"{bundle_id}.manifest.json"
+    archive_path = bundle_dir / f"{bundle_id}.tar.zst"
+    sha_path = bundle_dir / f"{bundle_id}.sha256"
+
+    manifest_text = json.dumps(manifest, indent=2) + "\n"
+    manifest_sha = sha256(manifest_text.encode("utf-8")).hexdigest()
+
+    fd_tar, tmp_tar_name = tempfile.mkstemp(prefix=f".{bundle_id}.", suffix=".tar", dir=str(bundle_dir))
+    os.close(fd_tar)
+    tmp_tar = Path(tmp_tar_name)
+    fd_zst, tmp_zst_name = tempfile.mkstemp(prefix=f".{bundle_id}.", suffix=".tar.zst", dir=str(bundle_dir))
+    os.close(fd_zst)
+    tmp_zst = Path(tmp_zst_name)
+    try:
+        subprocess.run(
+            ["tar", "--sort=name", "-cf", str(tmp_tar), "-C", str(source_path.parent), source_path.name],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        subprocess.run(
+            ["zstd", "-q", "-f", "-o", str(tmp_zst), str(tmp_tar)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        os.replace(tmp_zst, archive_path)
+    finally:
+        if tmp_tar.exists():
+            tmp_tar.unlink()
+        if tmp_zst.exists():
+            tmp_zst.unlink()
+
+    bundle_sha = _file_sha256(archive_path)
+    bundle_size = archive_path.stat().st_size
+    _atomic_write_json(manifest_path, manifest)
+    sha_path.write_text(f"{bundle_sha}  {archive_path.name}\n", encoding="utf-8")
+
+    # Mandatory local round-trip extract check before committing state
+    _verify_archive_locally(archive_path, sha_path, manifest, bundle_dir)
+
+    bundle_record = {
+        "bundle_id": bundle_id,
+        "logical_path": str(source_path),
+        "custody_class": args.custody_class,
+        "bundle_dir": str(bundle_dir),
+        "archive_path": str(archive_path),
+        "manifest_path": str(manifest_path),
+        "sha_path": str(sha_path),
+        "source_phys_bytes": manifest["source_phys_bytes"],
+        "bundle_bytes": bundle_size,
+        "bundle_sha256": bundle_sha,
+        "manifest_sha256": manifest_sha,
+        "sealed_at": _utc_now(),
+        "remote_uri": None,
+        "remote_object_id": None,
+        "restore_verified_at": None,
+        "evicted_at": None,
+        "status": "sealed",
+    }
+    state = _load_state(state_file)
+    state.setdefault("bundles", {})[bundle_id] = bundle_record
+    _save_state(state_file, state)
+
+    if args.json:
+        print(json.dumps(bundle_record, indent=2))
+        return 0
+    print(
+        f"Sealed {bundle_id}: {source_path} -> {archive_path} ({bundle_size} B, "
+        f"sha256={bundle_sha[:16]}..., extract verified)"
+    )
+    return 0
+
+
+def _verify_remote_bundle_unique(remote_dir: str, filenames: list[str]) -> dict[str, dict]:
+    proc = subprocess.run(
+        ["rclone", "lsjson", "--hash", remote_dir],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"rclone lsjson failed for {remote_dir}: {proc.stderr.strip()}")
+    items = json.loads(proc.stdout or "[]")
+    by_name: dict[str, list[dict]] = {}
+    for item in items:
+        by_name.setdefault(item["Name"], []).append(item)
+    resolved: dict[str, dict] = {}
+    for fname in filenames:
+        matches = by_name.get(fname, [])
+        if len(matches) != 1:
+            raise RuntimeError(
+                f"Remote uniqueness gate failed for {remote_dir}/{fname}: found {len(matches)} objects"
+            )
+        resolved[fname] = matches[0]
+    return resolved
+
+
+def cmd_offload(args: argparse.Namespace) -> int:
+    state_file = Path(args.state_file).resolve()
+    state = _load_state(state_file)
+    bundle_id = args.bundle_id
+    rec = state.get("bundles", {}).get(bundle_id)
+    if rec is None:
+        print(f"Unknown bundle_id: {bundle_id}", file=sys.stderr)
+        return 1
+    if rec.get("custody_class") == "local_custody_restricted":
+        print(
+            f"Refusing remote offload for local_custody_restricted bundle {bundle_id}",
+            file=sys.stderr,
+        )
+        return 1
+
+    remote = args.remote.rstrip("/")
+    probe = _probe_remote(remote)
+    if not probe["healthy"]:
+        err = {
+            "bundle_id": bundle_id,
+            "offloaded": False,
+            "error_kind": probe["error_kind"],
+            "detail": probe["detail"],
+            "reconnect_cmd": probe["reconnect_cmd"],
+        }
+        if args.json:
+            print(json.dumps(err, indent=2))
+        else:
+            print(
+                f"Offload blocked (fail-closed) for {bundle_id}: {probe['error_kind']} ({probe['detail']})\n"
+                f"Reconnect: {probe['reconnect_cmd']}",
+                file=sys.stderr,
+            )
+        return 1
+
+    archive_path = Path(rec["archive_path"])
+    manifest_path = Path(rec["manifest_path"])
+    sha_path = Path(rec["sha_path"])
+    for p in (archive_path, manifest_path, sha_path):
+        if not p.is_file():
+            raise FileNotFoundError(f"Missing sealed artifact {p}")
+
+    remote_bundle_dir = f"{remote}/{bundle_id}"
+    files_to_upload = [archive_path, manifest_path, sha_path]
+
+    with tempfile.TemporaryDirectory(dir=str(archive_path.parent)) as stage_tmp:
+        stage_dir = Path(stage_tmp) / "stage"
+        stage_dir.mkdir(parents=True, exist_ok=True)
+        for src in files_to_upload:
+            shutil.copy2(src, stage_dir / src.name)
+            dest = f"{remote_bundle_dir}/{src.name}"
+            copy_proc = subprocess.run(
+                ["rclone", "copyto", "--immutable", "--checksum", str(src), dest],
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            if copy_proc.returncode != 0:
+                raise RuntimeError(f"rclone copyto failed for {dest}: {copy_proc.stderr.strip()}")
+
+        chk_proc = subprocess.run(
+            ["rclone", "check", "--one-way", str(stage_dir), remote_bundle_dir],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        if chk_proc.returncode != 0:
+            raise RuntimeError(f"rclone check --one-way failed: {chk_proc.stderr.strip()}")
+
+        remote_objs = _verify_remote_bundle_unique(
+            remote_bundle_dir, [p.name for p in files_to_upload]
+        )
+
+        # Fresh download + sha256sum --check + extracted tree manifest verification
+        dl_dir = Path(stage_tmp) / "download"
+        dl_dir.mkdir(parents=True, exist_ok=True)
+        for src in files_to_upload:
+            dl_proc = subprocess.run(
+                ["rclone", "copyto", f"{remote_bundle_dir}/{src.name}", str(dl_dir / src.name)],
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            if dl_proc.returncode != 0:
+                raise RuntimeError(f"Fresh restore download failed for {src.name}: {dl_proc.stderr.strip()}")
+
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        _verify_archive_locally(dl_dir / archive_path.name, dl_dir / sha_path.name, manifest, dl_dir)
+
+    archive_obj = remote_objs[archive_path.name]
+    obj_id = archive_obj.get("ID") or (
+        archive_obj.get("Hashes", {}).get("sha256")
+        or archive_obj.get("Hashes", {}).get("md5")
+        or f"size:{archive_obj.get('Size')}"
+    )
+    rec["remote_uri"] = f"{remote_bundle_dir}/{archive_path.name}"
+    rec["remote_dir"] = remote_bundle_dir
+    rec["remote_object_id"] = str(obj_id)
+    rec["restore_verified_at"] = _utc_now()
+    rec["status"] = "offloaded_verified"
+    _save_state(state_file, state)
+
+    if args.json:
+        print(json.dumps(rec, indent=2))
+        return 0
+    print(
+        f"Offloaded & restore-verified {bundle_id} -> {rec['remote_uri']} "
+        f"(object_id={rec['remote_object_id']}, sha256={rec['bundle_sha256'][:16]}...)"
+    )
+    return 0
+
+
+def _fail_closed_evict(args: argparse.Namespace, bundle_id: str, reason: str, detail: str, reconnect: str | None = None) -> int:
+    payload = {
+        "bundle_id": bundle_id,
+        "evicted": False,
+        "evicted_bytes": 0,
+        "reason": reason,
+        "detail": detail,
+        "reconnect_cmd": reconnect,
+    }
+    if args.json:
+        print(json.dumps(payload, indent=2))
+    else:
+        msg = f"EVICTION REFUSED (FAIL-CLOSED, 0 B deleted) for {bundle_id}: {reason} — {detail}"
+        if reconnect:
+            msg += f"\nReconnect: {reconnect}"
+        print(msg, file=sys.stderr)
+    return 1
+
+
+def cmd_evict(args: argparse.Namespace) -> int:
+    state_file = Path(args.state_file).resolve()
+    state = _load_state(state_file)
+    bundle_id = args.bundle_id
+    rec = state.get("bundles", {}).get(bundle_id)
+    if rec is None:
+        return _fail_closed_evict(args, bundle_id, "unknown_bundle", f"Bundle {bundle_id} not in state")
+
+    if rec.get("custody_class") == "local_custody_restricted":
+        return _fail_closed_evict(
+            args, bundle_id, "custody_restricted", "local_custody_restricted bundles cannot be evicted"
+        )
+
+    if rec.get("status") != "offloaded_verified" or not rec.get("restore_verified_at") or not rec.get("remote_dir"):
+        return _fail_closed_evict(
+            args,
+            bundle_id,
+            "unverified_remote",
+            f"Bundle status is {rec.get('status')!r}; must complete offload + restore check first",
+        )
+
+    remote = args.remote.rstrip("/")
+    probe = _probe_remote(remote)
+    if not probe["healthy"]:
+        return _fail_closed_evict(
+            args,
+            bundle_id,
+            probe["error_kind"] or "remote_unhealthy",
+            probe["detail"],
+            reconnect=probe["reconnect_cmd"],
+        )
+
+    # Re-verify remote files exist uniquely and match local sealed sha/manifest before deleting
+    archive_path = Path(rec["archive_path"])
+    manifest_path = Path(rec["manifest_path"])
+    sha_path = Path(rec["sha_path"])
+    remote_bundle_dir = rec["remote_dir"]
+    try:
+        for p in (archive_path, manifest_path, sha_path):
+            if not p.is_file():
+                raise FileNotFoundError(f"Missing sealed artifact {p}")
+        _verify_remote_bundle_unique(
+            remote_bundle_dir, [archive_path.name, manifest_path.name, sha_path.name]
+        )
+        with tempfile.TemporaryDirectory(dir=str(archive_path.parent)) as stage_tmp:
+            sdir = Path(stage_tmp)
+            for p in (archive_path, manifest_path, sha_path):
+                shutil.copy2(p, sdir / p.name)
+            chk = subprocess.run(
+                ["rclone", "check", "--one-way", str(sdir), remote_bundle_dir],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                check=False,
+            )
+            if chk.returncode != 0:
+                raise RuntimeError(f"Pre-eviction remote check failed: {chk.stderr.strip()}")
+    except Exception as exc:
+        return _fail_closed_evict(args, bundle_id, "remote_verify_failed", str(exc))
+
+    source_path = Path(args.source).resolve() if args.source else Path(rec["logical_path"]).resolve()
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    ok, msg = _verify_live_source_unchanged(source_path, manifest)
+    if not ok:
+        return _fail_closed_evict(args, bundle_id, "source_drift_or_missing", msg)
+
+    evicted_source_bytes = manifest["source_phys_bytes"]
+    if source_path.is_dir():
+        shutil.rmtree(source_path)
+    else:
+        source_path.unlink()
+
+    archive_bytes = archive_path.stat().st_size if archive_path.exists() else 0
+    if not args.keep_local_archive and archive_path.exists():
+        archive_path.unlink()
+    else:
+        archive_bytes = 0
+
+    rec["evicted_at"] = _utc_now()
+    rec["evicted_bytes"] = evicted_source_bytes + archive_bytes
+    rec["status"] = "evicted"
+    _save_state(state_file, state)
+
+    payload = {
+        "bundle_id": bundle_id,
+        "evicted": True,
+        "evicted_path": str(source_path),
+        "evicted_bytes": rec["evicted_bytes"],
+        "evicted_at": rec["evicted_at"],
+        "remote_uri": rec["remote_uri"],
+    }
+    if args.json:
+        print(json.dumps(payload, indent=2))
+    else:
+        print(
+            f"Evicted {bundle_id}: removed {source_path} ({rec['evicted_bytes']} B); "
+            f"remote copy verified at {rec['remote_uri']}"
+        )
+    return 0
+
+
+def cmd_hydrate(args: argparse.Namespace) -> int:
+    state_file = Path(args.state_file).resolve()
+    state = _load_state(state_file)
+    bundle_id = args.bundle_id
+    rec = state.get("bundles", {}).get(bundle_id)
+    if rec is None:
+        print(f"Unknown bundle_id: {bundle_id}", file=sys.stderr)
+        return 1
+    if not rec.get("remote_dir"):
+        print(f"Bundle {bundle_id} has no remote_dir recorded", file=sys.stderr)
+        return 1
+
+    remote = args.remote.rstrip("/")
+    probe = _probe_remote(remote)
+    if not probe["healthy"]:
+        print(
+            f"Hydrate blocked: {probe['error_kind']} ({probe['detail']})\n"
+            f"Reconnect: {probe['reconnect_cmd']}",
+            file=sys.stderr,
+        )
+        return 1
+
+    dest_path = Path(args.dest).resolve() if args.dest else Path(rec["logical_path"]).resolve()
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    remote_bundle_dir = rec["remote_dir"]
+    arch_name = Path(rec["archive_path"]).name
+    man_name = Path(rec["manifest_path"]).name
+    sha_name = Path(rec["sha_path"]).name
+
+    with tempfile.TemporaryDirectory(dir=str(dest_path.parent)) as tmp_dir:
+        tdir = Path(tmp_dir)
+        for fname in (arch_name, man_name, sha_name):
+            proc = subprocess.run(
+                ["rclone", "copyto", f"{remote_bundle_dir}/{fname}", str(tdir / fname)],
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            if proc.returncode != 0:
+                raise RuntimeError(f"Hydrate download failed for {fname}: {proc.stderr.strip()}")
+
+        manifest = json.loads((tdir / man_name).read_text(encoding="utf-8"))
+        manifest_sha = sha256((tdir / man_name).read_bytes()).hexdigest()
+        if manifest_sha != rec["manifest_sha256"]:
+            raise RuntimeError(
+                f"Remote manifest SHA mismatch: {manifest_sha} != {rec['manifest_sha256']}"
+            )
+        extract_dir = tdir / "extract"
+        extract_dir.mkdir(parents=True, exist_ok=True)
+        _verify_archive_locally(tdir / arch_name, tdir / sha_name, manifest, tdir)
+        subprocess.run(
+            ["tar", "--zstd", "-xf", str(tdir / arch_name), "-C", str(extract_dir)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        ok, msg = _verify_extracted_tree(extract_dir, manifest)
+        if not ok:
+            raise RuntimeError(msg)
+
+        extracted_target = extract_dir / manifest["source_name"]
+        if dest_path.exists():
+            if not args.overwrite:
+                raise FileExistsError(f"Destination already exists (pass --overwrite): {dest_path}")
+            if dest_path.is_dir():
+                shutil.rmtree(dest_path)
+            else:
+                dest_path.unlink()
+        shutil.move(str(extracted_target), str(dest_path))
+
+    rec["hydrated_at"] = _utc_now()
+    rec["hydrated_path"] = str(dest_path)
+    _save_state(state_file, state)
+
+    payload = {
+        "bundle_id": bundle_id,
+        "hydrated": True,
+        "dest": str(dest_path),
+        "entry_count": manifest["entry_count"],
+        "bundle_sha256": rec["bundle_sha256"],
+        "hydrated_at": rec["hydrated_at"],
+    }
+    if args.json:
+        print(json.dumps(payload, indent=2))
+    else:
+        print(
+            f"Hydrated {bundle_id} -> {dest_path} ({manifest['entry_count']} entries verified, "
+            f"sha256={rec['bundle_sha256'][:16]}...)"
+        )
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--root", default=str(DEFAULT_STORAGE_ROOT), help="Local storage root directory")
+    common.add_argument("--remote", default=DEFAULT_REMOTE, help="rclone remote path")
+    common.add_argument("--state-file", default=str(DEFAULT_STATE_FILE), help="Bundle lifecycle state JSON")
+    common.add_argument("--retention-receipt", default=str(DEFAULT_RETENTION_RECEIPT), help="Preserved hashes receipt JSON")
+    common.add_argument("--json", action="store_true", help="Emit JSON output")
+
+    # Use SUPPRESS on top-level/common duplication cleanly by only attaching common options via subparsers + top defaults
+    top = argparse.ArgumentParser(description="Violet 3-Tier Storage CLI", add_help=True)
+    top.add_argument("--root", default=argparse.SUPPRESS)
+    top.add_argument("--remote", default=argparse.SUPPRESS)
+    top.add_argument("--state-file", default=argparse.SUPPRESS)
+    top.add_argument("--retention-receipt", default=argparse.SUPPRESS)
+    top.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+
+    sub_common = argparse.ArgumentParser(add_help=False)
+    sub_common.add_argument("--root", default=argparse.SUPPRESS)
+    sub_common.add_argument("--remote", default=argparse.SUPPRESS)
+    sub_common.add_argument("--state-file", default=argparse.SUPPRESS)
+    sub_common.add_argument("--retention-receipt", default=argparse.SUPPRESS)
+    sub_common.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+
+    sub = top.add_subparsers(dest="command", required=True)
+
+    p_inv = sub.add_parser("inventory", parents=[sub_common], help="Inode-deduplicated storage inventory")
+    p_inv.set_defaults(func=cmd_inventory)
+
+    p_stat = sub.add_parser("status", parents=[sub_common], help="Disk space and live rclone remote probe")
+    p_stat.set_defaults(func=cmd_status)
+
+    p_seal = sub.add_parser("seal", parents=[sub_common], help="Create zstd archive + SHA-256 manifest & verify extract")
+    p_seal.add_argument("source", help="Source file or directory to seal")
+    p_seal.add_argument("--bundle-id", required=True, help="Unique bundle identifier")
+    p_seal.add_argument("--out-dir", required=True, help="Local directory to store sealed bundle artifacts")
+    p_seal.add_argument(
+        "--custody-class",
+        default="cold_eligible",
+        choices=["cold_eligible", "public_cache_rebuildable", "local_custody_restricted"],
+    )
+    p_seal.set_defaults(func=cmd_seal)
+
+    p_off = sub.add_parser("offload", parents=[sub_common], help="Copy sealed bundle to remote + check + restore-verify")
+    p_off.add_argument("bundle_id", help="Sealed bundle identifier")
+    p_off.set_defaults(func=cmd_offload)
+
+    p_ev = sub.add_parser("evict", parents=[sub_common], help="Fail-closed eviction (0 B if remote unverified/unhealthy)")
+    p_ev.add_argument("bundle_id", help="Offloaded & restore-verified bundle identifier")
+    p_ev.add_argument("--source", default=None, help="Override local source path to evict")
+    p_ev.add_argument("--keep-local-archive", action="store_true", help="Keep local .tar.zst after evicting source tree")
+    p_ev.set_defaults(func=cmd_evict)
+
+    p_hy = sub.add_parser("hydrate", parents=[sub_common], help="Restore & verify bundle from remote")
+    p_hy.add_argument("bundle_id", help="Bundle identifier to restore")
+    p_hy.add_argument("--dest", default=None, help="Target restore path")
+    p_hy.add_argument("--overwrite", action="store_true", help="Overwrite existing destination")
+    p_hy.set_defaults(func=cmd_hydrate)
+
+    return top
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if not hasattr(args, "root"):
+        args.root = str(DEFAULT_STORAGE_ROOT)
+    if not hasattr(args, "remote"):
+        args.remote = DEFAULT_REMOTE
+    if not hasattr(args, "state_file"):
+        args.state_file = str(DEFAULT_STATE_FILE)
+    if not hasattr(args, "retention_receipt"):
+        args.retention_receipt = str(DEFAULT_RETENTION_RECEIPT)
+    if not hasattr(args, "json"):
+        args.json = False
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

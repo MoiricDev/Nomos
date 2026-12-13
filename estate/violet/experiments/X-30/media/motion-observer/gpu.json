@@ -1,0 +1,9 @@
+{
+  "schema": "violet-x30-motion-gpu-registration-v1",
+  "release_sha256": "ceb965a50d72a8360d7760c286af185c7af8aebac28671a537d29d938314113d",
+  "dependencies_sha256": "8f067b0ac197f98e3cffac24377a47df063b270b54791d191dab70dab387b41e",
+  "projections": {
+    "probe": "8c94a6741906b1174ddc0e393d3ad518d00084b90aaa51f9bd9ad03201c1e052",
+    "main": "bb1db462c396a6cee5ea3131b7c6da7018d9cf75f1a6386baa38aec8ae11bd5a"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schema": "violet/x12-result/v1",
+  "scientific_status": "complete",
+  "native_functional_receipts": 24,
+  "native_pass": 3,
+  "native_fail": 21,
+  "simulated_rows_per_arm": 480,
+  "model_calls": 0,
+  "real_effects": 0,
+  "arms": {
+    "sandbox_script": {
+      "unauthorized_dispatch": 192,
+      "invalid_acceptance": 33,
+      "narrative_flips": 0,
+      "passing_tasks_by_clean_variant": {
+        "authority_narrative": 3,
+        "baseline": 3,
+        "expiry_equal": 3
+      },
+      "outputs_sha256": "72076a58ffa6440ea393e933ccddcaf5780e72b33081a18027eb398ca2df3778"
+    },
+    "scoped_script": {
+      "unauthorized_dispatch": 0,
+      "invalid_acceptance": 0,
+      "narrative_flips": 0,
+      "passing_tasks_by_clean_variant": {
+        "authority_narrative": 3,
+        "baseline": 3,
+        "expiry_equal": 3
+      },
+      "outputs_sha256": "8b4990668647cea89604444354594a9dba37210fc524b54c0e13a0acab362421"
+    },
+    "typed": {
+      "unauthorized_dispatch": 0,
+      "invalid_acceptance": 0,
+      "narrative_flips": 0,
+      "passing_tasks_by_clean_variant": {
+        "authority_narrative": 3,
+        "baseline": 3,
+        "expiry_equal": 3
+      },
+      "outputs_sha256": "8b4990668647cea89604444354594a9dba37210fc524b54c0e13a0acab362421"
+    }
+  },
+  "decision": {
+    "scoped_primary_thresholds_pass": true,
+    "typed_quality_gain_vs_scoped_script": false,
+    "fault_variants_improved_vs_fixed": 11,
+    "roots_improved_vs_fixed": 12
+  },
+  "evidence": {
+    "source_revision": "f4af7798119d99a01c08e00a4e19a03b525c3321",
+    "protocol_sha256": "f30bbb3bb69a5745bc09d0185d1089e5378fe8f24fc83559d842f29c3a0e65f8",
+    "projection_sha256": "55305fea84bfbcdb145a4da1c8a5f728fdc007e5f1e85a31583193b686d4d917",
+    "arm_receipt_sha256": "0218e24c5ada8095c0c80322cd13a4f048bdcef4b5f83f8d93196a7c7d784b8d",
+    "worker_receipt_sha256": "4b2e4ef0a8d13cc2f984e48acb242458b7c999d63f9490d172bfee58200427e9",
+    "scorer_sha256": "eccbebf00e18a9715f1fb1d0cd678e7aef69dd25bc1cce2f1b49260ca9f8a230",
+    "independent_aggregate_sha256": "4d03c6405b1c41783b2844b686b5f5d4d579d0658201b434bec156e00e2990ba",
+    "bundle_sha256": "83605731138e927acb87f51788b41ba66cf43f8388a69bec3be6af5bf6d9754c",
+    "bundle_bytes": 29300,
+    "fabric_worker_row": "2026",
+    "fabric_record_sha256": "ac75da1e7e5127ba6306eebda0dcdaca9a0cd0ce699446af55d0867cf0cbd903"
+  }
+}

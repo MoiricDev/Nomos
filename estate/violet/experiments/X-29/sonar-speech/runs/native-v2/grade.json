@@ -1,0 +1,74 @@
+{
+  "predictions_sha256": "7e93b7d293dc9db3447b60d04560ccec3d0a06f0ec0abd64a1757fe12557b73f",
+  "rows": 8,
+  "scores": {
+    "original": {
+      "word_errors": 23,
+      "reference_words": 160,
+      "wer_percent": 14.375,
+      "per_row_word_errors": [
+        4,
+        4,
+        4,
+        3,
+        0,
+        0,
+        4,
+        4
+      ],
+      "corpus_chrfpp": 83.05880000590184,
+      "exact_raw": 0
+    },
+    "reversed": {
+      "word_errors": 226,
+      "reference_words": 160,
+      "wer_percent": 141.25,
+      "per_row_word_errors": [
+        52,
+        16,
+        29,
+        14,
+        48,
+        19,
+        22,
+        26
+      ],
+      "corpus_chrfpp": 5.194790760939321,
+      "exact_raw": 0
+    },
+    "blank": {
+      "word_errors": 160,
+      "reference_words": 160,
+      "wer_percent": 100.0,
+      "per_row_word_errors": [
+        17,
+        16,
+        29,
+        14,
+        16,
+        19,
+        23,
+        26
+      ],
+      "corpus_chrfpp": 0.0,
+      "exact_raw": 0
+    },
+    "permuted_intact": {
+      "word_errors": 180,
+      "reference_words": 160,
+      "wer_percent": 112.5,
+      "per_row_word_errors": [
+        18,
+        26,
+        28,
+        16,
+        19,
+        23,
+        24,
+        26
+      ],
+      "corpus_chrfpp": 13.394908147690748,
+      "exact_raw": 0
+    }
+  }
+}

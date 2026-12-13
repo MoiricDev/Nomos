@@ -1,0 +1,7 @@
+{
+  "winning_method": "split",
+  "batch_size": 2,
+  "pilot_comparison_sha256": "837308354e42b840fb027b6582bf5f4f43457ec67bf18919f83a9db665b16363",
+  "pilot_profile_sha256": "4915a6d9b84f31cbc4073b981e08f3aac02d86636173d52254e6685f9027936c",
+  "source_roster_sha256": "b638d4fa139d0ff7479c8d09f91db79e93d1b53446e74307cf59ac6894b52b06"
+}

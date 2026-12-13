@@ -1,0 +1,125 @@
+{
+  "films": {
+    "3blue1brown": {
+      "added_prompt_tokens": {
+        "maximum": 57,
+        "median": 37,
+        "minimum": 20,
+        "pairs": 23
+      },
+      "all_fields_equal": 23,
+      "artifacts_checked": 74,
+      "candidate_manifest_sha256": "94134806da5124b4c2b95ee390186af90c1f4a4f0b84cbc8bd194be8010b8051",
+      "field_agreement": {
+        "answer": 23,
+        "citations": 23,
+        "prompt": 23,
+        "prompt_tokens": 23,
+        "raw_output": 23,
+        "status": 23
+      },
+      "original_terminal_sha256": "caedc2f27317664441d0f13a2a22765e156bda5dc4130948a529be539e53d619",
+      "pairs": 23,
+      "rendered_delivery_counts": {
+        "answered": 23
+      },
+      "typed_delivery_counts": {
+        "answered": 22,
+        "malformed": 1
+      },
+      "vision_reuse": {
+        "distinct_inputs": 12,
+        "distinct_inputs_within_batches": 17,
+        "exact_downstream_prompt_replays": 23,
+        "groups_with_different_readbacks": 0,
+        "groups_with_missing_delivery": 0,
+        "original_requests": 23,
+        "replayable_requests": 23
+      },
+      "vision_worker_seconds": 530.4015640569851,
+      "worker_elapsed_seconds": 1382.458592
+    },
+    "kurzgesagt": {
+      "added_prompt_tokens": {
+        "maximum": 55,
+        "median": 50,
+        "minimum": 20,
+        "pairs": 23
+      },
+      "all_fields_equal": 23,
+      "artifacts_checked": 74,
+      "candidate_manifest_sha256": "0aae5c6f3888d2ec31af1367ffebefe18102e6b9f0a26a8059eb9f6e1f3593a0",
+      "field_agreement": {
+        "answer": 23,
+        "citations": 23,
+        "prompt": 23,
+        "prompt_tokens": 23,
+        "raw_output": 23,
+        "status": 23
+      },
+      "original_terminal_sha256": "d7a243a7a2bf89c83262cb83820eb9b9432573e7f7971fbe88924879d4481b80",
+      "pairs": 23,
+      "rendered_delivery_counts": {
+        "answered": 23
+      },
+      "typed_delivery_counts": {
+        "answered": 23
+      },
+      "vision_reuse": {
+        "distinct_inputs": 6,
+        "distinct_inputs_within_batches": 15,
+        "exact_downstream_prompt_replays": 23,
+        "groups_with_different_readbacks": 0,
+        "groups_with_missing_delivery": 0,
+        "original_requests": 23,
+        "replayable_requests": 23
+      },
+      "vision_worker_seconds": 574.600627542939,
+      "worker_elapsed_seconds": 1448.722669
+    },
+    "veritasium": {
+      "added_prompt_tokens": {
+        "maximum": 55,
+        "median": 36,
+        "minimum": 20,
+        "pairs": 23
+      },
+      "all_fields_equal": 23,
+      "artifacts_checked": 74,
+      "candidate_manifest_sha256": "36abd8e2ecb40b0befb4ab00f50ab90d94500adbca1097990cf801d92baaa7d6",
+      "field_agreement": {
+        "answer": 23,
+        "citations": 23,
+        "prompt": 23,
+        "prompt_tokens": 23,
+        "raw_output": 23,
+        "status": 23
+      },
+      "original_terminal_sha256": "a421eb961057c91ef33711cf0d48cf80a3fe3ab62f4898bd3707f381534e0e03",
+      "pairs": 23,
+      "rendered_delivery_counts": {
+        "abstained": 3,
+        "answered": 17,
+        "malformed": 3
+      },
+      "typed_delivery_counts": {
+        "abstained": 3,
+        "answered": 17,
+        "malformed": 3
+      },
+      "vision_reuse": {
+        "distinct_inputs": 19,
+        "distinct_inputs_within_batches": 21,
+        "exact_downstream_prompt_replays": 23,
+        "groups_with_different_readbacks": 0,
+        "groups_with_missing_delivery": 0,
+        "original_requests": 23,
+        "replayable_requests": 23
+      },
+      "vision_worker_seconds": 505.3013200809946,
+      "worker_elapsed_seconds": 1271.023614
+    }
+  },
+  "schema": "violet/x30-three-films-sealed-control-replay/v1",
+  "scores_read": false
+}

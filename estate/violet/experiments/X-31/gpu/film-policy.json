@@ -1,0 +1,7 @@
+{
+  "schema": "x31-publisher-vision-policy-v1",
+  "worker_profile": "x31-smolvlm-film",
+  "runtime_sha256": "e0f9865d7f02abbd87bc63b7d6772f915f50db4b68b03c54321c455d4dc9e6d7",
+  "method": "split_vision",
+  "batch_size": 2
+}

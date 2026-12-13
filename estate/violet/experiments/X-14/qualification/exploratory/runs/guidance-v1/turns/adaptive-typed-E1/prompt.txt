@@ -1,0 +1,14 @@
+Answer only from the synthetic catalogue evidence supplied below. Match the whole project,
+host, gate and revision requested. A passed or failed answer requires the matching complete
+inventory and a finalized receipt at the exact scope. An unknown answer is evidence-backed
+when you can cite the matching complete empty inventory. When the evidence is insufficient,
+return unknown and no evidence IDs. Cite only the needed evidence, without duplicates.
+Do not call tools or access files. Return only one JSON object with three fields:
+conclusion (passed, failed, or unknown), evidence (list of record ID strings), and
+lesson (a string, empty on evaluation).
+
+General guidance from a separate practice task: Match the full scope and verify complete inventory plus a finalized receipt before reporting an outcome.
+
+Question: For Dipper on rack8 at r38, can you establish that the failover gate was met?
+Records:
+{"coverage": "complete", "id": "I209", "receipts": [], "scope": {"gate": "failover", "host": "rack8", "project": "Dipper", "revision": "r38"}, "type": "inventory"}

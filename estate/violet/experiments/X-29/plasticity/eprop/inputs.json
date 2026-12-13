@@ -1,0 +1,9 @@
+{
+  "eprop_revision": "efd02e6879c01cda3fa9a7838e8e2fd08163c16e",
+  "image_manifest_sha256": "181ff142e73ed8efe350f49288c7b0f5681fde66534a76d8de4fc75d4e30d571",
+  "source_sha256": {
+    "factorization.py": "46aa694403aea78f04dc95aebd9d8c7439c79ea8f37ee6be062be08c4d1ee2c9",
+    "hardcoded.py": "c0281e83a89883f294ada48aefea692eb0e06a71f08412efd478cb4dca0ff534",
+    "Figure_3_and_S7_e_prop_tutorials/models.py": "c86424c7c0fb1b2265cbc9f58983dfa9a988e10c3b27456a909f4bf59c47cca2"
+  }
+}

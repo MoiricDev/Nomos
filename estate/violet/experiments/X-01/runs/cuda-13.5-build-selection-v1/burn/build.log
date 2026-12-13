@@ -1,0 +1,4 @@
+   Compiling violet-x01-reference v0.1.0 (/home/kmosoti/Documents/Codex/2026-11-17-call-this-project-violet-can-you/violet/experiments/X-01/reference)
+   Compiling violet-x01-burn v0.1.0 (/home/kmosoti/Documents/Codex/2026-11-17-call-this-project-violet-can-you/violet/experiments/X-01/burn)
+      Timing report saved to /data/tmp/violet-compare-backends.jbu4p6jl/burn/target/cargo-timings/cargo-timing-20261118T155128003Z-d55fd28a96875cbd.html
+    Finished `dev` profile [unoptimized] target(s) in 2.64s

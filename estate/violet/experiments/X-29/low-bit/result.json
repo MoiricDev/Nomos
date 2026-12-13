@@ -1,0 +1,356 @@
+{
+  "archive": "/data/violet/x29-runs/low-bit",
+  "hardware": "Intel Core i7-10750H / 3 pinned physical cores / 16 GB worker / 0 swap",
+  "input_manifest_sha256": "779bb6527e2241d6309e43e1e9e129a202cf00d8986a4a062559a2a8376d8883",
+  "questions_sha256": "b6a947c10c80ba617f9dbebfd2abb1a42a024fa91862f051ceedaf4e04fb16e9",
+  "evaluator_sha256": "c65a38c15b495af5ce01f20f30e8c45a61e3d07215f452c6b7296779e66c6135",
+  "native_bitnet_binary_sha256": "6b220a85f2e327893b334813514235d923c9e34aa3f3f379ed0e80e07ff5e498",
+  "generation_limit_new_tokens": 24,
+  "time_limit_seconds_per_arm": 210,
+  "arms": {
+    "i2s": {
+      "model_revision": "a1f2f1c765812aa8af3f6eda4a313707064bba15",
+      "model_payload_bytes": 1187801280,
+      "model_payload_sha256": "4221b252fdd5fd25e15847adfeb5ee88886506ba50b8a34548374492884c2162",
+      "source_revision": "5199a39418a862977436f5f75551b09d8365e510",
+      "worker_status": "passed",
+      "worker_exit": 0,
+      "worker_elapsed_seconds": 28.134674,
+      "worker_peak_bytes": 1959755776,
+      "oom_kills": 0,
+      "planned": 8,
+      "completed": 8,
+      "valid_format": 0,
+      "correct": 0,
+      "timing": {
+        "ready_seconds": 9.4165032870078,
+        "first_request_seconds": 2.3996709479833953,
+        "median_warm_request_seconds": 2.190433585026767,
+        "warm_output_tokens_per_second": 10.770128074852261,
+        "native_warm_decode_tokens_per_second": 18.533640432813456
+      },
+      "files": [
+        {
+          "path": "i2s.worker.json",
+          "sha256": "b02f341dfad87011a0e6e812af7a77f7fb6ccacbf5055c65a1bceb567d07b04b"
+        },
+        {
+          "path": "i2s/outputs.jsonl",
+          "sha256": "fb604b72d52efeb34eba1fdd85723abbc994b27b8f8487fc542de2c5c1a5ce27"
+        },
+        {
+          "path": "i2s/runtime.json",
+          "sha256": "087ff0c3fc1d532d9e387db560cda76e352086bf9f52a677a3dff8c82fbf2b6c"
+        },
+        {
+          "path": "i2s/grade.json",
+          "sha256": "d5aa13fb587f7b976fbc88a005783af908e67dfdcfc143cfda00b842902b0cba"
+        },
+        {
+          "path": "i2s-grade.worker.json",
+          "sha256": "a5b867884e0d8baf19deda5281fb6b4279343b870fb96e63b88e165d9f7bf988"
+        }
+      ],
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-i2s-20261120",
+        "canonical_id": "1482",
+        "source_id": "1482",
+        "query_visible": true,
+        "receipt": {
+          "path": "i2s.fabric.signed.json",
+          "sha256": "dccae8f0d2e641ced0f8308544b8ecb6b593d26d1ab77a49ba03e9bc3462cc8e"
+        }
+      }
+    },
+    "packed": {
+      "model_revision": "04c3b9ad9361b824064a1f25ea60a8be9599b127",
+      "model_payload_bytes": 1178623988,
+      "model_payload_sha256": "8143ae115ed6babe5e5ada8fb8c5b769d8f417802b2db042ad98b4f7ed73975b",
+      "source_revision": "a8616d3acc634d005d42079f292131b24888cc90",
+      "worker_status": "passed",
+      "worker_exit": 0,
+      "worker_elapsed_seconds": 114.195453,
+      "worker_peak_bytes": 6120710144,
+      "oom_kills": 0,
+      "planned": 8,
+      "completed": 8,
+      "valid_format": 0,
+      "correct": 0,
+      "timing": {
+        "ready_seconds": 11.14332433999516,
+        "first_request_seconds": 13.521193380001932,
+        "median_warm_request_seconds": 12.215087995980866,
+        "warm_output_tokens_per_second": 1.89322524862664
+      },
+      "files": [
+        {
+          "path": "packed.worker.json",
+          "sha256": "cdcb4cbfa94a60e44d8f3b255b45457cdfe88a6dcab37fc52341f8b3109ebd3b"
+        },
+        {
+          "path": "packed/outputs.jsonl",
+          "sha256": "9a430837af264cb5a976ee8c4fa6638901d6d9370809bc151ac7bd69e85df708"
+        },
+        {
+          "path": "packed/runtime.json",
+          "sha256": "be5dfd57e68ec3c579746547a3e477fe0b8315f5a10c3659fdbd2dae99271158"
+        },
+        {
+          "path": "packed/grade.json",
+          "sha256": "cb6b0a0de7e1b86fa9b06e81e758f6465d61f13c677b3096425bb66f390fd2c5"
+        },
+        {
+          "path": "packed-grade.worker.json",
+          "sha256": "184816000c257b9cb565c1941807be070c29b95e3cdc43f34da58371c9d6b247"
+        }
+      ],
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-packed-20261120",
+        "canonical_id": "1483",
+        "source_id": "1483",
+        "query_visible": true,
+        "receipt": {
+          "path": "packed.fabric.signed.json",
+          "sha256": "20dd06b04632b0595f182bbfca9ac4d63c9a1d3d473f960c337a5e3adafe3aaf"
+        }
+      }
+    },
+    "bf16-master": {
+      "model_revision": "276681394656abdadb8e80e5b2c3db5e5d7fcaff",
+      "model_payload_bytes": 4825679400,
+      "model_payload_sha256": "529637ff6dab1f5890767356928693f69ffe61d3b6040a43de9306b37bfd5ae1",
+      "source_revision": "d4b0bf200ea6329e161f7370da9d43d07f0d2e8f",
+      "worker_status": "failed",
+      "worker_exit": 124,
+      "worker_elapsed_seconds": 210.005814,
+      "worker_peak_bytes": 5600583680,
+      "oom_kills": 0,
+      "planned": 8,
+      "completed": 0,
+      "valid_format": 0,
+      "correct": 0,
+      "timing": {
+        "ready_seconds": 10.519471521023661,
+        "first_request_seconds": null,
+        "median_warm_request_seconds": null,
+        "warm_output_tokens_per_second": null
+      },
+      "files": [
+        {
+          "path": "bf16-master.worker.json",
+          "sha256": "60327d772025377cd2d790d2c00007844ad5a5dfcacfb9975b14577ededac314"
+        },
+        {
+          "path": "bf16-master/outputs.jsonl",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "bf16-master/runtime.json",
+          "sha256": "0c9e37c60a52d2c0e27e4984981772a7e03675f87b6b602f3bf21f38654ec182"
+        }
+      ],
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-bf16-master-20261120",
+        "canonical_id": "1484",
+        "source_id": "1484",
+        "query_visible": true,
+        "receipt": {
+          "path": "bf16-master.fabric.signed.json",
+          "sha256": "089769bd8b841104f361de0a894f34d2b884d74e81404493d0e4f3566fc846b6"
+        }
+      }
+    },
+    "littlebit2-r2": {
+      "model_revision": "6b2c47aa9707e624e2e737d16d64a66be8090ae9",
+      "model_payload_bytes": 2968804064,
+      "model_payload_sha256": "5b087e4c79c23697355014fdd00b083c91d0c731ddd80a16d6affbe156f17179",
+      "source_revision": "a8616d3acc634d005d42079f292131b24888cc90",
+      "worker_status": "failed",
+      "worker_exit": 124,
+      "worker_elapsed_seconds": 210.015667,
+      "worker_peak_bytes": 9934798848,
+      "oom_kills": 0,
+      "planned": 8,
+      "completed": 7,
+      "valid_format": 0,
+      "correct": 0,
+      "timing": {
+        "ready_seconds": 19.647813916002633,
+        "first_request_seconds": 27.632324095000513,
+        "median_warm_request_seconds": 24.202621952514164,
+        "warm_output_tokens_per_second": 0.9538583148303262
+      },
+      "files": [
+        {
+          "path": "littlebit2-r2.worker.json",
+          "sha256": "f19f3586a1880342ea47147970aa11a5f93933744fb2372189aec86787b784e0"
+        },
+        {
+          "path": "littlebit2-r2/outputs.jsonl",
+          "sha256": "ef64dbafe0716dcdd41a761792082eb86b4b7961780f84028b03354b7b935953"
+        },
+        {
+          "path": "littlebit2-r2/runtime.json",
+          "sha256": "7371da73675cdb7fa3752198ba923f2711a1d6eef53f57087ff8dca9ef376466"
+        },
+        {
+          "path": "littlebit2-r2/grade.json",
+          "sha256": "02bb230e3ae2a28837e7a5b3919d5913beeb3e1f3b2868b66047440fb6dac548"
+        },
+        {
+          "path": "littlebit2-r2-grade.worker.json",
+          "sha256": "477663fa5c8275a4769869e05c847e425611f5d8422b03f0e1836710d490d909"
+        }
+      ],
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-littlebit2-r2-20261120",
+        "canonical_id": "1485",
+        "source_id": "1485",
+        "query_visible": true,
+        "receipt": {
+          "path": "littlebit2-r2.fabric.signed.json",
+          "sha256": "4b30c897f8c6b4c2ee5cbfc49a037031841a5c79a6ef0738bbd22657b9f5b8a2"
+        }
+      }
+    }
+  },
+  "build_and_setup_attempts": [
+    {
+      "arm": "bitnet-build",
+      "source_revision": "93d4eb0d016ee6e37510812a6ff72c8c9595ff57",
+      "worker_status": "failed",
+      "worker_exit": 1,
+      "worker_elapsed_seconds": 189.462722,
+      "worker_peak_bytes": 2194419712,
+      "receipt": {
+        "path": "bitnet-build.worker.json",
+        "sha256": "a58627c261a73ec59f915ac5824376f415753dfe9b1e5e2cb5196b8f46d5b403"
+      },
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-bitnet-build-20261120",
+        "canonical_id": "1500",
+        "source_id": "1500",
+        "query_visible": true,
+        "receipt": {
+          "path": "bitnet-build.fabric.signed.json",
+          "sha256": "f2d366f94f140aaeaf09ea1f926c9014d5898bef5b3e84feac887ff5590aac94"
+        }
+      }
+    },
+    {
+      "arm": "bitnet-build-no-ui",
+      "source_revision": "a8616d3acc634d005d42079f292131b24888cc90",
+      "worker_status": "failed",
+      "worker_exit": 1,
+      "worker_elapsed_seconds": 16.775097,
+      "worker_peak_bytes": 1346400256,
+      "receipt": {
+        "path": "bitnet-build-no-ui.worker.json",
+        "sha256": "c9e35b79ef9c9c635483650637b00d6d9d368582602e5001883d6b45d127082b"
+      },
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-bitnet-build-v2-20261120",
+        "canonical_id": "1503",
+        "source_id": "1503",
+        "query_visible": true,
+        "receipt": {
+          "path": "bitnet-build-no-ui.fabric.signed.json",
+          "sha256": "ecc8855a5976ca35198f20d9080d50b1b1f4b37fdd5c6d031f2e6d451b6fcea4"
+        }
+      }
+    },
+    {
+      "arm": "bitnet-build-headless",
+      "source_revision": "d4b0bf200ea6329e161f7370da9d43d07f0d2e8f",
+      "worker_status": "passed",
+      "worker_exit": 0,
+      "worker_elapsed_seconds": 61.961986,
+      "worker_peak_bytes": 2228420608,
+      "receipt": {
+        "path": "bitnet-build-headless.worker.json",
+        "sha256": "fb6f447ad6c4a39f9842d132097d36928f62424c288db984586e7222a2b080af"
+      },
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-bitnet-headless-build-20261120",
+        "canonical_id": "1505",
+        "source_id": "1505",
+        "query_visible": true,
+        "receipt": {
+          "path": "bitnet-build-headless.fabric.signed.json",
+          "sha256": "87173b4021c42f6481ea161fd4a92965f882bfeaa68534f067c8064bf401c302"
+        }
+      }
+    },
+    {
+      "arm": "littlebit2",
+      "source_revision": "93d4eb0d016ee6e37510812a6ff72c8c9595ff57",
+      "worker_status": "failed",
+      "worker_exit": 1,
+      "worker_elapsed_seconds": 8.720461,
+      "worker_peak_bytes": 703234048,
+      "receipt": {
+        "path": "littlebit2.worker.json",
+        "sha256": "2ef9bd0dd5b0666bdcdc3d39a247eefcf03f77bc39cb39b2c9e6a09f03313148"
+      },
+      "signed_fabric": {
+        "record_id": "composite-v1.worker.x29-low-bit-littlebit2-v1-20261120",
+        "canonical_id": "1507",
+        "source_id": "1507",
+        "query_visible": true,
+        "receipt": {
+          "path": "littlebit2.fabric.signed.json",
+          "sha256": "a6d491752ab4302063fdcc6e2170112fd24e28c24f47aee2697dba6218ed08b1"
+        }
+      }
+    }
+  ],
+  "littlebit2_text_likelihood": {
+    "checkpoint": "6b2c47aa9707e624e2e737d16d64a66be8090ae9",
+    "source_revision": "a6fe10519e570456bf4df9e0c1dc8199df6903ac",
+    "case_input_archive": "/data/violet/x29-runs/bolmo/input/cases.json",
+    "case_input_sha256": "62ef22c5617a57a0830f4a77862753ad2ce065283804dcecf0bcff3bc773bdc1",
+    "evaluator_sha256": "66570955614898fdcacaf4b9a571327a362023af5e60d30a863989b43924e6e9",
+    "adapter_sha256": "ac90b2d47480199064d0d0b140b9917abe477e822738a24fe7cd78ae9b062cdb",
+    "status": "passed",
+    "completed_cases": 8,
+    "planned_cases": 8,
+    "nll_bits": 258.7834229594578,
+    "score_bytes": 215,
+    "score_tokens": 57,
+    "bits_per_byte": 1.2036438277184085,
+    "worker_peak_bytes": 9731284992,
+    "worker_elapsed_seconds": 83.05849,
+    "physical_cores": 3,
+    "startup_seconds": 18.607967453019228,
+    "first_case_seconds": 6.519058144011069,
+    "warm_median_case_seconds": 6.25953053298872,
+    "files": [
+      {
+        "path": "littlebit2-likelihood.worker.json",
+        "sha256": "6dff04f80d44db1ad38e05105d2e217c6cb3dc2149a751c16b4fa602220f625e"
+      },
+      {
+        "path": "littlebit2-likelihood/likelihood.jsonl",
+        "sha256": "a628488827c251323dcdce097e122ddff1fb7f00c01d668e1fe7503a5598386d"
+      },
+      {
+        "path": "littlebit2-likelihood/runtime.json",
+        "sha256": "977eda21769886e28de0f93bb863b5e8213a1d55269ffaddf6764b78a44149ec"
+      },
+      {
+        "path": "littlebit2-likelihood.deferred.log",
+        "sha256": "cc2cbb28733324835dfd2b9c16ff557eae3af09c1bd953aab4ffc3b3a0e9f242"
+      }
+    ],
+    "signed_fabric": {
+      "record_id": "composite-v1.worker.x29-low-bit-littlebit2-likelihood-20261120",
+      "canonical_id": "1532",
+      "source_id": "1532",
+      "query_visible": true,
+      "receipt": {
+        "path": "littlebit2-likelihood.fabric.signed.json",
+        "sha256": "b1ed27350f96a0537755f34a680ddb444dc209721a4ef607f51e4a88570263b6"
+      }
+    }
+  }
+}

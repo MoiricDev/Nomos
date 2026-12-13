@@ -1,0 +1,1370 @@
+{
+  "counts_n_answered_exact_missing_invalid": {
+    "cogs/flat_off/active_to_passive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_off/all": [
+      84,
+      64,
+      58,
+      0,
+      20
+    ],
+    "cogs/flat_off/cp_recursion": [
+      4,
+      0,
+      0,
+      0,
+      4
+    ],
+    "cogs/flat_off/do_dative_to_pp_dative": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_off/obj_omitted_transitive_to_transitive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_off/obj_pp_to_subj_pp": [
+      4,
+      0,
+      0,
+      0,
+      4
+    ],
+    "cogs/flat_off/obj_to_subj_common": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_off/obj_to_subj_proper": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_off/only_seen_as_transitive_subj_as_unacc_subj": [
+      4,
+      4,
+      1,
+      0,
+      0
+    ],
+    "cogs/flat_off/only_seen_as_unacc_subj_as_obj_omitted_transitive_subj": [
+      4,
+      4,
+      2,
+      0,
+      0
+    ],
+    "cogs/flat_off/only_seen_as_unacc_subj_as_unerg_subj": [
+      4,
+      4,
+      3,
+      0,
+      0
+    ],
+    "cogs/flat_off/passive_to_active": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_off/pp_dative_to_do_dative": [
+      4,
+      3,
+      3,
+      0,
+      1
+    ],
+    "cogs/flat_off/pp_recursion": [
+      4,
+      0,
+      0,
+      0,
+      4
+    ],
+    "cogs/flat_off/prim_to_inf_arg": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_off/prim_to_obj_common": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_off/prim_to_obj_proper": [
+      4,
+      3,
+      3,
+      0,
+      1
+    ],
+    "cogs/flat_off/prim_to_subj_common": [
+      4,
+      2,
+      2,
+      0,
+      2
+    ],
+    "cogs/flat_off/prim_to_subj_proper": [
+      4,
+      3,
+      3,
+      0,
+      1
+    ],
+    "cogs/flat_off/subj_to_obj_common": [
+      4,
+      3,
+      3,
+      0,
+      1
+    ],
+    "cogs/flat_off/subj_to_obj_proper": [
+      4,
+      2,
+      2,
+      0,
+      2
+    ],
+    "cogs/flat_off/unacc_to_transitive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/active_to_passive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/all": [
+      84,
+      84,
+      83,
+      0,
+      0
+    ],
+    "cogs/flat_on/cp_recursion": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/do_dative_to_pp_dative": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/obj_omitted_transitive_to_transitive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/obj_pp_to_subj_pp": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/obj_to_subj_common": [
+      4,
+      4,
+      3,
+      0,
+      0
+    ],
+    "cogs/flat_on/obj_to_subj_proper": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/only_seen_as_transitive_subj_as_unacc_subj": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/only_seen_as_unacc_subj_as_obj_omitted_transitive_subj": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/only_seen_as_unacc_subj_as_unerg_subj": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/passive_to_active": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/pp_dative_to_do_dative": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/pp_recursion": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/prim_to_inf_arg": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/prim_to_obj_common": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/prim_to_obj_proper": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/prim_to_subj_common": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/prim_to_subj_proper": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/subj_to_obj_common": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/subj_to_obj_proper": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/flat_on/unacc_to_transitive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/general_control/active_to_passive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/general_control/all": [
+      84,
+      69,
+      58,
+      0,
+      15
+    ],
+    "cogs/general_control/cp_recursion": [
+      4,
+      0,
+      0,
+      0,
+      4
+    ],
+    "cogs/general_control/do_dative_to_pp_dative": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/general_control/obj_omitted_transitive_to_transitive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/general_control/obj_pp_to_subj_pp": [
+      4,
+      0,
+      0,
+      0,
+      4
+    ],
+    "cogs/general_control/obj_to_subj_common": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/general_control/obj_to_subj_proper": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/general_control/only_seen_as_transitive_subj_as_unacc_subj": [
+      4,
+      4,
+      1,
+      0,
+      0
+    ],
+    "cogs/general_control/only_seen_as_unacc_subj_as_obj_omitted_transitive_subj": [
+      4,
+      4,
+      2,
+      0,
+      0
+    ],
+    "cogs/general_control/only_seen_as_unacc_subj_as_unerg_subj": [
+      4,
+      4,
+      3,
+      0,
+      0
+    ],
+    "cogs/general_control/passive_to_active": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/general_control/pp_dative_to_do_dative": [
+      4,
+      4,
+      3,
+      0,
+      0
+    ],
+    "cogs/general_control/pp_recursion": [
+      4,
+      1,
+      0,
+      0,
+      3
+    ],
+    "cogs/general_control/prim_to_inf_arg": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/general_control/prim_to_obj_common": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/general_control/prim_to_obj_proper": [
+      4,
+      3,
+      3,
+      0,
+      1
+    ],
+    "cogs/general_control/prim_to_subj_common": [
+      4,
+      3,
+      2,
+      0,
+      1
+    ],
+    "cogs/general_control/prim_to_subj_proper": [
+      4,
+      4,
+      3,
+      0,
+      0
+    ],
+    "cogs/general_control/subj_to_obj_common": [
+      4,
+      4,
+      3,
+      0,
+      0
+    ],
+    "cogs/general_control/subj_to_obj_proper": [
+      4,
+      2,
+      2,
+      0,
+      2
+    ],
+    "cogs/general_control/unacc_to_transitive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_off/active_to_passive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_off/all": [
+      84,
+      64,
+      58,
+      0,
+      20
+    ],
+    "cogs/structured_off/cp_recursion": [
+      4,
+      0,
+      0,
+      0,
+      4
+    ],
+    "cogs/structured_off/do_dative_to_pp_dative": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_off/obj_omitted_transitive_to_transitive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_off/obj_pp_to_subj_pp": [
+      4,
+      0,
+      0,
+      0,
+      4
+    ],
+    "cogs/structured_off/obj_to_subj_common": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_off/obj_to_subj_proper": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_off/only_seen_as_transitive_subj_as_unacc_subj": [
+      4,
+      4,
+      1,
+      0,
+      0
+    ],
+    "cogs/structured_off/only_seen_as_unacc_subj_as_obj_omitted_transitive_subj": [
+      4,
+      4,
+      2,
+      0,
+      0
+    ],
+    "cogs/structured_off/only_seen_as_unacc_subj_as_unerg_subj": [
+      4,
+      4,
+      3,
+      0,
+      0
+    ],
+    "cogs/structured_off/passive_to_active": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_off/pp_dative_to_do_dative": [
+      4,
+      3,
+      3,
+      0,
+      1
+    ],
+    "cogs/structured_off/pp_recursion": [
+      4,
+      0,
+      0,
+      0,
+      4
+    ],
+    "cogs/structured_off/prim_to_inf_arg": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_off/prim_to_obj_common": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_off/prim_to_obj_proper": [
+      4,
+      3,
+      3,
+      0,
+      1
+    ],
+    "cogs/structured_off/prim_to_subj_common": [
+      4,
+      2,
+      2,
+      0,
+      2
+    ],
+    "cogs/structured_off/prim_to_subj_proper": [
+      4,
+      3,
+      3,
+      0,
+      1
+    ],
+    "cogs/structured_off/subj_to_obj_common": [
+      4,
+      3,
+      3,
+      0,
+      1
+    ],
+    "cogs/structured_off/subj_to_obj_proper": [
+      4,
+      2,
+      2,
+      0,
+      2
+    ],
+    "cogs/structured_off/unacc_to_transitive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/active_to_passive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/all": [
+      84,
+      84,
+      83,
+      0,
+      0
+    ],
+    "cogs/structured_on/cp_recursion": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/do_dative_to_pp_dative": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/obj_omitted_transitive_to_transitive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/obj_pp_to_subj_pp": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/obj_to_subj_common": [
+      4,
+      4,
+      3,
+      0,
+      0
+    ],
+    "cogs/structured_on/obj_to_subj_proper": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/only_seen_as_transitive_subj_as_unacc_subj": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/only_seen_as_unacc_subj_as_obj_omitted_transitive_subj": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/only_seen_as_unacc_subj_as_unerg_subj": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/passive_to_active": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/pp_dative_to_do_dative": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/pp_recursion": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/prim_to_inf_arg": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/prim_to_obj_common": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/prim_to_obj_proper": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/prim_to_subj_common": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/prim_to_subj_proper": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/subj_to_obj_common": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/subj_to_obj_proper": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "cogs/structured_on/unacc_to_transitive": [
+      4,
+      4,
+      4,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/AboveBelow": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/Center": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/CleanUp": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/CompleteShape": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/Copy": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/Count": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/ExtendToBoundary": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/ExtractObjects": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/FilledNotFilled": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/HorizontalVertical": [
+      2,
+      2,
+      1,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/InsideOutside": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/MoveToBoundary": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/Order": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/SameDifferent": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/TopBottom2D": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/TopBottom3D": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/flat_off/all": [
+      32,
+      32,
+      1,
+      0,
+      0
+    ],
+    "conceptarc/flat_on/AboveBelow": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/Center": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/CleanUp": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/CompleteShape": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/Copy": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/Count": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/ExtendToBoundary": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/ExtractObjects": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/FilledNotFilled": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/HorizontalVertical": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/InsideOutside": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/MoveToBoundary": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/Order": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/SameDifferent": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/TopBottom2D": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/TopBottom3D": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/flat_on/all": [
+      32,
+      0,
+      0,
+      0,
+      32
+    ],
+    "conceptarc/general_control/AboveBelow": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/Center": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/CleanUp": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/CompleteShape": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/Copy": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/Count": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/ExtendToBoundary": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/ExtractObjects": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/FilledNotFilled": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/HorizontalVertical": [
+      2,
+      2,
+      1,
+      0,
+      0
+    ],
+    "conceptarc/general_control/InsideOutside": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/MoveToBoundary": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/Order": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/SameDifferent": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/TopBottom2D": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/TopBottom3D": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/general_control/all": [
+      32,
+      32,
+      1,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/AboveBelow": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/Center": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/CleanUp": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/CompleteShape": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/Copy": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/Count": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/ExtendToBoundary": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/ExtractObjects": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/FilledNotFilled": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/HorizontalVertical": [
+      2,
+      2,
+      1,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/InsideOutside": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/MoveToBoundary": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/Order": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/SameDifferent": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/TopBottom2D": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/TopBottom3D": [
+      2,
+      2,
+      0,
+      0,
+      0
+    ],
+    "conceptarc/structured_off/all": [
+      32,
+      32,
+      1,
+      0,
+      0
+    ],
+    "conceptarc/structured_on/AboveBelow": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/Center": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/CleanUp": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/CompleteShape": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/Copy": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/Count": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/ExtendToBoundary": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/ExtractObjects": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/FilledNotFilled": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/HorizontalVertical": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/InsideOutside": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/MoveToBoundary": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/Order": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/SameDifferent": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/TopBottom2D": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/TopBottom3D": [
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "conceptarc/structured_on/all": [
+      32,
+      0,
+      0,
+      0,
+      32
+    ]
+  },
+  "scope": "descriptive local native exactness, source roots disjoint but familiar families recur"
+}

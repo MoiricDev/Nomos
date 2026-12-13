@@ -1,0 +1,153 @@
+{
+  "backend_comparison": {
+    "contacts": 17,
+    "cpu_to_gpu_wall_ratio": 4.641216653916329,
+    "exact_textual_report_matches": {
+      "coarse": 2,
+      "multiscale": 15
+    },
+    "projection_sha256": "b4f74546fc6e223e39b26b506fb5dda38b1fd7151d86fa127a2816a092c1ca7d",
+    "runs": {
+      "cpu": {
+        "delivered": 17,
+        "group_seconds": [
+          124.89578344201436,
+          111.44832174299518,
+          113.75382899102988,
+          119.29115306399763,
+          28.860083404986653
+        ],
+        "host_peak_bytes": 4101562368,
+        "physical_core_equivalents": 3.552175,
+        "receipt_sha256": "519b284cdb717f3e9e9bedd75c9b4beb8ef44153727fe9c36872c7a7a56a630e",
+        "seconds": 499.897384,
+        "source_revision": "bfc2cf0532e03019ffd99dffd0d10ae5669c53b2",
+        "worker_sha256": "c0c56098c7bcc90ecd2dbd63abe794a64d0dbae3e65f14af8d0238542df75a17"
+      },
+      "gpu": {
+        "delivered": 17,
+        "device_final_bytes": 0,
+        "device_limit_bytes": 3758096384,
+        "device_peak_bytes": 3533614560,
+        "group_seconds": [
+          19.66546633600956,
+          21.304653931991197,
+          18.667676932993345,
+          18.206251129042357,
+          9.382473164994735
+        ],
+        "host_peak_bytes": 1897295872,
+        "pass_sequence": [
+          "cold",
+          "warm"
+        ],
+        "receipt_sha256": "4c645d882a944d7c1c51bf4d24820418677236e4bbfb341d22252e6553e6ec7d",
+        "seconds": 107.708263,
+        "source_revision": "683fb9d4947fa01248d704d3dffb227b7d98e2ec",
+        "worker_sha256": "5d3d3c88c87f190f38c3e069e33e886205d30c2ed3bd27a35cdfa29d0e562922"
+      }
+    },
+    "schema": "violet-nextgqa-observation-backend-comparison-v1"
+  },
+  "fabric_ids": {
+    "attach": "2109",
+    "backend-comparison": "2114",
+    "candidate": "2110",
+    "cpu": "2108",
+    "gpu": "2106",
+    "gpu-retry": "2113",
+    "runtime-inspect": "2107",
+    "runtime-recovery": "2112",
+    "score": "2111",
+    "stage": "2105"
+  },
+  "private_receipt_sha256": {
+    "backend-comparison": "0e2804b230b87b1c5a5e7748d5c9763fd18ca40cafcb654d08782d56cb238982",
+    "independent-contacts": "4704eeb501cef7ce9a063158feebb621f96c0613990aa0a315a5c20d571bb1ee",
+    "independent-semantic-headroom": "fbcef785f59a2d308c7d8c371378a5930a34209e3c71508e696b0d966f3811fe",
+    "independent-split-score": "dd9d174ba51ef6c7d12588bdfb10df34a19bc7e178e822cd80a53b475a98165a",
+    "runtime-difference": "f0998a7eab1702164a9c9844c4645ff65d357aa5b13caddc20d72d0efc3d1cac",
+    "score": "d1144962bb234d0906faee4498fd9fb0d4a298ab72f6d20db2fb76757639a00b"
+  },
+  "projection": {
+    "coarse_contacts_identical_to_legacy": 2,
+    "contact_bytes": 3668057,
+    "contact_count": 17,
+    "decoded_frames": 376,
+    "manifest_sha256": "b4f74546fc6e223e39b26b506fb5dda38b1fd7151d86fa127a2816a092c1ca7d",
+    "media_sha256": "04a8a40fca7b7aee55b84324e3c4bcfbf84ce2dc7a154b87e95e1412cfb72a6b",
+    "seconds": 1.4716287649935111
+  },
+  "response_score": {
+    "arms": {
+      "coarse": {
+        "answers": {
+          "abstained": 4
+        },
+        "citations": {
+          "not_requested": 4
+        },
+        "cited": 0,
+        "correct": 0,
+        "enrolled": 4,
+        "iop_at_0_5": 0,
+        "iou_at_0_5": 0,
+        "joint_answer_iop_at_0_5": 0,
+        "joint_answer_iou_at_0_5": 0,
+        "positive_overlap": 0
+      },
+      "multiscale": {
+        "answers": {
+          "answered": 4
+        },
+        "citations": {
+          "abstained": 2,
+          "invalid_citation": 2
+        },
+        "cited": 0,
+        "correct": 2,
+        "enrolled": 4,
+        "iop_at_0_5": 0,
+        "iou_at_0_5": 0,
+        "joint_answer_iop_at_0_5": 0,
+        "joint_answer_iou_at_0_5": 0,
+        "positive_overlap": 0
+      },
+      "question_only": {
+        "answers": {
+          "abstained": 3,
+          "answered": 1
+        },
+        "citations": {
+          "not_requested": 4
+        },
+        "cited": 0,
+        "correct": 1,
+        "enrolled": 4,
+        "iop_at_0_5": 0,
+        "iou_at_0_5": 0,
+        "joint_answer_iop_at_0_5": 0,
+        "joint_answer_iou_at_0_5": 0,
+        "positive_overlap": 0
+      }
+    },
+    "schema": "violet-nextgqa-split-answer-score-v1",
+    "scope": "single validation clip adapter conformance only; not held accuracy",
+    "scorer_key_sha256": "24481aac5f7d9d6145a691f96c8b04dbb09fb347762f7d16c7993cf335a690b0",
+    "scorer_sha256": "3f6b4c5f7ca427a35ad54dd6c2bedbff80c0ac53998a6559be1a18635fcea950",
+    "terminal_sha256": "a3ecb06b54dd3319fbcce230038318d1259af528a1bb71eb996ca4de4519d452"
+  },
+  "runtime_recovery": {
+    "after": "8c81b9bdf6a89523c23cd0b7818fb4410d49195f6a924bc82bf7253784e60b9e",
+    "before": "3ae9f800ffc08746bd97c119403e954dcc2841791089f2733ff4b25bf25a239c",
+    "cache_files": 11,
+    "empty_cache_directories": 2,
+    "logical_bytes": 209535
+  },
+  "schema": "violet-nextgqa-temporal-development-summary-v1",
+  "semantic_headroom_single_supporting_report": {
+    "coarse": 0,
+    "enrolled_per_arm": 4,
+    "multiscale": 0
+  }
+}

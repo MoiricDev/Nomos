@@ -1,0 +1,307 @@
+{
+  "graph": [
+    {
+      "id": "bridge-switch-positive",
+      "pair_tag": "bridge-switch",
+      "vertices": 6,
+      "edges": [
+        {
+          "from": 0,
+          "to": 1
+        },
+        {
+          "from": 1,
+          "to": 2
+        },
+        {
+          "from": 2,
+          "to": 5
+        },
+        {
+          "from": 3,
+          "to": 4
+        }
+      ],
+      "source": 0,
+      "target": 5,
+      "reachable": true,
+      "distance": 3,
+      "reasoning": "Path 0→1→2→5 has length 3. This is the positive member of the switch pair."
+    },
+    {
+      "id": "bridge-switch-negative",
+      "pair_tag": "bridge-switch",
+      "vertices": 6,
+      "edges": [
+        {
+          "from": 0,
+          "to": 1
+        },
+        {
+          "from": 1,
+          "to": 4
+        },
+        {
+          "from": 2,
+          "to": 5
+        },
+        {
+          "from": 3,
+          "to": 2
+        }
+      ],
+      "source": 0,
+      "target": 5,
+      "reachable": false,
+      "distance": null,
+      "reasoning": "The switch deletes 1→2 and 3→4 and inserts 1→4 and 3→2. Degrees are preserved at every vertex; the swapped edges are distinct and have no self loops. From 1, the only continuation is to 4, which has no outgoing edge, so 5 is unreachable."
+    },
+    {
+      "id": "directed-cycle",
+      "pair_tag": "",
+      "vertices": 3,
+      "edges": [
+        {
+          "from": 0,
+          "to": 1
+        },
+        {
+          "from": 1,
+          "to": 2
+        },
+        {
+          "from": 2,
+          "to": 0
+        }
+      ],
+      "source": 0,
+      "target": 2,
+      "reachable": true,
+      "distance": 2,
+      "reasoning": "The directed cycle gives path 0→1→2 of length 2."
+    },
+    {
+      "id": "multiple-paths-shortest",
+      "pair_tag": "",
+      "vertices": 5,
+      "edges": [
+        {
+          "from": 0,
+          "to": 1
+        },
+        {
+          "from": 1,
+          "to": 4
+        },
+        {
+          "from": 0,
+          "to": 2
+        },
+        {
+          "from": 2,
+          "to": 3
+        },
+        {
+          "from": 3,
+          "to": 4
+        }
+      ],
+      "source": 0,
+      "target": 4,
+      "reachable": true,
+      "distance": 2,
+      "reasoning": "Paths have lengths 2 (0→1→4) and 3 (0→2→3→4); the minimum is 2."
+    },
+    {
+      "id": "isolated-distinct-endpoints",
+      "pair_tag": "",
+      "vertices": 4,
+      "edges": [
+        {
+          "from": 1,
+          "to": 2
+        }
+      ],
+      "source": 0,
+      "target": 3,
+      "reachable": false,
+      "distance": null,
+      "reasoning": "Neither marked vertex has an incident edge, so no directed path connects them."
+    },
+    {
+      "id": "isolated-self-query",
+      "pair_tag": "",
+      "vertices": 1,
+      "edges": [],
+      "source": 0,
+      "target": 0,
+      "reachable": true,
+      "distance": 0,
+      "reasoning": "The length-zero path connects a vertex to itself."
+    }
+  ],
+  "repair": [
+    {
+      "id": "unique-correct-assignment",
+      "template": "(x {0} y) {1} 2 {2} 1",
+      "choices": [
+        [
+          "+",
+          "-"
+        ],
+        [
+          "*",
+          "+"
+        ],
+        [
+          "+",
+          "-"
+        ]
+      ],
+      "expected_expression": "(x + y) * 2 + 1",
+      "public_examples": [
+        {
+          "x": -1,
+          "y": 0,
+          "value": -1
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "value": 1
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "value": 7
+        },
+        {
+          "x": 2,
+          "y": -1,
+          "value": 3
+        }
+      ],
+      "valid_bits": [
+        "000"
+      ],
+      "wrong_witness": {
+        "bits": "100",
+        "x": 0,
+        "y": 1,
+        "expected": 3,
+        "actual": -1
+      },
+      "reasoning": "Only bits 000 produce (x+y)*2+1 across the domain: changing the first operation changes the x,y dependence, the middle operation changes scaling, and the last changes the constant."
+    },
+    {
+      "id": "equivalent-assignments",
+      "template": "(x {0} 0) {1} (y {2} 0)",
+      "choices": [
+        [
+          "+",
+          "-"
+        ],
+        [
+          "+",
+          "-"
+        ],
+        [
+          "+",
+          "-"
+        ]
+      ],
+      "expected_expression": "(x + 0) + (y + 0)",
+      "public_examples": [
+        {
+          "x": -4,
+          "y": 0,
+          "value": -4
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "value": 3
+        },
+        {
+          "x": 2,
+          "y": -1,
+          "value": 1
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "value": 8
+        }
+      ],
+      "valid_bits": [
+        "000",
+        "001",
+        "100",
+        "101"
+      ],
+      "wrong_witness": {
+        "bits": "010",
+        "x": 0,
+        "y": 3,
+        "expected": 3,
+        "actual": -3
+      },
+      "reasoning": "The outer slots add or subtract zero. The middle slot must add y to x. All four assignments with middle bit zero equal x+y."
+    },
+    {
+      "id": "public-cases-miss-wrong-patch",
+      "template": "({0} * x) * (x {1} 0) + (y {2} 0)",
+      "choices": [
+        [
+          "x",
+          "y"
+        ],
+        [
+          "+",
+          "-"
+        ],
+        [
+          "+",
+          "-"
+        ]
+      ],
+      "expected_expression": "(x * x) * (x + 0) + (y + 0)",
+      "public_examples": [
+        {
+          "x": 0,
+          "y": 0,
+          "value": 0
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "value": 2
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "value": 10
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "value": 30
+        }
+      ],
+      "valid_bits": [
+        "000",
+        "001",
+        "010",
+        "011"
+      ],
+      "wrong_witness": {
+        "bits": "100",
+        "x": 1,
+        "y": 0,
+        "expected": 1,
+        "actual": 0
+      },
+      "reasoning": "The expected function is x³+y. The first slot must select x; either sign at the other slots leaves the function unchanged. On the four public tuples x=y, bits 100 also agrees, but at (1,0) it yields 0 instead of 1."
+    }
+  ]
+}

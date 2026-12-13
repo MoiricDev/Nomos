@@ -1,0 +1,2812 @@
+{
+  "schema": "violet/kb-records-shard/v2",
+  "shard_id": "wave5-kb-curation-v1",
+  "attempts": [],
+  "metric_cells": [],
+  "analyses": [
+    {
+      "analysis_id": "AN-X29-LONGMEMEVAL-DIAGNOSIS",
+      "study": "X-29",
+      "challenger_arm": "bounded-4096B-audit",
+      "control_arm": "unbounded-29491-32588B-policies",
+      "cohort_id": "x29-longmemeval-60",
+      "cluster_unit": "protocol-audit",
+      "n_clusters": 1,
+      "budget_id": "4096B-read-cap",
+      "estimand": "Valid methodological diagnosis preserved from invalidated AN-X29-LONGMEMEVAL-CONFOUND: all 5 tested memory policies exceeded the 4,096 B read cap (29,491-32,588 B across 300 trajectories) and omitted question_date, scoring 1/60 without identifying native memory capacity.",
+      "point_delta": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": "x29-memory-audit",
+      "canonical_status": "bounded",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X35-ZERO-SHOT-OBSERVATION",
+      "study": "X-35",
+      "challenger_arm": "qwen2.5-coder-1.5b-instruct-q4_k_m+constrained+witness",
+      "control_arm": "B0-lexical+deterministic+witness",
+      "cohort_id": "x35-confirm-64",
+      "cluster_unit": "root",
+      "n_clusters": 64,
+      "budget_id": "10000ms-warm",
+      "estimand": "Preserved historical observation from superseded candidate choice AN-X35-ZERO-SHOT-FRONTEND: on untouched confirm (n=64), zero-shot Qwen2.5-Coder-1.5B scored 0.4531 overall verified rate vs B0-lexical+witness 0.5000 (-4.69 pp, 4W/7L/53T; groundable 0.2045 vs 0.2727), passing 10/10 neg-ctrl and 10/10 ambiguity safety.",
+      "point_delta": -0.046875,
+      "ci95_low": -0.1562,
+      "ci95_high": 0.0469,
+      "p_value": 0.8867,
+      "multiplicity_family": "x35-confirm-primary",
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X37-05B-TOP6-OBSERVATION",
+      "study": "X-37",
+      "challenger_arm": "qwen05b-lora-k1+constrained+witness",
+      "control_arm": "B0-lexical+deterministic+witness",
+      "cohort_id": "x37-confirm-64",
+      "cluster_unit": "root",
+      "n_clusters": 64,
+      "budget_id": "10000ms-warm",
+      "estimand": "Preserved historical observation from superseded candidate choice AN-X37-FLYWHEEL-VS-B0-WITNESS: on untouched confirm (n=64), qwen05b-lora-k1 (0.5B top-6 LoRA) scored 0.4688 overall vs B0-lexical+witness 0.5000 (-3.12 pp, 8W/10L/46T; groundable 0.2273 vs 0.2727, 22/44 OOD over-abstention), 3,087.9 MiB peak VRAM, 0 B retained.",
+      "point_delta": -0.03125,
+      "ci95_low": -0.1562,
+      "ci95_high": 0.0938,
+      "p_value": 0.7597,
+      "multiplicity_family": "x37-confirm-primary",
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X40-KB-EPISTEMIC-ABLATION",
+      "study": "X-40",
+      "challenger_arm": "curated-wave5-epoch21-kb",
+      "control_arm": "baseline-pre-curation-kb",
+      "cohort_id": "x40-kb-audit-36queries-914records",
+      "cluster_unit": "query-intent-and-record",
+      "n_clusters": 36,
+      "budget_id": "read-only-audit",
+      "estimand": "Full-DB non-destructive epistemic ablation across all 914 baseline records, 52 Section-1 withdrawals, arbitrary-depth SQL vs Rust closure parity, 36-query retrieval ablation, SPOF/diamond counterfactuals, and GPT-6.2 Astra xhigh independent verification rounds.",
+      "point_delta": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": "x40-astra-kb-audit",
+      "canonical_status": "tested",
+      "disposition": "promoted"
+    },
+    {
+      "analysis_id": "AN-X40-KB-ABLATION-R1-FAILED",
+      "study": "X-40",
+      "challenger_arm": "round1-kb-audit-initial",
+      "control_arm": "round1-acceptance-criteria",
+      "cohort_id": "x40-kb-audit-round1",
+      "cluster_unit": "audit-gate",
+      "n_clusters": 6,
+      "budget_id": "read-only-audit",
+      "estimand": "Retained failed Round 1 KB audit run rejected in Astra Round 2 (missing Experiment C gate enforcement, unsplit multi-endpoint propositions, SQL 4096 depth cutoff, and premature approval labels).",
+      "point_delta": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": "x40-astra-kb-audit",
+      "canonical_status": "refuted",
+      "disposition": "falsified"
+    },
+    {
+      "analysis_id": "AN-X04-MASKED-ORDINARY-BEHAVIORAL",
+      "study": "X-04",
+      "challenger_arm": "masked_editor",
+      "control_arm": "grammar_fixer",
+      "cohort_id": "x04-held-123",
+      "cluster_unit": "case_seed",
+      "n_clusters": 123,
+      "budget_id": "unbounded-behavioral",
+      "estimand": "Held-out ordinary behavioral pass delta across 5 paired seeds (31.56% masked_editor vs 44.00% grammar_fixer = -12.43 percentage points; equal-deadline 1 ms endpoint is AN-X04-MASKED).",
+      "point_delta": -0.1243445151339888,
+      "ci95_low": -0.1339645004118688,
+      "ci95_high": -0.11261481939113518,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "refuted",
+      "disposition": "not_promoted"
+    },
+    {
+      "analysis_id": "AN-X17-JEPA-VS-RECONSTRUCT",
+      "study": "X-17",
+      "challenger_arm": "paired_trace_jepa",
+      "control_arm": "trace_reconstruction",
+      "cohort_id": "x17-held-192",
+      "cluster_unit": "family",
+      "n_clusters": 6,
+      "budget_id": "cpu",
+      "estimand": "Held near-miss discrimination vs matched trace reconstruction: 0/192 vs 0/192 across all 3 seeds (576 comparisons; bootstrap lower 5% bound 0.0; separate from AN-X17-JEPA-NEARMISS vs sparse 16-probe).",
+      "point_delta": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "refuted",
+      "disposition": "not_promoted"
+    },
+    {
+      "analysis_id": "AN-X21-PUBLIC-RUN-TIMING",
+      "study": "X-21",
+      "challenger_arm": "public_reference_replay",
+      "control_arm": "single_run_no_comparator",
+      "cohort_id": "x21-public-2",
+      "cluster_unit": "worker-run",
+      "n_clusters": 1,
+      "budget_id": "cpu",
+      "estimand": "Single-run public offline scorer replay observation: 2.116009 s elapsed worker time and 110,751,744 B peak host memory (recorded exclusively in V-LOCAL-REPLAY).",
+      "point_delta": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "bounded",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X30-PAIR-VS-CALIBRATED-GEOMETRY",
+      "study": "X-30",
+      "challenger_arm": "lewm_forecast_residual",
+      "control_arm": "calibrated_pixel_geometry",
+      "cohort_id": "x30-pusht-64",
+      "cluster_unit": "start",
+      "n_clusters": 64,
+      "budget_id": "40actions",
+      "estimand": "LeWM forecast residual vs calibrated pixel geometry on 64 fresh PushT starts: 0.2858 vs 0.2876 mean terminal IoU (-0.0018, 95% CI [-0.0053, +0.0012]; physical_gate=false).",
+      "point_delta": -0.0018,
+      "ci95_low": -0.0053,
+      "ci95_high": 0.0012,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "refuted",
+      "disposition": "not_promoted"
+    },
+    {
+      "analysis_id": "AN-X30-ACTUAL-ENDPOINT-DIAGNOSTIC",
+      "study": "X-30",
+      "challenger_arm": "lewm_actual_endpoint_diagnostic",
+      "control_arm": "pixel_geometry",
+      "cohort_id": "x30-pusht-diagnostic-32",
+      "cluster_unit": "start",
+      "n_clusters": 32,
+      "budget_id": "40actions",
+      "estimand": "Privileged actual-endpoint simulator diagnostic: LeWM matched 119/128 encoder endpoints yet scored 0.256 mean terminal IoU vs 0.321 pixel geometry (-0.065 IoU); separate from deployable pair-readout AN-X30-LEWM-C002.",
+      "point_delta": -0.065,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "refuted",
+      "disposition": "scoped_only"
+    }
+  ],
+  "epistemic_lineage": [
+    {
+      "edge_id": "EL-1001",
+      "seq_order": 1001,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-01",
+      "source_kind": "finding",
+      "relation": "falsifies",
+      "target_id": "C-001",
+      "target_kind": "node",
+      "target_disposition": "falsified",
+      "reason": "Meta CWM is a dense decoder-only AR LM; execution traces enrich supervision rather than replacing AR factorization.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1002",
+      "seq_order": 1002,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-05",
+      "source_kind": "finding",
+      "relation": "falsifies",
+      "target_id": "C-002",
+      "target_kind": "node",
+      "target_disposition": "falsified",
+      "reason": "F-05 directly demonstrates one-step prediction gains can coexist with flat or worse multi-step planning.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1003",
+      "seq_order": 1003,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X40-KB-EPISTEMIC-ABLATION",
+      "source_kind": "analysis",
+      "relation": "invalidates",
+      "target_id": "C-003",
+      "target_kind": "node",
+      "target_disposition": "retracted",
+      "reason": "Withdrawn as unsupported universal code-representation generalization; keep covariance/slow-feature checks empirical.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1004",
+      "seq_order": 1004,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-65",
+      "source_kind": "finding",
+      "relation": "invalidates",
+      "target_id": "C-005",
+      "target_kind": "node",
+      "target_disposition": "retracted",
+      "reason": "Withdrawn unsupported cross-GPU diffusion throughput transfer claim.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1005",
+      "seq_order": 1005,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X33-FORMAL-AND-KB",
+      "source_kind": "analysis",
+      "relation": "falsifies",
+      "target_id": "C-006",
+      "target_kind": "node",
+      "target_disposition": "falsified",
+      "reason": "Soundness is relative to specified properties, finite abstractions, bounds, and trusted checker (Proved/Refuted/Tested/Unknown).",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1006",
+      "seq_order": 1006,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X11-INCOMPLETE",
+      "source_kind": "analysis",
+      "relation": "invalidates",
+      "target_id": "C-007",
+      "target_kind": "node",
+      "target_disposition": "retracted",
+      "reason": "Closed stream watermarks do not establish real-world completeness or causal identification.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1007",
+      "seq_order": 1007,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X08-REPLAY",
+      "source_kind": "analysis",
+      "relation": "invalidates",
+      "target_id": "C-008",
+      "target_kind": "node",
+      "target_disposition": "retracted",
+      "reason": "Withdrawn unsupported online telemetry-to-weight update directive; anomalies require quarantine and replay.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1008",
+      "seq_order": 1008,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "S-U01",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "C-009",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Conflicts with user direction designating Tesseract/Leonardo as the trainable model track.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1009",
+      "seq_order": 1009,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "S-R05",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "C-010",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Conflicts with Nomos repository identity as an independent actuation/control specification.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1010",
+      "seq_order": 1010,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "supersedes",
+      "target_id": "C-011",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Unsupported library-level 4 GiB guarantee retired; workstation policy requires kernel dmem.max and current-boot X-00 verification.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1011",
+      "seq_order": 1011,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "S-R01",
+      "source_kind": "node",
+      "relation": "falsifies",
+      "target_id": "C-013",
+      "target_kind": "node",
+      "target_disposition": "falsified",
+      "reason": "Bounded persistent transition workshop does not prove general open-ended ontology invention.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1012",
+      "seq_order": 1012,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "S-R05",
+      "source_kind": "node",
+      "relation": "falsifies",
+      "target_id": "C-014",
+      "target_kind": "node",
+      "target_disposition": "falsified",
+      "reason": "Nomos Indeterminate contributes zero Plan actions and never permits host mutation.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1013",
+      "seq_order": 1013,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X10-CAUSAL-LOSS",
+      "source_kind": "analysis",
+      "relation": "invalidates",
+      "target_id": "C-015",
+      "target_kind": "node",
+      "target_disposition": "retracted",
+      "reason": "Arrival-order / trace correlations yielded 222 false causal claims; causal conclusions require interventions or scoped identification.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1014",
+      "seq_order": 1014,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X01-BACKEND",
+      "source_kind": "analysis",
+      "relation": "invalidates",
+      "target_id": "C-016",
+      "target_kind": "node",
+      "target_disposition": "retracted",
+      "reason": "Unsupported pre-spike CUDA assumption retired after X-01 empirical backend benchmark.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1015",
+      "seq_order": 1015,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "D-001",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Undated Phase-0 decision authority D-001 retired in favor of dated decision ledger and current X-40 charter.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1016",
+      "seq_order": 1016,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-184",
+      "source_kind": "finding",
+      "relation": "supersedes",
+      "target_id": "D-002",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Undated Phase-0 D-002 retired; its operative Tesseract model/runtime identity boundary vs Metron is carried forward in live finding F-184.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1017",
+      "seq_order": 1017,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "D-003",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Undated Phase-0 decision authority D-003 retired in favor of dated decision ledger and current X-40 charter.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1018",
+      "seq_order": 1018,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "D-004",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Undated Phase-0 decision authority D-004 retired in favor of dated decision ledger and current X-40 charter.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1019",
+      "seq_order": 1019,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "D-005",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Undated Phase-0 decision authority D-005 retired in favor of dated decision ledger and current X-40 charter.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1020",
+      "seq_order": 1020,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "D-006",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Undated Phase-0 decision authority D-006 retired in favor of dated decision ledger and current X-40 charter.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1021",
+      "seq_order": 1021,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-186",
+      "source_kind": "finding",
+      "relation": "supersedes",
+      "target_id": "D-007",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Undated Phase-0 D-007 retired; its four-valued scoped assurance semantics (Proved/Refuted/Tested/Unknown) are carried forward in live finding F-186.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1022",
+      "seq_order": 1022,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-187",
+      "source_kind": "finding",
+      "relation": "supersedes",
+      "target_id": "D-008",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Undated Phase-0 D-008 retired; its scoped telemetry completeness and Unknown non-actuation semantics are carried forward in live finding F-187.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1023",
+      "seq_order": 1023,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "D-009",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Undated Phase-0 decision authority D-009 retired in favor of dated decision ledger and current X-40 charter.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1024",
+      "seq_order": 1024,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "D-010",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Undated Phase-0 decision authority D-010 retired in favor of dated decision ledger and current X-40 charter.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1025",
+      "seq_order": 1025,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "R-NO-CODE",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 planning directive/description R-NO-CODE retired after X-00..X-40 execution and current policy v3.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1026",
+      "seq_order": 1026,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "R-MONOREPO",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 planning directive/description R-MONOREPO retired after X-00..X-40 execution and current policy v3.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1027",
+      "seq_order": 1027,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "supersedes",
+      "target_id": "R-GPU-PRIMARY",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 planning directive/description R-GPU-PRIMARY retired after X-00..X-40 execution and current policy v3.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1028",
+      "seq_order": 1028,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "supersedes",
+      "target_id": "R-4GIB",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 planning directive/description R-4GIB retired after X-00..X-40 execution and current policy v3.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1029",
+      "seq_order": 1029,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "LAB",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 planning directive/description LAB retired after X-00..X-40 execution and current policy v3.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1030",
+      "seq_order": 1030,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "supersedes",
+      "target_id": "HW-RAM",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 hardware assumption/instruction HW-RAM retired; distinguish physical hardware (HW-CPU/HW-GPU) from active fedora-shared-v3 bounds (F-183).",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1031",
+      "seq_order": 1031,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "supersedes",
+      "target_id": "HW-BUDGET",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 hardware assumption/instruction HW-BUDGET retired; distinguish physical hardware (HW-CPU/HW-GPU) from active fedora-shared-v3 bounds (F-183).",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1032",
+      "seq_order": 1032,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "supersedes",
+      "target_id": "HW-ENFORCE",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 hardware assumption/instruction HW-ENFORCE retired; distinguish physical hardware (HW-CPU/HW-GPU) from active fedora-shared-v3 bounds (F-183).",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1033",
+      "seq_order": 1033,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "supersedes",
+      "target_id": "HW-GRAD",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 hardware assumption/instruction HW-GRAD retired; distinguish physical hardware (HW-CPU/HW-GPU) from active fedora-shared-v3 bounds (F-183).",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1034",
+      "seq_order": 1034,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X01-BACKEND",
+      "source_kind": "analysis",
+      "relation": "supersedes",
+      "target_id": "HW-BACKEND",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 hardware assumption/instruction HW-BACKEND retired; distinguish physical hardware (HW-CPU/HW-GPU) from active fedora-shared-v3 bounds (F-183).",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1035",
+      "seq_order": 1035,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "supersedes",
+      "target_id": "HW-DEVICE-Q",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 hardware assumption/instruction HW-DEVICE-Q retired; distinguish physical hardware (HW-CPU/HW-GPU) from active fedora-shared-v3 bounds (F-183).",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1036",
+      "seq_order": 1036,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "W-00",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 work package W-00 retired as executable work item; deliverables and study crosswalk remain in audit history.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1037",
+      "seq_order": 1037,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "W-01",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 work package W-01 retired as executable work item; deliverables and study crosswalk remain in audit history.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1038",
+      "seq_order": 1038,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "W-02",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 work package W-02 retired as executable work item; deliverables and study crosswalk remain in audit history.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1039",
+      "seq_order": 1039,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "W-03",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 work package W-03 retired as executable work item; deliverables and study crosswalk remain in audit history.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1040",
+      "seq_order": 1040,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "W-04",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 work package W-04 retired as executable work item; deliverables and study crosswalk remain in audit history.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1041",
+      "seq_order": 1041,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "W-05",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 work package W-05 retired as executable work item; deliverables and study crosswalk remain in audit history.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1042",
+      "seq_order": 1042,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "W-06",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 work package W-06 retired as executable work item; deliverables and study crosswalk remain in audit history.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1043",
+      "seq_order": 1043,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "W-07",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 work package W-07 retired as executable work item; deliverables and study crosswalk remain in audit history.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1044",
+      "seq_order": 1044,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "W-08",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 work package W-08 retired as executable work item; deliverables and study crosswalk remain in audit history.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1045",
+      "seq_order": 1045,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "W-09",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 work package W-09 retired as executable work item; deliverables and study crosswalk remain in audit history.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1046",
+      "seq_order": 1046,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-X40-ASTRA-CHARTER",
+      "source_kind": "node",
+      "relation": "supersedes",
+      "target_id": "W-10",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 work package W-10 retired as executable work item; deliverables and study crosswalk remain in audit history.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1047",
+      "seq_order": 1047,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X03-PLANNER",
+      "source_kind": "analysis",
+      "relation": "falsifies",
+      "target_id": "H-001",
+      "target_kind": "node",
+      "target_disposition": "falsified",
+      "reason": "Held-out capacity-matched planning delta (-13.05 pp) refuted H-001 against tabular control.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1048",
+      "seq_order": 1048,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X04-MASKED",
+      "source_kind": "analysis",
+      "relation": "falsifies",
+      "target_id": "H-002",
+      "target_kind": "node",
+      "target_disposition": "falsified",
+      "reason": "Equal-deadline (1 ms) held-out editing delta (-13.34 pp) refuted H-002 against exact grammar.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1049",
+      "seq_order": 1049,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X07-HANDOFF",
+      "source_kind": "analysis",
+      "relation": "invalidates",
+      "target_id": "H-003",
+      "target_kind": "node",
+      "target_disposition": "retracted",
+      "reason": "Unqualified constituent hybrid handoff (37.22%) missed standalone grammar baseline (44.00%); retracted Phase-0 commitment.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1050",
+      "seq_order": 1050,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "supersedes",
+      "target_id": "H-010",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Phase-0 4 GiB MPS hypothesis superseded by active fedora-shared-v3 3,584 MiB kernel dmem cap and X-00 gate.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1051",
+      "seq_order": 1051,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "supersedes",
+      "target_id": "F-20",
+      "target_kind": "finding",
+      "target_disposition": "superseded",
+      "reason": "Old v1 workstation envelope (4,000,000,000 B RAM / 2,000,000,000 B VRAM) superseded as current policy by F-183 fedora-shared-v3.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1052",
+      "seq_order": 1052,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "supersedes",
+      "target_id": "V-POLICY",
+      "target_kind": "node",
+      "target_disposition": "superseded",
+      "reason": "Legacy v1 policy source record describing 4 GB RAM / 2 GB VRAM superseded as active authority by V-X00-V3-GATE and F-183.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1053",
+      "seq_order": 1053,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X38-H-BCP-PROMOTED-250MS",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "H-004",
+      "target_kind": "node",
+      "target_disposition": "scoped_only",
+      "reason": "Bind H-004 energy/ranking comparisons to explicit endpoint and subsecond deadline (250-500 ms vs 2,000 ms).",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1054",
+      "seq_order": 1054,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X08-REPLAY",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "H-005",
+      "target_kind": "node",
+      "target_disposition": "scoped_only",
+      "reason": "Carry X-08 16.40-pt uniform replay forgetting breach against 10-pt gate; CLS replay separation deferred to X-42/X-43.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1055",
+      "seq_order": 1055,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X10-CAUSAL-LOSS",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "H-006",
+      "target_kind": "node",
+      "target_disposition": "scoped_only",
+      "reason": "Scope H-006 with X-10 matched indexed-control tie (0 vs 0 false causal claims at 486 accepted vs 222 arrival-order).",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1056",
+      "seq_order": 1056,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X12-ADMISSION",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "H-007",
+      "target_kind": "node",
+      "target_disposition": "scoped_only",
+      "reason": "Scope H-007 with X-12 scoped-script parity across 3/24 passing native Rust tasks and 0 vs 192 unauthorized dispatches.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1057",
+      "seq_order": 1057,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X11-INCOMPLETE",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "H-008",
+      "target_kind": "node",
+      "target_disposition": "scoped_only",
+      "reason": "Bound H-008 by simulated X-11 reconciliation (0 vs 130 indeterminate, 0 vs 35 unsafe applies, 12/12 lost-ack recovery).",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1058",
+      "seq_order": 1058,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X27-ATLAS-FAMILY",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "H-009",
+      "target_kind": "node",
+      "target_disposition": "scoped_only",
+      "reason": "Keep H-009 as an open comparative efficiency question requiring iso-latency and hardware-matched evidence.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1059",
+      "seq_order": 1059,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "refines",
+      "target_id": "F-17",
+      "target_kind": "finding",
+      "target_disposition": "scoped_only",
+      "reason": "Retain historical 2026-11-17 transient worker measurement as dated observation; operational v1 cap superseded by F-183.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1060",
+      "seq_order": 1060,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "refines",
+      "target_id": "F-18",
+      "target_kind": "finding",
+      "target_disposition": "scoped_only",
+      "reason": "Retain historical NVIDIA Not Supported limit readback on pre-dmem worker; active enforcement governed by F-183.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1061",
+      "seq_order": 1061,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "refines",
+      "target_id": "F-21",
+      "target_kind": "finding",
+      "target_disposition": "scoped_only",
+      "reason": "Retain historical 2026-11-18 v1 worker cgroup observation; active envelope governed by F-183 fedora-shared-v3.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1062",
+      "seq_order": 1062,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "refines",
+      "target_id": "F-22",
+      "target_kind": "finding",
+      "target_disposition": "scoped_only",
+      "reason": "Retain historical v1 GPU namespace limit readback; current kernel dmem.max=3584 MiB verified by V-X00-V3-GATE.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1063",
+      "seq_order": 1063,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "F-183",
+      "source_kind": "finding",
+      "relation": "refines",
+      "target_id": "F-26",
+      "target_kind": "finding",
+      "target_disposition": "scoped_only",
+      "reason": "Retain pre-CUDA status 125 driver-615.78.08 mismatch observation as negative diagnostic; current boot qualified on 620.70.06.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1064",
+      "seq_order": 1064,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X40-KB-EPISTEMIC-ABLATION",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "F-25",
+      "target_kind": "finding",
+      "target_disposition": "scoped_only",
+      "reason": "Retain X-14 2/2 missing-qualification null result as of 2026-11-18; later X-00 v3 qualification recorded separately in F-183.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1065",
+      "seq_order": 1065,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X40-KB-EPISTEMIC-ABLATION",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "F-27",
+      "target_kind": "finding",
+      "target_disposition": "scoped_only",
+      "reason": "Retain X-01 v2 build-only peak memory measurement; distinct from warmed device comparison in V-X01-BACKEND-SELECTION.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1066",
+      "seq_order": 1066,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X40-KB-EPISTEMIC-ABLATION",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "F-30",
+      "target_kind": "finding",
+      "target_disposition": "scoped_only",
+      "reason": "Retain exploratory X-14 n=2-per-arm 12-turn guidance counts with denominator n=2/arm and later dev-gate separation.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1067",
+      "seq_order": 1067,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-WEIGHTS-RETAIN-NATIVE",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "F-152",
+      "target_kind": "node",
+      "target_disposition": "scoped_only",
+      "reason": "Note F-152 describes training 39 dev heads on cached Qwen; held-out native-vs-head selection is decided by F-153.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1068",
+      "seq_order": 1068,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "V-D-PUSHT-FIXED-GEOMETRY",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "AN-X30-LEWM-C002",
+      "target_kind": "analysis",
+      "target_disposition": "scoped_only",
+      "reason": "Scope AN-X30-LEWM-C002: +0.00812 vs fixed geometry (~-0.0018 vs calibrated), 0.256 is privileged actual-endpoint arm; expresses proxy/placement dissociation.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1069",
+      "seq_order": 1069,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X29-LONGMEMEVAL-DIAGNOSIS",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "F-56",
+      "target_kind": "finding",
+      "target_disposition": "scoped_only",
+      "reason": "Publish scoped LongMemEval methodological diagnosis separate from invalidated AN-X29-LONGMEMEVAL-CONFOUND.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1070",
+      "seq_order": 1070,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X35-ZERO-SHOT-OBSERVATION",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "AN-X35-VS-QWEN05B-CONTROL",
+      "target_kind": "analysis",
+      "target_disposition": "scoped_only",
+      "reason": "Preserve confirm zero-shot 1.5B score alongside Qwen 0.5B control without conflating candidate selection with historical metrics.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1071",
+      "seq_order": 1071,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X37-05B-TOP6-OBSERVATION",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "AN-X37-FLYWHEEL-VS-QWEN05B-ZERO",
+      "target_kind": "analysis",
+      "target_disposition": "scoped_only",
+      "reason": "Preserve confirm X-37 0.5B top-6 LoRA qwen05b-lora-k1 score alongside zero-shot Qwen 0.5B comparison.",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    },
+    {
+      "edge_id": "EL-1072",
+      "seq_order": 1072,
+      "as_of": "2026-11-25",
+      "actor": "Astra",
+      "source_id": "AN-X40-KB-EPISTEMIC-ABLATION",
+      "source_kind": "analysis",
+      "relation": "supersedes",
+      "target_id": "AN-X40-KB-ABLATION-R1-FAILED",
+      "target_kind": "analysis",
+      "target_disposition": "superseded",
+      "reason": "Supersedes failed Round 1 KB audit after addressing all 4 Astra Round 2 requirements (frozen Experiment C gate, typed overlays, proposition-sufficient support groups, SQL triggers and unbounded >4,096 worklist BFS).",
+      "reopen_trigger": null,
+      "evidence_path": "experiments/X-40/astra-kb-colloquium.md"
+    }
+  ],
+  "superseded_support_groups": [
+    {
+      "group_id": "SG-AN-X06-A",
+      "replacement_group_id": "SG-AN-X06-TRAJECTORIES",
+      "reason": "Replace mixed {F-67,F-68} premise with exact X-06 acquisition V-X06-TRAJECTORIES."
+    },
+    {
+      "group_id": "SG-AN-X15-A",
+      "replacement_group_id": "SG-AN-X15-DEV",
+      "reason": "Replace literature finding F-31 with actual X-15 campaign-v1 development receipt V-X15-DEV-RECEIPT."
+    },
+    {
+      "group_id": "SG-AN-X16-A",
+      "replacement_group_id": "SG-AN-X16-V11-DEV",
+      "reason": "Replace literature finding F-32 with actual X-16 v1.1 Rust-native receipt V-X16-V11-DEV-RECEIPT."
+    },
+    {
+      "group_id": "SG-AN-X20-A",
+      "replacement_group_id": "SG-AN-X20-FEEDBACK",
+      "reason": "Replace literature finding F-36 with actual X-20 measurement receipt V-X20-FEEDBACK."
+    },
+    {
+      "group_id": "SG-AN-X32-LOCAL",
+      "replacement_group_id": "SG-AN-X32-TRANSFER-RESULTS",
+      "reason": "Retire erroneous F-169 premise (contradiction probe) from aggregate video transfer analysis."
+    },
+    {
+      "group_id": "SG-AN-X32-LUNA",
+      "replacement_group_id": "SG-AN-X32-TRANSFER-RESULTS",
+      "reason": "Retire erroneous F-173 premise (extraction slots) from aggregate video transfer analysis; actual basis is V-X32-RESULTS."
+    },
+    {
+      "group_id": "SG-FOUNDATION-F-104",
+      "replacement_group_id": "SG-F-104-ACQ",
+      "reason": "Retire empty foundation placeholder; ground F-104 in V-DENSE-SIGNED-CUT before downstream use."
+    },
+    {
+      "group_id": "SG-FOUNDATION-F-62",
+      "replacement_group_id": "SG-F-62-ACQ",
+      "reason": "Retire empty foundation placeholder; ground F-62 in V-X17-FINITE-TRACES before downstream use."
+    },
+    {
+      "group_id": "SG-FOUNDATION-F-63",
+      "replacement_group_id": "SG-F-63-ACQ",
+      "reason": "Retire empty foundation placeholder; ground F-63 in V-X19-CODEC before downstream use."
+    },
+    {
+      "group_id": "SG-FOUNDATION-F-65",
+      "replacement_group_id": "SG-F-65-ACQ",
+      "reason": "Retire empty foundation placeholder; ground F-65 in V-X18-RUST-EDITS before downstream use."
+    },
+    {
+      "group_id": "SG-FOUNDATION-F-69",
+      "replacement_group_id": "SG-F-69-ACQ",
+      "reason": "Retire empty foundation placeholder; ground F-69 in V-X08-REPLAY before downstream use."
+    },
+    {
+      "group_id": "SG-AN-X32-BOUNDARY",
+      "replacement_group_id": "SG-AN-X32-COUNTEREXAMPLE-F169",
+      "reason": "Use exact F-169 counterexample witness as active basis for AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE while preserving {F-168,F-169} in audit history."
+    }
+  ],
+  "support_groups": [
+    {
+      "group_id": "SG-F-16-HOST",
+      "record_id": "F-16",
+      "rationale": "Hardware inventory measured on local Fedora host"
+    },
+    {
+      "group_id": "SG-F-24-RETR",
+      "record_id": "F-24",
+      "rationale": "Structured retrieval 8/10 vs 4/10 receipt + sealed verification"
+    },
+    {
+      "group_id": "SG-F-29-QUAL",
+      "record_id": "F-29",
+      "rationale": "Synthetic qualification retrieval receipt"
+    },
+    {
+      "group_id": "SG-F-91-WIT",
+      "record_id": "F-91",
+      "rationale": "Witness-guided repair headroom local receipt"
+    },
+    {
+      "group_id": "SG-F-104-ACQ",
+      "record_id": "F-104",
+      "rationale": "Dense signed cut experimental observation"
+    },
+    {
+      "group_id": "SG-F-62-ACQ",
+      "record_id": "F-62",
+      "rationale": "X-17 finite trace pair/reconstruct failure observation"
+    },
+    {
+      "group_id": "SG-F-63-ACQ",
+      "record_id": "F-63",
+      "rationale": "X-19 lossless tuple vs guard codec comparison receipt"
+    },
+    {
+      "group_id": "SG-F-65-ACQ",
+      "record_id": "F-65",
+      "rationale": "X-18 four-site Rust repair comparison receipt"
+    },
+    {
+      "group_id": "SG-F-69-ACQ",
+      "record_id": "F-69",
+      "rationale": "X-08 class-incremental replay receipt"
+    },
+    {
+      "group_id": "SG-F-143-ACQ",
+      "record_id": "F-143",
+      "rationale": "X-13 CleanUp admitted mismatch distinguishing-history receipt"
+    },
+    {
+      "group_id": "SG-F-148-CLEAN",
+      "record_id": "F-148",
+      "rationale": "X-13 compiled CleanUp minimal distinguishing histories"
+    },
+    {
+      "group_id": "SG-F-149-CLEAN",
+      "record_id": "F-149",
+      "rationale": "X-13 CleanUp 24-case native vs Luna retrieval"
+    },
+    {
+      "group_id": "SG-F-150-CLEAN",
+      "record_id": "F-150",
+      "rationale": "X-13 single-bit signature error-detection receipts"
+    },
+    {
+      "group_id": "SG-F-151-WSP",
+      "record_id": "F-151",
+      "rationale": "X-25 Qwen single-column weight surgery identity & parity"
+    },
+    {
+      "group_id": "SG-F-153-WSP",
+      "record_id": "F-153",
+      "rationale": "Frozen Qwen rule-head vs native retrieval comparison"
+    },
+    {
+      "group_id": "SG-F-154-WSP",
+      "record_id": "F-154",
+      "rationale": "Training-deck presence scope note for rule-head eval"
+    },
+    {
+      "group_id": "SG-F-164-GEOM",
+      "record_id": "F-164",
+      "rationale": "X-30 prospective geometry calibration replication"
+    },
+    {
+      "group_id": "SG-F-176-BM25",
+      "record_id": "F-176",
+      "rationale": "X-32 BM25 three-sentence evidence selection"
+    },
+    {
+      "group_id": "SG-F-179-FULL",
+      "record_id": "F-179",
+      "rationale": "X-32 full-source vs BM25 20-claim support"
+    },
+    {
+      "group_id": "SG-F-180-BOOL",
+      "record_id": "F-180",
+      "rationale": "X-40 Z3 BoolProjection pairwise counterexample"
+    },
+    {
+      "group_id": "SG-F-181-RLOO",
+      "record_id": "F-181",
+      "rationale": "X-40 RLOO shaped-reward arithmetic counterexample"
+    },
+    {
+      "group_id": "SG-F-185-CLEANUP",
+      "record_id": "F-185",
+      "rationale": "Branch A: CleanUp admitted candidates refuted by independent distinguishing histories"
+    },
+    {
+      "group_id": "SG-F-185-VIDEO",
+      "record_id": "F-185",
+      "rationale": "Branch B: Video typed verifier passed contradictory/unrelated time-span reports"
+    },
+    {
+      "group_id": "SG-HW-CPU",
+      "record_id": "HW-CPU",
+      "rationale": "Measured local CPU hardware identity"
+    },
+    {
+      "group_id": "SG-HW-GPU",
+      "record_id": "HW-GPU",
+      "rationale": "Measured local RTX 3060 Laptop identity"
+    },
+    {
+      "group_id": "SG-C-004",
+      "record_id": "C-004",
+      "rationale": "Masked diffusion iterative constraint feedback mechanism"
+    },
+    {
+      "group_id": "SG-C-012-S-T03",
+      "record_id": "C-012",
+      "rationale": "Branch A: NVIDIA MPS per-client limit documentation"
+    },
+    {
+      "group_id": "SG-C-012-S-T04",
+      "record_id": "C-012",
+      "rationale": "Branch B: NVIDIA MPS v3 memory partitioning documentation"
+    },
+    {
+      "group_id": "SG-AN-X06-TRAJECTORIES",
+      "record_id": "AN-X06-TRAJECTORY",
+      "rationale": "Exact trajectory enumeration vs locally-legal proposals"
+    },
+    {
+      "group_id": "SG-AN-X15-DEV",
+      "record_id": "AN-X15-RECURRENCE",
+      "rationale": "Actual X-15 campaign-v1 development receipt"
+    },
+    {
+      "group_id": "SG-AN-X16-V11-DEV",
+      "record_id": "AN-X16-ENERGY",
+      "rationale": "Actual X-16 v1.1 Rust-native unary/pairwise/nonlinear receipt"
+    },
+    {
+      "group_id": "SG-AN-X20-FEEDBACK",
+      "record_id": "AN-X20-CONTINUOUS",
+      "rationale": "Actual X-20 continuous vs 6-bit discrete weighted-path receipt"
+    },
+    {
+      "group_id": "SG-AN-X32-TRANSFER-RESULTS",
+      "record_id": "AN-X32-VIDEO-TRANSFER",
+      "rationale": "Aggregate X-32 transfer comparison (2/24 vs 17/24; 0/11 fresh)"
+    },
+    {
+      "group_id": "SG-AN-X00",
+      "record_id": "AN-X00-GPU-ENFORCE",
+      "rationale": "X-00 unattended v3 CUDA dmem peak and release qualification"
+    },
+    {
+      "group_id": "SG-AN-X01",
+      "record_id": "AN-X01-BACKEND",
+      "rationale": "X-01 blocked v2 Candle vs Burn warmed 16-update comparison"
+    },
+    {
+      "group_id": "SG-AN-X02",
+      "record_id": "AN-X02-WORLD",
+      "rationale": "X-02 capacity-matched 6,548-trace / 864-transition audit"
+    },
+    {
+      "group_id": "SG-AN-X03",
+      "record_id": "AN-X03-PLANNER",
+      "rationale": "X-03 held-out latent planner vs tabular control score + replay"
+    },
+    {
+      "group_id": "SG-AN-X04",
+      "record_id": "AN-X04-MASKED",
+      "rationale": "X-04 held-out equal-deadline (1 ms) score, timing witness, and replay"
+    },
+    {
+      "group_id": "SG-AN-X05",
+      "record_id": "AN-X05-FLOW",
+      "rationale": "X-05 discrete flow release schedule comparison"
+    },
+    {
+      "group_id": "SG-AN-X07",
+      "record_id": "AN-X07-HANDOFF",
+      "rationale": "X-07 repair handoff diagnostic vs standalone grammar baseline"
+    },
+    {
+      "group_id": "SG-AN-X09",
+      "record_id": "AN-X09-VERDICTS",
+      "rationale": "X-09 scoped Proved/Refuted/Tested/Unknown report"
+    },
+    {
+      "group_id": "SG-AN-X10",
+      "record_id": "AN-X10-CAUSAL-LOSS",
+      "rationale": "X-10 causal observability loss controlled report"
+    },
+    {
+      "group_id": "SG-AN-X11",
+      "record_id": "AN-X11-INCOMPLETE",
+      "rationale": "X-11 incomplete observation & lost-ack reconciliation summary"
+    },
+    {
+      "group_id": "SG-AN-X12",
+      "record_id": "AN-X12-ADMISSION",
+      "rationale": "X-12 scoped admission & 0 unauthorized dispatch result"
+    },
+    {
+      "group_id": "SG-AN-X13-WH",
+      "record_id": "AN-X13-WITNESS-HEADROOM",
+      "rationale": "X-13 two-call witness ordering headroom grounded in F-91"
+    },
+    {
+      "group_id": "SG-AN-X14-RET",
+      "record_id": "AN-X14-RETRIEVAL",
+      "rationale": "X-14 compound real-query + synthetic panel grounded in F-24 & F-29"
+    },
+    {
+      "group_id": "SG-X21-PUBLIC",
+      "record_id": "AN-X21-SCORER-REPLAY",
+      "rationale": "Branch A: Public offline scorer replay parity receipt"
+    },
+    {
+      "group_id": "SG-X21-TERRA",
+      "record_id": "AN-X21-SCORER-REPLAY",
+      "rationale": "Branch B: Independent Terra offline scorer replay verification"
+    },
+    {
+      "group_id": "SG-AN-X22",
+      "record_id": "AN-X22-MULTIPLE",
+      "rationale": "X-22 independent MultiPL-E 16/16 classification verification"
+    },
+    {
+      "group_id": "SG-AN-X23",
+      "record_id": "AN-X23-COMPOSITE",
+      "rationale": "X-23 reused development-block composite comparison receipt"
+    },
+    {
+      "group_id": "SG-AN-X24",
+      "record_id": "AN-X24-SURGERY",
+      "rationale": "X-24 final RMS norm weight surgery held-out receipt"
+    },
+    {
+      "group_id": "SG-AN-X25",
+      "record_id": "AN-X25-WSP-COLUMN",
+      "rationale": "X-25 Exercism native weight-space column comparison"
+    },
+    {
+      "group_id": "SG-AN-X26",
+      "record_id": "AN-X26-MODULES",
+      "rationale": "X-26 native intelligence-modules survey & evaluation README"
+    },
+    {
+      "group_id": "SG-AN-X27",
+      "record_id": "AN-X27-ATLAS-FAMILY",
+      "rationale": "X-27 Holm step-down 11-hypothesis verification family receipt"
+    },
+    {
+      "group_id": "SG-AN-X28",
+      "record_id": "AN-X28-CHARTER",
+      "rationale": "X-28 7-layer synthesis charter & capability atlas README"
+    },
+    {
+      "group_id": "SG-AN-X30",
+      "record_id": "AN-X30-LEWM-C002",
+      "rationale": "X-30 LeWM proxy/placement dissociation across diagnostic, pair readout, and PushT"
+    },
+    {
+      "group_id": "SG-AN-X31",
+      "record_id": "AN-X31-FILMS",
+      "rationale": "X-31 film synthesis qualification scores receipt"
+    },
+    {
+      "group_id": "SG-AN-X29-DIAG",
+      "record_id": "AN-X29-LONGMEMEVAL-DIAGNOSIS",
+      "rationale": "X-29 coverage, capacity, and memory-objectives audit receipts documenting the 4,096 B breach"
+    },
+    {
+      "group_id": "SG-AN-X35-OBS",
+      "record_id": "AN-X35-ZERO-SHOT-OBSERVATION",
+      "rationale": "X-35 frozen confirm signed observation receipt + pins"
+    },
+    {
+      "group_id": "SG-AN-X37-OBS",
+      "record_id": "AN-X37-05B-TOP6-OBSERVATION",
+      "rationale": "X-37 frozen confirm 0.5B top-6 LoRA observation receipt + pins"
+    },
+    {
+      "group_id": "SG-AN-X40-KB",
+      "record_id": "AN-X40-KB-EPISTEMIC-ABLATION",
+      "rationale": "X-40 pure-Rust 6-experiment audit & GPT-6.2 Astra xhigh colloquium"
+    },
+    {
+      "group_id": "SG-VD-CLEANUP",
+      "record_id": "V-D-CLEANUP-COMPILE",
+      "rationale": "Compiled room-history audit evidence & single-bit error detection"
+    },
+    {
+      "group_id": "SG-VD-WEIGHTS-PARENT",
+      "record_id": "V-D-WEIGHTS-PARENT",
+      "rationale": "Retain Qwen parent under column intervention per F-151"
+    },
+    {
+      "group_id": "SG-VD-WEIGHTS-NATIVE",
+      "record_id": "V-D-WEIGHTS-RETAIN-NATIVE",
+      "rationale": "Retain native retrieval over rule head with deck scope qualification"
+    },
+    {
+      "group_id": "SG-VD-X32-CTX",
+      "record_id": "V-D-X32-KEEP-ELIGIBLE-CONTEXT",
+      "rationale": "Semantic gate + hosted extraction reference + BM25 + full-context clauses"
+    },
+    {
+      "group_id": "SG-VD-X40-CHARTER",
+      "record_id": "V-D-X40-ASTRA-CHARTER",
+      "rationale": "Adopted X-40 charter + F-180..F-182 + promoted X-39 1.5B baseline"
+    },
+    {
+      "group_id": "SG-F-183-V3",
+      "record_id": "F-183",
+      "rationale": "Pinned v3 policy authority (V-POLICY-V3), unattended matrix, gate.json (3584 MiB), and use policy"
+    },
+    {
+      "group_id": "SG-F-37-BOTH",
+      "record_id": "F-37",
+      "rationale": "Both public (110,751,744 B peak) and Terra (107,982,848 B peak) replay runs required for F-37 dual-peak claim"
+    },
+    {
+      "group_id": "SG-F-84-HMM",
+      "record_id": "F-84",
+      "rationale": "X-06 fitted action-conditioned HMM vs reference receipt"
+    },
+    {
+      "group_id": "SG-F-86-ENERGY",
+      "record_id": "F-86",
+      "rationale": "X-06 matched-normalization 444-param energy & AR failure vs fitted HMM"
+    },
+    {
+      "group_id": "SG-F-155-DIAG",
+      "record_id": "F-155",
+      "rationale": "X-30 LeWM frozen action-consequence endpoint diagnostic receipts"
+    },
+    {
+      "group_id": "SG-F-159-GOAL",
+      "record_id": "F-159",
+      "rationale": "X-30 LeWM frozen forecast pose/yaw readout comparison receipts"
+    },
+    {
+      "group_id": "SG-F-182-CLS",
+      "record_id": "F-182",
+      "rationale": "Four empirical clauses (X-03, X-08, X-17, X-30) + TEM/CLS synthesis"
+    },
+    {
+      "group_id": "SG-F-184-D002",
+      "record_id": "F-184",
+      "rationale": "Tesseract model/runtime identity clause vs Metron orchestration"
+    },
+    {
+      "group_id": "SG-F-186-D007",
+      "record_id": "F-186",
+      "rationale": "Four-valued scoped assurance clause binding controlling specs (I-ASSR, S-R05, V-X33-README) + X-09 + S-P08/S-P09"
+    },
+    {
+      "group_id": "SG-F-187-D008",
+      "record_id": "F-187",
+      "rationale": "Scoped telemetry completeness and Unknown non-actuation clause"
+    },
+    {
+      "group_id": "SG-VD-PUSHT-GEOM",
+      "record_id": "V-D-PUSHT-FIXED-GEOMETRY",
+      "rationale": "Prospective replication + retained forecast (F-155) & pose (F-159) clauses + protocol"
+    },
+    {
+      "group_id": "SG-AN-X30-LEWM-C002",
+      "record_id": "AN-X30-LEWM-C002",
+      "rationale": "Paired PushT LeWM vs fixed pixel geometry (+0.00812) receipts"
+    },
+    {
+      "group_id": "SG-AN-X32-COUNTEREXAMPLE-F169",
+      "record_id": "AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE",
+      "rationale": "Exact F-169 same-time contradiction counterexample basis"
+    },
+    {
+      "group_id": "SG-AN-X40-KB-R1-FAIL",
+      "record_id": "AN-X40-KB-ABLATION-R1-FAILED",
+      "rationale": "Retained failed Round 1 kb-audit JSON receipt"
+    },
+    {
+      "group_id": "SG-AN-X04-ORD",
+      "record_id": "AN-X04-MASKED-ORDINARY-BEHAVIORAL",
+      "rationale": "X-04 ordinary behavioral pass comparison + independent score replay"
+    },
+    {
+      "group_id": "SG-AN-X17-REC",
+      "record_id": "AN-X17-JEPA-VS-RECONSTRUCT",
+      "rationale": "X-17 paired vs reconstruction zero-win comparison grounded in F-62"
+    },
+    {
+      "group_id": "SG-AN-X21-TIME",
+      "record_id": "AN-X21-PUBLIC-RUN-TIMING",
+      "rationale": "X-21 public replay runtime & memory peak exclusively from V-LOCAL-REPLAY"
+    },
+    {
+      "group_id": "SG-AN-X30-CAL",
+      "record_id": "AN-X30-PAIR-VS-CALIBRATED-GEOMETRY",
+      "rationale": "X-30 LeWM vs calibrated pixel geometry contrast receipts"
+    },
+    {
+      "group_id": "SG-AN-X30-ACT",
+      "record_id": "AN-X30-ACTUAL-ENDPOINT-DIAGNOSTIC",
+      "rationale": "X-30 privileged actual-endpoint simulator diagnostic receipts"
+    }
+  ],
+  "support_group_members": [
+    {
+      "group_id": "SG-F-16-HOST",
+      "premise_id": "V-HOST"
+    },
+    {
+      "group_id": "SG-F-24-RETR",
+      "premise_id": "V-RETRIEVAL2"
+    },
+    {
+      "group_id": "SG-F-24-RETR",
+      "premise_id": "V-RETRIEVAL2-REVIEW"
+    },
+    {
+      "group_id": "SG-F-29-QUAL",
+      "premise_id": "V-QUAL-SYN"
+    },
+    {
+      "group_id": "SG-F-91-WIT",
+      "premise_id": "V-X13-COUNTEREXAMPLE-HEADROOM"
+    },
+    {
+      "group_id": "SG-F-104-ACQ",
+      "premise_id": "V-DENSE-SIGNED-CUT"
+    },
+    {
+      "group_id": "SG-F-62-ACQ",
+      "premise_id": "V-X17-FINITE-TRACES"
+    },
+    {
+      "group_id": "SG-F-63-ACQ",
+      "premise_id": "V-X19-CODEC"
+    },
+    {
+      "group_id": "SG-F-65-ACQ",
+      "premise_id": "V-X18-RUST-EDITS"
+    },
+    {
+      "group_id": "SG-F-69-ACQ",
+      "premise_id": "V-X08-REPLAY"
+    },
+    {
+      "group_id": "SG-F-143-ACQ",
+      "premise_id": "V-X13-CLEANUP-TRANSFER"
+    },
+    {
+      "group_id": "SG-F-148-CLEAN",
+      "premise_id": "V-X13-CLEANUP-COMPILED"
+    },
+    {
+      "group_id": "SG-F-148-CLEAN",
+      "premise_id": "V-X13-CLEANUP-COMPILED-RECEIPTS"
+    },
+    {
+      "group_id": "SG-F-149-CLEAN",
+      "premise_id": "V-X13-CLEANUP-COMPILED"
+    },
+    {
+      "group_id": "SG-F-149-CLEAN",
+      "premise_id": "V-X13-CLEANUP-COMPILED-RECEIPTS"
+    },
+    {
+      "group_id": "SG-F-150-CLEAN",
+      "premise_id": "V-X13-CLEANUP-COMPILED"
+    },
+    {
+      "group_id": "SG-F-150-CLEAN",
+      "premise_id": "V-X13-CLEANUP-COMPILED-RECEIPTS"
+    },
+    {
+      "group_id": "SG-F-151-WSP",
+      "premise_id": "V-X25-WSP-INTERVENTION"
+    },
+    {
+      "group_id": "SG-F-151-WSP",
+      "premise_id": "V-X25-WSP-RESULT"
+    },
+    {
+      "group_id": "SG-F-153-WSP",
+      "premise_id": "V-WEIGHTS-RULE-PINS"
+    },
+    {
+      "group_id": "SG-F-153-WSP",
+      "premise_id": "V-WEIGHTS-RULE-RESULT"
+    },
+    {
+      "group_id": "SG-F-154-WSP",
+      "premise_id": "V-WEIGHTS-RULE-PINS"
+    },
+    {
+      "group_id": "SG-F-154-WSP",
+      "premise_id": "V-WEIGHTS-RULE-RESULT"
+    },
+    {
+      "group_id": "SG-F-164-GEOM",
+      "premise_id": "V-X30-GEOMETRY-REPLICATION"
+    },
+    {
+      "group_id": "SG-F-164-GEOM",
+      "premise_id": "V-X30-GEOMETRY-REPLICATION-PINS"
+    },
+    {
+      "group_id": "SG-F-176-BM25",
+      "premise_id": "V-X32-EVIDENCE-SELECTION-PINS"
+    },
+    {
+      "group_id": "SG-F-176-BM25",
+      "premise_id": "V-X32-EVIDENCE-SELECTION-RESULT"
+    },
+    {
+      "group_id": "SG-F-179-FULL",
+      "premise_id": "V-X32-EVIDENCE-SELECTION-PINS"
+    },
+    {
+      "group_id": "SG-F-179-FULL",
+      "premise_id": "V-X32-EVIDENCE-SELECTION-RESULT"
+    },
+    {
+      "group_id": "SG-F-180-BOOL",
+      "premise_id": "V-X40-ASTRA-REVIEW"
+    },
+    {
+      "group_id": "SG-F-180-BOOL",
+      "premise_id": "V-X40-MATH"
+    },
+    {
+      "group_id": "SG-F-181-RLOO",
+      "premise_id": "V-X40-ASTRA-REVIEW"
+    },
+    {
+      "group_id": "SG-F-181-RLOO",
+      "premise_id": "V-X40-SCIENCE"
+    },
+    {
+      "group_id": "SG-F-185-CLEANUP",
+      "premise_id": "F-143"
+    },
+    {
+      "group_id": "SG-F-185-VIDEO",
+      "premise_id": "F-169"
+    },
+    {
+      "group_id": "SG-HW-CPU",
+      "premise_id": "F-16"
+    },
+    {
+      "group_id": "SG-HW-CPU",
+      "premise_id": "V-HOST"
+    },
+    {
+      "group_id": "SG-HW-GPU",
+      "premise_id": "F-16"
+    },
+    {
+      "group_id": "SG-HW-GPU",
+      "premise_id": "V-HOST"
+    },
+    {
+      "group_id": "SG-C-004",
+      "premise_id": "S-P06"
+    },
+    {
+      "group_id": "SG-C-012-S-T03",
+      "premise_id": "S-T03"
+    },
+    {
+      "group_id": "SG-C-012-S-T04",
+      "premise_id": "S-T04"
+    },
+    {
+      "group_id": "SG-AN-X06-TRAJECTORIES",
+      "premise_id": "V-X06-TRAJECTORIES"
+    },
+    {
+      "group_id": "SG-AN-X15-DEV",
+      "premise_id": "V-X15-DEV-RECEIPT"
+    },
+    {
+      "group_id": "SG-AN-X16-V11-DEV",
+      "premise_id": "V-X16-V11-DEV-RECEIPT"
+    },
+    {
+      "group_id": "SG-AN-X20-FEEDBACK",
+      "premise_id": "V-X20-FEEDBACK"
+    },
+    {
+      "group_id": "SG-AN-X32-TRANSFER-RESULTS",
+      "premise_id": "V-X32-RESULTS"
+    },
+    {
+      "group_id": "SG-AN-X00",
+      "premise_id": "V-FEDORA-UNATTENDED-GPU"
+    },
+    {
+      "group_id": "SG-AN-X00",
+      "premise_id": "V-X00-V3-GATE"
+    },
+    {
+      "group_id": "SG-AN-X01",
+      "premise_id": "V-X01-BACKEND-SELECTION"
+    },
+    {
+      "group_id": "SG-AN-X02",
+      "premise_id": "V-X02-CAPACITY-AUDIT"
+    },
+    {
+      "group_id": "SG-AN-X03",
+      "premise_id": "V-X03-X04-HELDOUT-SCORE"
+    },
+    {
+      "group_id": "SG-AN-X03",
+      "premise_id": "V-X03-X04-HELDOUT-VERIFICATION"
+    },
+    {
+      "group_id": "SG-AN-X04",
+      "premise_id": "V-X03-X04-HELDOUT-SCORE"
+    },
+    {
+      "group_id": "SG-AN-X04",
+      "premise_id": "V-X04-VALIDATION-TIMING"
+    },
+    {
+      "group_id": "SG-AN-X04",
+      "premise_id": "V-X03-X04-HELDOUT-VERIFICATION"
+    },
+    {
+      "group_id": "SG-AN-X05",
+      "premise_id": "V-X05-RELEASE"
+    },
+    {
+      "group_id": "SG-AN-X07",
+      "premise_id": "V-X07-HANDOFF"
+    },
+    {
+      "group_id": "SG-AN-X09",
+      "premise_id": "V-X09-SCOPED-VERDICTS"
+    },
+    {
+      "group_id": "SG-AN-X10",
+      "premise_id": "V-X10-CAUSAL-LOSS"
+    },
+    {
+      "group_id": "SG-AN-X11",
+      "premise_id": "V-X11-INCOMPLETE-OBS"
+    },
+    {
+      "group_id": "SG-AN-X12",
+      "premise_id": "V-X12-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X13-WH",
+      "premise_id": "F-91"
+    },
+    {
+      "group_id": "SG-AN-X14-RET",
+      "premise_id": "F-24"
+    },
+    {
+      "group_id": "SG-AN-X14-RET",
+      "premise_id": "F-29"
+    },
+    {
+      "group_id": "SG-X21-PUBLIC",
+      "premise_id": "V-LOCAL-REPLAY"
+    },
+    {
+      "group_id": "SG-X21-TERRA",
+      "premise_id": "V-LOCAL-REPLAY-TERRA"
+    },
+    {
+      "group_id": "SG-AN-X22",
+      "premise_id": "V-X22-MULTIPLE-INDEPENDENT"
+    },
+    {
+      "group_id": "SG-AN-X23",
+      "premise_id": "V-X23-COMPOSITE-DEV"
+    },
+    {
+      "group_id": "SG-AN-X24",
+      "premise_id": "V-X24-RUST-TUNE-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X25",
+      "premise_id": "V-X25-WSP-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X26",
+      "premise_id": "V-X26-MODULES-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X26",
+      "premise_id": "V-MODULE-EVALUATION"
+    },
+    {
+      "group_id": "SG-AN-X27",
+      "premise_id": "V-CAP-FAMILY"
+    },
+    {
+      "group_id": "SG-AN-X28",
+      "premise_id": "V-X28-CHARTER"
+    },
+    {
+      "group_id": "SG-AN-X28",
+      "premise_id": "V-X28-ATLAS"
+    },
+    {
+      "group_id": "SG-AN-X30",
+      "premise_id": "V-X30-ACTION-DIAGNOSTIC"
+    },
+    {
+      "group_id": "SG-AN-X30",
+      "premise_id": "V-X30-PAIR-READOUT"
+    },
+    {
+      "group_id": "SG-AN-X30",
+      "premise_id": "V-X30-PUSHT"
+    },
+    {
+      "group_id": "SG-AN-X31",
+      "premise_id": "V-X31-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X35-OBS",
+      "premise_id": "V-X35-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X35-OBS",
+      "premise_id": "V-X35-RESULT-PINS"
+    },
+    {
+      "group_id": "SG-AN-X37-OBS",
+      "premise_id": "V-X37-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X37-OBS",
+      "premise_id": "V-X37-RESULT-PINS"
+    },
+    {
+      "group_id": "SG-AN-X40-KB",
+      "premise_id": "V-X40-KB-ABLATION"
+    },
+    {
+      "group_id": "SG-AN-X40-KB",
+      "premise_id": "V-X40-ASTRA-KB-COLLOQUIUM"
+    },
+    {
+      "group_id": "SG-VD-CLEANUP",
+      "premise_id": "F-148"
+    },
+    {
+      "group_id": "SG-VD-CLEANUP",
+      "premise_id": "F-149"
+    },
+    {
+      "group_id": "SG-VD-CLEANUP",
+      "premise_id": "F-150"
+    },
+    {
+      "group_id": "SG-VD-WEIGHTS-PARENT",
+      "premise_id": "F-151"
+    },
+    {
+      "group_id": "SG-VD-WEIGHTS-NATIVE",
+      "premise_id": "F-153"
+    },
+    {
+      "group_id": "SG-VD-WEIGHTS-NATIVE",
+      "premise_id": "F-154"
+    },
+    {
+      "group_id": "SG-VD-X32-CTX",
+      "premise_id": "F-169"
+    },
+    {
+      "group_id": "SG-VD-X32-CTX",
+      "premise_id": "F-173"
+    },
+    {
+      "group_id": "SG-VD-X32-CTX",
+      "premise_id": "F-176"
+    },
+    {
+      "group_id": "SG-VD-X32-CTX",
+      "premise_id": "F-179"
+    },
+    {
+      "group_id": "SG-VD-X40-CHARTER",
+      "premise_id": "V-X40-CHARTER"
+    },
+    {
+      "group_id": "SG-VD-X40-CHARTER",
+      "premise_id": "F-180"
+    },
+    {
+      "group_id": "SG-VD-X40-CHARTER",
+      "premise_id": "F-181"
+    },
+    {
+      "group_id": "SG-VD-X40-CHARTER",
+      "premise_id": "F-182"
+    },
+    {
+      "group_id": "SG-VD-X40-CHARTER",
+      "premise_id": "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS"
+    },
+    {
+      "group_id": "SG-AN-X29-DIAG",
+      "premise_id": "V-X29-COVERAGE"
+    },
+    {
+      "group_id": "SG-AN-X29-DIAG",
+      "premise_id": "V-X29-CAPACITY"
+    },
+    {
+      "group_id": "SG-AN-X29-DIAG",
+      "premise_id": "V-X29-AUDIT2"
+    },
+    {
+      "group_id": "SG-F-183-V3",
+      "premise_id": "V-POLICY-V3"
+    },
+    {
+      "group_id": "SG-F-183-V3",
+      "premise_id": "V-FEDORA-UNATTENDED-GPU"
+    },
+    {
+      "group_id": "SG-F-183-V3",
+      "premise_id": "V-X00-V3-GATE"
+    },
+    {
+      "group_id": "SG-F-183-V3",
+      "premise_id": "V-USE"
+    },
+    {
+      "group_id": "SG-F-37-BOTH",
+      "premise_id": "V-LOCAL-REPLAY"
+    },
+    {
+      "group_id": "SG-F-37-BOTH",
+      "premise_id": "V-LOCAL-REPLAY-TERRA"
+    },
+    {
+      "group_id": "SG-F-84-HMM",
+      "premise_id": "V-X06-FITTED-CONTROLS"
+    },
+    {
+      "group_id": "SG-F-86-ENERGY",
+      "premise_id": "V-X06-FITTED-CONTROLS"
+    },
+    {
+      "group_id": "SG-F-86-ENERGY",
+      "premise_id": "V-X06-MATCHED-NORMALIZATION"
+    },
+    {
+      "group_id": "SG-F-155-DIAG",
+      "premise_id": "V-X30-ACTION-DIAGNOSTIC"
+    },
+    {
+      "group_id": "SG-F-155-DIAG",
+      "premise_id": "V-X30-ACTION-DIAGNOSTIC-PINS"
+    },
+    {
+      "group_id": "SG-F-159-GOAL",
+      "premise_id": "V-X30-GOAL-READOUT"
+    },
+    {
+      "group_id": "SG-F-159-GOAL",
+      "premise_id": "V-X30-GOAL-READOUT-PINS"
+    },
+    {
+      "group_id": "SG-F-182-CLS",
+      "premise_id": "V-X03-X04-HELDOUT-SCORE"
+    },
+    {
+      "group_id": "SG-F-182-CLS",
+      "premise_id": "V-X08-REPLAY"
+    },
+    {
+      "group_id": "SG-F-182-CLS",
+      "premise_id": "V-X17-FINITE-TRACES"
+    },
+    {
+      "group_id": "SG-F-182-CLS",
+      "premise_id": "V-X30-PUSHT"
+    },
+    {
+      "group_id": "SG-F-182-CLS",
+      "premise_id": "V-X40-NEUROPSYCH"
+    },
+    {
+      "group_id": "SG-F-182-CLS",
+      "premise_id": "V-X40-CHARTER"
+    },
+    {
+      "group_id": "SG-F-184-D002",
+      "premise_id": "S-U01"
+    },
+    {
+      "group_id": "SG-F-184-D002",
+      "premise_id": "S-R01"
+    },
+    {
+      "group_id": "SG-F-184-D002",
+      "premise_id": "S-R02"
+    },
+    {
+      "group_id": "SG-F-186-D007",
+      "premise_id": "V-X09-SCOPED-VERDICTS"
+    },
+    {
+      "group_id": "SG-F-186-D007",
+      "premise_id": "S-P08"
+    },
+    {
+      "group_id": "SG-F-186-D007",
+      "premise_id": "S-P09"
+    },
+    {
+      "group_id": "SG-F-186-D007",
+      "premise_id": "I-ASSR"
+    },
+    {
+      "group_id": "SG-F-186-D007",
+      "premise_id": "S-R05"
+    },
+    {
+      "group_id": "SG-F-186-D007",
+      "premise_id": "V-X33-README"
+    },
+    {
+      "group_id": "SG-F-187-D008",
+      "premise_id": "V-X10-CAUSAL-LOSS"
+    },
+    {
+      "group_id": "SG-F-187-D008",
+      "premise_id": "V-X11-INCOMPLETE-OBS"
+    },
+    {
+      "group_id": "SG-F-187-D008",
+      "premise_id": "S-R03"
+    },
+    {
+      "group_id": "SG-F-187-D008",
+      "premise_id": "S-R05"
+    },
+    {
+      "group_id": "SG-VD-PUSHT-GEOM",
+      "premise_id": "F-155"
+    },
+    {
+      "group_id": "SG-VD-PUSHT-GEOM",
+      "premise_id": "F-159"
+    },
+    {
+      "group_id": "SG-VD-PUSHT-GEOM",
+      "premise_id": "F-164"
+    },
+    {
+      "group_id": "SG-VD-PUSHT-GEOM",
+      "premise_id": "V-X30-GEOMETRY-REPLICATION-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X30-LEWM-C002",
+      "premise_id": "V-X30-PAIR-READOUT"
+    },
+    {
+      "group_id": "SG-AN-X30-LEWM-C002",
+      "premise_id": "V-X30-PAIR-READOUT-PINS"
+    },
+    {
+      "group_id": "SG-AN-X32-COUNTEREXAMPLE-F169",
+      "premise_id": "F-169"
+    },
+    {
+      "group_id": "SG-AN-X40-KB-R1-FAIL",
+      "premise_id": "V-X40-KB-ABLATION-R1-FAILED"
+    },
+    {
+      "group_id": "SG-AN-X04-ORD",
+      "premise_id": "V-X03-X04-HELDOUT-SCORE"
+    },
+    {
+      "group_id": "SG-AN-X04-ORD",
+      "premise_id": "V-X03-X04-HELDOUT-VERIFICATION"
+    },
+    {
+      "group_id": "SG-AN-X17-REC",
+      "premise_id": "F-62"
+    },
+    {
+      "group_id": "SG-AN-X21-TIME",
+      "premise_id": "V-LOCAL-REPLAY"
+    },
+    {
+      "group_id": "SG-AN-X30-CAL",
+      "premise_id": "V-X30-PAIR-READOUT"
+    },
+    {
+      "group_id": "SG-AN-X30-CAL",
+      "premise_id": "V-X30-PAIR-READOUT-PINS"
+    },
+    {
+      "group_id": "SG-AN-X30-ACT",
+      "premise_id": "V-X30-ACTION-DIAGNOSTIC"
+    },
+    {
+      "group_id": "SG-AN-X30-ACT",
+      "premise_id": "V-X30-ACTION-DIAGNOSTIC-PINS"
+    }
+  ],
+  "curated_derived_records": [
+    "AN-X00-GPU-ENFORCE",
+    "AN-X01-BACKEND",
+    "AN-X02-WORLD",
+    "AN-X03-PLANNER",
+    "AN-X04-MASKED",
+    "AN-X04-MASKED-ORDINARY-BEHAVIORAL",
+    "AN-X05-FLOW",
+    "AN-X06-TRAJECTORY",
+    "AN-X07-HANDOFF",
+    "AN-X08-REPLAY",
+    "AN-X09-VERDICTS",
+    "AN-X10-CAUSAL-LOSS",
+    "AN-X11-INCOMPLETE",
+    "AN-X12-ADMISSION",
+    "AN-X13-WEIGHTED-PHASE",
+    "AN-X13-WITNESS-HEADROOM",
+    "AN-X14-RETRIEVAL",
+    "AN-X15-RECURRENCE",
+    "AN-X16-ENERGY",
+    "AN-X17-JEPA-NEARMISS",
+    "AN-X17-JEPA-VS-RECONSTRUCT",
+    "AN-X18-DIFFUSION",
+    "AN-X19-CODEC",
+    "AN-X20-CONTINUOUS",
+    "AN-X21-PUBLIC-RUN-TIMING",
+    "AN-X21-SCORER-REPLAY",
+    "AN-X22-MULTIPLE",
+    "AN-X23-COMPOSITE",
+    "AN-X24-SURGERY",
+    "AN-X25-WSP-COLUMN",
+    "AN-X26-MODULES",
+    "AN-X27-ATLAS-FAMILY",
+    "AN-X28-CHARTER",
+    "AN-X29-LONGMEMEVAL-DIAGNOSIS",
+    "AN-X30-ACTUAL-ENDPOINT-DIAGNOSTIC",
+    "AN-X30-LEWM-C002",
+    "AN-X30-PAIR-VS-CALIBRATED-GEOMETRY",
+    "AN-X31-FILMS",
+    "AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE",
+    "AN-X32-VIDEO-TRANSFER",
+    "AN-X33-FORMAL-AND-KB",
+    "AN-X34-ORACLE-HEADROOM-CONFIRM",
+    "AN-X34-ORACLE-HEADROOM-DEV",
+    "AN-X35-SEPARATING-WITNESS-GATE",
+    "AN-X35-VS-QWEN05B-CONTROL",
+    "AN-X35-ZERO-SHOT-OBSERVATION",
+    "AN-X36-GNN-GATE-CLOSURE",
+    "AN-X37-05B-TOP6-OBSERVATION",
+    "AN-X37-FLYWHEEL-VS-QWEN05B-ZERO",
+    "AN-X37-FLYWHEEL-VS-QWEN15B-ZERO",
+    "AN-X37-WITNESS-ON-LORA-DRAFTS",
+    "AN-X38-H-BCP-PROMOTED-250MS",
+    "AN-X38-LEARNED-100MS-EXPLORATORY",
+    "AN-X38-LEARNED-VS-H-BCP-250MS",
+    "AN-X38-LEARNED-VS-SHAM-250MS",
+    "AN-X39-05B-FULL24-ON-DEVICE-FIT",
+    "AN-X39-15B-FLYWHEEL-COVERAGE-VS-B0",
+    "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS",
+    "AN-X39-15B-FLYWHEEL-VS-QWEN05B-ZERO",
+    "AN-X39-15B-FLYWHEEL-VS-QWEN15B-ZERO",
+    "AN-X39-15B-FLYWHEEL-VS-X37-05B-LORA",
+    "AN-X39-WITNESS-VS-DIRECT-CONFIRM",
+    "AN-X40-BOOLPROJ-SIGNED-EQ-AUDIT",
+    "AN-X40-KB-EPISTEMIC-ABLATION",
+    "AN-X40-RLOO-REWARD-CONJUNCTION-GAMING",
+    "AN-X40-SCHEMA-8BARRIER-AUDIT",
+    "C-004",
+    "C-012",
+    "F-104",
+    "F-143",
+    "F-148",
+    "F-149",
+    "F-150",
+    "F-151",
+    "F-153",
+    "F-154",
+    "F-155",
+    "F-159",
+    "F-16",
+    "F-164",
+    "F-176",
+    "F-179",
+    "F-180",
+    "F-181",
+    "F-182",
+    "F-183",
+    "F-184",
+    "F-185",
+    "F-186",
+    "F-187",
+    "F-24",
+    "F-29",
+    "F-37",
+    "F-62",
+    "F-63",
+    "F-65",
+    "F-69",
+    "F-84",
+    "F-86",
+    "F-91",
+    "HW-CPU",
+    "HW-GPU",
+    "V-D-CLEANUP-COMPILE",
+    "V-D-PUSHT-FIXED-GEOMETRY",
+    "V-D-WEIGHTS-PARENT",
+    "V-D-WEIGHTS-RETAIN-NATIVE",
+    "V-D-X32-KEEP-ELIGIBLE-CONTEXT",
+    "V-D-X40-ASTRA-CHARTER"
+  ],
+  "record_overlays": [
+    {
+      "record_id": "AN-X01-BACKEND",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "scoped_note": "Correction: 5.72-6.03 ms (Candle) vs 29.67-30.17 ms (Burn) measures warmed 16-update trials, NOT single forward/backward gradient steps (V-X01-BACKEND-SELECTION)."
+    },
+    {
+      "record_id": "AN-X03-PLANNER",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_estimand": null,
+      "effective_canonical_status": null,
+      "effective_point_delta": null,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 0,
+      "effective_ci95_high": null,
+      "scoped_note": "Held-out JEPA/latent planner deficit (-13.05 pp vs tabular lookup-table control); refutes H-001 and C-002 (lower JEPA one-step loss fails to guarantee planning gain)."
+    },
+    {
+      "record_id": "AN-X04-MASKED",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_estimand": "Held-out equal-deadline (1 ms) functional pass delta across 5 paired seeds (30.65% masked_editor vs 44.00% grammar_fixer = -13.34 percentage points; equal-deadline CI unavailable in summary; ordinary behavioral endpoint split into AN-X04-MASKED-ORDINARY-BEHAVIORAL)",
+      "effective_canonical_status": null,
+      "effective_point_delta": null,
+      "clear_ci95_low": 1,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 1,
+      "effective_ci95_high": null,
+      "scoped_note": "Cleared stored CI [-0.1340, -0.1126] to null because that interval belonged to the unbounded behavioral pass endpoint (moved to AN-X04-MASKED-ORDINARY-BEHAVIORAL; equal-deadline 1 ms delta is -13.34 pp with no separate CI published)."
+    },
+    {
+      "record_id": "AN-X13-WITNESS-HEADROOM",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_estimand": null,
+      "effective_canonical_status": null,
+      "effective_point_delta": null,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 0,
+      "effective_ci95_high": null,
+      "scoped_note": "X-13 two-call witness ordering headroom (100/100 truth selections, 75/100 proofs) gating optional interface qualification after retirement of Phase-0 W-09."
+    },
+    {
+      "record_id": "AN-X14-RETRIEVAL",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_estimand": null,
+      "effective_canonical_status": null,
+      "effective_point_delta": null,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 0,
+      "effective_ci95_high": null,
+      "scoped_note": "X-14 structured retrieval pilot (8/10 typed traversal vs 4/10 BM25) comparing GraphRAG/Harness2 hypotheses with Phase-0 R-NO-CODE and W-10 retired."
+    },
+    {
+      "record_id": "AN-X17-JEPA-NEARMISS",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_control_arm": "sparse_16_probe",
+      "effective_estimand": "Held near-miss discrimination: paired_trace_jepa scored 0/192 across 3 seeds vs sparse_16_probe 103/192 (-53.65 pp macro win delta, one-sided 5% family bootstrap lower bound -0.583333, upper CI bound null; reconstruction tie split into AN-X17-JEPA-VS-RECONSTRUCT)",
+      "effective_canonical_status": null,
+      "effective_point_delta": null,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": -0.5833333333333334,
+      "clear_ci95_high": 1,
+      "effective_ci95_high": null,
+      "scoped_note": "Exact one-sided 5% family bootstrap lower bound vs sparse 16-probe is -0.583333 with upper CI bound null (removed unrelated comparator text via AN-X17-JEPA-VS-RECONSTRUCT)."
+    },
+    {
+      "record_id": "AN-X21-SCORER-REPLAY",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_estimand": "Offline graph-reachability & rust-streak reference verdict parity (2/2 public good controls match, 2/2 negative controls mismatch; single-run elapsed timing isolated to AN-X21-PUBLIC-RUN-TIMING)",
+      "effective_canonical_status": null,
+      "effective_point_delta": 1.0,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 0,
+      "effective_ci95_high": null,
+      "scoped_note": "Narrow execution-replication diamond ({V-LOCAL-REPLAY} OR {V-LOCAL-REPLAY-TERRA}) over shared verdict parity; elapsed runtime recorded separately in AN-X21-PUBLIC-RUN-TIMING."
+    },
+    {
+      "record_id": "AN-X30-LEWM-C002",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_control_arm": "fixed_pixel_geometry",
+      "effective_estimand": "PushT proxy/placement dissociation vs fixed pixel geometry (64 starts): LeWM forecast residual scored 0.2858 vs 0.2777 fixed geometry (+0.00812 mean terminal IoU, 95% CI [-0.00054, +0.01835], physical_gate=false; calibrated geometry & privileged diagnostic split into AN-X30-PAIR-VS-CALIBRATED-GEOMETRY and AN-X30-ACTUAL-ENDPOINT-DIAGNOSTIC)",
+      "effective_canonical_status": null,
+      "effective_point_delta": null,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 0,
+      "effective_ci95_high": null,
+      "scoped_note": "Effective overlay removes premature confirmation framing on retired claim C-002; isolates +0.00812 vs fixed pixel geometry from calibrated geometry (-0.0018) and privileged diagnostic (0.256 vs 0.321)."
+    },
+    {
+      "record_id": "AN-X35-SEPARATING-WITNESS-GATE",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_estimand": null,
+      "effective_canonical_status": "tested",
+      "effective_point_delta": null,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 0,
+      "effective_ci95_high": null,
+      "scoped_note": "Empirical finite-sample confirm comparison on n=64 frozen drafts (exact McNemar/sign p=1.53e-5); classified as promoted_capability rather than formal proof."
+    },
+    {
+      "record_id": "AN-X37-WITNESS-ON-LORA-DRAFTS",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_estimand": null,
+      "effective_canonical_status": "tested",
+      "effective_point_delta": null,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 0,
+      "effective_ci95_high": null,
+      "scoped_note": "Empirical confirm witness comparison on n=64 frozen drafts (+6.25 pp, p=0.0625); classified as promoted_capability rather than formal proof."
+    },
+    {
+      "record_id": "AN-X39-15B-FLYWHEEL-COVERAGE-VS-B0",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_estimand": null,
+      "effective_canonical_status": "tested",
+      "effective_point_delta": null,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 0,
+      "effective_ci95_high": null,
+      "scoped_note": "Empirical finite-sample sign-test comparison on n=44 confirm groundable roots (p=3.73e-9); classified as promoted_capability rather than formal proof."
+    },
+    {
+      "record_id": "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_estimand": null,
+      "effective_canonical_status": "tested",
+      "effective_point_delta": null,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 0,
+      "effective_ci95_high": null,
+      "scoped_note": "Empirical promoted confirm gate result on n=64 frozen roots (60/64 = 0.9375, p=3.73e-9); formal deductive proofs reside only in X-09, X-33, and X-40."
+    },
+    {
+      "record_id": "AN-X39-15B-FLYWHEEL-VS-QWEN05B-ZERO",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_estimand": null,
+      "effective_canonical_status": "tested",
+      "effective_point_delta": null,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 0,
+      "effective_ci95_high": null,
+      "scoped_note": "Empirical paired confirm comparison on n=44 groundable roots (p=9.09e-13); classified as scoped_empirical rather than formal proof."
+    },
+    {
+      "record_id": "AN-X39-15B-FLYWHEEL-VS-QWEN15B-ZERO",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_estimand": null,
+      "effective_canonical_status": "tested",
+      "effective_point_delta": null,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 0,
+      "effective_ci95_high": null,
+      "scoped_note": "Empirical paired confirm comparison on n=44 groundable roots (p=4.66e-10); classified as scoped_empirical rather than formal proof."
+    },
+    {
+      "record_id": "AN-X39-15B-FLYWHEEL-VS-X37-05B-LORA",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_estimand": null,
+      "effective_canonical_status": "tested",
+      "effective_point_delta": null,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 0,
+      "effective_ci95_high": null,
+      "scoped_note": "Empirical paired confirm comparison on n=44 groundable roots (p=9.31e-10); classified as scoped_empirical rather than formal proof."
+    },
+    {
+      "record_id": "C-012",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "scoped_note": "Vendor-documented conditional MPS/dmem capability only (S-T03/S-T04); Phase-0 block instruction retired and local runtime permission requires current-boot X-00 qualification (F-183)."
+    },
+    {
+      "record_id": "F-05",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_estimand": null,
+      "effective_canonical_status": null,
+      "effective_point_delta": null,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 0,
+      "effective_ci95_high": null,
+      "scoped_note": "Direct empirical counterexample refuting C-002: lower JEPA one-step prediction loss coexists with flat or worse multi-step planning performance."
+    },
+    {
+      "record_id": "F-152",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "scoped_note": "Describes training three 14,888 B rule heads on 39 dev examples; held-out selection retaining native retrieval is recorded in F-153."
+    },
+    {
+      "record_id": "F-17",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "scoped_note": "Historical 2026-11-17 transient user worker measurement (50% CPU quota, 768 MiB memory.high); active policy envelope is F-183 fedora-shared-v3."
+    },
+    {
+      "record_id": "F-18",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "scoped_note": "Historical 2026-11-17 pre-dmem worker NVIDIA limit readback; current v3 kernel dmem.max=3,584 MiB verified in F-183 / V-X00-V3-GATE."
+    },
+    {
+      "record_id": "F-182",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "scoped_note": "X-30 -0.06357 IoU delta reflects native-view PushT comparison; X-08 98.40-pt forgetting reflects current-only updates vs 16.40-pt uniform replay; TEM/CLS split is a research design allocation."
+    },
+    {
+      "record_id": "F-21",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "scoped_note": "Historical 2026-11-18 v1 worker CPU/memory measurement under superseded V-POLICY; active worker policy is F-183 fedora-shared-v3."
+    },
+    {
+      "record_id": "F-22",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "scoped_note": "Historical 2026-11-18 v1 worker GPU namespace Not Supported readback; active enforcement verified under 620.70.06 dmem.max in F-183."
+    },
+    {
+      "record_id": "F-25",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "scoped_note": "2026-11-18 X-14 GraphRAG and Harness2 retrieval pilot negative witness: both typed traversal and BM25 abstained with zero strict-witness evidence credit on the 2/2 missing-qualification questions (later X-00 v3 qualification recorded in F-183)."
+    },
+    {
+      "record_id": "F-26",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "scoped_note": "Historical pre-CUDA status 125 driver-615.78.08 mismatch diagnostic (no allocation trial executed); current boot qualified on driver 620.70.06."
+    },
+    {
+      "record_id": "F-27",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "scoped_note": "X-01 v2 build/smoke peak memory only (3.41 GB Burn vs 2.09 GB Candle); warmed blocked training comparison recorded in AN-X01-BACKEND / V-X01-BACKEND-SELECTION."
+    },
+    {
+      "record_id": "F-30",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "scoped_note": "Exploratory X-14 12-turn guidance sample has n=2 held-out answers per arm across four arms; does not establish held-family promotion."
+    },
+    {
+      "record_id": "F-58",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "scoped_note": "Synthetic 35s video RGB measurement; subsequent X-30/X-31 film and PushT qualification recorded separately."
+    },
+    {
+      "record_id": "F-86",
+      "as_of": "2026-11-25",
+      "effective_summary": null,
+      "effective_estimand": null,
+      "effective_canonical_status": null,
+      "effective_point_delta": null,
+      "clear_ci95_low": 0,
+      "effective_ci95_low": null,
+      "clear_ci95_high": 0,
+      "effective_ci95_high": null,
+      "scoped_note": "X-06 learned energy vs fitted HMM control across 7,567 ordinary and 23,328 combined-rule paths: 444-param energy failed prespecified three-point screen on both panels."
+    },
+    {
+      "record_id": "HW-GPU",
+      "as_of": "2026-11-25",
+      "effective_summary": "Physical NVIDIA GeForce RTX 3060 Laptop GPU (6,144 MiB physical VRAM; driver 620.70.06 on current boot). Effective worker allocation ceiling is 4,000,000,000 B policy VRAM / 3,584 MiB kernel dmem.max per F-183 fedora-shared-v3 and current-boot X-00 qualification.",
+      "scoped_note": "Suppressed embedded Phase-0 4 GiB operating claim; physical GPU identity (6,144 MiB VRAM) stays live grounded in F-16/V-HOST while current policy limits live in F-183."
+    },
+    {
+      "record_id": "R-CPU-REF",
+      "as_of": "2026-11-25",
+      "effective_summary": "Retain deterministic CPU reference/oracle checks for differential numerical and formal verification; planning-only qualifiers removed.",
+      "scoped_note": "Scoped live requirement governing CPU differential checks."
+    },
+    {
+      "record_id": "R-HUMAN-GATE",
+      "as_of": "2026-11-25",
+      "effective_summary": "Require explicit owner/human review before promoting candidates across confirmed boundaries or altering host configuration.",
+      "scoped_note": "Scoped live requirement governing promotion gate."
+    },
+    {
+      "record_id": "R-INTEGRATION-OPTIONAL",
+      "as_of": "2026-11-25",
+      "effective_summary": "Validate standalone research modules and gates cleanly before cross-repository integration into FabricO11y, Nomos, or Metron.",
+      "scoped_note": "Scoped live requirement governing standalone verification prior to integration."
+    },
+    {
+      "record_id": "R-NO-HOST-CHANGES",
+      "as_of": "2026-11-25",
+      "effective_summary": "Research workers run without mutating host packages, drivers, or shared system services outside approved study boundaries.",
+      "scoped_note": "Scoped live requirement governing host-mutation boundary."
+    },
+    {
+      "record_id": "R-REPRO",
+      "as_of": "2026-11-25",
+      "effective_summary": "Record immutable Git commit SHA, SHA-256 input/evaluator digests, and reproducible receipts alongside negative results and offline Drive snapshots.",
+      "scoped_note": "Scoped live requirement governing reproducibility and failure retention."
+    },
+    {
+      "record_id": "R-RUST",
+      "as_of": "2026-11-25",
+      "effective_summary": "All new research implementations use pure Rust 1.100.0, edition 2024 (#![forbid(unsafe_code)], <= 350 LOC per .rs file verified via xtask verify-boundaries, zero Python research code).",
+      "scoped_note": "Bound R-RUST to project rule and toolchain (Rust 1.100.0 ed2024, zero Python research code), removing Phase-0 planning qualifiers."
+    }
+  ],
+  "storage_bundles": []
+}

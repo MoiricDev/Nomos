@@ -1,0 +1,218 @@
+{
+  "cohort": {
+    "checkpoints": [
+      0,
+      10,
+      20,
+      30
+    ],
+    "class_counts": {
+      "down": 4,
+      "no_event": 4,
+      "up": 4
+    },
+    "frames_per_orientation": 31,
+    "height": 144,
+    "source_count": 12,
+    "width": 256
+  },
+  "compact_replay": {
+    "archive_bytes": 30474261,
+    "archive_readback_pack_comparisons": 24,
+    "archive_sha256": "b6610ed640ea1732fac52af33bd79f7574fe819f275b7f8947c49c66923a7a81"
+  },
+  "detector": {
+    "batch_images": 4,
+    "dtype": "BF16",
+    "license": "Apache-2.0",
+    "model": "IDEA-Research/grounding-dino-tiny",
+    "parameters": 172249090,
+    "revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+    "threshold_ppm": 400000,
+    "weights_bytes": 689359096,
+    "weights_sha256": "1a2412ef99bd74bcd3c2a246fa1e48581f8889a1300c9051974741314fc042f3"
+  },
+  "disposition": "not_promoted",
+  "evidence_sha256": {
+    "blind-starts/audit.json": "a423bef265b24e3c02074540687a5ab715b21ec3c12436cc4f894d48a0d03a01",
+    "blind-starts/pack.json": "0b4cd4d3b2cc88b116e06a4eb7a2ddba52785f974986c452cc27216f2c1d0056",
+    "check_grades.py": "0649c103bf31fd2133694a386a5f12db1191521e661e87fce8ba331af3dbb448",
+    "checkpoint.release.json": "614b49d38ca19c29e13d1d957b97a9acda3b5d9f643c51d3facb5f95a34033db",
+    "combined/forward.jsonl": "44109244b93b1a4ffdff79c3e386966d10136aa9b14a7ea3060e5d2241f00af5",
+    "combined/receipt.json": "566806f899f3862bd9c5779b25a741fd1ec7e13a983742b7c8635605052decb3",
+    "combined/reverse.jsonl": "d3476ff48c1aa91e7684fe2272eccb4e5d71c42de4a3c1a6e12496915b1bc93b",
+    "detected/gpu-v1/receipt.json": "6e6cbe0773f0683096be5913a59ea74fe832d89bede1700470e3f63c3b32bb5d",
+    "detected/input/binding.json": "a3eaa40dc57fc29d32dbc4591199274156d224a191bb39d00086ebb11c020ec6",
+    "diagnosis.json": "9e5e6d10109aadadfa93b82985da20c1cba441583bf17ca52d61b97e30639e83",
+    "main/gpu-v1/receipt.json": "dd8a1242fb546373ad824d9a5ce0a7c32dcc71cc99a6842cfe403a36f43b78ee",
+    "main/input/binding.json": "5f866fc4c61d8281347b8657dd6227d4536e7d98be78b46b25f4231b41ca5e30",
+    "proposals.json": "5d7cac9278691b8aa2392a79a6c74dacc93758642460602a6384cccc8ee453bf",
+    "reference/gpu-v1/receipt.json": "6a94c1f586cd1bb771e8ced27e68c22827fc90080a1f925fc6597cf722553d39",
+    "reference/input/binding.json": "c346b0a32805ec6ed422d7238222740bf172ec2231943b6789c193fe4e94561a",
+    "score.json": "2ea48d17d7d08f0344425be66bf1711b23615662f1f8e0e1796c1d3a6d0448d4",
+    "scorer/acquire.py": "6238faeebe26abb714c6ab1302d7c32d35abbc92269e5a64018aebd0973794cd",
+    "scorer/acquisition-first-failed.json": "29e3f951c1b555dbca2be0fb15d3793c536c13735f9ee8623b26486aab456e3d",
+    "scorer/acquisition.json": "e39e57156da3a4ff054f1db8e175fefbecf3a29c2201856dc32075e1708d3f5e",
+    "scorer/cohort.json": "daa619db4b6759397780a08cb30961c7017c6a2d2efd6bad79ac3dcf12e95b60",
+    "scorer/compact_replay.py": "766349b999dbfad290a13b7276e2d5777d31f04535d37988e1a448d35ec2ceb6",
+    "scorer/independent-score.json": "45001784df5fb5cc6db93ec50c02c42d341f2942c8c11204675125a17749f394",
+    "scorer/independent_score.py": "20bd4f13fa0d7f0873f795aa6d2ce077c3e7fd9123f65ebe6468491b84db8eb4",
+    "scorer/queries.json": "ed282ddaeba449af65504616ce0836e3d5177eab6a08da8a41540ddb516d3852",
+    "scorer/replay-report.json": "6dbe487089db7b93f152a579b2f1214aba927fbb2aba68abb7c4549c5824dcfd",
+    "scorer/revision.json": "3cb400d0c9a6d84a2e600e05b3c06c4cc06b664e6264753ae3e4c3cb8541e413",
+    "scorer/scoring_core.py": "d8575d1c3834eea41d2a2c78f02b7573a123120b66faf3183200b939ddcadad7",
+    "scorer/verification.json": "392871696710e3e27b5b563a403af25de76d50eed1f7cf317a4e4f5e89ca3751",
+    "world.bin": "f97004a545865022d9c6affa6ee677a76b38936966651148c94be1308af141ae"
+  },
+  "execution": {
+    "detected": {
+      "final_gpu_bytes": 0,
+      "physical_cores": 4,
+      "sampled_peak_gpu_bytes": 721333728,
+      "worker_elapsed_seconds": 66.172426
+    },
+    "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "gpu_limit_mib": 3584,
+    "main": {
+      "final_gpu_bytes": 0,
+      "physical_cores": 4,
+      "sampled_peak_gpu_bytes": 2168368608,
+      "worker_elapsed_seconds": 45.373978
+    },
+    "reference": {
+      "final_gpu_bytes": 0,
+      "physical_cores": 4,
+      "sampled_peak_gpu_bytes": 721333728,
+      "worker_elapsed_seconds": 116.962225
+    }
+  },
+  "fabrico11y_canonical_records": {
+    "agreement": "2182",
+    "candidate_freeze": "2178",
+    "compact_replay": "2183",
+    "detected_tracker": "2176",
+    "detector": "2174",
+    "detector_qualification": "2173",
+    "independent_score": "2179",
+    "reference_tracker": "2177",
+    "source_projection": "2169",
+    "tracker_handoff": "2175",
+    "world_proposals": "2180",
+    "world_verification": "2181"
+  },
+  "metrics": {
+    "admission": {
+      "abstained": 75,
+      "accepted": 27,
+      "rejected": 18
+    },
+    "advancement_gate": {
+      "minimum_2_each_class": false,
+      "minimum_8": false,
+      "net_gain_3_vs_strongest_detector": false,
+      "pass": false,
+      "strongest_detector": "detector_frame",
+      "treatment_arm": "detector_track"
+    },
+    "detector_proposed_starts": {
+      "forward": 5,
+      "paired": 5,
+      "reverse": 6
+    },
+    "grounded_by_class": {
+      "detector_associated": {
+        "down": 0,
+        "no_event": 2,
+        "up": 0
+      },
+      "detector_frame": {
+        "down": 0,
+        "no_event": 2,
+        "up": 0
+      },
+      "detector_static": {
+        "down": 0,
+        "no_event": 1,
+        "up": 0
+      },
+      "detector_track": {
+        "down": 0,
+        "no_event": 2,
+        "up": 0
+      },
+      "reference_track": {
+        "down": 1,
+        "no_event": 2,
+        "up": 1
+      }
+    },
+    "net_gain_vs_strongest_detector": 0,
+    "overlap_agreement": 480,
+    "paired": {
+      "detector_associated": {
+        "exact": 2,
+        "grounded": 2,
+        "start_overlap": 3,
+        "start_present": 5,
+        "target_overlap": 3
+      },
+      "detector_frame": {
+        "exact": 2,
+        "grounded": 2,
+        "start_overlap": 3,
+        "start_present": 5,
+        "target_overlap": 3
+      },
+      "detector_static": {
+        "exact": 3,
+        "grounded": 1,
+        "start_overlap": 3,
+        "start_present": 5,
+        "target_overlap": 1
+      },
+      "detector_track": {
+        "exact": 2,
+        "grounded": 2,
+        "start_overlap": 3,
+        "start_present": 5,
+        "target_overlap": 3
+      },
+      "reference_track": {
+        "exact": 4,
+        "grounded": 4,
+        "start_overlap": 12,
+        "start_present": 12,
+        "target_overlap": 10
+      }
+    },
+    "row_agreement": 120,
+    "visible_first_frames": {
+      "ambiguous": 6,
+      "unclear": 9,
+      "unique": 9
+    },
+    "visibly_unique_in_both": {
+      "detector_adequate_start_overlap": 1,
+      "detector_proposed_starts": 3,
+      "reference_exact_motion": 0,
+      "reference_true_checkpoint_overlap": 3,
+      "sources": 3
+    }
+  },
+  "source": {
+    "annotation_sha256": "9472ee6883bcd3aeebf1bcf69c3f2906026288b20cc0fad54ef63e8098f1dd92",
+    "etag": "\"-CNC56eKR8v8CEAE=\"",
+    "generation": "1688373594578128",
+    "member_attempts": 16,
+    "transfer_bytes": 213696624,
+    "url": "https://storage.googleapis.com/dm-perception-test/zip_data/sot_valid_videos_challenge2023.zip"
+  },
+  "tracker": {
+    "model": "facebook/sam2.1-hiera-tiny",
+    "parameters": 38962498,
+    "release_manifest_sha256": "ce4e2dcc5173e841962b843359a856045712baa71f54e0804fe4cae49a2264c2",
+    "revision": "de431c4043854a71d8101e17995dfe596bf101a5",
+    "weights_bytes": 155908064,
+    "weights_sha256": "48c14467e5cf9e51870511feb72c89688e82dd74523142c0538b663e193ac2a7"
+  }
+}

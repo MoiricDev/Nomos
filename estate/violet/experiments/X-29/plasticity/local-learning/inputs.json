@@ -1,0 +1,110 @@
+{
+  "eqprop_revision": "93660ed6c5b0ec07978b674a69c169ce32e8cd5f",
+  "eprop_revision": "efd02e6879c01cda3fa9a7838e8e2fd08163c16e",
+  "bdh_revision": "400e1d23a1f3680297383c2f58b3ec420fa3a2fe",
+  "char_rnn_revision": "6f9487a6fe5b420b7ca9afb0d7c078e37c1d1b4e",
+  "artifacts": [
+    {
+      "path": "eqprop/repo.json",
+      "sha256": "dec5ffe2208d26879bcd70ca416b6919d6fc3ccade9ce319e79f0d5d315134e3",
+      "bytes": 6072,
+      "url": "https://api.github.com/repos/Laborieux-Axel/Equilibrium-Propagation/commits/HEAD"
+    },
+    {
+      "path": "eprop/repo.json",
+      "sha256": "165f40fc9219f9413d140c356a206687ab0ad9c0d857074ace3e32734953cb72",
+      "bytes": 5803,
+      "url": "https://api.github.com/repos/IGITUGraz/eligibility_propagation/commits/HEAD"
+    },
+    {
+      "path": "bdh/bdh.py",
+      "sha256": "cfe24008f920965cc3c8236feff52c89ca794a31e52324acf9ddb4cd6fd50ac9",
+      "bytes": 5051,
+      "url": "https://raw.githubusercontent.com/pathwaycom/bdh/400e1d23a1f3680297383c2f58b3ec420fa3a2fe/bdh.py"
+    },
+    {
+      "path": "bdh/train.py",
+      "sha256": "25059c567c99feb989a36174ad984ccaab6e3cb6bb72385667b3775207431534",
+      "bytes": 3670,
+      "url": "https://raw.githubusercontent.com/pathwaycom/bdh/400e1d23a1f3680297383c2f58b3ec420fa3a2fe/train.py"
+    },
+    {
+      "path": "mnist/train-images-idx3-ubyte.gz",
+      "sha256": "440fcabf73cc546fa21475e81ea370265605f56be210a4024d2ca8f203523609",
+      "bytes": 9912422,
+      "url": "https://storage.googleapis.com/cvdf-datasets/mnist/train-images-idx3-ubyte.gz"
+    },
+    {
+      "path": "mnist/train-labels-idx1-ubyte.gz",
+      "sha256": "3552534a0a558bbed6aed32b30c495cca23d567ec52cac8be1a0730e8010255c",
+      "bytes": 28881,
+      "url": "https://storage.googleapis.com/cvdf-datasets/mnist/train-labels-idx1-ubyte.gz"
+    },
+    {
+      "path": "mnist/t10k-images-idx3-ubyte.gz",
+      "sha256": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6",
+      "bytes": 1648877,
+      "url": "https://storage.googleapis.com/cvdf-datasets/mnist/t10k-images-idx3-ubyte.gz"
+    },
+    {
+      "path": "mnist/t10k-labels-idx1-ubyte.gz",
+      "sha256": "f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+      "bytes": 4542,
+      "url": "https://storage.googleapis.com/cvdf-datasets/mnist/t10k-labels-idx1-ubyte.gz"
+    },
+    {
+      "path": "eqprop/model_utils.py",
+      "sha256": "f6f9b3445f05cd3c705aab7f0fa77102bab609ce385149a897cfd58e7ef7a22d",
+      "bytes": 50054,
+      "url": "https://raw.githubusercontent.com/Laborieux-Axel/Equilibrium-Propagation/93660ed6c5b0ec07978b674a69c169ce32e8cd5f/model_utils.py"
+    },
+    {
+      "path": "eqprop/main.py",
+      "sha256": "cb91289107c52cac6fe36772b4dac438f524ef0bfd3e1332293705ea8ec99449",
+      "bytes": 15521,
+      "url": "https://raw.githubusercontent.com/Laborieux-Axel/Equilibrium-Propagation/93660ed6c5b0ec07978b674a69c169ce32e8cd5f/main.py"
+    },
+    {
+      "path": "eqprop/train_mnist.sh",
+      "sha256": "71541d25d76e499de2b4d83627d7b71333b2fa25c4678b64979c3b24aa69d48b",
+      "bytes": 223,
+      "url": "https://raw.githubusercontent.com/Laborieux-Axel/Equilibrium-Propagation/93660ed6c5b0ec07978b674a69c169ce32e8cd5f/check/train_mnist_cep.sh"
+    },
+    {
+      "path": "eprop/factorization.py",
+      "sha256": "46aa694403aea78f04dc95aebd9d8c7439c79ea8f37ee6be062be08c4d1ee2c9",
+      "bytes": 6292,
+      "url": "https://raw.githubusercontent.com/IGITUGraz/eligibility_propagation/efd02e6879c01cda3fa9a7838e8e2fd08163c16e/numerical_verification_eprop_factorization_vs_BPTT.py"
+    },
+    {
+      "path": "eprop/hardcoded.py",
+      "sha256": "c0281e83a89883f294ada48aefea692eb0e06a71f08412efd478cb4dca0ff534",
+      "bytes": 6680,
+      "url": "https://raw.githubusercontent.com/IGITUGraz/eligibility_propagation/efd02e6879c01cda3fa9a7838e8e2fd08163c16e/numerical_verification_eprop_hardcoded_vs_autodiff.py"
+    },
+    {
+      "path": "eprop/requirements.txt",
+      "sha256": "aaf04dfef9149ee0120cf434f07ba77eb186211e390d1863b90c5b16f8b524c9",
+      "bytes": 2122,
+      "url": "https://raw.githubusercontent.com/IGITUGraz/eligibility_propagation/efd02e6879c01cda3fa9a7838e8e2fd08163c16e/Figure_3_and_S7_e_prop_tutorials/requirements.txt"
+    },
+    {
+      "path": "eprop/tutorial.py",
+      "sha256": "b615e80f6442bcc8c6dc73f81baab610dad3766d7377fd2178e3cacf96f6a9fd",
+      "bytes": 17992,
+      "url": "https://raw.githubusercontent.com/IGITUGraz/eligibility_propagation/efd02e6879c01cda3fa9a7838e8e2fd08163c16e/Figure_3_and_S7_e_prop_tutorials/tutorial_evidence_accumulation_with_alif.py"
+    },
+    {
+      "path": "bdh/char-rnn-repo.json",
+      "sha256": "503500375d23f9de3ee6d1ef97fd1cb72c475aebbe9363d58da00c9ef46aa86b",
+      "bytes": 6297,
+      "url": "https://api.github.com/repos/karpathy/char-rnn/commits/HEAD"
+    },
+    {
+      "path": "bdh/tinyshakespeare.txt",
+      "sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed",
+      "bytes": 1115394,
+      "url": "https://raw.githubusercontent.com/karpathy/char-rnn/6f9487a6fe5b420b7ca9afb0d7c078e37c1d1b4e/data/tinyshakespeare/input.txt"
+    }
+  ]
+}

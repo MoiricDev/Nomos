@@ -1,0 +1,51 @@
+{
+  "prior_status": "8513ed35549526bc76a38761bf74cae918d8190058fc79ecb2f6269c43ec01cc",
+  "cohort_manifest_sha256": "c54d57d036607e396ba8955c13ddef4fdbbd68bb5a77ae7001df9b5e84324702",
+  "independent_native_grade_sha256": "cc1b77a39b45a182333befa7410bb96d4b628a00e478d43ac1091fa8b73744f9",
+  "independent_operator_evidence_sha256": "bd65792f72a29b8c19646c94a36007605ef3b4ca44846b6047350f6948d85ffa",
+  "independent_direct_hosted_evidence_sha256": "e7d6d5749a33dff4f1909a49399156e591bbfd39c3338fdf2be5367103406c33",
+  "rust_evaluator_sha256": "f2375e88f4597a4d1736ab96ebce178107f71e04375c10e98e63b32ec65749c0",
+  "source_rung_totals": {
+    "associational": 15,
+    "interventional": 39,
+    "counterfactual": 33
+  },
+  "same_source_correct": {
+    "causal": {
+      "interventional": 30,
+      "counterfactual": 15
+    },
+    "association_only": {
+      "interventional": 19,
+      "counterfactual": 7
+    },
+    "general_direct_1_5b": {
+      "associational": 8,
+      "interventional": 15,
+      "counterfactual": 16
+    },
+    "hosted_luna_low": {
+      "associational": 0,
+      "interventional": 0,
+      "counterfactual": 1
+    },
+    "always_yes": {
+      "associational": 8,
+      "interventional": 18,
+      "counterfactual": 13
+    },
+    "always_no": {
+      "associational": 7,
+      "interventional": 21,
+      "counterfactual": 20
+    }
+  },
+  "hosted_transport": {
+    "delivered": 87,
+    "strict_yes_no": 1,
+    "invalid": 86
+  },
+  "admitted_for_registered_inference": false,
+  "source_evidence_with_redundant_cluster_fields_sha256": "06efca5d7208a1899fcfbd94786ea3e1bbeaf36f9446ffe75a4a45d32448b428",
+  "strict_private_evidence_sha256": "0eda827ac94062d12d86f23703902394e6fd382926bfe71a022d74b871e1f142"
+}

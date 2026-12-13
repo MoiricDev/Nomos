@@ -1,0 +1,27 @@
+# Local multi-repo development overrides for green-infra's upstream Git pins.
+# NOTE: Never set [build] target-dir/jobs here; inherit ~/.cargo/config.toml.
+
+[patch."https://github.com/kmosoti/Nomos.git"]
+nomos-core = { path = "/home/kmosoti/Projects/Nomos/crates/core/nomos-core" }
+nomos-cipher = { path = "/home/kmosoti/Projects/Nomos/crates/ports/nomos-cipher" }
+nomos-cipher-age-vtpm = { path = "/home/kmosoti/Projects/Nomos/crates/adapters/nomos-cipher-age-vtpm" }
+nomos-protocol = { path = "/home/kmosoti/Projects/Nomos/crates/ports/nomos-protocol" }
+nomos-protocol-quic = { path = "/home/kmosoti/Projects/Nomos/crates/adapters/nomos-protocol-quic" }
+nomos-cloud = { path = "/home/kmosoti/Projects/Nomos/crates/ports/nomos-cloud" }
+nomos-cloud-gcp = { path = "/home/kmosoti/Projects/Nomos/crates/adapters/nomos-cloud-gcp" }
+
+# FabricO11y v0.1.1-alpha.2 lives at /home/kmosoti/Projects/moiric/FabricO11y (refactored away from fabric-client).
+# Let fabric-client resolve from Cargo.toml's pinned rev 5b3638fc until crates/fabric-telemetry migrates.
+
+[patch."https://github.com/kmosoti/Hephaestus.git"]
+hephaestus-core = { path = "/home/kmosoti/Projects/Hephaestus/crates/core/hephaestus-core" }
+hephaestus-store = { path = "/home/kmosoti/Projects/Hephaestus/crates/ports/hephaestus-store" }
+hephaestus-store-object = { path = "/home/kmosoti/Projects/Hephaestus/crates/adapters/hephaestus-store-object" }
+hephaestus-store-sqlite = { path = "/home/kmosoti/Projects/Hephaestus/crates/adapters/hephaestus-store-sqlite" }
+
+[patch."https://github.com/kmosoti/Metron.git"]
+metron-sandbox = { path = "/home/kmosoti/Projects/Metron-alpha/crates/metron-sandbox" }
+
+[patch."https://github.com/kmosoti/Jacquard.git"]
+iso-diagram = { path = "/home/kmosoti/Projects/Jacquard/products/cockpit/crates/iso-diagram" }
+cockpit-leptos = { path = "/home/kmosoti/Projects/Jacquard/products/cockpit/crates/cockpit-leptos" }

@@ -1,0 +1,34 @@
+#!/usr/bin/python3 -B
+"""Close a terminal paired block, get Astra's review and apply the nomination gate."""
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+
+from coordinator import HERE
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("archive", type=Path)
+    p.add_argument("stage", choices=("dev-01", "dev-02", "bounded"))
+    p.add_argument("verifier", type=Path)
+    p.add_argument("oracle", type=Path)
+    p.add_argument("streams", type=Path, nargs="+")
+    a = p.parse_args()
+    result = subprocess.run([HERE/"grade-block", a.archive, a.stage, a.verifier, a.oracle, *a.streams],
+                            stdout=subprocess.PIPE, text=True)
+    if result.returncode:
+        return result.returncode
+    lines = result.stdout.splitlines()
+    if not lines:
+        p.error("grader did not return the score file")
+    coordinator = [sys.executable, "-B", HERE/"coordinator.py", a.archive]
+    completed = subprocess.run([*coordinator, "review", a.stage, lines[-1]])
+    if completed.returncode or a.stage != "dev-02":
+        return completed.returncode
+    return subprocess.call([*coordinator, "nominate"])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

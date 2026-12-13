@@ -1,0 +1,65 @@
+{
+  "schema": "violet/kb-records-shard/v2",
+  "shard_id": "wave7-x47-v5-closeout-and-x50-revamp-v1",
+  "attempts": [],
+  "metric_cells": [],
+  "analyses": [
+    {
+      "analysis_id": "AN-X47-OPTC-V5-SOFTPREFIX-CEILING",
+      "study": "X-47",
+      "challenger_arm": "barb-v02-optc-v5-softprefix-real-k32",
+      "control_arm": "barb-v02-optc-v5-shuffled-and-zero-k32",
+      "cohort_id": "x47-blade-real-conversations-v1-and-public-h46a-6",
+      "cluster_unit": "multi-turn engineering dialogue turn and H46a world",
+      "n_clusters": 28,
+      "budget_id": "6.629CU-colab-l4-train-0.00CU-blade-rtx3060-1768MiB-eval",
+      "estimand": "Study X-47 Option C v4->v5 Colab training and 0.00-CU fedora-blade RTX 3060 causal multi-turn/H46a evaluation (barb mskusykt 8978b923, kmosoti/barb:checkpoints/x47-optc-v5/final 354730d6a2ac18beda387128ed3bbf46d1b99c08, 6.629 CU L4 total = 5.240 CU Stage-1 + 1.389 CU Stage-2, Active assignments: 0, Usage rate: 0.00/hr, train_receipt.json sha256=543929fe...): chunked F32 host analytical cross-entropy (chunk_toks=64 in qwen_bridge_vocab.rs) + zero-init SoftPrefix gate + conversational replay resolved v4's Burn 0.22.1 BF16 vocab=151,936 fusion corruption and non-ASCII collapse (22/22 fluent multi-turn chats across real/zero/shuffled, 0 errors, m_peak=1,768.0 MiB <= 3,072 MiB, pool+Q4=2,408.0 MiB, 0 B k=1..32 KV growth, 0 MiB retained delta, AnchorAudit agree=1.0000 rms=0.0233, monA drop=0). On structured public_h46a_6, real (tanh(gate)=0.0350) detected 3/3 UNSAT contradictions vs 1/3 zero (step=384 prefix_5way real32=0.1411 vs zero=2.2888, shuf_pos=1.1801, real1=1.1218). However, on open multi-turn engineering chat (real_conversations_v1, 22 turns), real failed to improve technical reasoning over shuffled/zero (0/6 scenario wins; step=384 conv_sanity real32=0.9600 vs shuf_pos=0.9576, shuf_root=0.9724) due to 4 verified wiring gaps: shallow Layer-0 SoftPrefix (Gen-3 GatedWorkspaceCrossAttn unwired), stateless cross-turn W_K/Titans (revision()==0 in barb-infer), eval_chat bypassing EnergyHead+Metron verification, and narrow single-turn Phase-2 views. Closed as not_promoted with Custodian1024 preserved untouched for revamped Study X-50.",
+      "point_delta": 0.0,
+      "ci95_low": -0.154,
+      "ci95_high": 0.154,
+      "p_value": 1.0,
+      "multiplicity_family": "x47-v5-causal-prefix-audit-family",
+      "canonical_status": "tested",
+      "disposition": "not_promoted"
+    }
+  ],
+  "epistemic_lineage": [
+    {
+      "edge_id": "EL-1083",
+      "seq_order": 1083,
+      "as_of": "2026-11-28",
+      "actor": "Sol",
+      "source_id": "AN-X47-OPTC-V5-SOFTPREFIX-CEILING",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "AN-X46-BARB-V02-QUALIFICATION-AND-LEAK-FIX",
+      "target_kind": "analysis",
+      "target_disposition": "scoped_only",
+      "reason": "Study X-47 v5 validates the pure Burn 0.22.1 + CubeCL 0.11.4 runtime under real 384-step Colab L4 training (6.629 CU, Active assignments: 0) and Blade RTX 3060 deployment (1,768.0 MiB peak VRAM, 0 B KV growth, 0 MiB retained, fixing Burn BF16 151,936-vocab fusion CE corruption) and confirms real>zero contradiction signal on H46a (3/3 vs 1/3 UNSAT, prefix_5way 0.1411 vs 1.1801), while falsifying shallow Layer-0 SoftPrefix + stateless turn routing for open multi-turn reasoning (conv_sanity 0.9600 vs 0.9576, 0/6 scenario wins). Closes X-47 as not_promoted without spending Custodian1024 and unlocks revamped Study X-50 (Stateful JEPA Brain + Gen-3 Cross-Attn vs Bidirectional Block-Diffusion translator bakeoff).",
+      "reopen_trigger": "Execute revamped Study X-50: first wire Phase-0 0-CU stateful cross-turn W_K + TitansFastMemory commits + EnergyHead/Metron chat routing + no-JEPA <=3B Q4 + Metron brutal baseline, then run staged Colab translator bakeoff (Gen-3 GatedWorkspaceCrossAttn vs BD3-LM/DLLM-JEPA block diffusion) before scoring Custodian1024, X-49 MPS belief tracking, and X-48 ARC/HLE.",
+      "evidence_path": "experiments/X-47/result.md"
+    }
+  ],
+  "support_groups": [
+    {
+      "group_id": "SG-AN-X47-OPTC-V5-SOFTPREFIX-CEILING",
+      "record_id": "AN-X47-OPTC-V5-SOFTPREFIX-CEILING",
+      "rationale": "v4 and v5 Colab training receipts (sha256=6a6b86f2... and sha256=543929fe..., Active assignments: 0) plus 6 local fedora-blade RTX 3060 causal evaluation artifacts (v5_smoke_vram.json, v5_{real,zero,shuffled}_k32.json, v5_h46a_{real,zero}_k32.json)."
+    }
+  ],
+  "support_group_members": [
+    {
+      "group_id": "SG-AN-X47-OPTC-V5-SOFTPREFIX-CEILING",
+      "premise_id": "V-X46B-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X47-OPTC-V5-SOFTPREFIX-CEILING",
+      "premise_id": "V-X47-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X47-OPTC-V5-SOFTPREFIX-CEILING",
+      "premise_id": "V-X47-RESULT"
+    }
+  ],
+  "storage_bundles": []
+}

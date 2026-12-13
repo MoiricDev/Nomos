@@ -1,0 +1,35 @@
+{
+  "schema": "violet-x37-flywheel-rust-gpu-v1",
+  "slots": [
+    "train-lora",
+    "dev-qwen15b-k3",
+    "dev-qwen05b-lora-k1",
+    "dev-qwen05b-lora-k3",
+    "confirm"
+  ],
+  "binary": "/data/violet/x37-runs/bin/leonardo-flywheel",
+  "binary_sha256": "d65e8a96684ece4c56ba12f63ec57ce3689777c0b438392076f66de2a46f8284",
+  "prompts_sha256": {
+    "dev": "497c9f898e2c0848caaa5e3dd0dcf693069fbe19a364f812fec297e3156ed5f5",
+    "confirm": "3d5caa521f7fa829c7658ed526b68f22e0289628fc1db2c21ed988a4999513ca"
+  },
+  "train_flywheel_sha256": "1b8c62e024d06fc26e764fa6ba75b3a20ccdaec2af8648d2e57a56eb23a4898e",
+  "engines": {
+    "mistralrs-v0.9.5": {
+      "binary": "/home/kmosoti/Projects/local-inference/artifacts/engines/mistralrs-v0.9.5/mistralrs",
+      "sha256": "9452703109416f422c1bf99bf7ae3d51200445f868801ec8c5b59e5cadd34172"
+    }
+  },
+  "manifests": {
+    "qwen2.5-coder-0.5b-instruct": {
+      "path": "models/manifests/qwen2.5-coder-0.5b-instruct.json",
+      "sha256": "2d6c4b7abd8b7457c83930a9f17e763a52b67f545eca2aa4abf5f10dad72ca77",
+      "engine": "mistralrs-v0.9.5"
+    },
+    "qwen2.5-coder-1.5b-instruct-q4_k_m": {
+      "path": "models/manifests/qwen2.5-coder-1.5b-instruct-q4_k_m.json",
+      "sha256": "e93fc51594dd53658da11586020bdb3e7b719758f16ccedffc1a8c36b12a1f8b",
+      "engine": "mistralrs-v0.9.5"
+    }
+  }
+}

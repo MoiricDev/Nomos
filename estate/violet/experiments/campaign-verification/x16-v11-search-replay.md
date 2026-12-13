@@ -1,0 +1,5 @@
+# X-16 v1.1 independent timed-search replay
+
+The independent replay examined all 896 search traces across seven selected configurations and 128 development roots. For each, it checked assignment membership, frozen ranking order, real-checker classifications against independent truth, the first-success stop, the five-second deadline, eight-check limit, censoring and capped-cost accounting. It independently reconstructed both challengers' primary, mechanistic and additional cost controls and compared every arm's pass@1, success, capped calls and time, both contrast minima and the stop decision with selection SHA-256 `2e6075b94a5228b225acd3a83820b78abe2a1eb8c7c80e6e3223faa1183f7ba6`. The comparisons passed.
+
+Classical pairwise trailed its strongest eligible control, unary, by 0.0078125 pass@1. Nonlinear trailed its strongest eligible control, unary, by 0.03125. Neither candidate met the 0.05 accuracy gate or both 20% cost-saving gates. The development decision is no advance; confirmation remains sealed. These observations are conditional on this development stream and the measured host/profile, and are not held-out claims.

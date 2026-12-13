@@ -1,0 +1,6 @@
+{
+  "schema": "violet-x30-creator-detector-gpu-v1",
+  "detector_release_sha256": "614b49d38ca19c29e13d1d957b97a9acda3b5d9f643c51d3facb5f95a34033db",
+  "manifest_sha256": "6bf3ab66cfb883b2f77c1f52401720903b14978587933e9225dd6c637515fc9b",
+  "image_count": 8
+}

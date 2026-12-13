@@ -1,0 +1,306 @@
+#!/usr/bin/python3
+"""Qualify the actual signed FabricO11y deployment with bounded live fault injection."""
+
+import argparse
+from contextlib import contextmanager
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import socket
+from socketserver import StreamRequestHandler, UnixStreamServer
+import subprocess
+import sys
+from threading import Thread
+import time
+from uuid import NAMESPACE_URL, uuid5
+
+
+HERE = Path(__file__).resolve().parent
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def encode(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+
+
+def save(path, value):
+    path.write_text(json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + '\n')
+
+
+def run(*command, expected=0, **options):
+    result = subprocess.run(command, text=True, capture_output=True, timeout=35, **options)
+    if result.returncode != expected:
+        raise RuntimeError(f'{command[0]} returned {result.returncode}, expected {expected}\n'
+                           f'{result.stdout}{result.stderr}')
+    return result.stdout if expected != 1 else result.stderr
+
+
+def existing_services():
+    return run('systemctl', '--user', 'show', 'fabric-daemon.service', 'fabric-server.service',
+               '-p', 'MainPID', '-p', 'ActiveState', '-p', 'ExecStart')
+
+
+def read_frame(stream):
+    header = stream.read(4)
+    require(len(header) == 4, 'missing frame header')
+    length = int.from_bytes(header, 'big')
+    require(0 < length <= 256 * 1024, 'invalid frame length')
+    body = stream.read(length)
+    require(len(body) == length, 'truncated frame')
+    return header + body
+
+
+@contextmanager
+def lose_receipts(front, spindle):
+    """Pass requests to real Spindle and swallow only confirmed write replies."""
+    dropped = []
+    errors = []
+
+    class Proxy(StreamRequestHandler):
+        def handle(self):
+            self.request.settimeout(3)
+            try:
+                request = read_frame(self.rfile)
+                with socket.socket(socket.AF_UNIX) as connection:
+                    connection.settimeout(3)
+                    connection.connect(spindle)
+                    connection.sendall(request)
+                    with connection.makefile('rb') as stream:
+                        reply = read_frame(stream)
+                body = json.loads(reply[4:])
+                if body['result'] == 'receipt':
+                    receipt = body['receipt']
+                    dropped.append({'id': receipt['id'], 'duplicate': receipt['duplicate']})
+                else:
+                    self.wfile.write(reply)
+            except (OSError, RuntimeError, ValueError, KeyError) as error:
+                errors.append(str(error))
+
+    with UnixStreamServer(str(front), Proxy) as proxy:
+        thread = Thread(target=proxy.serve_forever)
+        thread.start()
+        try:
+            yield dropped
+        finally:
+            proxy.shutdown()
+            thread.join()
+            front.unlink(missing_ok=True)
+            require(not errors, f'receipt relay failed: {errors}')
+
+
+def observations(config, report_id):
+    request = {'version': 1, 'query_id': report_id, 'authority': config['authority'],
+               'scope': [config['origin']], 'operation': {'operation': 'evidence'},
+               'filter': {'run': {'kind': 'global', 'run_id': report_id}}}
+    env = dict(os.environ, FABRIC_ENDPOINT=config['endpoint'],
+               FABRIC_CREDENTIAL_FILE=config['reader_credential_file'])
+    env.pop('FABRIC_CREDENTIAL', None)
+    response = json.loads(run(Path(config['binary_dir']) / 'fabric-query', 'query',
+                              input=encode(request), env=env))['response']
+    coverage = response['coverage']
+    require(coverage['complete'] and not coverage['truncated'] and not response['next_cursor']
+            and coverage['canonical_authority'] == config['authority']
+            and coverage['scope'] == [config['origin']], 'unqualified canonical query coverage')
+    return response['rows']
+
+
+def verify_one(config, report_id, source_id):
+    rows = observations(config, report_id)
+    require(len(rows) == 1, f'{report_id} returned {len(rows)} projected events')
+    row = rows[0]
+    require(row['origin'] == config['origin'] and row['source_id'] == str(source_id),
+            'canonical readback had the wrong custody identity')
+    return row, json.loads(row['raw'])
+
+
+def qualify(output, rpm, key):
+    output.mkdir(mode=0o700)
+    state = output / 'instance'
+    revision = run('jj', 'log', '-r', 'latest(::@ ~ empty(), 1)', '--no-graph', '-T',
+                   'commit_id', cwd=HERE.parents[2]).strip()
+    originals = existing_services()
+    (output / 'existing-services-before.txt').write_text(originals)
+    try:
+        initial = json.loads(run(HERE / 'deploy', 'install', '--state', state, '--rpm', rpm, '--release-key', key))
+        save(output / 'deployment-before.json', initial)
+        config_path = state / 'env'
+        conf = json.loads(config_path.read_bytes())
+        bins = Path(conf['binary_dir'])
+        campaign = output / 'campaign'
+        campaign.mkdir(mode=0o700)
+        records = {
+            name: {'record_id': f'qualification.{name}', 'stage': name,
+                   'decision': {'authorized': False, 'comparisons': [0.0, 0.95],
+                                'signal': 'Held-out evidence · é'}}
+            for name in ('prediction', 'observation', 'decision')
+        }
+        for name, record in records.items():
+            save(campaign / f'{name}.json', record)
+        proxy_socket = output / 'loss.sock'
+        proxy_config = output / 'proxy-config.json'
+        save(proxy_config, dict(conf, socket=str(proxy_socket)))
+
+        def report(name, expected=0, config=config_path, wait=0):
+            result = run(HERE / 'report', campaign, campaign / f'{name}.json', '--config', config,
+                         '--query-timeout', str(wait), expected=expected)
+            return json.loads(result) if expected != 1 else result.strip()
+
+        def spindle_status():
+            return json.loads(run(bins / 'spindle', 'status', conf['socket']))['status']
+
+        unit_suffix = sha256(os.fsencode(state)).hexdigest()[:10]
+        server_unit = f'violet-composite-fabric-{unit_suffix}-server.service'
+        spindle_unit = f'violet-composite-fabric-{unit_suffix}-spindle.service'
+        properties = ('-p', 'MainPID', '-p', 'MemoryCurrent', '-p', 'MemoryHigh', '-p', 'MemoryMax',
+                      '-p', 'TasksMax', '-p', 'CPUQuotaPerSecUSec', '-p', 'IOWeight')
+        (output / 'unit-resources.txt').write_text(run('systemctl', '--user', 'show',
+                                                       server_unit, spindle_unit, *properties))
+        run('systemctl', '--user', 'stop', server_unit)
+        projected_pending = report('prediction', expected=2)
+        require(not projected_pending['query_visible'] and projected_pending['local_receipt']['id'] > 0,
+                'unavailable receiver did not preserve local-only custody')
+        save(output / 'pending-query.json', projected_pending)
+        frontier_before_loss = spindle_status()['highest_record_id']
+
+        batch_outbox = output / 'packaged-batch-outbox'
+        batch_outbox.mkdir(mode=0o700)
+        batch_id = str(uuid5(NAMESPACE_URL, 'urn:violet:composite:qualification:packaged-batch'))
+        batch_data = {'kind': 'agent_run', 'agent': 'qualification', 'run_id': batch_id,
+                      'duration_ns': 1000, 'status': 'ok'}
+        batch_request = {'command': 'record', 'report_id': batch_id, 'context': {'run_id': batch_id},
+                         'data': batch_data, 'timestamp_ns': time.time_ns()}
+
+        def batch(address, request=batch_request):
+            output_text = run(bins / 'fabric-adapter', address, 'qualification-batch', '--batch-outbox',
+                              batch_outbox, input=encode(request) + '\n')
+            return [json.loads(line) for line in output_text.splitlines()]
+
+        with lose_receipts(proxy_socket, conf['socket']) as dropped:
+            lost = report('observation', expected=2, config=proxy_config)
+            require(not lost['query_visible'] and lost['local_receipt'] is None,
+                    'reply loss was not visible to the full-record reporter')
+            require(dropped == [{'id': frontier_before_loss + 1, 'duplicate': False}],
+                    'loss relay did not independently observe the first full-record commit')
+            lost_batch = batch(proxy_socket)
+            require(lost_batch[0].get('code') == 'unavailable' and 'receipt' not in lost_batch[0],
+                    'packaged batch submission did not lose its receipt')
+            require({'id': frontier_before_loss + 2, 'duplicate': False} in dropped,
+                    'loss relay did not independently observe the first packaged batch commit')
+        before_restart = spindle_status()
+        require(before_restart['highest_record_id'] == frontier_before_loss + 2,
+                'lost replies did not retain exactly two newly admitted events')
+        save(output / 'lost-replies.json', {'report': lost, 'batch_responses': lost_batch,
+                                           'actual_spindle_receipts_suppressed': dropped})
+        restarted = json.loads(run(HERE / 'deploy', 'restart', '--state', state))
+        save(output / 'deployment-after-restart.json', restarted)
+        require(restarted['spindle']['origin'] == initial['spindle']['origin']
+                and restarted['receiver']['authority'] == initial['receiver']['authority'],
+                'persistent origin or receiver authority changed on restart')
+
+        restored_batch = batch(conf['socket'])[0]['receipt']
+        require(restored_batch['id'] == frontier_before_loss + 2 and restored_batch['duplicate'],
+                'packaged batch failed to replay its durable request after restart')
+        packaged_repeat = batch(conf['socket'])[0]['receipt']
+        require(packaged_repeat == restored_batch, 'packaged batch did not return its persisted receipt')
+        conflict_batch = batch(conf['socket'], dict(batch_request, data=dict(batch_data, duration_ns=2000)))[0]
+        require(conflict_batch['code'] == 'conflict', 'packaged batch accepted modified bytes')
+
+        qualified = {}
+        for name, record in records.items():
+            actual = report(name, wait=20)
+            duplicate_call = report(name)
+            require(actual['query_visible'] and duplicate_call['canonical_id'] == actual['canonical_id']
+                    and duplicate_call['local_receipt'] == actual['local_receipt'],
+                    'repeat report did not reuse its custody and projection identities')
+            if name == 'observation':
+                require(actual['local_receipt'] == {'id': frontier_before_loss + 1, 'duplicate': True},
+                        'full record failed to recover original custody after reply loss and restart')
+            encoded = encode(record)
+            expected_digest = sha256(encoded.encode()).hexdigest()
+            report_id = str(uuid5(NAMESPACE_URL, f'urn:violet:composite:record:{record["record_id"]}'))
+            row, raw = verify_one(conf, report_id, actual['local_receipt']['id'])
+            fields = raw['data']['fields']
+            require(fields['record_json'] == encoded and fields['record_sha256'] == expected_digest
+                    and actual['record_sha256'] == expected_digest and fields['record_id'] == record['record_id']
+                    and row['canonical_id'] == actual['canonical_id'],
+                    'canonical readback omitted or changed bytes in the full sanitized report')
+            qualified[name] = {key: actual[key] for key in
+                               ('record_id', 'record_sha256', 'report_id', 'source_id', 'canonical_id',
+                                'query_visible', 'local_receipt')}
+            save(output / f'{name}-query-witness.json', {'fields': fields, 'source_id': row['source_id'],
+                                                         'canonical_id': row['canonical_id']})
+        save(campaign / 'conflict.json', dict(records['decision'], decision={'authorized': True}))
+        conflict = report('conflict', expected=1)
+        require('different immutable bytes' in conflict, 'wrapper failed to reject same ID with changed bytes')
+        batch_row, batch_raw = verify_one(conf, batch_id, restored_batch['id'])
+        require(batch_raw['data'] == batch_data, 'packaged batch canonical bytes differ')
+        require(spindle_status()['highest_record_id'] == frontier_before_loss + 3,
+                'retries or conflicts wrote unexpected extra source records')
+        total = spindle_status()['highest_record_id']
+        duplicate_id = qualified['prediction']['report_id']
+        duplicate_raw = json.loads(observations(conf, duplicate_id)[0]['raw'])
+        duplicate_record = {'command': 'record', 'timestamp_ns': duplicate_raw['timestamp_ns'],
+                            'data': duplicate_raw['data']}
+        duplicate_replies = run(bins / 'fabric-adapter', conf['socket'], 'qualification-duplicate',
+                                '--run-context', encode({'run_id': duplicate_id}),
+                                input=encode(duplicate_record) + '\n'
+                                + '{"command":"flush","timeout_ms":2000}\n')
+        duplicate_receipt = json.loads(duplicate_replies.splitlines()[1])['receipt']
+        deadline = time.monotonic() + 10
+        while len(observations(conf, duplicate_id)) != 2:
+            require(time.monotonic() < deadline, 'independent duplicate did not become visible')
+            time.sleep(0.1)
+        duplicate_error = report('prediction', expected=1)
+        require('duplicate reports' in duplicate_error and duplicate_receipt['id'] == total + 1,
+                'reporter accepted two separately stored records with the same review ID')
+        save(output / 'duplicate-negative-control.json', {
+            'report_id': duplicate_id, 'original_source_id': qualified['prediction']['source_id'],
+            'second_source_id': str(duplicate_receipt['id']), 'projected_match_count': 2,
+            'reporter_error': duplicate_error,
+        })
+        require(existing_services() == originals, 'existing user FabricO11y deployment changed')
+        save(output / 'verification.json', {
+            'source_revision': revision,
+            'input_sha256': {name: sha256((HERE / name).read_bytes()).hexdigest()
+                             for name in ('deploy', 'report', 'qualify')},
+            'release': json.loads((state / 'release/manifest.json').read_bytes()),
+            'fedora_release': Path('/etc/fedora-release').read_text().strip(),
+            'initial_origin_preserved': True, 'initial_authority_preserved': True,
+            'existing_service_pids_and_execstart_preserved': True,
+            'unavailable_projection_returned_pending': True, 'full_record_conflict_rejected': True,
+            'projected_duplicate_negative_control_rejected': True,
+            'full_records': qualified, 'packaged_batch': {'report_id': batch_id,
+                'source_id': batch_row['source_id'], 'canonical_id': batch_row['canonical_id'],
+                'lost_receipt_recovered': restored_batch['duplicate'], 'conflict_rejected': True},
+            'source_records_before_negative_control': total,
+        })
+        print(output / 'verification.json')
+    finally:
+        if (state / 'env').is_file():
+            run(HERE / 'deploy', 'stop', '--state', state)
+        (output / 'existing-services-after.txt').write_text(existing_services())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=Path, help='fresh private path on persistent storage')
+    inbox = Path('/data/tmp/fabrico11y-workstation/installed-plan/inbox')
+    parser.add_argument('--rpm', type=Path, default=inbox / 'alpha2-signed.rpm')
+    parser.add_argument('--release-key', type=Path, default=inbox / 'release-key.asc')
+    args = parser.parse_args()
+    os.umask(0o077)
+    os.environ.pop('FABRICO11Y_ENDPOINT', None)
+    qualify(args.output.resolve(), args.rpm, args.release_key)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as error:
+        print(error, file=sys.stderr)
+        sys.exit(1)

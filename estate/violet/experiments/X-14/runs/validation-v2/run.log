@@ -1,0 +1,11 @@
+test_claim_verdict_requires_the_approved_subject_without_padding (test_score.ExactWitnessTest.test_claim_verdict_requires_the_approved_subject_without_padding) ... ok
+test_context_without_a_pass_receipt_is_not_an_exact_witness (test_score.ExactWitnessTest.test_context_without_a_pass_receipt_is_not_an_exact_witness) ... ok
+test_source_attribution_requires_exact_approved_witness_and_correct_ids (test_score.ExactWitnessTest.test_source_attribution_requires_exact_approved_witness_and_correct_ids) ... ok
+test_transitive_path_accepts_alternatives_and_rejects_invalid_citations (test_score.ExactWitnessTest.test_transitive_path_accepts_alternatives_and_rejects_invalid_citations) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK
+typed {"answers_correct": 10, "correct_abstentions": 0, "evidence_supported": 8, "incorrect_abstentions": 2, "incorrect_nonabstentions": 0, "joint_correct": 8, "model_calls": 0, "model_tokens": 0, "question_seconds": 0.0001277555711567402, "questions": 10, "records": 21, "setup_seconds": 0.019449776969850063, "unsupported_claims": 0}
+bm25 {"answers_correct": 6, "correct_abstentions": 0, "evidence_supported": 4, "incorrect_abstentions": 5, "incorrect_nonabstentions": 1, "joint_correct": 4, "model_calls": 0, "model_tokens": 0, "question_seconds": 0.0015614877920597792, "questions": 10, "records": 80, "setup_seconds": 0.023462143959477544, "unsupported_claims": 1}

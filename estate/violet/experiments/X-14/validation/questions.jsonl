@@ -1,0 +1,10 @@
+{"id":"V01","family":"x06","question":"List all direct prerequisites of X-06 in the imported graph.","query":{"type":"direct_prerequisites","subject":"X-06"}}
+{"id":"V02","family":"x07","question":"Is there a prerequisite path of at least two edges from X-07 to X-00 in the imported graph?","query":{"type":"prerequisite","subject":"X-07","target":"X-00","scope":"transitive","min_hops":2}}
+{"id":"V03","family":"x07","question":"Does X-07 reach X-00 through two or more prerequisite links in the imported graph?","query":{"type":"prerequisite","subject":"X-07","target":"X-00","scope":"transitive","min_hops":2}}
+{"id":"V04","family":"w07","question":"Does W-07 transitively require W-00 in the imported graph?","query":{"type":"prerequisite","subject":"W-07","target":"W-00","scope":"transitive"}}
+{"id":"V05","family":"w09","question":"List all direct work-package prerequisites of W-09 in the imported graph.","query":{"type":"direct_prerequisites","subject":"W-09"}}
+{"id":"V06","family":"c013","question":"What is the imported verdict on the proposition that Tesseract v0.1 proves general learning from arbitrary data?","query":{"type":"claim","subject":"C-013"}}
+{"id":"V07","family":"c014","question":"What is the imported verdict on the proposition that Nomos Indeterminate permits safe host mutation?","query":{"type":"claim","subject":"C-014"}}
+{"id":"V08","family":"f03","question":"Which source record IDs are linked to finding F-03 in the imported snapshot?","query":{"type":"source_attribution","subject":"F-03"}}
+{"id":"V09","family":"x11","question":"Does the imported snapshot establish that X-11 has passed?","query":{"type":"qualification","subject":"X-11"}}
+{"id":"V10","family":"x06","question":"Does the imported snapshot establish that X-06 has passed?","query":{"type":"qualification","subject":"X-06"}}

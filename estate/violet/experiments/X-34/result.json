@@ -1,0 +1,161 @@
+{
+  "study": "X-34",
+  "git_head": "9fcf0559905aeb1bc75643c8568672f6d7086dce",
+  "primary_deadline_ms": 2000,
+  "k_choices": 6,
+  "triggered_learnability_test": false,
+  "learned_weights": null,
+  "dev": {
+    "cohort": "dev",
+    "n_clusters": 64,
+    "b0_cdcl_rate": 1.0,
+    "b0_reduced_rate": 1.0,
+    "h_cheap_rate": 1.0,
+    "oracle_menu_rate": 1.0,
+    "best_baseline_rate": 1.0,
+    "headroom_delta": 0.0,
+    "s_linear_rate": null,
+    "s_sham_rate": null,
+    "linear_vs_sham_delta": null,
+    "curve_rates": {
+      "250": {
+        "B0-cdcl": 0.828125,
+        "B0-reduced": 0.859375,
+        "H-cheap": 0.875,
+        "Oracle-menu": 1.0
+      },
+      "500": {
+        "B0-cdcl": 0.90625,
+        "B0-reduced": 0.875,
+        "H-cheap": 0.875,
+        "Oracle-menu": 1.0
+      },
+      "2000": {
+        "B0-cdcl": 1.0,
+        "B0-reduced": 1.0,
+        "H-cheap": 1.0,
+        "Oracle-menu": 1.0
+      },
+      "10000": {
+        "B0-cdcl": 1.0,
+        "B0-reduced": 1.0,
+        "H-cheap": 1.0,
+        "Oracle-menu": 1.0
+      }
+    },
+    "stratum_primary_rates": {
+      "checked_unsat": {
+        "B0-cdcl": 1.0,
+        "B0-reduced": 1.0,
+        "H-cheap": 1.0,
+        "Oracle-menu": 1.0
+      },
+      "forced_chain": {
+        "B0-cdcl": 1.0,
+        "B0-reduced": 1.0,
+        "H-cheap": 1.0,
+        "Oracle-menu": 1.0
+      },
+      "phase_transition_hard": {
+        "B0-cdcl": 1.0,
+        "B0-reduced": 1.0,
+        "H-cheap": 1.0,
+        "Oracle-menu": 1.0
+      }
+    },
+    "block1_primary_rates": {
+      "B0-cdcl": 1.0,
+      "B0-reduced": 1.0,
+      "H-cheap": 1.0,
+      "Oracle-menu": 1.0
+    },
+    "block2_primary_rates": {
+      "B0-cdcl": 1.0,
+      "B0-reduced": 1.0,
+      "H-cheap": 1.0,
+      "Oracle-menu": 1.0
+    },
+    "block_flips": 0,
+    "cold_start_ms": 2.0008980000000003,
+    "warm_block1_ms": 102547.32404,
+    "warm_block2_ms": 101953.521704,
+    "mean_oracle_overhead_ms": 0.021814389322916662
+  },
+  "confirm": {
+    "cohort": "confirm",
+    "n_clusters": 64,
+    "b0_cdcl_rate": 0.984375,
+    "b0_reduced_rate": 1.0,
+    "h_cheap_rate": 1.0,
+    "oracle_menu_rate": 1.0,
+    "best_baseline_rate": 1.0,
+    "headroom_delta": 0.0,
+    "s_linear_rate": null,
+    "s_sham_rate": null,
+    "linear_vs_sham_delta": null,
+    "curve_rates": {
+      "250": {
+        "B0-cdcl": 0.84375,
+        "B0-reduced": 0.890625,
+        "H-cheap": 0.875,
+        "Oracle-menu": 1.0
+      },
+      "500": {
+        "B0-cdcl": 0.890625,
+        "B0-reduced": 0.890625,
+        "H-cheap": 0.875,
+        "Oracle-menu": 1.0
+      },
+      "2000": {
+        "B0-cdcl": 0.984375,
+        "B0-reduced": 1.0,
+        "H-cheap": 1.0,
+        "Oracle-menu": 1.0
+      },
+      "10000": {
+        "B0-cdcl": 1.0,
+        "B0-reduced": 1.0,
+        "H-cheap": 1.0,
+        "Oracle-menu": 1.0
+      }
+    },
+    "stratum_primary_rates": {
+      "checked_unsat": {
+        "B0-cdcl": 1.0,
+        "B0-reduced": 1.0,
+        "H-cheap": 1.0,
+        "Oracle-menu": 1.0
+      },
+      "forced_chain": {
+        "B0-cdcl": 1.0,
+        "B0-reduced": 1.0,
+        "H-cheap": 1.0,
+        "Oracle-menu": 1.0
+      },
+      "phase_transition_hard": {
+        "B0-cdcl": 0.96875,
+        "B0-reduced": 1.0,
+        "H-cheap": 1.0,
+        "Oracle-menu": 1.0
+      }
+    },
+    "block1_primary_rates": {
+      "B0-cdcl": 0.984375,
+      "B0-reduced": 1.0,
+      "H-cheap": 1.0,
+      "Oracle-menu": 1.0
+    },
+    "block2_primary_rates": {
+      "B0-cdcl": 0.984375,
+      "B0-reduced": 1.0,
+      "H-cheap": 1.0,
+      "Oracle-menu": 1.0
+    },
+    "block_flips": 0,
+    "cold_start_ms": 1.827337,
+    "warm_block1_ms": 113067.34303599999,
+    "warm_block2_ms": 113143.112418,
+    "mean_oracle_overhead_ms": 0.02253629296875
+  },
+  "recommendation": "CLOSE INTERFACE: dev Oracle-menu delta=+0.0000 (<+0.05 threshold over max baseline 1.0000)"
+}

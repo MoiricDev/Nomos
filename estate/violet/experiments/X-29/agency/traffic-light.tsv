@@ -1,0 +1,4 @@
+# id       initial     red labels   directed edges                                    coarse blocks
+published	red	red	red>green,green>yellow,yellow>red	red=0,green=1,yellow=1
+reachable-loop	red	red	red>green,green>yellow,yellow>red,yellow>yellow	red=0,green=1,yellow=1
+unreachable-loop	red	red	red>green,green>yellow,yellow>red,orphan>orphan	red=0,green=1,yellow=1,orphan=1

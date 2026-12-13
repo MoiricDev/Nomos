@@ -1,0 +1,25 @@
+[package]
+name = "node-ctrl"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+axum = "0.8.9"
+blake3 = { version = "1.8.7", default-features = false, features = ["pure"] }
+cockpit-leptos = { workspace = true }
+fabric-telemetry = { path = "../fabric-telemetry" }
+green-reconciler = { path = "../reconciler" }
+nomos-cloud = { workspace = true }
+nomos-cloud-gcp = { workspace = true }
+nomos-core = { workspace = true }
+nomos-protocol = { workspace = true }
+nomos-protocol-quic = { workspace = true }
+petgraph = "0.8.3"
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls"] }
+rusqlite = { version = "0.41.1", features = ["bundled"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+shell = { path = "../shell" }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt", "macros", "net", "sync", "time", "fs", "signal"] }
+tokio-stream = { version = "0.1.19", features = ["sync"] }

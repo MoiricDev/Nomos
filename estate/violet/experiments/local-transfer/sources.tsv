@@ -1,0 +1,4 @@
+clrs-test-1.parquet	7cc96ef25201d7e7dad3b78e8cecdb0775654b85b940a402d5d27b02f5bea5d2	https://huggingface.co/datasets/smcleish/CLRS-Text-test/resolve/83205bf85c630749da410e784226364cf4a2d7eb/data/test_1-00000-of-00001.parquet
+mp.parquet	92dba15e4da4deb4dbae5e15ce1712c95ec5a63c3ead69886271470309d9d314	https://huggingface.co/datasets/nuprl/MultiPL-E/resolve/28441b6024e71d4a1c1c0f6bf171c935cd5a43f2/humaneval-rs/test-00000-of-00001.parquet
+bytes.jsonl	9516b916eb11556a27a62d79296829c821b19873fea0a9f8f02d52c043f855a0	https://huggingface.co/datasets/bytedance-research/Multi-SWE-bench/resolve/56ff018c04a38e27ada1e9d0a6d5839a51f88f0d/rust/tokio-rs__bytes_dataset.jsonl
+bytes-base.tar.gz	5a2e9af540c45a8ff8268a132917c7b34b4d684f0880f7d3592a138d1f10bfd9	https://codeload.github.com/tokio-rs/bytes/tar.gz/f514bd38dac85695e9053d990b251643e9e4ef92

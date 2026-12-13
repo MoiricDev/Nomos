@@ -1,0 +1,33 @@
+   Compiling violet-x01-reference v0.1.0 (/home/kmosoti/Documents/Codex/2026-11-17-call-this-project-violet-can-you/violet/experiments/X-01/reference)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (/data/cargo-target/debug/build/violet-x01-reference/3a2b0ba8c482ee9c/out/violet_x01_reference-3a2b0ba8c482ee9c)
+
+running 3 tests
+test tests::comparison_checks_finiteness_shape_and_combined_tolerance ... ok
+test tests::cpu_arithmetic_equals_frozen_fixture ... ok
+test tests::shared_schedule_runs_cold_warmups_then_warmed_measurements ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/data/cargo-target/debug/build/violet-x01-reference/b49cdd5b123b1139/out/violet_x01_reference-b49cdd5b123b1139)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/compare.rs (/data/cargo-target/debug/build/violet-x01-reference/feb094509508bfd4/out/compare-feb094509508bfd4)
+
+running 1 test
+test compare_checks_full_pair_against_reference ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests violet_x01_reference
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `/data/cargo-target/debug/violet-x01-reference reference`
+Exact rational fixture and supplied reference agree.

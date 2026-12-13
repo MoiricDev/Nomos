@@ -1,0 +1,107 @@
+{
+  "controls": "Video-blind full [0,duration] and clipped [duration/2-0.25,duration/2+0.25] seconds, identical within each video. Separately maximize exact rational IoP and IoU over individual labeled segments; official denominator behavior adapted to complete eligible roster.",
+  "eligibility": "Per question exclude if duration <= 0, intervals empty or any interval not 0 <= start < end <= declared duration, or exact answer matches other than one of five option positions. Exclusion reason counts overlap and union is explicit.",
+  "limitations": "Overlap is native temporal proxy, not proof of report/source entailment, absence of other support, or calibrated abstention; no QA inference or media used.",
+  "official_evaluator_sha256": "e2657ac7e1ded3e30279662bacd520e9f9fe8d934fb673722a8eae17637d23dc",
+  "official_input_sha256": {
+    "gsub_test.json": "0c16c31699238a0f2b8ace45aeed7f193149ce2f011d6ed4f1ef7170ef5d41e9",
+    "gsub_val.json": "4feb23e53102cb2d4779e857ff8f9fd9b552fc38435621406b2ed9b0bf76204b",
+    "map_vid_vidorID.json": "1955d89e7a175346faf8d4a582297ff349619231394f59fd7872f459ac8a8685",
+    "test.csv": "0443ede53f521de4cbfb5e4fb02253926b90f81f62041b18bd17207a3511d114",
+    "val.csv": "ac5a1eb1d6dee9cd84ab7f9c94ab345b2404646f24b79ac182cd2aa9e2d424c1"
+  },
+  "schema": "violet-nextgqa-span-controls-preflight-v1",
+  "source_join_receipt_sha256": "a1d86574771f1cb6c20da26190276882982bc176454b904558ae7a09f2bb0153",
+  "source_revision": "63772e0256ad9e34b83d6a108f1ba2041b924607",
+  "splits": {
+    "test": {
+      "controls": {
+        "full_video": {
+          "denominator": 5516,
+          "expected_acc_gqa_uniform_five_rate": {
+            "denominator": 27570,
+            "numerator": 473
+          },
+          "expected_correct_and_iop_at_05_uniform_five_count": {
+            "denominator": 5,
+            "numerator": 473
+          },
+          "iop_at_05": 473,
+          "iou_at_05": 473,
+          "uniform_five_denominator": 5514,
+          "uniform_five_iop_at_05": 473
+        },
+        "midpoint_half_second": {
+          "denominator": 5516,
+          "expected_acc_gqa_uniform_five_rate": {
+            "denominator": 27570,
+            "numerator": 1324
+          },
+          "expected_correct_and_iop_at_05_uniform_five_count": {
+            "denominator": 5,
+            "numerator": 1324
+          },
+          "iop_at_05": 1324,
+          "iou_at_05": 1,
+          "uniform_five_denominator": 5514,
+          "uniform_five_iop_at_05": 1324
+        }
+      },
+      "coverage": {
+        "both_exclusion_reasons": 0,
+        "eligible": 5516,
+        "excluded_union": 37,
+        "five_unique_nonempty_choices": 5514,
+        "invalid_interval_questions": 36,
+        "nonunique_correct_option_questions": 1,
+        "nonunique_or_empty_choices": 2,
+        "total": 5553
+      }
+    },
+    "val": {
+      "controls": {
+        "full_video": {
+          "denominator": 3355,
+          "expected_acc_gqa_uniform_five_rate": {
+            "denominator": 3354,
+            "numerator": 71
+          },
+          "expected_correct_and_iop_at_05_uniform_five_count": {
+            "denominator": 1,
+            "numerator": 71
+          },
+          "iop_at_05": 356,
+          "iou_at_05": 356,
+          "uniform_five_denominator": 3354,
+          "uniform_five_iop_at_05": 355
+        },
+        "midpoint_half_second": {
+          "denominator": 3355,
+          "expected_acc_gqa_uniform_five_rate": {
+            "denominator": 3354,
+            "numerator": 177
+          },
+          "expected_correct_and_iop_at_05_uniform_five_count": {
+            "denominator": 1,
+            "numerator": 177
+          },
+          "iop_at_05": 886,
+          "iou_at_05": 1,
+          "uniform_five_denominator": 3354,
+          "uniform_five_iop_at_05": 885
+        }
+      },
+      "coverage": {
+        "both_exclusion_reasons": 0,
+        "eligible": 3355,
+        "excluded_union": 3,
+        "five_unique_nonempty_choices": 3354,
+        "invalid_interval_questions": 3,
+        "nonunique_correct_option_questions": 0,
+        "nonunique_or_empty_choices": 1,
+        "total": 3358
+      }
+    }
+  },
+  "uniform_guess": "Independent uniform guess over five unique nonempty option texts; expectation is exact rational, not a sampled score or a model result. Count and rate denominators limited to such choices."
+}

@@ -1,0 +1,46 @@
+[package]
+name = "infra-ui"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = ["quic-remote"]
+quic-remote = ["dep:nomos-protocol", "dep:nomos-protocol-quic"]
+gpu = ["iced/wgpu"]
+sim-live = [
+    "dep:agent-harness",
+    "dep:axum",
+    "dep:drive-store",
+    "dep:node-ctrl",
+    "dep:node-vcs",
+    "dep:reqwest",
+    "dep:shell",
+    "dep:tokio-util",
+]
+agent = ["dep:iced-mcp"]
+
+[dependencies]
+agent-harness = { path = "../agent-harness", optional = true }
+axum = { version = "0.8.9", optional = true }
+blake3 = { version = "1.8.7", default-features = false, features = ["pure"] }
+drive-store = { path = "../drive-store", optional = true }
+fabric-telemetry = { path = "../fabric-telemetry" }
+green-reconciler = { path = "../reconciler" }
+iced = { version = "0.14.0", default-features = false, features = ["tiny-skia", "crisp", "x11", "wayland", "tokio", "canvas", "markdown"] }
+iced-mcp = { version = "0.3.1", optional = true }
+iso-diagram = { workspace = true }
+node-ctrl = { path = "../node-ctrl", optional = true }
+node-vcs = { path = "../node-vcs", optional = true }
+nomos-protocol = { workspace = true, optional = true }
+nomos-protocol-quic = { workspace = true, optional = true }
+nucleo-matcher = "0.3"
+petgraph = "0.8.3"
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls"], optional = true }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+shell = { path = "../shell", optional = true }
+tokio = { version = "1.54.1", features = ["rt", "macros", "fs", "time", "net", "sync"] }
+tokio-util = { version = "0.7.20", optional = true }
+
+[dev-dependencies]
+iced_test = "0.14.0"

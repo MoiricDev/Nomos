@@ -1,0 +1,160 @@
+{
+  "study": "X-26",
+  "status": "completed_native_pilot",
+  "archive_root": "/data/violet/public-models/module-survey-01",
+  "fabric_release": "v0.1.0-alpha.2",
+  "fabric_map": {
+    "canonical_exact_readback": true,
+    "canonical_receipt": {
+      "authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+      "canonical_id": "710",
+      "origin": "spindle-96065d7a16b35a6f674d1830dba3777e",
+      "source_id": "710"
+    },
+    "kinds": {
+      "evidence": 56,
+      "groups": 39,
+      "index": 1,
+      "module": 39,
+      "runtime": 77,
+      "tensors": 79,
+      "weights": 23
+    },
+    "module_count": 39,
+    "overview": {
+      "record_id": "violet.x26.map.302c458926dc.index.overview.94cb0e8d876de41a",
+      "record_sha256": "6e34bbefd0aac9acd1dbce3e0056bdab45efa5824fbfc941c6630848d22db36d",
+      "report_id": "a42e2d8a-2a67-563f-ad67-9bce7fab40b5"
+    },
+    "pending_observations": [],
+    "publisher_revision": "302c458926dcbc5aafc6803865c53d799393bc4f",
+    "record_count": 314,
+    "weight_inventories": 23
+  },
+  "released_weights": {
+    "release_bundles": 14,
+    "native_files": 22,
+    "native_file_bytes": 6238431992,
+    "stored_tensors_and_buffers": 2686,
+    "stored_element_count": 2202959186
+  },
+  "interchange": {
+    "batches": 45,
+    "replies": 644,
+    "modules_with_replay": 36,
+    "negative_checks": 15
+  },
+  "xsum": {
+    "articles": 16,
+    "results": {
+      "lead": {
+        "rouge": {
+          "rouge1": 13.238339250051741,
+          "rouge2": 0.8428817117841508,
+          "rougeL": 10.895613749431503
+        },
+        "factuality": {
+          "F": 16
+        }
+      },
+      "ncm": {
+        "rouge": {
+          "rouge1": 31.028357813979433,
+          "rouge2": 8.615306913312486,
+          "rougeL": 23.773932105260542
+        },
+        "factuality": {
+          "U": 12,
+          "F": 1,
+          "C": 3
+        }
+      },
+      "luna": {
+        "rouge": {
+          "rouge1": 33.412503879025586,
+          "rouge2": 12.225958725981501,
+          "rougeL": 27.005909211153778
+        },
+        "factuality": {
+          "F": 10,
+          "U": 6
+        }
+      }
+    },
+    "audit": "single, unblinded, prefix-only",
+    "decision": "Retain NCM for controlled language research. It passed direct-to-adapter parity and beat the lead sentence on ROUGE-L. It missed the preregistered factual-support requirement. Do not promote this checkpoint for faithful summarization or Rust specification transfer based on this sample."
+  },
+  "sudoku_easy": {
+    "ncm": {
+      "shape": 16,
+      "clues_preserved": 16,
+      "valid_grid": 16,
+      "solved": 16,
+      "published_solution_match": 16
+    },
+    "exact": {
+      "shape": 16,
+      "clues_preserved": 16,
+      "valid_grid": 16,
+      "solved": 16,
+      "published_solution_match": 16
+    }
+  },
+  "concurrent_cpu_pairs": {
+    "gpt2_mamba": {
+      "untraced_forward_overlap_seconds": 1.166054491,
+      "worker_peak_bytes": 2024177664,
+      "hook_parity": "entire FP32 logits byte-identical on both models"
+    },
+    "qwen_opendcoder": {
+      "untraced_forward_overlap_seconds": 0.818981947,
+      "worker_peak_bytes": 4801888256,
+      "hook_parity": "exact within each paired child",
+      "isolated_comparison": "discrete choices preserved, maximum logit shifts 2.10e-5 and 9.30e-6"
+    }
+  },
+  "tracked_evidence_sha256": {
+    "protocol.md": "e28ed5ac06ba81d89f27d08fd6aa242f34eb05f04083813b1243d7158bc67e01",
+    "evaluation/README.md": "c6c33582854bb5f1f18a5102ee085c2d465f2fedabe7ed034b0ae16e49b397fc",
+    "codec/result.md": "3319b3862b532065af2bffc365509387504d4eed56b7c14b9c027d2d0af964e6",
+    "other/result.json": "6e81ce59a69072cbd9b52a70343694cf18677fec626c57d634d85da8d920c491",
+    "latents/results.json": "2f4d8d3bf4dd56916505df7b44ce2be08cc03a6be9ee04b7d432536bf8fc435a",
+    "puzzles/result.json": "edd8c684938a51cf0dd052651f705b24287d36aed1acfe2dda8e71a85fba957b",
+    "verification/README.md": "0cef8ee464e95280167d162efaee5675258255f57375c45c3154ac8e6cc208d1",
+    "interoperability.json": "38476c2bb6f9de498750789125edbc543b294e3b0895cca873950e33809c3768",
+    "observations/coding/result-01.json": "38b186cd8926aceb80815018cacc154ec7a24765240f05c0ab808057b7a4c1bd"
+  },
+  "archive_evidence_sha256": {
+    "evaluation/xsum-scores.json": "8c74b454830a87c603ba323bd4a5966b6cf21ed633eb84d7d9bdaf5c9ccee0d1",
+    "evaluation/xsum-factuality.json": "62a67f6483242b3196b2477bbf06f53f1cb26e6500b698245cd92afb1fcb56fb",
+    "evaluation/quantifiers.json": "02aa94f56a0c118701908b095d6784311fe4446314bd5edd33b6f4245e5e0193",
+    "evaluation/sudoku-scores.json": "9dc541861a567fc1d461abdc4af7e6ca5b431695d8c64f23b8d430ee78a10cbf",
+    "evaluation/sudoku-control-scores.json": "83a4722467bc33cc2e1c35fc74bb95ce59d270879f2eccbfd9d3c97683157748",
+    "ncm/xsum-parity.json": "d4affe2cf74042ecc6ae36fe20873e8459136f4e52570bae59c65cb5be902d5b",
+    "ncm/tinystories-parity.json": "4d0d8dc7a251d44750dded154e9c560fc51fbdd31f192f0df63290c01be75048",
+    "provider/verification.json": "c5cf679fb3eb603665a2a9ae690fab7830b732166f8a4052fce37088b65b4d66",
+    "observations/weights/index.json": "b81c590c618a40bc78c64b66a1b590e62b565b4d2ee433d8c098c2d53eda50eb",
+    "observations/weights-supplement/index.json": "807514709f33db47976f15ed2aa3aa9623e73dfb9b18abaf0bfd2a5ac8520838",
+    "observations/weights-verification.json": "198da02f663093fad8dfbd350d95a99ffe1834748b99bdc2196efadd43a0d3af",
+    "observations/runtime/pair-01/terminal.json": "7ce41d2403403c2fef34d25015a0a7d721d47abca4e6227e21c5170dafbd8129",
+    "observations/coding/paired-01/pair.json": "9cede79dd271d3431d26927c12559f16845575a75564753eaab2be2ce2bcbaa4",
+    "checks/codec-replay.json": "d445cda818821f2fd23130f65b75004940be68704591677f31f650cdc2f821c7",
+    "checks/rust-behavior/results.json": "b642e01e4dff1507b0bd27d84b32373aa7e6bf687c20ec47deee91217f1a60d2",
+    "core/conformance.json": "9a494ec7510711e3a920e12ce06bc35af59843b901a28603da9949d504321c8d",
+    "pi-family-review.json": "c7a23200ada95621dfd3154ca1c61dd7daa52f533e7d40897eb23a32912b980b"
+  },
+  "investigator_review": {
+    "record_id": "violet.x26.modules.01.pi-family-review",
+    "report_id": "9f22e784-bbc0-5f5d-b2a3-9469af3110d7",
+    "record_sha256": "a4b4381c7ca39cefb219b0d94d32681f758589187f660b15939c3861db71d99a",
+    "canonical_id": "711",
+    "recommendations": {
+      "ncm": "Keep the native adapters. XSum improved ROUGE-L over lead and failed the factuality gate. One of 16 NCM summaries was fully supported, against 16 lead and 10 Luna. All three Rust specification distinctions were lost. Retain the board-solving result of 16 exact Easy Sudoku completions, matched by the deterministic solver.",
+      "recursive": "Replicate the improvement at four versus one update under fresh cases and a matched compute budget. HRM Maze-Hard improved from 4 to 15 correct of 16, TRM Sudoku-Extreme from 4 to 13, and TRM pencil puzzles from 7 to 14 exact reference matches.",
+      "energy": "CRAM and EBR results establish paired energy-ranking behavior with a supplied valid and corrupted option. The EBR Maze-Hard probe chose the corrupted option on all 16. Whole-puzzle generation uses a different contract.",
+      "latent": "CODI merits a fresh latent-feedback intervention after 7 of 16 GSM8K correct with feedback and 3 with zero feedback. Direct, native and zero-feedback Coconut tied at 16 of 16. LeWM had lower future embedding error than both persistence and shuffled actions on every clip. Own-target nearest-neighbor identification was 2 of 16, equal to the tie-aware null. Test more diverse held-out targets before advancing to a planner.",
+      "other": "Keep Mamba/GPT-2 likelihood in bits per byte with tokenizer, workload and execution boundaries. Retain the finite flow solver and historical Rust coding results as scoped controls."
+    },
+    "integration": "Typed transfer, matched native outputs and two concurrent CPU model pairs support engineering feasibility. Evidence for a joint system outperforming each constituent requires a fresh paired task, a common budget and causal controls. Weight inventories and forward observations alone cannot attribute task success to individual weights."
+  }
+}

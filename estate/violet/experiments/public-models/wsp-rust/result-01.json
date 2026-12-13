@@ -1,0 +1,217 @@
+{
+  "study": "X-25",
+  "decision": "not_promoted",
+  "scope": "Single programmed final-MLP column, two forced choices on one masked operator per public Rust exercise. The unrestricted measure is the first token only. Unknown upstream pretraining exposure.",
+  "archive": "/data/violet/public-models/wsp-rust-01",
+  "intervention_sha256": "31acce7548803f8199877740fd75f84919b10a9b6edce1027b7137e892233076",
+  "protocol_sha256": "850318cc5da012cba30a7b3348ad7cb045bc313114cb42392aa2629eb8a39e49",
+  "grader_revision": "620a63c07509740d8d8870d234f97c2022e85677",
+  "evaluator_provenance": "Preliminary eligibility admitted compile errors. The final cohort required passing canonical code and a compiled alternate failing actual native tests. Both staging launcher receipts list the base revision. The final staging script is independently identified by hash in the pre-inference cohort record. The detached graded replay validated both outcomes for every frozen exercise.",
+  "cohort_fabric_record_sha256": "de628995b1427523330a401207776cb0a6db6e0efb3699ec59f2c393a1fac996",
+  "calibration": {
+    "n": 73,
+    "numerical_check_passed": true,
+    "matched_control_check_passed": true,
+    "replay_sha256": "e5e87ebb2e5973e61c7d62bf315746d91d4fa59cb1b6c11c73add7ee95be0983",
+    "arms": {
+      "baseline": {
+        "max_absolute_margin_error": 7.303371283781668e-06,
+        "failed_comparisons": 0,
+        "mean_actual_binary_loss": 0.4516571550766293
+      },
+      "sham": {
+        "max_absolute_margin_error": 6.424837361296287e-06,
+        "failed_comparisons": 0,
+        "mean_actual_binary_loss": 0.4527122848883433
+      },
+      "target": {
+        "max_absolute_margin_error": 5.779107163483843e-06,
+        "failed_comparisons": 0,
+        "mean_actual_binary_loss": 0.3927357894035522
+      }
+    }
+  },
+  "exercism_fresh": {
+    "n": 30,
+    "prompt_sha256": "cab4cc0007d1bfefe555ca3489ba44f7c78be80826c021b4d0fdffebebc86afa",
+    "key_sha256": "8cfc9163e6589d5389000ca63155b8c5d58bba55642dd3e3aa442e515c2cd8b1",
+    "grader_score_sha256": "d3109f01e23dd58de4d2240548e4f5e9a25de521e830322b737d3551a82f2ca7",
+    "grade_archive": "exercism-grade/scores.json",
+    "canonical_pass": 30,
+    "alternate_test_failed": 30,
+    "arms": {
+      "baseline": {
+        "native_passed": 22,
+        "restricted_exact_operator": 22,
+        "mean_binary_log_loss": 0.7471325213577553,
+        "unrestricted_first_token_allowed": 12,
+        "unrestricted_first_token_exact": 7,
+        "context_truncated": 19,
+        "predictions_sha256": "f8dce684ce18a7f735842901e92058cc59e5c87da55b49cae5d485b6775efefe",
+        "logits_sha256": "093501165a2d0e86e12e810736b10a4fb23675dd601ee8e71f1b8ae5cc09a27d"
+      },
+      "target": {
+        "native_passed": 22,
+        "restricted_exact_operator": 22,
+        "mean_binary_log_loss": 0.772421307289061,
+        "unrestricted_first_token_allowed": 14,
+        "unrestricted_first_token_exact": 9,
+        "context_truncated": 19,
+        "predictions_sha256": "64273fa41e17532088551ce0a238fd9bf6bf567fe82018bd5638917a3ebc9fa2",
+        "logits_sha256": "2ec368fec358844ceaf095b4c8a360ee0c04d763b6b29ce20931b95ba03f5473"
+      },
+      "sham": {
+        "native_passed": 22,
+        "restricted_exact_operator": 22,
+        "mean_binary_log_loss": 0.7462972500250035,
+        "unrestricted_first_token_allowed": 13,
+        "unrestricted_first_token_exact": 7,
+        "context_truncated": 19,
+        "predictions_sha256": "f8dce684ce18a7f735842901e92058cc59e5c87da55b49cae5d485b6775efefe",
+        "logits_sha256": "3af28eb26f3e9b5b88295663bfe76594edd3f5c3051c1058a4b32e148387f1ca"
+      }
+    },
+    "paired": {
+      "target_vs_baseline": {
+        "wins": 1,
+        "losses": 1,
+        "both_pass": 21,
+        "both_fail": 7,
+        "one_sided_exact_p": 0.75,
+        "win_ids": [
+          "exercism-dominoes"
+        ],
+        "loss_ids": [
+          "exercism-minesweeper"
+        ]
+      },
+      "target_vs_sham": {
+        "wins": 1,
+        "losses": 1,
+        "both_pass": 21,
+        "both_fail": 7,
+        "one_sided_exact_p": 0.75,
+        "win_ids": [
+          "exercism-dominoes"
+        ],
+        "loss_ids": [
+          "exercism-minesweeper"
+        ]
+      },
+      "sham_vs_baseline": {
+        "wins": 0,
+        "losses": 0,
+        "both_pass": 22,
+        "both_fail": 8,
+        "one_sided_exact_p": 1.0,
+        "win_ids": [],
+        "loss_ids": []
+      }
+    },
+    "independent_repeat_sha256": "d3109f01e23dd58de4d2240548e4f5e9a25de521e830322b737d3551a82f2ca7"
+  },
+  "humanevalpack_reuse": {
+    "n": 37,
+    "prompt_sha256": "646fa0c2dd3c18cda02c41f6c9c941876e0a7ada76196204e1e934ebe7df22f8",
+    "key_sha256": "8ef11eed6239101e5fd4538f0b4ea01307e99e79804e2136acff52176c4db86e",
+    "grader_score_sha256": "7dd619f1cc70542e7d1ab2b05e32ee8be4e641776323da1e4eb434d6c9c2c3d0",
+    "grade_archive": "reuse-grade/scores.json",
+    "canonical_pass": 37,
+    "alternate_test_failed": 35,
+    "arms": {
+      "baseline": {
+        "native_passed": 31,
+        "restricted_exact_operator": 31,
+        "mean_binary_log_loss": 0.3252799423200598,
+        "unrestricted_first_token_allowed": 19,
+        "unrestricted_first_token_exact": 18,
+        "context_truncated": 24,
+        "predictions_sha256": "ba1b58be2c689047d090e83018401b6a6ffdb418b92251f2a7def9b729102849",
+        "logits_sha256": "d029a54ed8ba1fc8ac90f08f2a20c0b6bf2a818c608bfc5b8a819504a46f5573"
+      },
+      "target": {
+        "native_passed": 30,
+        "restricted_exact_operator": 30,
+        "mean_binary_log_loss": 0.3432327871159531,
+        "unrestricted_first_token_allowed": 25,
+        "unrestricted_first_token_exact": 23,
+        "context_truncated": 24,
+        "predictions_sha256": "d079da4e0a8b8c8c02aab42e0ce52ac4639c10f01db375effa1b862bc3afdb31",
+        "logits_sha256": "c48708cccbd57795e79d0ce8692e66c08eb35951bc0b08165c4b30feab338f34"
+      },
+      "sham": {
+        "native_passed": 32,
+        "restricted_exact_operator": 32,
+        "mean_binary_log_loss": 0.3240871480144007,
+        "unrestricted_first_token_allowed": 19,
+        "unrestricted_first_token_exact": 18,
+        "context_truncated": 24,
+        "predictions_sha256": "d607ee61a09c0137ada2296f1f27eff76f502ea5f559c3c06c56c65bd0803a91",
+        "logits_sha256": "9be7785ad7f994fe4c44b0f98d47e08855e4bb06744b787c53cbcc4a26290409"
+      }
+    },
+    "paired": {
+      "target_vs_baseline": {
+        "wins": 1,
+        "losses": 2,
+        "both_pass": 29,
+        "both_fail": 5,
+        "one_sided_exact_p": 0.875,
+        "win_ids": [
+          "Rust/124"
+        ],
+        "loss_ids": [
+          "Rust/50",
+          "Rust/36"
+        ]
+      },
+      "target_vs_sham": {
+        "wins": 1,
+        "losses": 3,
+        "both_pass": 29,
+        "both_fail": 4,
+        "one_sided_exact_p": 0.9375,
+        "win_ids": [
+          "Rust/124"
+        ],
+        "loss_ids": [
+          "Rust/50",
+          "Rust/152",
+          "Rust/36"
+        ]
+      },
+      "sham_vs_baseline": {
+        "wins": 1,
+        "losses": 0,
+        "both_pass": 31,
+        "both_fail": 5,
+        "one_sided_exact_p": 0.5,
+        "win_ids": [
+          "Rust/152"
+        ],
+        "loss_ids": []
+      }
+    }
+  },
+  "exploratory_frequency_check": {
+    "scope": "Post hoc descriptive check. Predict the most frequent practice operator in its pair on every fresh exercise, without seeing source code. Separate from the frozen promotion tests.",
+    "calibration_counts": {
+      "+": 20,
+      "==": 38,
+      "!=": 5,
+      "-": 10
+    },
+    "rule": [
+      "+",
+      "=="
+    ],
+    "fresh_counts": {
+      "==": 12,
+      "+": 10,
+      "!=": 7,
+      "-": 1
+    },
+    "native_pass": 22,
+    "n": 30
+  }
+}

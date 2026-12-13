@@ -1,0 +1,7 @@
+# Frozen-pool matched-training diagnostic
+
+The diagnostic compared two unary selectors on the same 32 development cases. The candidate producer reports each selector was fitted on 512 roots. This replay verifies prediction and pool outcomes; fit provenance remains in the producer's records. All 64 submitted pools had the exact frozen grammar-eight membership, and the original selector's complete ordering matched the previously archived unary ordering on all 32 cases.
+
+The original selector's first fix was correct for 28/32 cases, versus 26/32 for the diversified selector. Both covered 30/32. The diversified selector had zero first-fix rescues and two losses relative to the original, one in each block. All 64 first-fix and coverage classifications agreed with the original development oracle's valid-mask sets. These are exploratory development results and are not a promotion or confirmation decision.
+
+The frozen prediction stream SHA-256 was `d1889a51da2d8671d51500eae6a12641feac084b0c49d5d3b2ba0abddf4ef678`, and its producer identity receipt was `9046ffe42763a43e90139e936f0de4c5a4c4e876454ef3a83f4d17a933702dce`. Locally retained `/data/violet/composite-v1/custody/data-pivot/results.jsonl` has SHA-256 `46359073f292bb12eec38ce26dddd9ff019c79530988c512b8cf5e4ee185e92c`; `summary.json` has `9d3fbb45f8516355864d40ab211bacabed97c2ab1f52b0888b589d2d1149ef4c`. Their oracle, policy and worker digests are available alongside them.

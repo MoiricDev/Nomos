@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=${1:?archive}
+venv=${2:?Python 3.12 inference environment}
+vision=${3:?matching torchvision CPU package directory}
+kind=${4:?prepare, dit, or jit}
+here=$(cd "$(dirname "$0")" && pwd)
+base=$(dirname "$(dirname "$(readlink -f "$venv/bin/python")")")
+common=(bwrap --die-with-parent --new-session --unshare-all --clearenv
+    --ro-bind /usr /usr --symlink usr/lib64 /lib64 --symlink usr/lib /lib
+    --ro-bind "$base" /python --ro-bind "$venv/lib/python3.12/site-packages" /pkgs
+    --ro-bind "$root/deps" /deps --ro-bind "$vision" /vision
+    --ro-bind "$here" /study --ro-bind "$root/src_cpu" /upstream
+    --dev /dev --proc /proc --tmpfs /tmp --chdir /tmp
+    --setenv HOME /tmp --setenv HF_HUB_OFFLINE 1 --setenv TRANSFORMERS_OFFLINE 1
+    --setenv PYTHONPATH /deps:/vision:/pkgs:/upstream --setenv PYTHONHOME /python
+    --setenv OMP_NUM_THREADS 4 --setenv MKL_NUM_THREADS 4)
+case "$kind" in
+prepare)
+    mkdir "$root/inputs" "$root/targets"
+    "${common[@]}" --ro-bind "$root/assets" /assets --bind "$root/inputs" /inputs \
+        --bind "$root/targets" /targets -- /python/bin/python3.12 -Bs /study/prepare.py
+    chmod a-w "$root/inputs/"* "$root/targets/"*
+    ;;
+dit|jit)
+    output="$root/results/$kind"
+    mkdir -p "$root/results"
+    mkdir "$output"
+    model=(--ro-bind "$root/assets/transformer" /model)
+    if [[ "$kind" == jit ]]; then
+        model=(--setenv USER violet-worker --setenv PATH /usr/bin
+               --ro-bind /etc/alternatives/ld /etc/alternatives/ld
+               --setenv TORCHINDUCTOR_COMPILE_THREADS 1
+               --dir /model --ro-bind "$root/assets/jit-b-16.pth" /model/checkpoint.pth)
+    fi
+    "${common[@]}" "${model[@]}" --ro-bind "$root/inputs" /inputs --bind "$output" /out \
+        -- /python/bin/python3.12 -Bs /study/forward.py "$kind"
+    chmod a-w "$output/"*.npy "$output/run.json"
+    "$venv/bin/python" -B "$here/score.py" "$root" "$kind" > "$output/score.json"
+    ;;
+*) exit 2 ;;
+esac

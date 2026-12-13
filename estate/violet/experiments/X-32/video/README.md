@@ -1,0 +1,21 @@
+# X-32 video workflow
+
+The [source manifest](sources.json) pins the signed-out audiovisual editions and creator captions for the Collatz conjecture, stellar engines and Fourier transform films. Study inputs use the registered media SHA-256 and half-open intervals measured in integer milliseconds. The answer-free roster enrolls eight transfer cases per film in four pairs. Independent custody retains the scoring key.
+
+## Observe a film
+
+`observe.py SOURCE_DIR OUTPUT SCRATCH --cutoff-ms T` validates the local edition, projects the full timeline with X-31's half-open frame sampling, and runs the pinned SONAR and SmolVLM CPU path on whole windows through the latest enrolled cutoff. `coverage.json` records both the full projection and the observed prefix. The final observation window can extend beyond the cutoff. Prompt assembly excludes any evidence span that ends after a case cutoff or overlaps a withheld interval. Observations need all planned speech chunks and image reports to reach a passing prefix.
+
+Use the X-30 lifecycle from the Violet checkout to place `OUTPUT` under the attempt's `VIOLET_X30_ARTIFACTS` and temporary projections under `VIOLET_X30_SCRATCH`. The full media input remains in `SOURCE_DIR`. That directory contains X-30's `source.json`, the named media file and `captions.en.vtt`. `--projection-only` retains the projected artifacts without running the perception models.
+
+## Check and compare
+
+Build the verifier from `verifier/Cargo.toml` with pinned Rust 1.100.0 inside the worker. Run `compare.py run --help` for the frozen input digest arguments and output paths. The lifecycle journals the start of each proposal before invoking the offline model. Each proposal sees SONAR or SmolVLM observations overlapping a separately authored card span, and the name of the subject to extract. The Rust check receives the typed proposal and the trusted card. It checks the source edition and span, then compares the exact quantity or arithmetic operator, parameters, units and conditions. Conditions are treated as a set. A different claim about a covered subject fails, and an absent or uncovered claim remains unknown. Speech card text must also match the declared span in the separately pinned creator captions. The journal needs to have no running effects before comparison. After a prior worker stops, `--recover-stopped` reconciles its effect receipts before resume in a new output directory.
+
+Both answer arms receive the same trusted card excerpts and selected model observations. The checked arm adds only accepted claims whose original model reports and supporting card excerpts appear in both prompts. Citations resolve to the presented source IDs and intervals. With no usable accepted claims the prompts have identical bytes. The offline Qwen2.5-1.5B-Instruct runner keeps its 1,536 input token and 96 generated token limits in both arms. `claim-checks.jsonl` includes failures and unknowns. `comparison.jsonl` retains each case with both arms and its original scope, `packets.jsonl` contains the exact evidence aliases and spans in both prompts, `requests.json` binds the paired prompts, and `luna.jsonl` contains the checked prompts in roster order. `compare.py verify-result` verifies the result seal and its artifact hashes.
+
+## Import older evidence
+
+`import_x31.py import` accepts a sealed X-31 publisher or creator observation, its terminal digest, and the matching world binary. It checks the archive inventory and uses X-31's replay on a temporary database copy. Imported X-31 proposals retain their provisional status. `import_x31.py regression` runs the checker against the original Kurzgesagt `w0012.3` vision report and the provisional minutes interpretation. The receipt binds both interpretations to the original sealed report. `test_video.py` verifies the matched prompts, mask behavior, conditional rules and all registered caption spans.
+
+`legacy_lifecycle.py` runs the archived count and minutes controls through durable proposal and verification effects. It also uses the separately sealed speech segment about the approximate number of doublings. Withdrawing the visual card invalidates its dependent cases. The speech card stays accepted, and replay at the previous sequence returns the original decisions.

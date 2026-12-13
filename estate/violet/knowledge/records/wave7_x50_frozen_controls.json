@@ -1,0 +1,1697 @@
+{
+  "schema": "violet/kb-records-shard/v2",
+  "shard_id": "wave7-x50-frozen-controls-v1",
+  "attempts": [
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "study": "X-50",
+      "policy_revision": "fedora-shared-v3",
+      "host_profile": "fedora-blade qualified GPU and independent local scoring",
+      "git_sha": "629e966364c874541afbda490cdf185b30f902bf",
+      "input_sha256": "5d112dc61053524728e45a081e8ea6932b0ce5e8aef8403fba937f545359df8f",
+      "evaluator_sha256": "d1733d7f71714d8f5c53a5829b6ef6048e7d4ea526673a38d5bc71750a373cd0",
+      "terminal_status": "frozen_controls_scored",
+      "receipt_path": "/data/violet/x50-runs/verification/frozen-phase0-score/score-inputs.9CQO1fSE/report.json",
+      "fabric_row": null
+    }
+  ],
+  "metric_cells": [
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0.045454545454545456,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 1,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 0,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 21,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0.03125,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 1,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 31,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0a",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 48,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "coverage_eligible",
+      "value": 1,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_covered",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_selected_correct",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_selected_correct_when_covered",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/rust",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "coverage_eligible",
+      "value": 1,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/rust",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_covered",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/rust",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_selected_correct",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/rust",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_selected_correct_when_covered",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0.045454545454545456,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 1,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 0,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 21,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0.1875,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 6,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 26,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 48,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "coverage_eligible",
+      "value": 1,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_covered",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_selected_correct",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_selected_correct_when_covered",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0.045454545454545456,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 1,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 0,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 21,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 32,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k1_search",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 48,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k32",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "coverage_eligible",
+      "value": 1,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k32",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_covered",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k32",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_selected_correct",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k32",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_selected_correct_when_covered",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k32",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/rust",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "coverage_eligible",
+      "value": 1,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k32",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/rust",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_covered",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k32",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/rust",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_selected_correct",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "k32",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/rust",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_selected_correct_when_covered",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "coverage_eligible",
+      "value": 1,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_covered",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_selected_correct",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/bitemporal",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_selected_correct_when_covered",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/rust",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "coverage_eligible",
+      "value": 1,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/rust",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_covered",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/rust",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_selected_correct",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "Diagnostics/rust",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "candidate_selected_correct_when_covered",
+      "value": 1,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0.045454545454545456,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0.045454545454545456,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 0,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 0,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "diagnostics",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 22,
+      "denominator": 22
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 32,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 0,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "zero",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 48,
+      "denominator": 48
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_episode",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_episode",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_episode",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_episode",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_episode",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 32,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_workspace",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_workspace",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_workspace",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_workspace",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_workspace",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 32,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_titans",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_control_pass_rate",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_titans",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_pass_rate",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_titans",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_wins",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_titans",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_k32_losses",
+      "value": 0,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "wrong_titans",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "dev",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "paired_ties",
+      "value": 32,
+      "denominator": 32
+    },
+    {
+      "attempt_id": "ATT-X50-FROZEN-CONTROLS-20261129",
+      "arm_id": "c0b",
+      "fit_id": "frozen-phase0-control",
+      "cohort_id": "x50-phase0-frozen-candidate-registration",
+      "stratum_id": "sans_io",
+      "budget_id": "local-blade-phase0-0-cu",
+      "metric_id": "extraction_behavior_passed_but_method_format_failed",
+      "value": 13,
+      "denominator": 32
+    }
+  ],
+  "analyses": [
+    {
+      "analysis_id": "AN-X50-K32-VS-C0A-DIAGNOSTICS",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "c0a",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-diagnostics",
+      "cluster_unit": "diagnostic unit",
+      "n_clusters": 22,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and c0a on registered diagnostics units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": 0.045454545454545456,
+      "ci95_low": 0,
+      "ci95_high": 0.13636363636363635,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-K32-VS-C0A-DEV",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "c0a",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-dev",
+      "cluster_unit": "all-turn Dev episode",
+      "n_clusters": 32,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and c0a on registered dev units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": -0.03125,
+      "ci95_low": -0.09375,
+      "ci95_high": 0,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-K32-VS-C0A-SANS-IO",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "c0a",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-sans_io",
+      "cluster_unit": "SansIO task",
+      "n_clusters": 48,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and c0a on registered sans_io units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": 0,
+      "ci95_low": 0,
+      "ci95_high": 0,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-K32-VS-C0B-DIAGNOSTICS",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "c0b",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-diagnostics",
+      "cluster_unit": "diagnostic unit",
+      "n_clusters": 22,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and c0b on registered diagnostics units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": 0.045454545454545456,
+      "ci95_low": 0,
+      "ci95_high": 0.13636363636363635,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-K32-VS-C0B-DEV",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "c0b",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-dev",
+      "cluster_unit": "all-turn Dev episode",
+      "n_clusters": 32,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and c0b on registered dev units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": -0.1875,
+      "ci95_low": -0.34375,
+      "ci95_high": -0.0625,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-K32-VS-C0B-SANS-IO",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "c0b",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-sans_io",
+      "cluster_unit": "SansIO task",
+      "n_clusters": 48,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and c0b on registered sans_io units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": 0,
+      "ci95_low": 0,
+      "ci95_high": 0,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-K32-VS-K1-SEARCH-DIAGNOSTICS",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "k1_search",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-diagnostics",
+      "cluster_unit": "diagnostic unit",
+      "n_clusters": 22,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and k1_search on registered diagnostics units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": 0.045454545454545456,
+      "ci95_low": 0,
+      "ci95_high": 0.13636363636363635,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-K32-VS-K1-SEARCH-DEV",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "k1_search",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-dev",
+      "cluster_unit": "all-turn Dev episode",
+      "n_clusters": 32,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and k1_search on registered dev units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": 0,
+      "ci95_low": 0,
+      "ci95_high": 0,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-K32-VS-K1-SEARCH-SANS-IO",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "k1_search",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-sans_io",
+      "cluster_unit": "SansIO task",
+      "n_clusters": 48,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and k1_search on registered sans_io units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": 0,
+      "ci95_low": 0,
+      "ci95_high": 0,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-K32-VS-ZERO-DIAGNOSTICS",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "zero",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-diagnostics",
+      "cluster_unit": "diagnostic unit",
+      "n_clusters": 22,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and zero on registered diagnostics units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": 0,
+      "ci95_low": 0,
+      "ci95_high": 0,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-K32-VS-ZERO-DEV",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "zero",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-dev",
+      "cluster_unit": "all-turn Dev episode",
+      "n_clusters": 32,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and zero on registered dev units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": 0,
+      "ci95_low": 0,
+      "ci95_high": 0,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-K32-VS-ZERO-SANS-IO",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "zero",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-sans_io",
+      "cluster_unit": "SansIO task",
+      "n_clusters": 48,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and zero on registered sans_io units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": 0,
+      "ci95_low": 0,
+      "ci95_high": 0,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-K32-VS-WRONG-EPISODE-DEV",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "wrong_episode",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-dev",
+      "cluster_unit": "all-turn Dev episode",
+      "n_clusters": 32,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and wrong_episode on registered dev units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": 0,
+      "ci95_low": 0,
+      "ci95_high": 0,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-K32-VS-WRONG-WORKSPACE-DEV",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "wrong_workspace",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-dev",
+      "cluster_unit": "all-turn Dev episode",
+      "n_clusters": 32,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and wrong_workspace on registered dev units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": 0,
+      "ci95_low": 0,
+      "ci95_high": 0,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-K32-VS-WRONG-TITANS-DEV",
+      "study": "X-50",
+      "challenger_arm": "k32",
+      "control_arm": "wrong_titans",
+      "cohort_id": "x50-phase0-frozen-candidate-registration-dev",
+      "cluster_unit": "all-turn Dev episode",
+      "n_clusters": 32,
+      "budget_id": "local-blade-phase0-0-cu",
+      "estimand": "Paired pass-rate difference between the frozen k32 arm and wrong_titans on registered dev units. Missing and timed-out work count as failures. Uses the paired bootstrap interval reported at the frozen analysis seed.",
+      "point_delta": 0,
+      "ci95_low": 0,
+      "ci95_high": 0,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    }
+  ],
+  "epistemic_lineage": [],
+  "support_groups": [
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0A-DIAGNOSTICS",
+      "record_id": "AN-X50-K32-VS-C0A-DIAGNOSTICS",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0A-DEV",
+      "record_id": "AN-X50-K32-VS-C0A-DEV",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0A-SANS-IO",
+      "record_id": "AN-X50-K32-VS-C0A-SANS-IO",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0B-DIAGNOSTICS",
+      "record_id": "AN-X50-K32-VS-C0B-DIAGNOSTICS",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0B-DEV",
+      "record_id": "AN-X50-K32-VS-C0B-DEV",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0B-SANS-IO",
+      "record_id": "AN-X50-K32-VS-C0B-SANS-IO",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-K1-SEARCH-DIAGNOSTICS",
+      "record_id": "AN-X50-K32-VS-K1-SEARCH-DIAGNOSTICS",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-K1-SEARCH-DEV",
+      "record_id": "AN-X50-K32-VS-K1-SEARCH-DEV",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-K1-SEARCH-SANS-IO",
+      "record_id": "AN-X50-K32-VS-K1-SEARCH-SANS-IO",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-ZERO-DIAGNOSTICS",
+      "record_id": "AN-X50-K32-VS-ZERO-DIAGNOSTICS",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-ZERO-DEV",
+      "record_id": "AN-X50-K32-VS-ZERO-DEV",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-ZERO-SANS-IO",
+      "record_id": "AN-X50-K32-VS-ZERO-SANS-IO",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-WRONG-EPISODE-DEV",
+      "record_id": "AN-X50-K32-VS-WRONG-EPISODE-DEV",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-WRONG-WORKSPACE-DEV",
+      "record_id": "AN-X50-K32-VS-WRONG-WORKSPACE-DEV",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-WRONG-TITANS-DEV",
+      "record_id": "AN-X50-K32-VS-WRONG-TITANS-DEV",
+      "rationale": "Digest-bound frozen predictions and independent per-arm grades. Paired control report SHA-256 876e1161997b5645d736002ae69437b7720bf6cf0ab6655a2ec53d1404edd7e3. C0b evidence SHA-256 4a28f8676d64fbd3e58a11c65eaa1584de29d5c6c97661053e7f3cbb46c5d6f7."
+    }
+  ],
+  "support_group_members": [
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0A-DIAGNOSTICS",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0A-DIAGNOSTICS",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0A-DIAGNOSTICS",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0A-DEV",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0A-DEV",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0A-DEV",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0A-SANS-IO",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0A-SANS-IO",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0A-SANS-IO",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0B-DIAGNOSTICS",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0B-DIAGNOSTICS",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0B-DIAGNOSTICS",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0B-DEV",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0B-DEV",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0B-DEV",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0B-SANS-IO",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0B-SANS-IO",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-C0B-SANS-IO",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-K1-SEARCH-DIAGNOSTICS",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-K1-SEARCH-DIAGNOSTICS",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-K1-SEARCH-DIAGNOSTICS",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-K1-SEARCH-DEV",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-K1-SEARCH-DEV",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-K1-SEARCH-DEV",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-K1-SEARCH-SANS-IO",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-K1-SEARCH-SANS-IO",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-K1-SEARCH-SANS-IO",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-ZERO-DIAGNOSTICS",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-ZERO-DIAGNOSTICS",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-ZERO-DIAGNOSTICS",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-ZERO-DEV",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-ZERO-DEV",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-ZERO-DEV",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-ZERO-SANS-IO",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-ZERO-SANS-IO",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-ZERO-SANS-IO",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-WRONG-EPISODE-DEV",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-WRONG-EPISODE-DEV",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-WRONG-EPISODE-DEV",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-WRONG-WORKSPACE-DEV",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-WRONG-WORKSPACE-DEV",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-WRONG-WORKSPACE-DEV",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-WRONG-TITANS-DEV",
+      "premise_id": "V-X50-FROZEN-CONTROL-SCORES"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-WRONG-TITANS-DEV",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X50-K32-VS-WRONG-TITANS-DEV",
+      "premise_id": "V-X50-PHASE0-CONTROLS"
+    }
+  ],
+  "storage_bundles": []
+}

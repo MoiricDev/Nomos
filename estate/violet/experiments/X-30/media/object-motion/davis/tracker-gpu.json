@@ -1,0 +1,5 @@
+{
+  "schema": "violet-x30-davis-tracker-gpu-v1",
+  "checkpoint_sha256": "ce4e2dcc5173e841962b843359a856045712baa71f54e0804fe4cae49a2264c2",
+  "binding_sha256": "3183a3d4598e584a7c7d6beec42d0d3b2ed9f20c44c533e8edd356322a04e832"
+}

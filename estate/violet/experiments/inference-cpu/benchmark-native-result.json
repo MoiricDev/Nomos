@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "subject": "Released NCM Sudoku-Easy CPU native group width and thread sizing",
+  "protocol_revision": "4a34c062df9c642d9c10bbd2010dcb10c6ad91b4",
+  "protocol_sha256": "ad8ae0577b97365cdc3d809a32a38379460c4202fdcfc29d539cd7dcb3cb69e5",
+  "candidate_revision": "668fc0aeee702e9e138f6fafbe3e2d342663cc3d",
+  "ncm_source_revision": "c70274273f489abc73832b2b98584a8483b6b203",
+  "checkpoint_release": "d342ce8aaea58830eef3b8ad473664673e41f692",
+  "input_sha256": "221296200a00e77deaac3c44de8b333b59734b47f87e6b26715876804936d688",
+  "checkpoint_sha256": {
+    "config.yaml": "68d74fe310e909ca1892338258a2d7143293e685ec1c4747265d9134013d1605",
+    "generator.pt": "1cefebcd1eae0e210b7e991fdce0e86964d0e897e94a3b432d1008ab92d9926e",
+    "tokenizer.pt": "3f9c87e99fd49900929cd650181f55bf00530280416992b11ddc4ea869b39d68"
+  },
+  "runtime_provenance_sha256": "07df5508ea4f50dd0c74ce0bff18fb1807d683b9c9d1baf67c66d4d3dbf0c5c0",
+  "raw_directory": "/data/violet/public-models/inference-cpu-01",
+  "manifest": {
+    "path": "sudoku-native.json",
+    "sha256": "a6394bf7de69ef8c9cf19e097f21b6bb83ea9e668f054969d3318bd069487c2a"
+  },
+  "worker": {
+    "path": "sudoku-native.worker.json",
+    "sha256": "eec79eef0a9d476da4a3a114cca3c3da6c85c281df95bfa7abbdc7adf42315d4",
+    "status": "passed",
+    "kernel": "7.3.4-200.fc44.x86_64",
+    "elapsed_seconds": 247.859266,
+    "memory_peak_bytes": 771244032,
+    "memory_limit_bytes": 16000000000,
+    "swap_limit_bytes": 0
+  },
+  "archive_parity": {
+    "rows_per_pass": 16,
+    "warmup_passes": 9,
+    "timed_passes": 27,
+    "matched_output": "Every recorded prediction and full trace was byte-identical to the independently scored archive.",
+    "predictions_sha256": "c994e9adfd1443ad216c759bcea39de4f6d5e3b8281b05c95a048b64f1268737",
+    "trace_sha256": "3c5954db1a526426e3201d6cf2078756e2d8a6c27a83aa04c2b01f305d377fb0",
+    "archive_lock_sha256": "9b347bd43017b2603dd6bf084d696b87a146ef346213f3b4f25a23d056e57caa"
+  },
+  "launches": {
+    "width": {
+      "timings_sha256": "c74eefd05e5025641ecb142c29ec1e4324c4d8096651f7ef7036eeab0b5d8730",
+      "affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "intraop_threads": 4,
+      "interop_threads": 4,
+      "sandbox_wall_seconds": 77.60012,
+      "load_wall_seconds": 2.209962,
+      "first_panel_since_script_entry_seconds": 9.07719,
+      "process_peak_rss_bytes": 624320512
+    },
+    "incumbent": {
+      "timings_sha256": "9b0e24622588e8c8eef901608fe6017f8322f5b893f4228ca4e62ab4a0c93fec",
+      "affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "intraop_threads": 4,
+      "interop_threads": 12,
+      "sandbox_wall_seconds": 26.233881,
+      "load_wall_seconds": 1.994633,
+      "first_panel_since_script_entry_seconds": 8.003014,
+      "process_peak_rss_bytes": 629710848
+    },
+    "physical2": {
+      "timings_sha256": "d3478f99b493fa89f5b3ff4412cb5804843990afa62ba9f20b4248b86d61d5d7",
+      "affinity": [
+        0,
+        1
+      ],
+      "intraop_threads": 2,
+      "interop_threads": 2,
+      "sandbox_wall_seconds": 37.620167,
+      "load_wall_seconds": 1.939964,
+      "first_panel_since_script_entry_seconds": 10.658032,
+      "process_peak_rss_bytes": 625836032
+    },
+    "smt12": {
+      "timings_sha256": "dddc8e2b40c071598a44bba7d2f6d5caef14296bfedf2d6c9cd9f14112f4f4d5",
+      "affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "intraop_threads": 12,
+      "interop_threads": 12,
+      "sandbox_wall_seconds": 28.648752,
+      "load_wall_seconds": 2.110878,
+      "first_panel_since_script_entry_seconds": 8.927507,
+      "process_peak_rss_bytes": 657727488
+    },
+    "physical6": {
+      "timings_sha256": "f3ec5662048cf0fba6b820c80383d40133f649492a58acb80647e666ca9e9372",
+      "affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "intraop_threads": 6,
+      "interop_threads": 6,
+      "sandbox_wall_seconds": 23.016022,
+      "load_wall_seconds": 1.976984,
+      "first_panel_since_script_entry_seconds": 7.092321,
+      "process_peak_rss_bytes": 662437888
+    },
+    "width-repeat": {
+      "timings_sha256": "472cd0e8c449879a7631f912052c4bf5eaeb722fdc6ff8af0174021010383154",
+      "affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "intraop_threads": 4,
+      "interop_threads": 4,
+      "sandbox_wall_seconds": 54.306799,
+      "load_wall_seconds": 1.990842,
+      "first_panel_since_script_entry_seconds": 7.797375,
+      "process_peak_rss_bytes": 594849792
+    }
+  },
+  "warm_medians": [
+    {
+      "launch": "width",
+      "native_width": 1,
+      "panel_wall_seconds": 7.124404,
+      "panel_cpu_seconds": 28.332672,
+      "boards_per_second": 2.245802,
+      "logical_cpu_equivalents": 3.976689
+    },
+    {
+      "launch": "width",
+      "native_width": 4,
+      "panel_wall_seconds": 5.925026,
+      "panel_cpu_seconds": 23.560683,
+      "boards_per_second": 2.70041,
+      "logical_cpu_equivalents": 3.976469
+    },
+    {
+      "launch": "width",
+      "native_width": 16,
+      "panel_wall_seconds": 5.897437,
+      "panel_cpu_seconds": 23.442007,
+      "boards_per_second": 2.713043,
+      "logical_cpu_equivalents": 3.974948
+    },
+    {
+      "launch": "incumbent",
+      "native_width": 16,
+      "panel_wall_seconds": 5.963799,
+      "panel_cpu_seconds": 23.723085,
+      "boards_per_second": 2.682854,
+      "logical_cpu_equivalents": 3.978848
+    },
+    {
+      "launch": "physical2",
+      "native_width": 16,
+      "panel_wall_seconds": 8.948388,
+      "panel_cpu_seconds": 17.798026,
+      "boards_per_second": 1.788032,
+      "logical_cpu_equivalents": 1.988842
+    },
+    {
+      "launch": "smt12",
+      "native_width": 16,
+      "panel_wall_seconds": 6.488021,
+      "panel_cpu_seconds": 73.129707,
+      "boards_per_second": 2.466083,
+      "logical_cpu_equivalents": 11.277416
+    },
+    {
+      "launch": "physical6",
+      "native_width": 16,
+      "panel_wall_seconds": 5.160794,
+      "panel_cpu_seconds": 30.72706,
+      "boards_per_second": 3.100298,
+      "logical_cpu_equivalents": 5.95394
+    },
+    {
+      "launch": "width-repeat",
+      "native_width": 1,
+      "panel_wall_seconds": 6.97573,
+      "panel_cpu_seconds": 27.74449,
+      "boards_per_second": 2.293667,
+      "logical_cpu_equivalents": 3.977163
+    },
+    {
+      "launch": "width-repeat",
+      "native_width": 16,
+      "panel_wall_seconds": 5.934693,
+      "panel_cpu_seconds": 23.592039,
+      "boards_per_second": 2.696011,
+      "logical_cpu_equivalents": 3.975275
+    }
+  ],
+  "paired_width16_over_width1": {
+    "width": {
+      "throughput_ratios_width16_over_width1": [
+        1.15855,
+        1.208051,
+        1.224923
+      ],
+      "median_ratio": 1.208051,
+      "width16_faster_pairs": 3
+    },
+    "width-repeat": {
+      "throughput_ratios_width16_over_width1": [
+        1.184596,
+        1.175416,
+        1.183731
+      ],
+      "median_ratio": 1.183731,
+      "width16_faster_pairs": 3
+    }
+  },
+  "scope": [
+    "Single public 16-board panel on one Fedora workstation.",
+    "Fresh startup processes used page-cache-primed checkpoint files.",
+    "CPU seconds divided by wall seconds estimates average logical CPUs used by the process.",
+    "RSS and cgroup high-water marks apply to entire processes and worker respectively.",
+    "Topology screen varies placement and thread counts jointly. Adapter defaults stay at four threads and width 16."
+  ]
+}

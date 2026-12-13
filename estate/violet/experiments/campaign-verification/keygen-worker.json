@@ -1,0 +1,63 @@
+{
+  "status": "passed",
+  "started_at": "2026-11-18T21:31:42+00:00",
+  "source_revision": "101604910e0bf5674d7e3f0a631c7cbe2456e4a3",
+  "command": [
+    "python3",
+    "-B",
+    "/data/violet/x15-x16-keygen.py"
+  ],
+  "cwd": "/data/violet/campaign-workspaces.MrzjIXSp/terra",
+  "policy": {
+    "revision": "fedora-shared-v3",
+    "effective_date": "2026-11-18",
+    "ram_bytes": 16000000000,
+    "vram_bytes": 4000000000,
+    "swap_bytes": 0,
+    "cpu_quota": null,
+    "max_workers": 1,
+    "cpu_weight": 10,
+    "io_weight": 10,
+    "nice": 10,
+    "gpu_qualification": "current-boot X-00 receipt required; refreshed automatically on demand",
+    "gpu_operating_mib": 3584,
+    "qualification_evidence": "experiments/X-00/runs"
+  },
+  "kernel": "7.3.4-200.fc44.x86_64",
+  "policy_sha256": "784c22fa7acf4c6d3b26165c3a145ae14b6c9e8361d02a1544a14676bfc1d6d9",
+  "runner_sha256": "73be17494d1d7992a046c4a1e3bd08538311580f49978b29c3a0046a5ba4bb3a",
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service",
+  "effective": {
+    "memory.max": "16000000000",
+    "memory.swap.max": "0",
+    "cpu.max": "max 100000",
+    "cpu.weight": "10",
+    "io.weight": "default 10",
+    "cpu_hierarchy": {
+      "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+      "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+      "user.slice/user-1000.slice/user@1000.service": "max 100000",
+      "user.slice/user-1000.slice": "max 100000",
+      "user.slice": "max 100000"
+    },
+    "effective_ram_bytes": 16000000000,
+    "available_cpus": 12,
+    "nice": 10,
+    "cuda_visible": ""
+  },
+  "worker_started_at": "2026-11-18T21:31:42+00:00",
+  "worker_exit": 0,
+  "elapsed_seconds": 0.03194,
+  "memory_peak_bytes": 15532032,
+  "memory_events": [
+    "low 0",
+    "high 0",
+    "max 0",
+    "oom 0",
+    "oom_kill 0",
+    "oom_group_kill 0",
+    "sock_throttled 0"
+  ],
+  "finished_at": "2026-11-18T21:31:42+00:00",
+  "service_exit": 0
+}

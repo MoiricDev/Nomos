@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eu
+workflow=$(cd -- "$(dirname -- "$0")" && pwd)
+if (( $# < 2 )); then
+    echo "Usage: run-offline WORKER_RECEIPT replay RESULT_DIRECTORY" >&2
+    echo "       run-offline WORKER_RECEIPT assess TASK SUBMISSION RESULT_DIRECTORY" >&2
+    exit 2
+fi
+exec "$workflow/run-cpu" --receipt "$1" -- /usr/bin/python3 -I "$workflow/../experiments/local-benchmarks/run.py" "${@:2}"

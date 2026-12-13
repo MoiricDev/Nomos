@@ -1,0 +1,57 @@
+{
+  "archive_entries": 20,
+  "coverage": {
+    "alternative_choices_checked": 127017,
+    "candidate_scores": 127017,
+    "independent_selected_impossible": 2359,
+    "locally_legal_but_globally_impossible": 103354,
+    "matched_impossible_goal_claims": 2397,
+    "max_support": 6,
+    "queries": 3996,
+    "unavailable_goal_in_pool": 1286
+  },
+  "evidence_archive": {
+    "bytes": 1466290,
+    "sha256": "68e965a09c3168795ffd065c596e68c14cf9ffa6643b7bb8314109d49ca0b567"
+  },
+  "grader_sha256": "325f1b086b49e1c96799d78ed9b47e2e6f3204622a0b51cccb0fc1ecea3069b0",
+  "identity": {
+    "binary_sha256": "9e47b822dd3015dbc9be164c9d1b018ce96566206801438a9672f5fa5b647874",
+    "prediction_sha256": "8da29e39689233e2df07bb99b2c0f19048bee633d8dbf9552d34ba8564856a98",
+    "public_sha256": "57c8aebc9852c2da26753be456c0ae32d671b4b71e3ae7e26f8843b7a286c244"
+  },
+  "journal_positions": [
+    2069,
+    2070,
+    2071,
+    2072
+  ],
+  "p95_scorer_ns": 799.25,
+  "reference_sha256": "2607c6a19ab36d861912b7a7c968a90711f5072ae0d70064bf17e82ec462b16c",
+  "replay": {
+    "clock_independent_sha256": "3affb6c787976f65fc8bf5e40c75f8bf3ec8d31283a79c54e161d97377733989",
+    "counts": 127017,
+    "queries": 3996
+  },
+  "schema": "violet-x06-finite-ranking-v1",
+  "source_revision": "f74062f3aee33adf7312e1f6d4afc602ecfb2270",
+  "totals": {
+    "regular": {
+      "exact": 2105,
+      "exact_hard": 1760,
+      "hard_trials": 2036,
+      "independent_edges": 797,
+      "independent_edges_hard": 507,
+      "trials": 3888
+    },
+    "shifted": {
+      "exact": 1919,
+      "exact_hard": 1511,
+      "hard_trials": 1942,
+      "independent_edges": 848,
+      "independent_edges_hard": 495,
+      "trials": 3888
+    }
+  },
+  "world_fixture_sha256": "642a0083ec609f6c7696d5e734e5f1946590f93152ce505f8f76586af648b779"
+}

@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-17",
+  "scope": "planning only",
+  "counts": {
+    "nodes": 151,
+    "edges": 179,
+    "claims": 16,
+    "experiments": 14,
+    "roadmap": 11,
+    "hardware": 8,
+    "decisions": 10,
+    "sources": 25
+  },
+  "files": {
+    "post-ar-experiment-plan.md": {
+      "bytes": 38089,
+      "sha256": "ff7c8d23a75f593604c13b5e36f9469d63bc39010c7fc4d6c4691352261b7186"
+    },
+    "post-ar-kb.json": {
+      "bytes": 141425,
+      "sha256": "a936bab7856f6f4ecafb0b957b9c4c7f60a56390759425fa9b9d2ac208e4ea2a"
+    },
+    "post-ar-kb.graphml": {
+      "bytes": 99777,
+      "sha256": "4df778e47644894e5450d38f8b13701dbb50ab9f848ea1b3f25504b490980fcf"
+    },
+    "post-ar-nodes.jsonl": {
+      "bytes": 49215,
+      "sha256": "a2326d23ea92d6c7069ae5458c26a452e4849ca447f4d78a1fc87be001a743b4"
+    },
+    "post-ar-edges.jsonl": {
+      "bytes": 32677,
+      "sha256": "f3a8d9e8ac7750e90763d2265d9ab298d0f8542e562c31219014eb75cb45563a"
+    },
+    "post-ar-knowledge-graph.xlsx": {
+      "bytes": 55325,
+      "sha256": "5a0ea59376fdf5f9f1473b4c1551f970f40a7a618ac40d082718ba7e12fd9c5d"
+    }
+  },
+  "integrity": {
+    "unique_graph_ids": true,
+    "all_edge_endpoints_resolve": true,
+    "graphml_parsed": true
+  },
+  "caveat": "No Fedora hardware qualification or model benchmark executed. Hard 4096MiB GPU cap is a requirement pending target test."
+}

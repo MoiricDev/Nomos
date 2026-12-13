@@ -1,0 +1,5 @@
+    numbers.iter().enumerate().any(|(index, first)| {
+        numbers[index + 1..]
+            .iter()
+            .any(|second| (first - second).abs() < threshold)
+    })

@@ -1,0 +1,91 @@
+{
+  "schema": "violet/kb-records-shard/v2",
+  "shard_id": "wave6-x46-barb-v02-preflight-result-v1",
+  "attempts": [],
+  "metric_cells": [],
+  "analyses": [
+    {
+      "analysis_id": "AN-X46-BARB-V02-QUALIFICATION-AND-LEAK-FIX",
+      "study": "X-46",
+      "challenger_arm": "barb-v02-burn-cubecl-0.2.0",
+      "control_arm": "candle-0.11.1-q4-ref",
+      "cohort_id": "x46-formal-parity-blade-cuda-g15-edge-gate",
+      "cluster_unit": "independent verification suite and device turn",
+      "n_clusters": 80,
+      "budget_id": "0.00CU-colab-blade-rtx3060-g15-rtx3050ti-3072MiB-dmem",
+      "estimand": "Pure Burn 0.22.1 + CubeCL 0.11.4 runtime qualification (barb study/x46-gate0-v02 ee41e585, metron study/barb-v02-ports 677cf8a2, infra feat/g15-madmax-accelerator 94ea6b9b, FabricO11y 24fd204d, 0.00 CU Colab): jepa-core formal (Verus 115/115 0 errors, Kani 7/7 320 checks, Miri 5+2), Candle parity (cos=0.9999999999999897, max_abs_diff=1.788e-7, top1_agree=true), Blade CUDA 13.5 compute-sanitizer 4/4 zero errors/hazards, k=1..32 0 B KV growth, m_peak=2,236.5 MiB <= 3,072 MiB, MadMax g15-01 CUDA (Linux 7.3.1, 620.70.06, glibc 2.39 <= 2.42, 277.4 MiB RSS, 0 B retained, Spindle online), Metron barb_integration 2/2, and 50-step progressive CPU smoke (X-17=1.0, phase4 loss 1.0362->0.2105). Eliminated a 59.6 MiB/turn cross-turn Burn Autodiff + FixedKvRingCache::reset() leak caught on 48/64-turn Rung 5 by executing inference on pure Device::cuda(0)/Device::flex() with InnerNoGradMapper and .detach().inner() ring reset, holding live 80-turn --metron-stdio flat at 144 MiB (pool 24,159,232 -> 24,159,232 B) and 256-turn Confirm256 at 142.0 MiB peak / 0 B retained.",
+      "point_delta": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "p_value": 1.0,
+      "multiplicity_family": "x46-preflight-qualification-family",
+      "canonical_status": "tested",
+      "disposition": "promoted"
+    },
+    {
+      "analysis_id": "AN-X46-EVAL-LADDER-AND-CORPUS-GATE",
+      "study": "X-46",
+      "challenger_arm": "x45-compact-sir-sft1-and-direct-dnf-ref",
+      "control_arm": "qwen-alone-q4-k-m",
+      "cohort_id": "x46-confirm256-legacy64-bench48-holdout12-trainlease",
+      "cluster_unit": "independent world or SansIO task",
+      "n_clusters": 380,
+      "budget_id": "0.00CU-colab-blade-q8_0-and-q4km-and-burn-untuned-3072MiB",
+      "estimand": "0.00-CU Violet corpus + H46a + 4-split evaluation ladder (violet 304cbf36, all 26/26 GPU rungs all_vram_ok=true <=2,959.9 MiB peak, 0 B retained, 0 errors, 48 FabricO11y spindle_receipt runs): partition-barb-lease 24,977 Split::Train records across 5,941 components (S1..S5, disjointness & overlap_audit.all_zero=true); SansIO-Bench-48 48/48 offline rustc gold pass (0 overlap); H46a+unsat 426/426 <=60 BPE tokens. Scored ladders: Confirm256 (N=256, 2.5s) x45-compact-sir-sft1 230/256 (89.8%, unc=235, wa=7, ctrl=1, p95=2,345.5 ms, +89.84 pp p=5.80e-70 vs qwen-alone 0/256), x45-direct-dnf-sft1 203/256 (79.3%, ctrl=0, +79.30 pp p=7.78e-62); SansIO-Bench-48 (N=48, 5s) x45-compact-sir-sft1 24/48 (50.0%, 32/48 compiled, 48/48 pure, p95=4,541.4 ms vs qwen-alone 16/48=33.3%, +16.67 pp, p=0.0287); SansIO-Holdout 6/12 (7/12 uncensored); Legacy-Confirm under unified [TRUSTED spec_root] envelope dropped X-45 single-format adapters to 52/64 (Direct-DNF) and 33/64 (Compact-SIR, ooc=18), motivating native X-47 H46a+packet_norm training. Unlocks X-47 state=ready.",
+      "point_delta": 0.16666666666666666,
+      "ci95_low": -0.144,
+      "ci95_high": 0.449,
+      "p_value": 0.02869,
+      "multiplicity_family": "x46-preflight-ladder-family",
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    }
+  ],
+  "epistemic_lineage": [
+    {
+      "edge_id": "EL-1082",
+      "seq_order": 1082,
+      "as_of": "2026-11-27",
+      "actor": "Sol",
+      "source_id": "AN-X46-EVAL-LADDER-AND-CORPUS-GATE",
+      "source_kind": "analysis",
+      "relation": "refines",
+      "target_id": "AN-X45-COMPACT-SIR-HYBRID-CONFIRM256",
+      "target_kind": "analysis",
+      "target_disposition": "scoped_only",
+      "reason": "Study X-46 completes every 0.00-CU pre-flight prerequisite for B.A.R.B. V0.2 training: formal Verus/Kani/Miri proofs, Candle->Burn differential parity, Blade/G15 CUDA <=3,072 MiB qualification (fixing a 59.6 MiB/turn Burn Autodiff + FixedKvRingCache retention leak down to a flat 142-144 MiB), 48/48 SansIO-Bench-48, 24,977-record Split::Train lease (overlap_audit==0), and 26/26 scored ladder baselines (Confirm256 230/256, Bench-48 24/48 +16.67 pp p=0.0287, and unified-envelope Legacy-Confirm 52/64 vs 33/64 proving X-45 envelope shift). Unlocks Study X-47 (<=3.50 CU) to state=ready.",
+      "reopen_trigger": "Execute Study X-47 (<=3.50 CU Colab L4/A100) to train ModernBERT+Perceiver+TRM+SoftPrefix on S1..S5 train_lease_v1.json and re-score all 6 Holm-adjusted contrasts on N=1,024 worlds and SansIO-Bench-48.",
+      "evidence_path": "experiments/X-46/result.md"
+    }
+  ],
+  "support_groups": [
+    {
+      "group_id": "SG-AN-X46-BARB-V02-QUALIFICATION-AND-LEAK-FIX",
+      "record_id": "AN-X46-BARB-V02-QUALIFICATION-AND-LEAK-FIX",
+      "rationale": "Zero-CU Verus/Kani/Miri proofs, Candle->Burn parity oracle, Blade compute-sanitizer 4/4, MadMax g15-01 CUDA edge probe, Metron barb_integration, 50-step CPU smoke, and 80/256-turn flat 142-144 MiB Burn runtime after removing Autodiff tape retention."
+    },
+    {
+      "group_id": "SG-AN-X46-EVAL-LADDER-AND-CORPUS-GATE",
+      "record_id": "AN-X46-EVAL-LADDER-AND-CORPUS-GATE",
+      "rationale": "Zero-CU Split::Train S1..S5 partition (24,977 records, overlap_audit==0), 48/48 SansIO-Bench-48, 426/426 H46a <=60 BPE sanity, and 26/26 scored GPU/CPU ladder rungs across Confirm256, Legacy-Confirm, SansIO-Bench-48, and SansIO-Holdout."
+    }
+  ],
+  "support_group_members": [
+    {
+      "group_id": "SG-AN-X46-BARB-V02-QUALIFICATION-AND-LEAK-FIX",
+      "premise_id": "V-X46-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X46-BARB-V02-QUALIFICATION-AND-LEAK-FIX",
+      "premise_id": "V-X46-RESULT"
+    },
+    {
+      "group_id": "SG-AN-X46-EVAL-LADDER-AND-CORPUS-GATE",
+      "premise_id": "V-X46-PROTOCOL"
+    },
+    {
+      "group_id": "SG-AN-X46-EVAL-LADDER-AND-CORPUS-GATE",
+      "premise_id": "V-X46-RESULT"
+    }
+  ]
+}

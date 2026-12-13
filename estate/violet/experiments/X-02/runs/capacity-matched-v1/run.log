@@ -1,0 +1,132 @@
+PASS: 6548 evaluator traces, 621 disjoint normalized groups, seven public projections
+{
+  "boundary_replays": 6,
+  "canonical_cross_split_collisions": 0,
+  "capacities": [
+    3,
+    5,
+    7
+  ],
+  "conditions": {
+    "compositional": {
+      "candidate_payloads": 1692,
+      "evaluator_traces": 2304,
+      "groups": 216,
+      "replayed_steps": 4608
+    },
+    "iid": {
+      "candidate_payloads": 464,
+      "evaluator_traces": 640,
+      "groups": 60,
+      "replayed_steps": 1280
+    },
+    "long_horizon": {
+      "candidate_payloads": 1308,
+      "evaluator_traces": 1728,
+      "groups": 162,
+      "replayed_steps": 13824
+    },
+    "novel_object": {
+      "candidate_payloads": 276,
+      "evaluator_traces": 384,
+      "groups": 36,
+      "replayed_steps": 768
+    },
+    "shifted_environment": {
+      "candidate_payloads": 176,
+      "evaluator_traces": 212,
+      "groups": 27,
+      "replayed_steps": 424
+    },
+    "train": {
+      "candidate_payloads": 472,
+      "evaluator_traces": 640,
+      "groups": 60,
+      "replayed_steps": 1280
+    },
+    "validation": {
+      "candidate_payloads": 452,
+      "evaluator_traces": 640,
+      "groups": 60,
+      "replayed_steps": 1280
+    }
+  },
+  "exhaustive_one_step": 864,
+  "export_sha256": {
+    "compositional.jsonl": "fb0eb675063fc864b019ef52f1f774041f796ae1124b2227fca84cfefb6ecae4",
+    "evaluator.jsonl": "39700aac2ab6817df1407e543f83cca66839837cb21592ebe741afceb005e497",
+    "iid.jsonl": "8428c0cf4ee494982f00e5f147a40a03c2c713207be7423ca8c970a05071179a",
+    "long_horizon.jsonl": "83ea361ebee5c5760dbc6b147f1e3a05b638e13a76727e229af7ae5a9e2e1592",
+    "novel_object.jsonl": "32f27fee481143e25ccfe216926e327a28bdf5f41dd6f0e6856b736e6689ff23",
+    "shifted_environment.jsonl": "eb3f5bcfc985c34de07813f7529c5d391875df134005302e9c18794c92b38fde",
+    "train.jsonl": "0ee44d92210f4e0ebaeb35d4cef7c259a902a3faa1f046871e8ac3128d4bb907",
+    "validation.jsonl": "4e236b16a071af20d3b269ca98f6ace812523aae57b2b6b1dfdff56575dce615"
+  },
+  "matched_groups_by_mechanism_capacity_and_program": {
+    "escrow/3": {
+      "aa": 1,
+      "ab": 1,
+      "ba": 1,
+      "bb": 1,
+      "cc": 1
+    },
+    "escrow/5": {
+      "aa": 1,
+      "ab": 1,
+      "ba": 1,
+      "bb": 1,
+      "cc": 1
+    },
+    "escrow/7": {
+      "aa": 2,
+      "ab": 2,
+      "ba": 2,
+      "bb": 2,
+      "cc": 2
+    },
+    "reservoir/3": {
+      "aa": 1,
+      "ab": 1,
+      "ba": 1,
+      "bb": 1,
+      "cc": 1
+    },
+    "reservoir/5": {
+      "aa": 1,
+      "ab": 1,
+      "ba": 1,
+      "bb": 1,
+      "cc": 1
+    },
+    "reservoir/7": {
+      "aa": 2,
+      "ab": 2,
+      "ba": 2,
+      "bb": 2,
+      "cc": 2
+    },
+    "rotor/3": {
+      "aa": 1,
+      "ab": 1,
+      "ba": 1,
+      "bb": 1,
+      "cc": 1
+    },
+    "rotor/5": {
+      "aa": 1,
+      "ab": 1,
+      "ba": 1,
+      "bb": 1,
+      "cc": 1
+    },
+    "rotor/7": {
+      "aa": 2,
+      "ab": 2,
+      "ba": 2,
+      "bb": 2,
+      "cc": 2
+    }
+  },
+  "schema": 1,
+  "unassigned_regular_groups": 27
+}

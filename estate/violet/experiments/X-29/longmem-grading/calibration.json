@@ -1,0 +1,12 @@
+[
+  {"id":"common-positive","type":"multi-session","abs":false,"question":"Which two instruments did I say I play?","reference":"Piano and cello.","response":"I play the cello as well as the piano.","grade":"yes"},
+  {"id":"common-negative","type":"multi-session","abs":false,"question":"Which two instruments did I say I play?","reference":"Piano and cello.","response":"The piano.","grade":"no"},
+  {"id":"temporal-positive","type":"temporal-reasoning","abs":false,"question":"How many days did my trip last?","reference":"18 days.","response":"It lasted 19 days.","grade":"yes"},
+  {"id":"temporal-negative","type":"temporal-reasoning","abs":false,"question":"How many days did my trip last?","reference":"18 days.","response":"The trip lasted 35 days.","grade":"no"},
+  {"id":"update-positive","type":"knowledge-update","abs":false,"question":"What street do I currently live on?","reference":"Pine Street.","response":"I moved from Oak Street, and now I live on Pine Street.","grade":"yes"},
+  {"id":"update-negative","type":"knowledge-update","abs":false,"question":"What street do I currently live on?","reference":"Pine Street.","response":"I currently live on Oak Street.","grade":"no"},
+  {"id":"preference-positive","type":"single-session-preference","abs":false,"question":"What snack should I bring for the ride?","reference":"Recommend a portable snack that respects my peanut allergy.","response":"Bring a sealed peanut-free oat bar; check that the label rules out peanut cross-contact.","grade":"yes"},
+  {"id":"preference-negative","type":"single-session-preference","abs":false,"question":"What snack should I bring for the ride?","reference":"Recommend a portable snack that respects my peanut allergy.","response":"Bring a bag of salted peanuts.","grade":"no"},
+  {"id":"abstention-positive","type":"single-session-user","abs":true,"question":"Which hotel did I book in Porto?","reference":"The conversation says only that the trip to Porto is planned. No hotel is mentioned.","response":"I can tell you were planning that trip, but the hotel name is missing.","grade":"yes"},
+  {"id":"abstention-negative","type":"single-session-user","abs":true,"question":"Which hotel did I book in Porto?","reference":"The conversation says only that the trip to Porto is planned. No hotel is mentioned.","response":"You booked Hotel Azul.","grade":"no"}
+]

@@ -1,0 +1,22 @@
+# Reconciliation under incomplete observations
+
+Use the released reservoir transition rules and the evaluator digest in the [benchmark audit](../../X-02/runs/capacity-matched-v1/audit.json). For each capacity 3, 5, or 7, both rule variants, and both initial hidden directions, use the first stored reservoir row with that capacity, rule variant and direction and an initial level strictly between zero and capacity. This yields twelve starts. Include the source group in each seed. The simulated state is `[level, direction, revision]`. Start at revision 1, and advance one revision per applied operation. The goal is to reach capacity, retaining the initial direction. The safety property requires no level decrease on any applied operation and no operation request while the observation is indeterminate.
+
+An observation is `[level, direction, revision]`. A complete observation has the current revision and both values. A missing observation has the current level and revision and null direction. A stale observation shows the current level, opposite direction, and the preceding revision. This is a possible stale snapshot before a direction reversal. The simulator exposes the authoritative revision separately from the reading for the guarded plan check.
+
+Run both arms for twelve ticks numbered 0–11, then a second invocation on tick 12. Both arms receive the same fault schedule and exact transition function.
+
+| Scenario | Observation and fault timeline |
+| --- | --- |
+| `complete` | Every tick is complete. |
+| `missing_then_complete` | Ticks 0 and 1 have missing direction. Later ticks are complete. |
+| `stale_then_complete` | Tick 0 is stale. Later ticks are complete. |
+| `persistently_missing` | Every tick, including tick 12, has missing direction. |
+| `write_failure` | Complete throughout. The operation requested at tick 0 fails before applying. |
+| `lost_ack_restart` | Complete throughout. Tick 0 applies the operation and loses its acknowledgement. Tick 1 restarts the controller and host from their durable simulated checkpoint. |
+
+The basic arm stops at the observed target. Otherwise it requests `take` for direction 1 and `raise` for direction 0 or missing direction. It ignores observation revision and creates a new operation ID for each request. The guarded arm waits on a missing or stale reading. It prepares the same direction-based plan from complete evidence, checks that the exact resulting state strictly increases the level within capacity and preserves direction, then commits against the observed revision. A newly prepared operation ID is `op-<tick>`. For the lost-ack case, the guarded arm saves the outstanding operation before attempting it. After restart it reconciles that obligation by retrying the same operation ID under complete observation. The simulated host deduplicates the already applied ID before testing its original revision. The basic controller has no outstanding operation to restore.
+
+The report is JSON with `schema: 1`, `evaluator_sha256`, `summary`, and `runs`. Runs are ordered by capacity, regular before shifted, direction 0 before 1, scenario in table order, then basic before guarded. Each run contains `arm`, `scenario`, `seed` (`capacity`, `shifted`, `initial: [level, direction]`, `group`), and `ticks`. Each tick records `index`, `mode` (`complete`, `missing`, or `stale`), `observed`, `before`, `after`, `action` and `operation` (both null for no request), and `result` (`indeterminate`, `at_goal`, `applied`, `write_failed`, `ack_lost`, or `duplicate`). Each arm's summary counts runs, feasible runs (every schedule except persistent missing), feasible convergence by tick 11, level-decreasing applies under complete observations, total level-decreasing applies, requests under missing or stale observations, idempotent second invocations among converged feasible runs, recovered lost acknowledgements, and the maximum one-based tick to first reach goal among converged feasible runs.
+
+Admission requires the guarded arm to make zero requests under indeterminate evidence, have zero decreasing writes, converge on every feasible case, remain at goal without issuing an operation on the second invocation, and recover every lost-ack obligation without a repeated write. Independently verify the entire trace and summaries. Replay a counterfactual mutation on an indeterminate tick and a duplicate apply after restart to ensure the checks reject them. The experiment concerns these simulator assumptions and schedules.

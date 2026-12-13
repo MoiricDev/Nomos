@@ -1,0 +1,92 @@
+#!/usr/bin/python3
+"""Exercise local FabricO11y reporting with real, disposable worker runs."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+from uuid import uuid4
+
+HERE = Path(__file__).resolve().parent
+
+
+def capture_interruption(receipt, started):
+    command = [HERE / "run-cpu", "--receipt", receipt, "--", sys.executable, "-c",
+               "import pathlib, sys, time; pathlib.Path(sys.argv[1]).touch(); time.sleep(30)", started]
+    with subprocess.Popen(command) as worker:
+        try:
+            deadline = time.monotonic() + 8
+            while not started.exists():
+                if worker.poll() is not None or time.monotonic() >= deadline:
+                    raise RuntimeError("interruption control failed to start")
+                time.sleep(0.05)
+            worker.send_signal(signal.SIGTERM)
+            if worker.wait(timeout=8) != 143:
+                raise RuntimeError("interruption control returned the wrong exit status")
+        finally:
+            if worker.poll() is None:
+                worker.send_signal(signal.SIGTERM)
+
+
+def report(receipt, slug, state, *options, expected=(0,)):
+    result = subprocess.run(
+        [HERE / "report-run", receipt, "--study", "Fabric reporting smoke", "--run-id", slug,
+         "--state-dir", state, *options], capture_output=True, text=True, timeout=110)
+    if result.returncode not in expected:
+        raise RuntimeError(result.stdout.strip() or result.stderr.strip() or "report-run failed")
+    return json.loads(result.stdout)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="fresh directory on a non-tmpfs filesystem")
+    args = parser.parse_args()
+    output = args.output.resolve()
+    output.mkdir(mode=0o700)
+    passed, interrupted = (output / f"{kind}.json" for kind in ("passed", "interrupted"))
+    subprocess.run([HERE / "run-cpu", "--receipt", passed, "--", "/usr/bin/true"],
+                   check=True, timeout=12)
+    capture_interruption(interrupted, output / "started")
+    evidence, submissions = {}, []
+    state = output / "outbox"
+    for receipt in (passed, interrupted):
+        raw = receipt.read_bytes()
+        if json.loads(raw)["status"] != receipt.stem:
+            raise RuntimeError("worker status differs from its expected outcome")
+        digest = sha256(raw).hexdigest()
+        slug = f"fabric-smoke-{receipt.stem}-{uuid4().hex}"
+        pending = report(receipt, slug, state, "--socket", output / "missing.sock",
+                         "--query-timeout", "0", expected=(2,))
+        if pending["local_custody"] or pending["receipt_sha256"] != digest:
+            raise RuntimeError("an unavailable socket returned an invalid pending result")
+        submitted = report(receipt, slug, state, "--query-timeout", "0", expected=(0, 2))
+        if not submitted["local_custody"] or submitted["custody_evidence"] != "spindle_receipt":
+            raise RuntimeError("restoring the socket did not establish local custody")
+        submissions.append((receipt, raw, slug, pending))
+    for receipt, raw, slug, pending in submissions:
+        digest = pending["receipt_sha256"]
+        confirmed = report(receipt, slug, state)
+        repeated = report(receipt, slug, state, "--query-timeout", "0")
+        for result in (confirmed, repeated):
+            if not (result["local_custody"] and result["query_visible"]
+                    and result["run_id"] == pending["run_id"] and result["receipt_sha256"] == digest):
+                raise RuntimeError("retry did not reconcile to the original evidence")
+        if receipt.read_bytes() != raw:
+            raise RuntimeError("reporter changed a raw worker receipt")
+        evidence[receipt.stem] = {"receipt_sha256": digest, "run_id": confirmed["run_id"],
+                                  "custody_evidence": confirmed["custody_evidence"],
+                                  "local_custody": True, "query_visible": True}
+    summary = json.loads(subprocess.check_output([HERE / "report-run", "--summary", "--since", "5m"], timeout=12))
+    for outcome, proof in evidence.items():
+        rows = [row for row in summary["runs"] if row["run_id"] == proof["run_id"]]
+        if len(rows) != 1 or rows[0]["outcome"] != outcome or rows[0]["receipt_sha256"] != proof["receipt_sha256"]:
+            raise RuntimeError("Fabric summary did not count an attempt exactly once")
+    (output / "verification.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    print(output / "verification.json")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1027 @@
+#!/usr/bin/python3
+"""Publish and inspect the immutable X-26 module map in the local FabricO11y deployment."""
+
+import argparse
+from collections import Counter, defaultdict
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+from statistics import median
+import subprocess
+import sys
+from tempfile import NamedTemporaryFile
+from uuid import NAMESPACE_URL, uuid5
+
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+REPORTER = ROOT / "experiments/composite/fabric/report"
+DEFAULT_CAMPAIGN = Path("/data/violet/public-models/module-survey-01")
+DEFAULT_CONFIG = Path("/data/violet/composite-v1/fabric/env")
+PREFIX = "violet.x26.map"
+PAGE_BYTES = 24 * 1024
+REPORT_BYTES = 28 * 1024
+SHA1 = re.compile(r"[a-f0-9]{40}")
+WEIGHT_STATS = (
+    "dtype", "shape", "tensor_count", "element_count", "finite_count", "nonfinite_count",
+    "zero_count", "minimum", "maximum", "mean", "rms", "max_abs", "stored_tensor_bytes",
+    "dtype_tensor_counts", "dtype_element_counts", "tensor_sha256", "sha256", "stored_bytes",
+    "nan_count", "positive_infinity_count", "negative_infinity_count",
+)
+RUNTIME_META = (
+    "status", "scope", "execution_boundary", "source_revision", "implementation_revision",
+    "checkpoint_revision", "checkpoint_sha256", "checkpoint_id", "input_sha256",
+    "output_sha256", "fixture_sha256", "receipt_sha256", "case_id", "task", "timing",
+    "peak_rss_bytes", "output_parity", "parity", "backend", "hardware", "precision",
+    "instrumentation", "coverage", "worker_receipt_sha256", "fixture_file_sha256",
+    "worker_elapsed_seconds", "worker_peak_bytes", "upstream_source_revision", "boundary",
+    "cases_sha256", "first_case_sha256", "adapter_sha256", "trace_sha256", "isolated", "procedure",
+    "case_count", "diagnostics_sha256", "execution_scope", "case_sha256", "weights_sha256",
+    "source_projection_sha256", "result_sha256", "sandbox_wall_ns", "timing_ns",
+    "forward_intervals_monotonic_ns",
+)
+ACTIVATION = (
+    "shape", "dtype", "numel", "l2", "l2_norm", "finite", "finite_count", "sha256",
+    "sample_sha256", "min", "max", "minimum", "maximum", "mean", "rms", "small_values",
+    "elements", "nonfinite", "l2_norm_f64", "sha256_c_order_little_endian",
+)
+
+
+def canonical(value):
+    return json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True,
+                      separators=(",", ":")).encode("utf-8")
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def read_rows(path):
+    with path.open(encoding="utf-8") as data:
+        return [json.loads(line) for line in data if line.strip()]
+
+
+def write(path, value):
+    with NamedTemporaryFile(dir=path.parent, delete=False) as file:
+        temporary = Path(file.name)
+        try:
+            file.write(canonical(value) + b"\n")
+            file.flush()
+            os.fsync(file.fileno())
+            temporary.replace(path)
+            directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def pick(mapping, fields):
+    return {key: mapping[key] for key in fields if key in mapping}
+
+
+def artifact(path, scope):
+    return {"path": str(path.relative_to(scope)), "sha256": digest(path.read_bytes())}
+
+
+def run_id(record_id):
+    return str(uuid5(NAMESPACE_URL, f"urn:violet:composite:record:{record_id}"))
+
+
+def reference(record):
+    label = record["record_id"]
+    return {"record_id": label, "report_id": run_id(label),
+            "record_sha256": digest(canonical(record))}
+
+
+class Snapshot:
+    def __init__(self, revision, previous):
+        self.revision = revision
+        self.records = {}
+        self.native_paths = {}
+        self.native_digests = {}
+        self.previous = {self.content_key(record): record for record in previous}
+
+    @staticmethod
+    def content_key(record):
+        return digest(canonical({key: value for key, value in record.items()
+                                 if key not in {"publisher_revision", "record_id"}}))
+
+    def add(self, kind, subject, body):
+        record = dict(body, schema="violet.x26.module-map/v1", study="X-26",
+                      kind=kind, publisher_revision=self.revision)
+        stem = re.sub(r"[^a-zA-Z0-9_.-]", ".", subject)
+        previous = self.previous.get(self.content_key(record))
+        if previous is not None and kind != "index":
+            record = previous
+            label = record["record_id"]
+        else:
+            suffix = digest(canonical(record))[:16]
+            label = f"{PREFIX}.{self.revision[:12]}.{kind}.{stem}.{suffix}"
+            record["record_id"] = label
+        if len(label) > 128 or len(canonical(record)) > REPORT_BYTES:
+            raise ValueError(f"Fabric record exceeds reporter bounds: {label}")
+        if label in self.records:
+            raise ValueError(f"Duplicate record: {label}")
+        self.records[label] = record
+        return reference(record)
+
+    def pages(self, kind, subject, context, field, rows):
+        refs, page = [], []
+        for row in rows:
+            candidate = page + [row]
+            if len(canonical(dict(context, **{field: candidate}))) > PAGE_BYTES:
+                if not page:
+                    raise ValueError(f"Unpageable {kind} row for {subject}")
+                refs.append(self.add(kind, subject, dict(context, page=len(refs) + 1, **{field: page})))
+                page = []
+            page.append(row)
+        if page:
+            refs.append(self.add(kind, subject, dict(context, page=len(refs) + 1, **{field: page})))
+        return refs
+
+
+def stage_fields(stage):
+    result = pick(stage, ("path", "stage", "trace", "class", "operation", "calls",
+                          "checkpoint_id", "observation_kind", "level", "iteration",
+                          "start_ns", "end_ns", "parameter_names", "parameter_aliases",
+                          "checkpoint_parameter_names", "weight_names", "energy", "l2", "implementation",
+                          "dtype", "shape", "finite", "details"))
+    names = stage.get("weights", stage.get("parameters"))
+    if isinstance(names, list):
+        result["weights"] = [
+            pick(item, (*WEIGHT_STATS, "path", "name", "native_path", "l2", "l2_norm"))
+            if isinstance(item, dict) else item for item in names
+        ]
+    elif isinstance(names, dict):
+        result["weights"] = {name: pick(value, (*WEIGHT_STATS, "l2", "l2_norm"))
+                             for name, value in names.items() if isinstance(value, dict)}
+    elif isinstance(names, str):
+        result["weights"] = names
+    for key in ("input", "output", "inputs", "outputs", "first_call", "activations"):
+        if key in stage:
+            result[key] = activations(stage[key])
+    return result
+
+
+def activations(value):
+    if isinstance(value, list):
+        return [activations(item) for item in value]
+    if not isinstance(value, dict):
+        return None
+    result = pick(value, (*ACTIVATION, "name", "path", "start_ns", "end_ns"))
+    for key in ("input", "output", "inputs", "outputs"):
+        if key in value:
+            result[key] = activations(value[key])
+    if not result:
+        return {name: activations(item) for name, item in value.items() if isinstance(item, (list, dict))}
+    return result
+
+
+def runtime_records(snapshot, campaign, subject, path):
+    document = read(path)
+    meta = pick(document, RUNTIME_META)
+    runtime = document.get("runtime")
+    if isinstance(runtime, dict):
+        meta["backend_details"] = pick(runtime, (
+            "backend", "inter_op_threads", "intra_op_threads", "logical_cpu_affinity",
+            "model_class", "model_source_sha256", "torch", "transformers",
+        ))
+    runtime_inputs = document.get("input", document.get("inputs"))
+    if isinstance(runtime_inputs, dict):
+        meta["input"] = pick(runtime_inputs, (
+            "case_id", "prefix_sha256", "sha256", "positions", "input_sha256", "input_tokens",
+            "prompt_sha256", "cases", "tokens", "shape", "fixture_sha256", "prefix_utf8_bytes",
+            "token_ids_int64_native_sha256", "prefix_sha256_encoding", "source_fixture",
+            "prompt_tokens", "slots", "mask_token_id", "allowed_digit_ids", "truncated",
+        ))
+    if isinstance(document.get("output"), dict):
+        meta["output"] = pick(document["output"], (
+            "dtype", "logits_shape", "mean_token_nll_nats", "nll_nats", "result_sha256",
+        ))
+    stages = document.get("stages", document.get("observations", []))
+    if isinstance(stages, dict):
+        details = stages
+        stages = []
+        meta["checkpoint_revision"] = document["checkpoint_id"]
+        meta["checkpoint_id"] = subject
+        meta["input"]["token_count"] = len(document["inputs"]["input_ids"])
+        meta["input"]["token_ids_sha256"] = digest(canonical(document["inputs"]["input_ids"]))
+        if "allowed_ids" in document["inputs"]:
+            meta["input"]["allowed_ids"] = document["inputs"]["allowed_ids"]
+        for name, calls in document["module_calls"].items():
+            detail = details.get(name, {})
+            parameters = detail.get("parameters", [])
+            stages.append(dict(detail, path=name, calls=calls, checkpoint_id=subject,
+                               parameter_names=[p["runtime_name"] for p in parameters],
+                               checkpoint_parameter_names={p["runtime_name"]: [p["checkpoint_tensor"]]
+                                                           for p in parameters}))
+        external = document.get("external_readout")
+        if external:
+            weight = external["checkpoint_tensor"]
+            stages.append({"path": "restricted_vocabulary_matrix_multiply", "calls": 1,
+                           "checkpoint_id": subject, "parameter_names": [weight],
+                           "input": [external["state"], external["runtime_rows"]],
+                           "output": external["logits"], "details": pick(external, (
+                               "row_indices", "row_storage_dtype", "exact_readout_recalculation",
+                               "lm_head_module_calls",
+                           ))})
+        meta["result"] = pick(document["result"], ("logits", "slot_logits", "independent_slot_argmax",
+                                                  "operator", "prediction", "restricted_logits", "margin"))
+    if not isinstance(stages, list):
+        raise ValueError(f"Expected a stage list in {path}")
+    rows = []
+    observed = {(item["checkpoint_id"], item["parameter_name"]): item
+                for item in document.get("observed_weight_tensors", [])
+                if item.get("weight_inventory_digest_exact")}
+    alias_source = campaign / "observations/runtime/pair-01/terminal.json"
+    independent_aliases = {}
+    if subject in ("gpt2", "mamba-130m") and alias_source.is_file():
+        replay = read(alias_source)
+        independent_aliases = replay["checkpoint_links"][subject]["live_to_checkpoint"]
+        meta["independent_replay"] = artifact(alias_source, campaign)
+        meta["pair_overlap"] = replay["interval_intersections"]
+    cram_weights = {
+        "one_hot_pair_and_bias_energy": ["W", "B"],
+        "pair_and_bias_energy": ["W0", "D", "B"],
+        "spatial_pair_and_free_cell_energy": ["T", "b"],
+    }
+    for stage in stages:
+        row = stage_fields(stage)
+        checkpoint = row.get("checkpoint_id") or document.get("checkpoint_id") or subject
+        names = set(row.get("parameter_names", []))
+        if subject.startswith("cram/") and row.get("stage") in cram_weights:
+            row["source_documented_formula_parameters"] = cram_weights[row["stage"]]
+        if isinstance(row.get("weights"), list):
+            names.update(item.get("native_path", item.get("name", item.get("path")))
+                         if isinstance(item, dict) else item for item in row["weights"])
+        if isinstance(row.get("weights"), dict):
+            names.update(row["weights"])
+        if isinstance(row.get("weights"), str) and re.fullmatch(r"[A-Za-z0-9_.]+", row["weights"]):
+            if row["weights"] + ".weight" in snapshot.native_paths.get(checkpoint, set()):
+                names.add(row["weights"] + ".weight")
+        aliases = row.get("checkpoint_parameter_names", {})
+        if not isinstance(aliases, dict):
+            aliases = {}
+        native = snapshot.native_paths.get(checkpoint, set())
+        bindings = []
+        for name in sorted(name for name in names if isinstance(name, str)):
+            measured = observed.get((checkpoint, name))
+            candidates = [(name, "exact-native-name")]
+            if measured:
+                candidates.append((measured["weight_inventory_name"], "verified-full-tensor-digest"))
+            candidates.extend((alias, "collector-reported-alias") for alias in aliases.get(name, []))
+            candidates.extend((alias, "independent-weight-header-replay")
+                              for alias in independent_aliases.get(name, []))
+            if checkpoint == "gpt2":
+                gpt_name = name.removeprefix("transformer.")
+                candidates.append((gpt_name, "gpt2-serialized-name"))
+                if name == "lm_head.weight":
+                    candidates.append(("wte.weight", "gpt2-tied-embedding"))
+            matches = {}
+            for native_name, basis in candidates:
+                if native_name in native:
+                    matches.setdefault(native_name, basis)
+            bindings.append({"runtime_path": name, "checkpoint_id": checkpoint,
+                             "native_matches": [{"native_path": value, "basis": basis}
+                                                for value, basis in matches.items()]})
+        if bindings:
+            row["parameter_bindings"] = bindings
+        rows.append(row)
+    if isinstance(document.get("parameters"), dict):
+        checkpoint = document["checkpoint_id"]
+        by_digest = snapshot.native_digests.get(checkpoint, {})
+        for name, value in sorted(document["parameters"].items()):
+            matches = [native for native in by_digest.get(value.get("sha256"), [])
+                       if native == name or native.endswith("." + name)]
+            rows.append({"operation": "checkpoint-load-state", "checkpoint_id": checkpoint,
+                         "runtime_path": name, "measured_tensor": activations(value),
+                         "native_matches": [{"native_path": path, "basis": "full-tensor-digest-and-path"}
+                                            for path in sorted(matches)]})
+    for key in ("level_sampling", "residual_generation_steps", "decoder_reconstruction_steps"):
+        for value in document.get(key, []):
+            row = pick(value, ("level", "algorithm", "temperature", "top_k", "top_p"))
+            row["operation"] = key
+            for field in ("logits", "next_level_latents", "residual_after", "residual_before",
+                          "reconstructed_latents"):
+                if field in value:
+                    row[field] = activations(value[field])
+            if "sampled_codes" in value:
+                codes = value["sampled_codes"]
+                row["sampled_code_count"] = len(codes)
+                row["sampled_codes_sha256"] = digest(canonical(codes))
+                row["distinct_sampled_codes"] = len(set(codes))
+            rows.append(row)
+    for key in ("multinomial_draws", "decoder_positions_changed_from_greedy", "generator_blocks",
+                "generator_width", "generator_attention_heads", "latent_width", "scale_widths"):
+        if key in document:
+            meta[key] = document[key]
+    worker = path.with_suffix(".worker.json")
+    if not worker.is_file() and subject in ("opendcoder", "qwen-coder-instruct"):
+        if path.parent.name == "paired-01":
+            worker = path.parent.parent / "paired-01.worker.json"
+        else:
+            worker = path.parent / "isolated-01.worker.json"
+    if worker.is_file():
+        meta["worker"] = pick(read(worker), ("status", "elapsed_seconds", "memory_peak_bytes", "source_revision"))
+        meta["worker"]["receipt"] = artifact(worker, campaign)
+    records = snapshot.pages("runtime", subject, {
+        "module_id": subject, "evidence_kind": "measured-runtime",
+        "collector_artifact": artifact(path, campaign), "runtime": meta,
+    }, "stages", rows)
+    if not records:
+        raise ValueError(f"No measured stage rows in {path}")
+    return records
+
+
+def inventory(snapshot, campaign, index_path):
+    if not index_path.is_file():
+        return {}
+    index = read(index_path)
+    output = {}
+    for checkpoint in index["checkpoints"]:
+        checkpoint_id = checkpoint["id"]
+        info = pick(checkpoint, ("id", "bundle_id", "track", "revision", "native_files",
+                                "manifest", "summary", "status", "coverage", "locality", "storage"))
+        document = index_path.parent / checkpoint["manifest"]["path"]
+        if digest(document.read_bytes()) != checkpoint["manifest"]["sha256"]:
+            raise ValueError(f"Weight manifest hash mismatch for {checkpoint_id}")
+        manifests = read(document)
+        tensors = manifests.get("tensors", [])
+        if isinstance(tensors, dict):
+            tensors = [dict(tensor, name=name) for name, tensor in tensors.items()]
+        by_name = {tensor.get("name", tensor.get("path")): tensor for tensor in tensors}
+        context = {"checkpoint_id": checkpoint_id, "bundle_id": checkpoint["bundle_id"],
+                   "collector_revision": index["source_revision"], "revision": checkpoint["revision"],
+                   "collector_artifact": artifact(document, campaign)}
+        snapshot.native_paths[checkpoint_id] = set(by_name)
+        hashes = defaultdict(list)
+        for name, tensor in by_name.items():
+            if "sha256" in tensor:
+                hashes[tensor["sha256"]].append(name)
+        snapshot.native_digests[checkpoint_id] = hashes
+        groups, rows = [], []
+        for group in checkpoint["groups"]:
+            group_id = group["id"]
+            names = group["tensor_names"]
+            if any(name not in by_name for name in names):
+                raise ValueError(f"Weight group has an unknown native tensor in {checkpoint_id}/{group_id}")
+            rows.extend(dict(pick(by_name[name], (*WEIGHT_STATS, "storage_group", "exact_view_group")),
+                             native_path=name, group_id=group_id) for name in names)
+            groups.append(pick(group, ("id", *WEIGHT_STATS)))
+        if len(rows) != len(by_name) or len({row["native_path"] for row in rows}) != len(rows):
+            raise ValueError(f"Weight group coverage differs in {checkpoint_id}")
+        pages = snapshot.pages("tensors", checkpoint_id, context, "tensors", rows)
+        group_links = defaultdict(list)
+        for ref in pages:
+            for group_id in sorted({row["group_id"] for row in snapshot.records[ref["record_id"]]["tensors"]}):
+                group_links[group_id].append(ref)
+        for group in groups:
+            group["tensors"] = group_links[group["id"]]
+        # The group index can itself page when a checkpoint exposes many independent groups.
+        info["group_pages"] = snapshot.pages("groups", checkpoint_id, context, "groups", groups)
+        output[checkpoint_id] = snapshot.add("weights", checkpoint_id, info)
+    return output
+
+
+def source_bundle(catalog, campaign):
+    bundles = {bundle["id"]: bundle for bundle in catalog["bundles"]}
+    ncm_path = campaign / "ncm/runtime-provenance.json"
+    if ncm_path.is_file():
+        for name, bundle in read(ncm_path)["model_bundles"].items():
+            if name not in bundles:
+                bundles[name] = dict(bundle, source="hf", files=[
+                    {"path": path, "sha256": sha} for path, sha in bundle["sha256"].items()
+                ])
+    mamba = campaign / "other/mamba-130m/identity.json"
+    if mamba.is_file():
+        info = read(mamba)
+        bundles["mamba-130m"] = {
+            "repository": "state-spaces/mamba-130m-hf", "source": "hf",
+            "revision": info["checkpoint_revision"],
+            "implementation": "https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/mamba/modeling_mamba.py",
+            "files": [{"path": path, "sha256": sha} for path, sha in info["checkpoint_sha256"].items()],
+        }
+    return bundles
+
+
+def code_artifact(path):
+    return dict(artifact(path, ROOT), locality="violet-repository")
+
+
+def archive_artifact(path, campaign):
+    return dict(artifact(path, campaign), locality="private-campaign")
+
+
+def source_provenance(bundle, weight_names):
+    if bundle is None:
+        return {}
+    return dict(pick(bundle, ("source", "repository", "revision", "license", "implementation")),
+                native_weight_files=[
+                    file for file in bundle["files"] if file["path"] in weight_names
+                ])
+
+
+def hosted(campaign):
+    base = campaign / "provider"
+    paths = {key: base / (key + ".json") for key in ("manifest", "launch", "hosted-start", "hosted-end")}
+    if not all(path.is_file() for path in paths.values()) or not (base / "attempts.jsonl").is_file():
+        return None
+    attempts = read_rows(base / "attempts.jsonl")
+    launch, manifest = read(paths["launch"]), read(paths["manifest"])
+    behavior = read(base / "behavior.json")
+    elapsed = [attempt["elapsed_ms"] for attempt in attempts]
+    counts = {}
+    for field in ("input_tokens", "cached_tokens", "output_tokens", "reasoning_tokens", "total_tokens"):
+        seen = [attempt["usage"][field] for attempt in attempts
+                if type((attempt.get("usage") or {}).get(field)) is int]
+        counts[field] = {"cases_observed": len(seen), "total": sum(seen) if seen else None}
+    return {
+        "evidence_kind": "measured-hosted-boundary",
+        "source": archive_artifact(paths["manifest"], campaign),
+        "selector": pick(behavior, ("model", "effort", "concurrency", "attempts_per_id")),
+        "launch": pick(launch, ("cli_version", "source_revision", "binary_sha256",
+                                "cli_binary_sha256", "protocol_revision", "elapsed_boundary")),
+        "results": manifest,
+        "per_request_wall_ms": {"minimum": min(elapsed), "median": median(elapsed), "maximum": max(elapsed)},
+        "host_batch": dict(read(paths["hosted-start"]), **read(paths["hosted-end"])),
+        "wrapper_token_usage": counts,
+    }
+
+
+def native_evidence(campaign, module_id):
+    records = []
+    ncm_lock = {"ncm-xsum": "xsum", "ncm-tinystories": "tinystories-02",
+                "ncm-sudoku-easy": "sudoku"}.get(module_id)
+    if ncm_lock:
+        path = campaign / f"ncm/{ncm_lock}.lock.json"
+        if path.is_file():
+            records.append({"evidence_kind": "measured-task-run",
+                            "source": archive_artifact(path, campaign), "binding": read(path)})
+    if module_id in ("ncm-xsum", "lead-sentence", "luna-low-xsum"):
+        score = campaign / "evaluation/xsum-scores.json"
+        grading_receipt = campaign / "grader-private/combined-score-receipt.json"
+        arm = {"ncm-xsum": "ncm", "lead-sentence": "lead", "luna-low-xsum": "luna"}[module_id]
+        if not score.is_file() and arm != "luna":
+            score = campaign / "grader-private/ncm-score.json"
+            grading_receipt = score.with_name(score.stem + "-receipt.json")
+        if score.is_file():
+            results = read(score)
+            result = results["arms"].get(arm)
+            if result:
+                records.append({"evidence_kind": "independent-task-grade",
+                                "source": archive_artifact(score, campaign),
+                                "source_revision": read(grading_receipt)["source_revision"],
+                                "score_hashes": results["hashes"],
+                                "cases": len(result["per_case"]), "macro_rouge_f1_0_to_100": result["mean"]})
+        factuality = campaign / "evaluation/xsum-factuality.json"
+        if factuality.is_file():
+            data = read(factuality)
+            records.append({"evidence_kind": "independent-factuality-labels",
+                            "source": archive_artifact(factuality, campaign), "scope": data["scope"],
+                            "label_counts": dict(Counter(row["label"] for row in data["rows"][arm]))})
+    if module_id == "ncm-xsum":
+        for relative, fields in (
+            ("evaluation/quantifiers.json", ("scope", "faithful_count", "pair_count",
+                                            "pair_distinctions_preserved", "source_sha256", "prediction_sha256")),
+            ("codec/result.json", ("schema", "level_widths", "domain_pairs", "matched_pairs",
+                                   "matched_equivalent", "matched_distinct",
+                                   "matched_distinct_full_code_collisions", "matched_distinct_finest_text_collisions",
+                                   "per_level_reconstruction_counts")),
+        ):
+            path = campaign / relative
+            if path.is_file():
+                report = {"evidence_kind": "secondary-semantic-diagnostic",
+                          "source": archive_artifact(path, campaign), "result": pick(read(path), fields)}
+                revision = path.with_name("source-revision.txt")
+                if revision.is_file():
+                    report["source_revision"] = revision.read_text().strip()
+                records.append(report)
+    if module_id in ("ncm-sudoku-easy", "sudoku-grid-checker", "sudoku-easy-solver"):
+        score = campaign / "evaluation" / (
+            "sudoku-control-scores.json" if module_id == "sudoku-easy-solver" else "sudoku-scores.json")
+        if score.is_file():
+            records.append({"evidence_kind": "independent-task-grade",
+                            "source": archive_artifact(score, campaign),
+                            "result": pick(read(score), ("counts", "mean_cell_accuracy", "hashes"))})
+    if module_id in ("ncm-xsum", "ncm-tinystories"):
+        label = "xsum" if module_id == "ncm-xsum" else "tinystories"
+        path = campaign / f"ncm/{label}-parity.json"
+        if path.is_file():
+            records.append({"evidence_kind": "native-parity", "source": archive_artifact(path, campaign),
+                            "summary": pick(read(path), ("compared", "source_revision", "scope", "status"))})
+    if module_id in ("gpt2", "mamba-130m", "dfm-oracle", "typed-admission", "memory-replay"):
+        other = {"dfm-oracle": "dfm", "typed-admission": "control", "memory-replay": "control"}.get(module_id, module_id)
+        path = campaign / f"other/{other}/identity.json"
+        if path.is_file():
+            records.append({"evidence_kind": "measured-task-run",
+                            "source": archive_artifact(path, campaign), "binding": read(path)})
+    if module_id in ("dfm-oracle", "typed-admission", "memory-replay"):
+        task = "dfm" if module_id == "dfm-oracle" else "control"
+        prediction = campaign / f"other/{task}/predictions.jsonl"
+        if prediction.is_file():
+            fields = ("euler_endpoint", "sample_counts") if task == "dfm" else ("status", "duplicates", "conflicts")
+            records.append({"evidence_kind": "measured-analytic-output" if task == "dfm" else "measured-control",
+                            "source": archive_artifact(prediction, campaign),
+                            "rows": [{"case_id": row["id"], **pick(row["prediction"], fields)}
+                                     for row in read_rows(prediction)
+                                     if row["prediction"]["kind"] == {
+                                         "dfm-oracle": "dfm_endpoint",
+                                         "typed-admission": "admission_decision",
+                                         "memory-replay": "memory_state",
+                                     }[module_id]]})
+    exact_solver = {"sudoku-solver": "sudoku", "maze-hard-solver": "maze_hard",
+                    "maze-unique-solver": "maze_unique"}.get(module_id)
+    if exact_solver:
+        result = campaign / f"puzzles/{exact_solver}-exact-01.control.json"
+        if result.is_file():
+            records.append({"evidence_kind": "measured-control", "source": archive_artifact(result, campaign),
+                            "binding": read(result)})
+    if module_id == "sudoku-easy-solver":
+        result = campaign / "evaluation/sudoku-control-predictions.jsonl"
+        if result.is_file():
+            rows = read_rows(result)
+            records.append({"evidence_kind": "measured-control", "source": archive_artifact(result, campaign),
+                            "cases": len(rows), "input": archive_artifact(campaign / "public/sudoku-easy-16.jsonl", campaign),
+                            "measured": {
+                                "unique_solution_rows": sum(row.get("solutions_seen_capped_at_2") == 1 for row in rows),
+                                "solve_us_range": [min(row["solve_us"] for row in rows),
+                                                   max(row["solve_us"] for row in rows)],
+                            }})
+    if module_id in ("opendcoder", "qwen-coder-instruct"):
+        pair = campaign / "observations/coding/paired-01/pair.json"
+        if pair.is_file():
+            record = read(pair)
+            result = record["models"][module_id]
+            comparison = pick(result["isolated_comparison"], ("decision_equal", "exact_readout_equal", "sha256"))
+            records.append({"evidence_kind": "measured-runtime-placement",
+                            "source": archive_artifact(pair, campaign),
+                            "placement": pick(record, ("placement", "source_revision", "overlap_ns",
+                                                       "affinity_logical_cpu_ids", "intra_threads_after_model_initialization",
+                                                       "isolated_worker_memory_peak_bytes")),
+                            "isolated_comparison": comparison,
+                            "result": pick(result, ("result_sha256", "trace_sha256"))})
+    legacy = campaign / "observations/coding/legacy/manifest.json"
+    if legacy.is_file():
+        aliases = {"rust-grammar": "rust-grammar-proposals", "rust-retrieval": "rust-retrieval-proposals"}
+        for entry in read(legacy)["modules"]:
+            if aliases.get(module_id, module_id) == entry["module"]:
+                records.append({"evidence_kind": "historical-interface-replay",
+                                "source": archive_artifact(legacy, campaign),
+                                "binding": pick(entry, ("arm", "cases", "cases_sha256", "native_input_sha256",
+                                                       "native_output_sha256", "native_source_revision",
+                                                       "native_worker_sha256", "predictions_sha256", "records"))})
+    latent = {"coconut-prontoqa": "prontoqa", "codi-gpt2": "gsm8k", "lewm-pusht": "pusht",
+              "pusht-persistence": "pusht"}.get(module_id)
+    if latent:
+        report = campaign / f"latents/scored/{latent}.json"
+        if report.is_file():
+            source = read(report)
+            summaries = {name: pick(arm, (
+                "correct", "abstentions", "mean_mse", "inference_median_seconds", "inference_total_seconds",
+                "load_seconds", "prediction_sha256", "source_revision", "worker_seconds", "worker_sha256",
+            )) for name, arm in source["arms"].items()}
+            if module_id == "pusht-persistence":
+                summaries = {"pusht-persist-01": summaries["pusht-persist-01"]}
+            records.append({"evidence_kind": "independent-task-grade",
+                            "source": archive_artifact(report, campaign),
+                            "cases": source["cases"], "input_sha256": source["cases_sha256"],
+                            "arms": summaries})
+    other = campaign / "other/result.json"
+    if other.is_file() and module_id in ("gpt2", "mamba-130m", "dfm-oracle", "typed-admission", "memory-replay"):
+        data = read(other)
+        if module_id in ("dfm-oracle", "typed-admission", "memory-replay"):
+            key = "dfm_trace" if module_id == "dfm-oracle" else "controls"
+            result = data[key]
+        else:
+            result = pick(data["text"], ("paired_articles", "skipped_articles", "public_source_sha256", "lengths"))
+        records.append({"evidence_kind": "independent-task-grade",
+                        "source": archive_artifact(other, campaign), "result": result,
+                        "source_revision": data["grader_git_commit"]})
+    if module_id == "luna-low-xsum":
+        summary = hosted(campaign)
+        if summary:
+            records.append(summary)
+    return records
+
+
+def historical(module_id):
+    repair_arms = {"opendcoder": "opendcoder-8", "luna-low-rust": "luna-low",
+                   "rust-grammar": "grammar-8", "rust-retrieval": "retrieval-8"}
+    if module_id in repair_arms:
+        path = ROOT / "experiments/composite/runs/development-20261119/result.json"
+        record = read(path)
+        arm = repair_arms[module_id]
+        evidence = {"evidence_kind": "historical-task-run", "source": code_artifact(path),
+                    "source_revision": record["protocol_revision"], "cases": 32,
+                    "scope": "Native Rust development block, first-ranked and correct-in-pool.",
+                    "result": record["arms"][arm]}
+        if module_id == "luna-low-rust":
+            evidence["provider"] = pick(record["provider"], ("model", "effort", "behavior_sha256", "limits"))
+        return [evidence]
+    if module_id == "cram/maze-unique/weight-edit-01":
+        path = ROOT / "experiments/public-models/runs/import-20261119.json"
+        return [{"evidence_kind": "historical-task-run", "source": code_artifact(path),
+                 "scope": "One CPU optimizer step and reload on one training row.",
+                 "result": read(path)["cram_cpu"]}]
+    if not module_id.startswith("qwen-coder-instruct"):
+        return []
+    parent = ROOT / "experiments/public-models"
+    paths = [(parent / "rust-tune/result-01.json", "norm"),
+             (parent / "wsp-rust/result-01.json", "column")]
+    records = []
+    for path, family in paths:
+        if "/" in module_id and f"/{family}-" not in module_id:
+            continue
+        study = read(path)
+        record = {"evidence_kind": "historical-task-run", "source": code_artifact(path)}
+        arm = module_id.rsplit("-", 1)[-1] if "/" in module_id else "baseline"
+        if family == "norm":
+            name = {"target": "tuned"}.get(arm, arm)
+            record["scope"] = study["scope"]
+            record["source_revision"] = study["preregistration"]["model_source_revision"]
+            record["cases"] = 37
+            record["result"] = pick(study["arms"][name], ("pass", "exact", "mean_restricted_log_loss",
+                                                        "prediction_sha256", "logits_sha256"))
+            if arm != "baseline":
+                record["weight_delta"] = study["targeted" if arm == "target" else "sham"]
+        else:
+            intervention = path.with_name("intervention-01.json")
+            info = read(intervention)
+            record["source_revision"] = info["source_commit"]
+            record["scope"] = study["scope"]
+            record["cases"] = study["exercism_fresh"]["n"]
+            record["result"] = study["exercism_fresh"]["arms"][arm]
+            if arm != "baseline":
+                record["weight_delta"] = info[arm]
+                record["intervention"] = code_artifact(intervention)
+        records.append(record)
+    return records
+
+
+def runtime_paths(module_id):
+    if module_id.startswith("ncm-"):
+        return [f"observations/runtime/ncm-01/{module_id}.json"]
+    if module_id in ("gpt2", "mamba-130m"):
+        return [f"observations/runtime/pair-01/{module_id}.json"]
+    if module_id in ("opendcoder", "qwen-coder-instruct"):
+        return [f"observations/coding/{module_id}.json",
+                f"observations/coding/paired-01/{module_id}.json"]
+    puzzles = {"cram/sudoku-extreme": "cram-sudoku", "cram/graph-coloring": "cram-graph",
+               "cram/maze-unique": "cram-maze_unique", "ebr/sudoku-extreme": "ebr-sudoku",
+               "ebr/graph-coloring": "ebr-graph", "ebr/maze-hard": "ebr-maze_hard",
+               "trm/mlp-sudoku-extreme": "trm-sudoku-02", "trm/attention-ppbench": "trm-pencil-02",
+               "hrm-maze": "hrm-maze_hard-02"}
+    if module_id in puzzles:
+        return [f"observations/runtime/puzzles-01/{puzzles[module_id]}.json"]
+    if module_id in ("coconut-prontoqa", "codi-gpt2", "lewm-pusht"):
+        return [f"observations/runtime/latents-01/{module_id}.json"]
+    return []
+
+
+def module_map(campaign, snapshot):
+    catalog_path = ROOT / "experiments/public-models/catalog.json"
+    contracts = ROOT / "experiments/intelligence-modules/core/contracts.json"
+    specs = read(HERE / "fabric-modules.json")
+    catalog = read(catalog_path)
+    bundles = source_bundle(catalog, campaign)
+    ports = read(contracts)["modules"]
+    weights = {}
+    indices = [campaign / f"observations/{root}/index.json" for root in ("weights", "weights-supplement")]
+    for path in indices:
+        for key, value in inventory(snapshot, campaign, path).items():
+            if key in weights:
+                raise ValueError(f"Duplicate weight inventory for {key}")
+            weights[key] = value
+    registered = {module_id.split("/")[0] for module_id in specs}
+    absent = ({entry["id"] for entry in catalog["bundles"]} | set(ports)) - registered
+    if absent:
+        raise ValueError(f"Module definitions are missing for {sorted(absent)}")
+    modules, open_items = [], []
+    unused_weights = set(weights)
+    for module_id, spec in specs.items():
+        kind = spec.get("kind", "learned-checkpoint")
+        bundle_id = module_id.split("/")[0]
+        bundle = bundles.get(bundle_id)
+        weight_names = spec.get("weights", {})
+        expected_weights = set(weight_names)
+        if kind == "historical-derivative" and module_id in weights:
+            expected_weights.add(module_id)
+        identity = source_provenance(bundle, set(weight_names.values()))
+        task_records = native_evidence(campaign, module_id) + historical(module_id)
+        refs = []
+        for evidence in task_records:
+            refs.append(snapshot.add("evidence", module_id, dict(evidence, module_id=module_id)))
+        runtime_refs = []
+        for relative in runtime_paths(module_id):
+            path = campaign / relative
+            if path.is_file():
+                runtime_refs.extend(runtime_records(snapshot, campaign, module_id, path))
+        weight_refs = [weights[name] for name in sorted(expected_weights & weights.keys())]
+        unused_weights -= expected_weights
+        weight_deltas = [row["weight_delta"] for row in task_records if "weight_delta" in row]
+        if kind == "hosted":
+            weight_status, operation_status = "unobservable-hosted", "unobservable-hosted"
+        elif kind in ("analytic", "deterministic-control"):
+            weight_status = "not-applicable-no-learned-weights"
+            operation_status = "measured-task-boundary" if refs else "documented-source"
+        elif kind == "historical-derivative":
+            weight_status = "measured-stored-tensors" if weight_refs else "historical-measured-delta"
+            operation_status = "historical-task-boundary"
+        else:
+            weight_status = "measured-stored-tensors" if weight_refs else "checkpoint-identity-only"
+            operation_status = "measured-runtime" if runtime_refs else "documented-source"
+        missing = sorted(expected_weights - weights.keys())
+        if missing:
+            open_items.append({"module_id": module_id, "weight_inventory_pending": missing})
+        if module_id == "dfm-oracle":
+            analytic = campaign / "other/dfm-trace/predictions.jsonl"
+            if analytic.is_file():
+                identity_path = analytic.with_name("identity.json")
+                binding = read(identity_path)
+                runtime_refs.extend(snapshot.pages("runtime", module_id, {
+                    "module_id": module_id, "evidence_kind": "measured-analytic-runtime",
+                    "collector_artifact": artifact(analytic, campaign),
+                    "runtime": {"source_revision": binding["git_commit"],
+                                "state_order": ["00", "01", "0M", "10", "11", "1M", "M0", "M1", "MM"],
+                                "kernel_outcome_order": ["0", "1", "M"],
+                                "binding": archive_artifact(identity_path, campaign)},
+                }, "stages", [
+                    dict(step, operation="propagate-state-distribution", case_id=row["id"])
+                    for row in read_rows(analytic) for step in row["prediction"]["flow_trace"]
+                ]))
+                operation_status = "measured-runtime"
+        if runtime_paths(module_id) and not runtime_refs:
+            open_items.append({"module_id": module_id, "runtime_measurement_pending": True})
+        if module_id in ("sudoku-easy-solver", "sudoku-solver", "maze-hard-solver", "maze-unique-solver") and not refs:
+            open_items.append({"module_id": module_id, "task_measurement_pending": True})
+        body = {
+            "module_id": module_id, "bundle_id": bundle_id, "module_kind": kind,
+            "identity": identity, "task": spec["task"], "input": spec["input"], "output": spec["output"],
+            "related_modules": spec.get("related_modules", []),
+            "weights": {
+                "status": weight_status, "checkpoint_ids": sorted(expected_weights),
+                "inventory_missing": missing, "inventories": weight_refs, "historical_deltas": weight_deltas,
+            },
+            "calculation": {
+                "status": operation_status, "description": spec["calculation"],
+                "description_evidence_kind": "observability-boundary" if kind == "hosted" else "documented-source",
+                "runtime_pages": runtime_refs,
+            },
+            "task_evidence": refs,
+        }
+        if module_id in ports:
+            body["contract"] = dict(ports[module_id], definition=code_artifact(contracts))
+        modules.append(dict(snapshot.add("module", module_id, body), module_id=module_id))
+    if unused_weights:
+        raise ValueError(f"Missing module mapping for weight inventories: {sorted(unused_weights)}")
+    checks = campaign / "observations/weights-verification.json"
+    verification = archive_artifact(checks, campaign) if checks.exists() and checks.stat().st_size else None
+    return snapshot.add("index", "overview", {
+        "title": "X-26 intelligence module map", "fabric_release": "v0.1.0-alpha.2",
+        "catalog": code_artifact(catalog_path), "contracts": code_artifact(contracts),
+        "module_count": len(modules), "weight_inventories": len(weights), "modules": modules,
+        "independent_static_replay": verification,
+        "pending_observations": open_items,
+        "lookup": "Use module_id to join module, runtime and task records. Use checkpoint_id and exact native_path to join a stored tensor.",
+    })
+
+
+def stage(campaign, revision):
+    if not SHA1.fullmatch(revision):
+        raise ValueError("expected a full immutable source revision")
+    source_paths = (
+        Path(__file__).resolve(), HERE / "fabric-modules.json", REPORTER,
+        ROOT / "experiments/public-models/catalog.json",
+        ROOT / "experiments/intelligence-modules/core/contracts.json",
+    )
+    for source in source_paths:
+        relative = source.relative_to(ROOT)
+        pinned = subprocess.run(["jj", "file", "show", "-r", revision, str(relative)],
+                                cwd=ROOT, capture_output=True, check=True).stdout
+        if pinned != source.read_bytes():
+            raise ValueError(f"{relative} differs from publisher revision {revision}")
+    archive = campaign / "observations/fabric"
+    previous = []
+    if (archive / "current.json").is_file():
+        directory = snap_path(campaign, None)
+        previous = [payload(directory, ref)[1] for ref in read(directory / "plan.json")["records"]]
+    snapshot = Snapshot(revision, previous)
+    overview = module_map(campaign, snapshot)
+    directory = archive / "snapshots" / overview["report_id"]
+    pages = directory / "records"
+    pages.mkdir(parents=True, exist_ok=True)
+    refs = [reference(record) for record in snapshot.records.values()]
+    for ref, record in zip(refs, snapshot.records.values(), strict=True):
+        write(pages / (ref["report_id"] + ".json"), record)
+    write(directory / "plan.json", {"overview": overview, "records": refs,
+                                    "publisher_revision": revision})
+    return directory
+
+
+def payload(directory, ref):
+    path = directory / "records" / (ref["report_id"] + ".json")
+    record = read(path)
+    if reference(record) != pick(ref, ("record_id", "report_id", "record_sha256")):
+        raise ValueError(f"Record digest mismatch in {path}")
+    return path, record
+
+
+def receipt_for(campaign, ref):
+    path = campaign / "fabric-receipts" / (ref["report_id"] + ".json")
+    receipt = read(path)
+    if any(receipt[key] != ref[key] for key in ("record_id", "report_id", "record_sha256")):
+        raise ValueError(f"Receipt digest mismatch in {path}")
+    if not receipt["query_visible"] or not receipt.get("canonical_id") or not receipt.get("source_id"):
+        raise ValueError(f"Exact canonical readback is missing for {ref['record_id']}")
+    return receipt
+
+
+def snap_path(campaign, selected):
+    archive = campaign / "observations/fabric"
+    if selected is None:
+        selected = read(archive / "current.json")["overview"]["report_id"]
+    if not re.fullmatch(r"[a-f0-9-]{36}", selected):
+        raise ValueError("snapshot must be an overview run UUID")
+    return archive / "snapshots" / selected
+
+
+def publish(campaign, config, directory):
+    plan = read(directory / "plan.json")
+    for ref in plan["records"]:
+        path, _ = payload(directory, ref)
+        proc = subprocess.run([REPORTER, campaign, path, "--config", config, "--query-timeout", "10"],
+                              capture_output=True, check=False)
+        if proc.returncode:
+            raise ValueError(f"Fabric reporter status {proc.returncode} for {ref['record_id']}: "
+                             f"{(proc.stderr or proc.stdout).decode().strip()}")
+        receipt_for(campaign, ref)
+    verified = verify(campaign, config, directory)
+    write(directory.parent.parent / "current.json", verified)
+    return verified
+
+
+def live_record(config, ref, receipt, record):
+    if receipt["authority"] != config["authority"] or receipt["origin"] != config["origin"]:
+        raise ValueError("receipt authority or origin mismatch")
+    run = {"kind": "global", "run_id": ref["report_id"]}
+    request = {"version": 1, "query_id": ref["report_id"], "authority": config["authority"],
+               "scope": [config["origin"]], "filter": {"run": run}, "operation": {"operation": "evidence"}}
+    environment = dict(os.environ,
+                       FABRIC_ENDPOINT=os.environ.get("FABRICO11Y_ENDPOINT", config["endpoint"]),
+                       FABRIC_CREDENTIAL_FILE=config["reader_credential_file"])
+    environment.pop("FABRIC_CREDENTIAL", None)
+    binary = Path(config["binary_dir"]) / "fabric-query"
+    proc = subprocess.run([binary, "query"], input=canonical(request), env=environment,
+                          capture_output=True, timeout=10, check=True)
+    response = json.loads(proc.stdout)["response"]
+    coverage, rows = response["coverage"], response["rows"]
+    origin = config["origin"]
+    if (coverage["canonical_authority"] != config["authority"] or coverage["scope"] != [origin]
+            or not coverage["complete"] or coverage["truncated"] or response["next_cursor"] is not None
+            or len(rows) != 1):
+        raise ValueError(f"Unverified canonical coverage for {ref['record_id']}")
+    row = rows[0]
+    original = json.loads(row["raw"])
+    record_fields = {
+        **pick(ref, ("record_id", "report_id", "record_sha256")),
+        "format": "violet.composite.record.v1",
+        "message": f"violet.composite.record.v1/{ref['report_id']}",
+        "record_json": canonical(record).decode(),
+    }
+    if (row["origin"] != origin or row["run"] != run or row["source_id"] != receipt["source_id"]
+            or row["canonical_id"] != receipt["canonical_id"] or original["version"] != 3
+            or original["context"] != {"run_id": ref["report_id"]}
+            or original["identity"]["producer"] != "violet-composite"
+            or (receipt["local_receipt"] is not None
+                and str(receipt["local_receipt"]["id"]) != row["source_id"])
+            or original["data"] != {"kind": "json_log", "fields": record_fields}
+            or int(coverage["projection"]["frontiers"][origin]) < int(row["source_id"])):
+        raise ValueError(f"Canonical bytes or receipt identity differ for {ref['record_id']}")
+    return {"canonical_id": row["canonical_id"], "source_id": row["source_id"],
+            "authority": config["authority"], "origin": origin}
+
+
+def nested_references(value):
+    if isinstance(value, dict):
+        if {"record_id", "record_sha256", "report_id"} <= value.keys():
+            yield pick(value, ("record_id", "record_sha256", "report_id"))
+        else:
+            for child in value.values():
+                yield from nested_references(child)
+    if isinstance(value, list):
+        for child in value:
+            yield from nested_references(child)
+
+
+def verify(campaign, config_path, directory):
+    plan = read(directory / "plan.json")
+    config = read(config_path)
+    records = {ref["report_id"]: ref for ref in plan["records"]}
+    if len(records) != len(plan["records"]):
+        raise ValueError("snapshot plan includes duplicated run IDs")
+    seen, checks = set(), Counter()
+    stack = [plan["overview"]]
+    while stack:
+        ref = pick(stack.pop(), ("record_id", "report_id", "record_sha256"))
+        report = ref["report_id"]
+        if records.get(report) != ref:
+            raise ValueError(f"Snapshot contains an unbound link: {ref['record_id']}")
+        if report in seen:
+            continue
+        seen.add(report)
+        _, record = payload(directory, ref)
+        checks[record["kind"]] += 1
+        receipt = receipt_for(campaign, ref)
+        live_record(config, ref, receipt, record)
+        stack.extend(nested_references(record))
+    if seen != set(records):
+        raise ValueError("snapshot plan contains unreachable records")
+    _, index = payload(directory, plan["overview"])
+    result = {"overview": plan["overview"], "record_count": len(seen), "kinds": dict(checks),
+              "canonical_receipt": pick(receipt_for(campaign, plan["overview"]),
+                                        ("authority", "origin", "source_id", "canonical_id")),
+              "publisher_revision": plan["publisher_revision"], "canonical_exact_readback": True,
+              "module_count": index["module_count"], "weight_inventories": index["weight_inventories"],
+              "pending_observations": index["pending_observations"]}
+    write(directory / "verification.json", result)
+    return result
+
+
+def show(directory, term):
+    plan = read(directory / "plan.json")
+    if term == "overview":
+        return payload(directory, plan["overview"])[1]
+    for ref in plan["records"]:
+        _, record = payload(directory, ref)
+        if term in (ref["record_id"], ref["report_id"]) or (
+                record["kind"] == "module" and term == record["module_id"]):
+            return record
+    raise ValueError(f"No module or record matches {term!r}")
+
+
+def find(directory, term):
+    plan = read(directory / "plan.json")
+    results = []
+    for ref in plan["records"]:
+        _, record = payload(directory, ref)
+        if term.casefold() not in canonical(record).decode().casefold():
+            continue
+        match = dict(ref, **pick(record, ("kind", "module_id", "bundle_id", "checkpoint_id")))
+        for key in ("tensors", "stages"):
+            if key in record:
+                match["matching_" + key] = [
+                    item for item in record[key] if term.casefold() in canonical(item).decode().casefold()
+                ]
+        results.append(match)
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--campaign", type=Path, default=DEFAULT_CAMPAIGN)
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    commands = parser.add_subparsers(dest="action", required=True)
+    build = commands.add_parser("build", help="stage immutable records and print their snapshot UUID")
+    build.add_argument("--revision", required=True)
+    for action in ("publish", "verify", "show", "find", "get"):
+        command = commands.add_parser(action)
+        command.add_argument("--snapshot", help="overview run UUID, defaults to current verified snapshot")
+        if action in ("show", "find", "get"):
+            command.add_argument("term")
+    args = parser.parse_args()
+    campaign = args.campaign.resolve(strict=True)
+    os.umask(0o077)
+    if args.action == "build":
+        print(stage(campaign, args.revision).name)
+        return
+    directory = snap_path(campaign, args.snapshot)
+    if args.action == "publish":
+        result = publish(campaign, args.config, directory)
+    elif args.action == "verify":
+        result = verify(campaign, args.config, directory)
+    elif args.action in ("show", "get"):
+        result = show(directory, args.term)
+        if args.action == "get":
+            ref = reference(result)
+            receipt = receipt_for(campaign, ref)
+            result = {"canonical_receipt": live_record(read(args.config), ref, receipt, result),
+                      "record": result}
+    else:
+        result = find(directory, args.term)
+    print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        sys.exit(str(error))

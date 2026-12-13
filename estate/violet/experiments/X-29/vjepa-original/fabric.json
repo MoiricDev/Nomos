@@ -1,0 +1,272 @@
+{
+  "clip_00": {
+    "authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+    "canonical_id": "1763",
+    "local_receipt": {
+      "duplicate": false,
+      "id": 1763
+    },
+    "origin": "spindle-96065d7a16b35a6f674d1830dba3777e",
+    "query_coverage": {
+      "canonical_authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+      "canonical_frontier": {
+        "spindle-96065d7a16b35a6f674d1830dba3777e": "1763"
+      },
+      "complete": true,
+      "consumed": {
+        "elapsed_ms": 8,
+        "output_bytes": 2530,
+        "scanned_rows": 1
+      },
+      "observed_gaps": [],
+      "projection": {
+        "checkpoint": "1763",
+        "frontiers": {
+          "spindle-96065d7a16b35a6f674d1830dba3777e": "1763"
+        }
+      },
+      "schemas": [
+        "fabrico11y/3"
+      ],
+      "scope": [
+        "spindle-96065d7a16b35a6f674d1830dba3777e"
+      ],
+      "snapshot": {
+        "spindle-96065d7a16b35a6f674d1830dba3777e": "1763"
+      },
+      "transform": "fabrico11y/investigation/1",
+      "truncated": false
+    },
+    "query_visible": true,
+    "receipt_path": "/data/violet/x29-runs/vjepa-original/fabric-receipts/63f32133-1933-5125-851a-55ff878b9dec.json",
+    "record_id": "composite-v1.worker.x29-vjepa-original-clip-00-r2",
+    "record_sha256": "d23a59e2826b85979d75a4f3e5b531d34ad93a6452d6aaf9e222f7114fd016f0",
+    "report_id": "63f32133-1933-5125-851a-55ff878b9dec",
+    "source_id": "1763"
+  },
+  "clip_00_startup": {
+    "authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+    "canonical_id": "1764",
+    "local_receipt": {
+      "duplicate": false,
+      "id": 1764
+    },
+    "origin": "spindle-96065d7a16b35a6f674d1830dba3777e",
+    "query_coverage": {
+      "canonical_authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+      "canonical_frontier": {
+        "spindle-96065d7a16b35a6f674d1830dba3777e": "1764"
+      },
+      "complete": true,
+      "consumed": {
+        "elapsed_ms": 8,
+        "output_bytes": 2562,
+        "scanned_rows": 1
+      },
+      "observed_gaps": [],
+      "projection": {
+        "checkpoint": "1764",
+        "frontiers": {
+          "spindle-96065d7a16b35a6f674d1830dba3777e": "1764"
+        }
+      },
+      "schemas": [
+        "fabrico11y/3"
+      ],
+      "scope": [
+        "spindle-96065d7a16b35a6f674d1830dba3777e"
+      ],
+      "snapshot": {
+        "spindle-96065d7a16b35a6f674d1830dba3777e": "1764"
+      },
+      "transform": "fabrico11y/investigation/1",
+      "truncated": false
+    },
+    "query_visible": true,
+    "receipt_path": "/data/violet/x29-runs/vjepa-original/fabric-receipts/d8396120-1f63-5719-9460-e060ada98395.json",
+    "record_id": "composite-v1.worker.x29-vjepa-original-clip00-import-failure",
+    "record_sha256": "bd4965ed39e8dc49e9589fc1314429ee598cbb209294dacb599228bc05267710",
+    "report_id": "d8396120-1f63-5719-9460-e060ada98395",
+    "source_id": "1764"
+  },
+  "clip_01": {
+    "authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+    "canonical_id": "1766",
+    "local_receipt": {
+      "duplicate": false,
+      "id": 1766
+    },
+    "origin": "spindle-96065d7a16b35a6f674d1830dba3777e",
+    "query_coverage": {
+      "canonical_authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+      "canonical_frontier": {
+        "spindle-96065d7a16b35a6f674d1830dba3777e": "1766"
+      },
+      "complete": true,
+      "consumed": {
+        "elapsed_ms": 84,
+        "output_bytes": 2529,
+        "scanned_rows": 1
+      },
+      "observed_gaps": [],
+      "projection": {
+        "checkpoint": "1766",
+        "frontiers": {
+          "spindle-96065d7a16b35a6f674d1830dba3777e": "1766"
+        }
+      },
+      "schemas": [
+        "fabrico11y/3"
+      ],
+      "scope": [
+        "spindle-96065d7a16b35a6f674d1830dba3777e"
+      ],
+      "snapshot": {
+        "spindle-96065d7a16b35a6f674d1830dba3777e": "1766"
+      },
+      "transform": "fabrico11y/investigation/1",
+      "truncated": false
+    },
+    "query_visible": true,
+    "receipt_path": "/data/violet/x29-runs/vjepa-original/fabric-receipts/03f28db6-e628-577e-a255-e28da0a8050e.json",
+    "record_id": "composite-v1.worker.x29-vjepa-original-clip-01-r2",
+    "record_sha256": "3ba1ba9f66c373741ebacec5c1bcdd7a7d67dbe97a941baeb024366c5d4de0ff",
+    "report_id": "03f28db6-e628-577e-a255-e28da0a8050e",
+    "source_id": "1766"
+  },
+  "clip_02": {
+    "authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+    "canonical_id": "1767",
+    "local_receipt": {
+      "duplicate": false,
+      "id": 1767
+    },
+    "origin": "spindle-96065d7a16b35a6f674d1830dba3777e",
+    "query_coverage": {
+      "canonical_authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+      "canonical_frontier": {
+        "spindle-96065d7a16b35a6f674d1830dba3777e": "1767"
+      },
+      "complete": true,
+      "consumed": {
+        "elapsed_ms": 4,
+        "output_bytes": 2529,
+        "scanned_rows": 1
+      },
+      "observed_gaps": [],
+      "projection": {
+        "checkpoint": "1767",
+        "frontiers": {
+          "spindle-96065d7a16b35a6f674d1830dba3777e": "1767"
+        }
+      },
+      "schemas": [
+        "fabrico11y/3"
+      ],
+      "scope": [
+        "spindle-96065d7a16b35a6f674d1830dba3777e"
+      ],
+      "snapshot": {
+        "spindle-96065d7a16b35a6f674d1830dba3777e": "1767"
+      },
+      "transform": "fabrico11y/investigation/1",
+      "truncated": false
+    },
+    "query_visible": true,
+    "receipt_path": "/data/violet/x29-runs/vjepa-original/fabric-receipts/aac98240-24b4-5a9c-89cf-ad5c599cae26.json",
+    "record_id": "composite-v1.worker.x29-vjepa-original-clip-02-r2",
+    "record_sha256": "aca9c0a175c3d69cadd8b146530e5f7d4c39aeea9a296ce4829fbe79172f1313",
+    "report_id": "aac98240-24b4-5a9c-89cf-ad5c599cae26",
+    "source_id": "1767"
+  },
+  "clip_03": {
+    "authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+    "canonical_id": "1770",
+    "local_receipt": {
+      "duplicate": false,
+      "id": 1770
+    },
+    "origin": "spindle-96065d7a16b35a6f674d1830dba3777e",
+    "query_coverage": {
+      "canonical_authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+      "canonical_frontier": {
+        "spindle-96065d7a16b35a6f674d1830dba3777e": "1770"
+      },
+      "complete": true,
+      "consumed": {
+        "elapsed_ms": 59,
+        "output_bytes": 2530,
+        "scanned_rows": 1
+      },
+      "observed_gaps": [],
+      "projection": {
+        "checkpoint": "1770",
+        "frontiers": {
+          "spindle-96065d7a16b35a6f674d1830dba3777e": "1770"
+        }
+      },
+      "schemas": [
+        "fabrico11y/3"
+      ],
+      "scope": [
+        "spindle-96065d7a16b35a6f674d1830dba3777e"
+      ],
+      "snapshot": {
+        "spindle-96065d7a16b35a6f674d1830dba3777e": "1770"
+      },
+      "transform": "fabrico11y/investigation/1",
+      "truncated": false
+    },
+    "query_visible": true,
+    "receipt_path": "/data/violet/x29-runs/vjepa-original/fabric-receipts/9058ffea-0521-5ed0-8a87-d734727cd16c.json",
+    "record_id": "composite-v1.worker.x29-vjepa-original-clip-03-r2",
+    "record_sha256": "8e9d7b85d81870c68e1b62661ac29da512b976dda2105defa94cdbfd41baf1f1",
+    "report_id": "9058ffea-0521-5ed0-8a87-d734727cd16c",
+    "source_id": "1770"
+  },
+  "independent_readback": {
+    "authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+    "canonical_id": "1771",
+    "local_receipt": {
+      "duplicate": false,
+      "id": 1771
+    },
+    "origin": "spindle-96065d7a16b35a6f674d1830dba3777e",
+    "query_coverage": {
+      "canonical_authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+      "canonical_frontier": {
+        "spindle-96065d7a16b35a6f674d1830dba3777e": "1771"
+      },
+      "complete": true,
+      "consumed": {
+        "elapsed_ms": 55,
+        "output_bytes": 2655,
+        "scanned_rows": 1
+      },
+      "observed_gaps": [],
+      "projection": {
+        "checkpoint": "1771",
+        "frontiers": {
+          "spindle-96065d7a16b35a6f674d1830dba3777e": "1771"
+        }
+      },
+      "schemas": [
+        "fabrico11y/3"
+      ],
+      "scope": [
+        "spindle-96065d7a16b35a6f674d1830dba3777e"
+      ],
+      "snapshot": {
+        "spindle-96065d7a16b35a6f674d1830dba3777e": "1771"
+      },
+      "transform": "fabrico11y/investigation/1",
+      "truncated": false
+    },
+    "query_visible": true,
+    "receipt_path": "/data/violet/x29-runs/vjepa-original/fabric-receipts/5bc4e826-a1e0-5ec9-83ad-230c1e35229b.json",
+    "record_id": "composite-v1.worker.x29-vjepa-original-independent-readback",
+    "record_sha256": "0b577d9c21828ff3844420a87e7c60a0abb847e6c4e0335a6388182cd034d959",
+    "report_id": "5bc4e826-a1e0-5ec9-83ad-230c1e35229b",
+    "source_id": "1771"
+  }
+}

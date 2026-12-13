@@ -1,0 +1,271 @@
+{
+  "study": "X-26",
+  "scope": "native CPU module survey with frozen public cases",
+  "raw_evidence_root": "/data/violet/public-models/module-survey-01/latents",
+  "inputs_manifest": "inputs.json",
+  "worker_score_receipt": {
+    "relative_path": "scored/all.worker.json",
+    "sha256": "e469b079b302719bbfb2bb4704ab7404471be82434d7f51978c49cb60a41b0fe",
+    "source_revision": "98a5fd8bacf347dfbe717090504cc272c293ed85"
+  },
+  "tasks": {
+    "prontoqa": {
+      "model": "coconut-prontoqa",
+      "metric": "exact Boolean match",
+      "task": "prontoqa_boolean",
+      "cases": 16,
+      "cases_sha256": "6c26b067e789c1a5ae45cd08ab7b3af82ce72630860e58d88e6e9f1f85b77bad",
+      "references_sha256": "1751312c31c96f3cf85d8e217b0732aa81f197bdc7fd5c7c0dc7f8682fa4aecf",
+      "known_correct": {
+        "correct": 16,
+        "abstentions": 0
+      },
+      "known_incorrect": {
+        "correct": 0,
+        "abstentions": 0
+      },
+      "arms": {
+        "prontoqa-native-02": {
+          "correct": 16,
+          "abstentions": 0,
+          "load_seconds": 2.308789140995941,
+          "inference_total_seconds": 15.939143611001782,
+          "inference_median_seconds": 0.9834603755080025,
+          "source_revision": "9a9bc9680695180a675a59c851a35eb360a8d89a",
+          "worker_seconds": 20.279299,
+          "worker_sha256": "f1c2bb0a5f39060576f474bd11154c9a76b72da8159f86e77715ef546d8876ca",
+          "prediction_sha256": "5c361ce48467c8e4c756001863bd9c07d5722e6a5ba38b1745825f990204c2ef",
+          "diagnostics_sha256": "126f9d92f94bd47d55d53ee05c7254b03e407a9b788e688155d960b9323b5ae9"
+        },
+        "prontoqa-direct-02": {
+          "correct": 16,
+          "abstentions": 0,
+          "load_seconds": 2.063451977999648,
+          "inference_total_seconds": 12.767451338964747,
+          "inference_median_seconds": 0.7908005059944117,
+          "source_revision": "9a9bc9680695180a675a59c851a35eb360a8d89a",
+          "worker_seconds": 17.012819,
+          "worker_sha256": "92744ec9d28b6ec564b708a5ee915751ff0317d59d4da172256eb19f74eaceec",
+          "prediction_sha256": "5c361ce48467c8e4c756001863bd9c07d5722e6a5ba38b1745825f990204c2ef",
+          "diagnostics_sha256": "036ce25c25fb392729fad5f2ceb0f3bed77494cebe525f13bbbe6cd3f9ccc46b"
+        },
+        "prontoqa-zero-02": {
+          "correct": 16,
+          "abstentions": 0,
+          "load_seconds": 1.890039162011817,
+          "inference_total_seconds": 11.638728445977904,
+          "inference_median_seconds": 0.5515674799971748,
+          "source_revision": "9a9bc9680695180a675a59c851a35eb360a8d89a",
+          "worker_seconds": 15.511714,
+          "worker_sha256": "b4cff5eba9fea0a9037d7d6fa2c817a3f400ae9765ed287b5d70edfd196a15d4",
+          "prediction_sha256": "5c361ce48467c8e4c756001863bd9c07d5722e6a5ba38b1745825f990204c2ef",
+          "diagnostics_sha256": "eeb06f21e8bb9fd475966cbe9f0dcbb05dbbf46c6ba048c296a10d3a761ba703"
+        },
+        "prontoqa-gpt2-01": {
+          "correct": 10,
+          "abstentions": 0,
+          "load_seconds": 0.922887612003251,
+          "inference_total_seconds": 4.112563193993992,
+          "inference_median_seconds": 0.2506406769971363,
+          "source_revision": "18e8d5b6a29630391d137c5ab792ac74cdee7857",
+          "worker_seconds": 6.918648,
+          "worker_sha256": "8bb9c473ebad75b8f5eb6372c72274eb8404692912c65b5fd4ab6c8c8dc0f35d",
+          "prediction_sha256": "f21bb15f65d4f2c6a851d12d24416a0fe24194c0f36e61dc5cc87f7596431e6a",
+          "diagnostics_sha256": "bcaa3ed9fb43ce6653bcc015d71678647d38d6c501ad6d12cfd404af6417566e"
+        }
+      },
+      "constant_true": {
+        "correct": 10,
+        "abstentions": 0
+      },
+      "full_grade": {
+        "relative_path": "scored/prontoqa.json",
+        "sha256": "157882feb13cb356a6b82f631282e9d860add2254eb843e1e3fe64cb42d0054e"
+      },
+      "first_case_runtime_trace": {
+        "path": "/data/violet/public-models/module-survey-01/observations/runtime/latents-01/coconut-prontoqa.json",
+        "sha256": "08389d9b37d81cc97e81703788e5cdb03efa0a8f1a8ab779de8dad1ad708b9da"
+      },
+      "initial_load_failures": [
+        {
+          "run": "prontoqa-native-01",
+          "worker_receipt_sha256": "3ddd0f644e2bfa6a3c7c13f68bbb1a7025da8144efc549550ff4781f9c0658c2",
+          "reason": "Unexpected duplicate embedding.weight in the released state dictionary."
+        },
+        {
+          "run": "prontoqa-direct-01",
+          "worker_receipt_sha256": "615be3027aa8e663e7731d65abe83b75d765f52b60e0171128a2e9ccfce44543",
+          "reason": "Unexpected duplicate embedding.weight in the released state dictionary."
+        },
+        {
+          "run": "prontoqa-zero-01",
+          "worker_receipt_sha256": "29abb29cda3f5acc37f6066780929fd4c2aad3e31882f600fbda6b80e73b08ea",
+          "reason": "Unexpected duplicate embedding.weight in the released state dictionary."
+        }
+      ],
+      "load_resolution": "Verified embedding.weight equals base_causallm.transformer.wte.weight and strictly loaded remaining keys."
+    },
+    "gsm8k": {
+      "model": "codi-gpt2",
+      "metric": "last-number exact match",
+      "task": "gsm8k_numeric",
+      "paired_native_vs_zero": {
+        "native_only": 4,
+        "zero_only": 0,
+        "both": 3,
+        "neither": 9
+      },
+      "cases": 16,
+      "cases_sha256": "9007ceb0ae607ece192f727b4e96023ec2ea1751a6ad94d448b9760c6b16f12d",
+      "references_sha256": "eab91b814bd51ebc6a692b9402deb592df61a8beec4c9aac25b16a4c02764d69",
+      "known_correct": {
+        "correct": 16,
+        "abstentions": 0
+      },
+      "known_incorrect": {
+        "correct": 0,
+        "abstentions": 0
+      },
+      "arms": {
+        "gsm8k-native-01": {
+          "correct": 7,
+          "abstentions": 0,
+          "load_seconds": 2.7548959629930323,
+          "inference_total_seconds": 143.19205010097357,
+          "inference_median_seconds": 8.893565810496511,
+          "source_revision": "18e8d5b6a29630391d137c5ab792ac74cdee7857",
+          "worker_seconds": 147.854033,
+          "worker_sha256": "e3a128336f04a7913a174709080f9430128bc1bf2f90e13025b1d9a9ad90c22f",
+          "prediction_sha256": "3704ff9f8c72f81494bf55149db879ed6fff9455b70aed7871d0f64e24e5232a",
+          "diagnostics_sha256": "33ce716b5bd9927afc53c952b55df03f0a218b4cb8e2708eba72be1a379ba3a4"
+        },
+        "gsm8k-zero-01": {
+          "correct": 3,
+          "abstentions": 0,
+          "load_seconds": 2.9469327659899136,
+          "inference_total_seconds": 354.4596983019728,
+          "inference_median_seconds": 9.850156927495846,
+          "source_revision": "18e8d5b6a29630391d137c5ab792ac74cdee7857",
+          "worker_seconds": 361.931455,
+          "worker_sha256": "3ff0dfb8c112697a0f9f26ad81f017877111c62320aff6febf6c63c17aec474a",
+          "prediction_sha256": "ddc33606ef922a58a2960d1758f633e57d41bb288b1e7e4923c1abff4e86059f",
+          "diagnostics_sha256": "64e081bb8e6e03e7339aead47df957306b1de9139b9dbd98aa3c8aac6a119741"
+        },
+        "gsm8k-gpt2-01": {
+          "correct": 1,
+          "abstentions": 0,
+          "load_seconds": 0.8745246119942749,
+          "inference_total_seconds": 16.07163413098897,
+          "inference_median_seconds": 0.9085348964945297,
+          "source_revision": "18e8d5b6a29630391d137c5ab792ac74cdee7857",
+          "worker_seconds": 18.991359,
+          "worker_sha256": "e21b5990776058ca010d335a207e172958cf1d8ccd129833b42df19a54d9e834",
+          "prediction_sha256": "253565a44ddddfb4d4d8e72e6e8bc36ad05508c3b3586e2506e902ea2d9b086f",
+          "diagnostics_sha256": "2b3c8c1278d595191dea0994bfd1c239b4c55b907bae15dd7373cb66017fdf2a"
+        }
+      },
+      "last_number_in_question": {
+        "correct": 1,
+        "abstentions": 0
+      },
+      "full_grade": {
+        "relative_path": "scored/gsm8k.json",
+        "sha256": "d9722adb956a9c7a09201e6241a9fc3098a525778ce0e1c2e0cf60a0f4e4ae5d"
+      },
+      "first_case_runtime_trace": {
+        "path": "/data/violet/public-models/module-survey-01/observations/runtime/latents-01/codi-gpt2.json",
+        "sha256": "b89032b11806bb0c0a2f1e4b40b44f8471fbbc1bc9b0ce4ad0fe747b11f99ec4"
+      }
+    },
+    "pusht": {
+      "model": "lewm-pusht",
+      "metric": "mean per-clip squared error averaged across 192 encoder coordinates",
+      "task": "pusht_next_embedding",
+      "reference_scope": "LeWM encoder and projector on the future frame in separate run",
+      "native_strictly_lower_mse_cases": {
+        "pusht-persist-01": 16,
+        "pusht-shuffled-01": 16
+      },
+      "cases": 16,
+      "cases_sha256": "1356ea83af825615516eb0e734d21e18889c816cf0110a6951f42a44fbbb7a0f",
+      "references_sha256": "c7e51b843aecb59dde9f657ed8f002f1d445231216f918e6a937e63806e75c23",
+      "known_correct": {
+        "mean_mse": 0.0
+      },
+      "known_incorrect": {
+        "mean_mse": 9.360591748038749e-05
+      },
+      "arms": {
+        "pusht-native-01": {
+          "mean_mse": 0.0026945700180651204,
+          "load_seconds": 0.2957663549896097,
+          "inference_total_seconds": 1.1881929420342203,
+          "inference_median_seconds": 0.06864843999937875,
+          "source_revision": "9a9bc9680695180a675a59c851a35eb360a8d89a",
+          "worker_seconds": 4.166538,
+          "worker_sha256": "4b75080b5ee0942ebc005ffc99d58421a0ddc65f48e8f7d48990986e4debb5e5",
+          "prediction_sha256": "146ca18e80a9bd70de50736a39550e82d4804e6173ab97e49a0cccc1520b63b7",
+          "diagnostics_sha256": "d5dd3da61220ebabf3804497727b5c8a22f71b420ed7c669e77b09fa119f3429"
+        },
+        "pusht-persist-01": {
+          "mean_mse": 0.11687365437608718,
+          "load_seconds": 0.22047476599982474,
+          "inference_total_seconds": 1.1994993969565257,
+          "inference_median_seconds": 0.07355437249498209,
+          "source_revision": "9a9bc9680695180a675a59c851a35eb360a8d89a",
+          "worker_seconds": 4.43471,
+          "worker_sha256": "e6a91134e10c8ce936b9c98fd964f0bf3370e1017e64d755357d83f25362f534",
+          "prediction_sha256": "9638f991ee0180cbf4fa825e69b8037b1b4981a7934d7a47d0b32fa200edf8ab",
+          "diagnostics_sha256": "845bcb056cfb731769ea10b7432088417b972d7159ce88e22c7d8c0574e2df84"
+        },
+        "pusht-shuffled-01": {
+          "mean_mse": 0.018207728321462162,
+          "load_seconds": 0.22585851899930276,
+          "inference_total_seconds": 1.2180373040173436,
+          "inference_median_seconds": 0.07416467250004644,
+          "source_revision": "9a9bc9680695180a675a59c851a35eb360a8d89a",
+          "worker_seconds": 4.018439,
+          "worker_sha256": "84fcc4759ed96186db57eb231044436746549a82fd0d06297d4da35daa0d959f",
+          "prediction_sha256": "ed14b975338365fe778c7e4ca8634023ac07cda3e2285d427d767e6f90810a2d",
+          "diagnostics_sha256": "b27fadf356da6c35f0fc22c20d7a442ff7f79ac5fec2b2a0c4cd2911959fc4a6"
+        }
+      },
+      "full_grade": {
+        "relative_path": "scored/pusht.json",
+        "sha256": "35701c315d787f9e51e26a5708e7b60c519477977c9b0498bf84a7eb4c781728"
+      },
+      "first_case_runtime_trace": {
+        "path": "/data/violet/public-models/module-survey-01/observations/runtime/latents-01/lewm-pusht.json",
+        "sha256": "45539e37e79c1030e133f706946b03656c1254f47fd4698afccb7cc0de962e0f"
+      },
+      "setup_recovery": "Pylance 0.39.0 failed decoding a Lance v2.2 data fragment. Pylance 14.0.3 read all three pinned fragments.",
+      "post_hoc_diagnostics": {
+        "scope": "post-hoc frozen-sample diagnostics using grader targets",
+        "distinct_target_jpegs": 14,
+        "target_pairwise_mse": {
+          "pairs": 120,
+          "min": 0.0,
+          "max": 0.0003777491394929453,
+          "mean": 9.180783566047365e-05
+        },
+        "one_place_target_rotation": {
+          "min": 2.6677380200238045e-05,
+          "max": 0.00025727541330756526,
+          "mean": 9.360591748038749e-05
+        },
+        "leave_one_out_target_centroid_mean_mse": 4.896417901891928e-05,
+        "native_prediction_target_matching": {
+          "rank_rule": "one plus the number of strictly closer encoded targets",
+          "true_target_rank_one_count_including_ties": 2,
+          "mean_reciprocal_rank": 0.25499751984126984,
+          "random_target_label_expected_rank_one_count": 2.0,
+          "random_target_label_expected_mean_reciprocal_rank": 0.24448008588633588,
+          "prediction_to_own_target_mean_mse": 0.0026945700180651204,
+          "prediction_to_next_episode_target_mean_mse": 0.002717547653810454
+        }
+      },
+      "reference_worker_sha256": "e5c6384969c2046f48217a3aa4a36801f17bbbeecd1740953481bd5b5d0127ad",
+      "projection_worker_sha256": "b78326aae366b1782471436b65c32e7d8334f6897106d09e2714fc53e52904e2"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -eu
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+python3 -B "$here/test_challenge.py"
+fixtures="$here/fixtures"
+out=$1
+mkdir "$out"
+python3 -B "$here/challenge.py" candidate "$fixtures/corpus.jsonl" "$fixtures/questions.jsonl" "$out/predictions.jsonl"
+python3 -B "$here/challenge.py" score "$fixtures/corpus.jsonl" "$fixtures/questions.jsonl" \
+    "$out/predictions.jsonl" "$fixtures/sealed/answer-key.jsonl" "$out/score.json"

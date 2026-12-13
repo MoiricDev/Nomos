@@ -1,0 +1,2 @@
+    let _: i32 = "intentional type mismatch";
+    unreachable!()

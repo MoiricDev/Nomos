@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+image=docker.io/mswebench/tokio-rs_m_bytes@sha256:e8fbf394c9208f163c0d53992a7b948cc13884dca720d6cacf7f9736bc3ab3af
+case "${1:-}" in
+    pull)
+        exec podman pull "$image"
+        ;;
+    preflight)
+        podman image inspect --format 'bytes={{.Size}} image={{.Id}} arch={{.Architecture}}' "$image"
+        df -B1 "$(podman info --format '{{.Store.GraphRoot}}')"
+        awk '/MemAvailable:/ {print}' /proc/meminfo
+        ;;
+    evaluate)
+        root="$(cd -- "$(dirname -- "$0")" && pwd)"
+        # Disable Podman cgroup placement so the container inherits the Violet
+        # worker service's memory cap. Use the exact cached digest.
+        worker_group="$(cat /proc/self/cgroup)"
+        if [[ "$worker_group" != */violet-research.service ]]; then
+            echo "Run this through the Violet CPU worker" >&2
+            exit 2
+        fi
+        exec podman run --rm --interactive --pull=never --network=none \
+            --cgroups=disabled --cgroupns=host \
+            --env "VIOLET_WORKER_GROUP=$worker_group" --env CARGO_NET_OFFLINE=true --env CARGO_BUILD_JOBS=1 \
+            "$image" bash -euc '
+                test "$(cat /proc/self/cgroup)" = "$VIOLET_WORKER_GROUP"
+                cd /home/bytes
+                test "$(git rev-parse HEAD)" = f514bd38dac85695e9053d990b251643e9e4ef92
+                test -z "$(git status --porcelain --untracked-files=no)"
+                rustc --version
+                cargo --version
+                printf "%s  %s\n" f3ca53ed4ab972cf65b88074cc943cb8bbc263ee131860953acebda5e97533ae /home/test.patch | sha256sum --check
+                echo "Official test patch and baseline"
+                git apply /home/test.patch
+                if cargo test --offline --locked --jobs 1; then
+                    echo "Baseline unexpectedly passed"
+                    exit 3
+                fi
+                echo "Official test patch and Violet candidate"
+                cat >> src/bytes_mut.rs
+                cargo test --offline --locked --jobs 1
+            ' < "$root/controls/bytes-candidate.rs"
+        ;;
+    *)
+        printf 'Usage: %s {pull|preflight|evaluate}\n' "$0" >&2
+        exit 2
+        ;;
+esac

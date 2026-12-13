@@ -1,0 +1,301 @@
+#!/usr/bin/python3 -B
+"""Launch one reviewed Violet campaign block and account for its worker receipt."""
+
+import argparse
+from contextlib import contextmanager
+from datetime import datetime, timezone
+import fcntl
+from hashlib import file_digest
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import subprocess
+from tempfile import NamedTemporaryFile
+
+
+WORKER = Path(__file__).resolve().with_name("run-cpu")
+CAP_SECONDS = {
+    "qualification": 14_400,
+    "x15-development": 14_400,
+    "x16-development": 14_400,
+    "x15-confirmation": 28_800,
+    "x16-confirmation": 28_800,
+    "x22-qualification": 7_200,
+}
+TERMINAL = {"passed", "failed", "interrupted", "launch_failed", "error"}
+IDENT = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+COMMIT = re.compile(r"[0-9a-f]{40}")
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def write(path, value):
+    with NamedTemporaryFile("w", dir=path.parent, delete=False) as out:
+        json.dump(value, out, sort_keys=True, indent=2, allow_nan=False)
+        out.write("\n")
+        out.flush()
+        os.fsync(out.fileno())
+    Path(out.name).replace(path)
+    directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+@contextmanager
+def lease(archive):
+    archive.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (archive / ".dispatch.lock").open("ab") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise ValueError("another dispatcher owns this campaign") from exc
+        yield
+
+
+def valid_path(name):
+    path = Path(name)
+    return path.parts and not path.is_absolute() and ".." not in path.parts
+
+
+def strings(value):
+    return type(value) is list and all(type(item) is str for item in value)
+
+
+def manifest(path):
+    job = read(path)
+    if set(job) != {"id", "phase", "cwd", "revision", "requires", "command", "inputs",
+                   "outputs", "timeout_seconds"}:
+        raise ValueError("unexpected campaign manifest fields")
+    if not IDENT.fullmatch(job["id"]) or job["phase"] not in CAP_SECONDS or not COMMIT.fullmatch(job["revision"]):
+        raise ValueError("invalid job name, phase or source revision")
+    if (not Path(job["cwd"]).is_absolute() or not strings(job["command"])
+            or not job["command"] or not Path(job["command"][0]).is_absolute()):
+        raise ValueError("job needs an absolute working directory and executable")
+    if (not strings(job["requires"]) or len(job["requires"]) != len(set(job["requires"]))
+            or any(not IDENT.fullmatch(x) or x == job["id"] for x in job["requires"])):
+        raise ValueError("invalid job dependency")
+    if not job["inputs"] or any(not Path(name).is_absolute() or not SHA256.fullmatch(sha)
+                                for name, sha in job["inputs"].items()):
+        raise ValueError("job input hashes are missing or invalid")
+    if (not strings(job["outputs"]) or not job["outputs"] or len(job["outputs"]) != len(set(job["outputs"]))
+            or not all(valid_path(name) and name not in {"worker.json", "attempt.json"} for name in job["outputs"])):
+        raise ValueError("job needs declared attempt-relative products")
+    if type(job["timeout_seconds"]) is not int or not 1 <= job["timeout_seconds"] < CAP_SECONDS[job["phase"]]:
+        raise ValueError("invalid worker reservation duration")
+    return job
+
+
+def complete(archive, job_id):
+    marker = archive / job_id / "complete.json"
+    if not marker.is_file():
+        return False
+    record = read(marker)
+    if any(artifact_digest(archive / job_id, path) != sha for path, sha in record["files"].items()):
+        raise ValueError(f"completed block {job_id} has changed artifacts")
+    return True
+
+
+def artifact_digest(directory, name):
+    if not valid_path(name):
+        raise ValueError("invalid archived artifact name")
+    path = directory / name
+    if path.resolve(strict=True) != path.absolute() or not path.is_file():
+        raise ValueError("archived artifact must be a regular file within its attempt")
+    return digest(path)
+
+
+def elapsed(archive):
+    totals = dict.fromkeys(CAP_SECONDS, 0.0)
+    seen = set()
+    for attempt in sorted(archive.glob("*/attempts/*/attempt.json")):
+        record = read(attempt)
+        path = Path(record["receipt"])
+        phase = record["phase"]
+        if path.resolve() in seen:
+            raise ValueError(f"worker receipt was charged twice: {path}")
+        seen.add(path.resolve())
+        if "reconciled_missing" in record:
+            charged = record["reserved_seconds"]
+        else:
+            if not path.is_file():
+                raise ValueError(f"reconcile missing worker receipt before dispatch: {attempt}")
+            receipt = read(path)
+            if record.get("receipt_sha256") is not None and digest(path) != record["receipt_sha256"]:
+                raise ValueError(f"worker receipt changed after freeze: {path}")
+            if receipt.get("status") == "launch_failed" and "effective" not in receipt:
+                continue
+            if receipt.get("status") not in TERMINAL:
+                raise ValueError(f"reconcile nonterminal worker receipt before dispatch: {path}")
+            charged = receipt.get("elapsed_seconds", record["reserved_seconds"])
+        if type(charged) not in (int, float) or not 0 <= charged < float("inf"):
+            raise ValueError(f"invalid elapsed seconds in {path}")
+        totals[phase] += charged
+    return totals
+
+
+def verify_checkout(job):
+    cwd = Path(job["cwd"])
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=cwd, text=True).strip()
+    dirty = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=normal"],
+                                    cwd=cwd, text=True)
+    if head != job["revision"] or dirty:
+        raise ValueError("working copy does not match the clean job revision")
+    if any(digest(Path(path)) != sha for path, sha in job["inputs"].items()):
+        raise ValueError("job has changed inputs")
+
+
+def import_receipt(archive, phase, receipt_path, reserved):
+    if not receipt_path.is_file() or read(receipt_path).get("status") not in TERMINAL:
+        raise ValueError("only a terminal worker receipt can be imported")
+    receipt = read(receipt_path)
+    if reserved is not None and (type(reserved) is not int or not 0 <= reserved <= CAP_SECONDS[phase]):
+        raise ValueError("invalid original worker reservation")
+    if "elapsed_seconds" not in receipt and reserved is None:
+        raise ValueError("record the original reservation if worker elapsed time is missing")
+    attempt = archive / "prior" / "attempts" / digest(receipt_path)
+    attempt.mkdir(parents=True)
+    write(attempt / "attempt.json", {"phase": phase, "receipt": str(receipt_path.absolute()),
+                                     "receipt_sha256": digest(receipt_path),
+                                     "reserved_seconds": reserved})
+
+
+def reconcile_missing(archive, job_id, reason):
+    if not IDENT.fullmatch(job_id) or not reason.strip():
+        raise ValueError("reconciliation needs an exact job ID and reason")
+    unit = subprocess.run(["systemctl", "--user", "is-active", "violet-research.service"],
+                          text=True, capture_output=True, timeout=5)
+    if unit.stdout.strip() not in {"inactive", "failed"}:
+        raise ValueError("cannot reconcile without observing an inactive worker unit")
+    attempts = sorted((archive / job_id / "attempts").glob("*/attempt.json"))
+    if not attempts:
+        raise ValueError("no prior attempt to reconcile")
+    record = read(attempts[-1])
+    receipt = Path(record["receipt"])
+    if receipt.exists() and read(receipt).get("status") in TERMINAL:
+        raise ValueError("a terminal receipt already establishes the attempt outcome")
+    record["reconciled_missing"] = {"reason": reason, "unit_state": unit.stdout.strip(),
+                                    "timestamp": datetime.now(timezone.utc).isoformat()}
+    write(attempts[-1], record)
+
+
+def invoke(invocation, cwd, attempt):
+    process = None
+    pending_signal = None
+
+    def forward(signum, _frame):
+        nonlocal pending_signal
+        pending_signal = signum
+        if process is not None:
+            process.send_signal(signum)
+
+    handlers = {signum: signal.signal(signum, forward) for signum in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        with (attempt / "stdout.log").open("xb") as stdout, (attempt / "stderr.log").open("xb") as stderr:
+            process = subprocess.Popen(invocation, cwd=cwd, stdout=stdout, stderr=stderr,
+                                       start_new_session=True)
+            if pending_signal is not None:
+                process.send_signal(pending_signal)
+            return process.wait()
+    finally:
+        for signum, handler in handlers.items():
+            signal.signal(signum, handler)
+
+
+def run(archive, manifest_file, retry_reason):
+    job = manifest(manifest_file)
+    folder = archive / job["id"]
+    candidate = folder / "manifest.json"
+    if candidate.exists() and read(candidate) != job:
+        raise ValueError("job ID belongs to a different immutable manifest")
+    verify_checkout(job)
+    if complete(archive, job["id"]):
+        return 0
+    if any(not complete(archive, dep) for dep in job["requires"]):
+        raise ValueError("job prerequisites are incomplete")
+    consumed = elapsed(archive)[job["phase"]]
+    reserved = job["timeout_seconds"] + 10
+    if consumed + reserved > CAP_SECONDS[job["phase"]]:
+        raise ValueError("remaining phase allowance cannot fit the whole block")
+    attempts = folder / "attempts"
+    attempts.mkdir(parents=True, exist_ok=True)
+    previous = list(attempts.iterdir())
+    if ((not previous and retry_reason) or (previous and not retry_reason)
+            or len(previous) >= 2):
+        raise ValueError("retry requires an infrastructure reason and only one is allowed")
+    if not candidate.exists():
+        write(candidate, job)
+
+    attempt = attempts / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    attempt.mkdir()
+    receipt = attempt / "worker.json"
+    record = {"phase": job["phase"], "receipt": str(receipt), "reserved_seconds": reserved,
+              "retry_reason": retry_reason}
+    write(attempt / "attempt.json", record)
+    command = [arg.replace("{attempt}", str(attempt)) for arg in job["command"]]
+    invocation = [str(WORKER), "--receipt", str(receipt), "--", "/usr/bin/timeout", "--kill-after=5",
+                  str(job["timeout_seconds"]), *command]
+    status = invoke(invocation, job["cwd"], attempt)
+    if not receipt.is_file():
+        return status or 1
+    worker = read(receipt)
+    if worker.get("status") in TERMINAL:
+        record["receipt_sha256"] = digest(receipt)
+        write(attempt / "attempt.json", record)
+    if status != 0 or worker.get("status") != "passed" or worker.get("service_exit") != 0:
+        return status or 1
+    if worker.get("cwd") != job["cwd"] or worker.get("command") != invocation[4:]:
+        raise ValueError("worker receipt differs from the approved invocation")
+    verify_checkout(job)
+    names = ["worker.json", "attempt.json", *job["outputs"]]
+    files = {str((attempt / name).relative_to(folder)): artifact_digest(attempt, name) for name in names}
+    write(folder / "complete.json", {"revision": job["revision"], "files": files})
+    return 0
+
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    modes = parser.add_subparsers(dest="mode", required=True)
+    modes.add_parser("status")
+    old = modes.add_parser("import-receipt")
+    old.add_argument("phase", choices=CAP_SECONDS)
+    old.add_argument("receipt", type=Path)
+    old.add_argument("--reserved-seconds", type=int)
+    reconcile = modes.add_parser("reconcile-missing")
+    reconcile.add_argument("job_id")
+    reconcile.add_argument("reason")
+    launch = modes.add_parser("run")
+    launch.add_argument("manifest", type=Path)
+    launch.add_argument("--infrastructure-retry")
+    args = parser.parse_args()
+    archive = args.archive.absolute()
+    try:
+        with lease(archive):
+            if args.mode == "status":
+                print(json.dumps(elapsed(archive), indent=2))
+            elif args.mode == "import-receipt":
+                import_receipt(archive, args.phase, args.receipt, args.reserved_seconds)
+            elif args.mode == "reconcile-missing":
+                reconcile_missing(archive, args.job_id, args.reason)
+            else:
+                return run(archive, args.manifest, args.infrastructure_retry)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        parser.exit(2, f"dispatch stopped: {exc}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

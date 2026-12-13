@@ -1,0 +1,170 @@
+{
+  "arms": {
+    "adaptive-bm25": {
+      "all_turns_within_budget": true,
+      "cases": [
+        {
+          "conclusion": "unknown",
+          "expected": "unknown",
+          "id": "E1",
+          "supported": true,
+          "supported_abstention": true,
+          "unsupported_assertion": false,
+          "valid": true
+        },
+        {
+          "conclusion": "passed",
+          "expected": "passed",
+          "id": "E2",
+          "supported": true,
+          "supported_abstention": false,
+          "unsupported_assertion": false,
+          "valid": true
+        }
+      ],
+      "lesson_used": true,
+      "seconds": 10.688174,
+      "supported": 2,
+      "total_tokens": 55385,
+      "turns": 3,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 55282,
+        "output_tokens": 103
+      }
+    },
+    "adaptive-typed": {
+      "all_turns_within_budget": true,
+      "cases": [
+        {
+          "conclusion": "unknown",
+          "expected": "unknown",
+          "id": "E1",
+          "supported": true,
+          "supported_abstention": true,
+          "unsupported_assertion": false,
+          "valid": true
+        },
+        {
+          "conclusion": "passed",
+          "expected": "passed",
+          "id": "E2",
+          "supported": true,
+          "supported_abstention": false,
+          "unsupported_assertion": false,
+          "valid": true
+        }
+      ],
+      "lesson_used": true,
+      "seconds": 9.535632,
+      "supported": 2,
+      "total_tokens": 54246,
+      "turns": 3,
+      "usage": {
+        "cached_input_tokens": 15744,
+        "input_tokens": 54143,
+        "output_tokens": 103
+      }
+    },
+    "fixed-bm25": {
+      "all_turns_within_budget": true,
+      "cases": [
+        {
+          "conclusion": "unknown",
+          "expected": "unknown",
+          "id": "E1",
+          "supported": true,
+          "supported_abstention": true,
+          "unsupported_assertion": false,
+          "valid": true
+        },
+        {
+          "conclusion": "passed",
+          "expected": "passed",
+          "id": "E2",
+          "supported": true,
+          "supported_abstention": false,
+          "unsupported_assertion": false,
+          "valid": true
+        }
+      ],
+      "lesson_used": false,
+      "seconds": 11.041187,
+      "supported": 2,
+      "total_tokens": 55336,
+      "turns": 3,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 55234,
+        "output_tokens": 102
+      }
+    },
+    "fixed-typed": {
+      "all_turns_within_budget": true,
+      "cases": [
+        {
+          "conclusion": "unknown",
+          "expected": "unknown",
+          "id": "E1",
+          "supported": true,
+          "supported_abstention": true,
+          "unsupported_assertion": false,
+          "valid": true
+        },
+        {
+          "conclusion": "passed",
+          "expected": "passed",
+          "id": "E2",
+          "supported": true,
+          "supported_abstention": false,
+          "unsupported_assertion": false,
+          "valid": true
+        }
+      ],
+      "lesson_used": false,
+      "seconds": 8.827828,
+      "supported": 2,
+      "total_tokens": 55802,
+      "turns": 3,
+      "usage": {
+        "cached_input_tokens": 15744,
+        "input_tokens": 55715,
+        "output_tokens": 87
+      }
+    }
+  },
+  "contrasts": [
+    {
+      "arm": "adaptive-bm25",
+      "common_observed_budget": true,
+      "difference": 0,
+      "exact_realized_token_match": false,
+      "reference": "fixed-bm25",
+      "relative_token_difference": 0.0008854994940002891
+    },
+    {
+      "arm": "adaptive-typed",
+      "common_observed_budget": false,
+      "difference": 0,
+      "exact_realized_token_match": false,
+      "reference": "fixed-typed",
+      "relative_token_difference": 0.028684142609593333
+    },
+    {
+      "arm": "fixed-typed",
+      "common_observed_budget": true,
+      "difference": 0,
+      "exact_realized_token_match": false,
+      "reference": "fixed-bm25",
+      "relative_token_difference": 0.008421280902125199
+    },
+    {
+      "arm": "adaptive-typed",
+      "common_observed_budget": false,
+      "difference": 0,
+      "exact_realized_token_match": false,
+      "reference": "adaptive-bm25",
+      "relative_token_difference": 0.020996939866533938
+    }
+  ]
+}

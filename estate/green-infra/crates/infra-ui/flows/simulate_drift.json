@@ -1,0 +1,44 @@
+{
+  "$schema": "https://raw.githubusercontent.com/allient/iced-mcp/main/crates/iced-mcp-server/schema/flow.v1.json",
+  "launch": {
+    "command": "cargo run -p infra-ui --features agent --target-dir target -- --simulate"
+  },
+  "fixture": "simulate",
+  "steps": [
+    {
+      "action": "run_app_action",
+      "args": {
+        "name": "inject_drift"
+      }
+    },
+    {
+      "action": "expect_query",
+      "args": {
+        "name": "topology_summary",
+        "contains": "Drifted"
+      }
+    },
+    {
+      "action": "run_app_action",
+      "args": {
+        "name": "select_tab",
+        "args": {
+          "tab": "manifest"
+        }
+      }
+    },
+    {
+      "action": "expect",
+      "args": {
+        "id": "green-infra-runbook-scroll",
+        "visible": true
+      }
+    },
+    {
+      "action": "expect_no_diagnostics",
+      "args": {
+        "kinds": ["overlap", "clipped", "text_overflow", "duplicate_id"]
+      }
+    }
+  ]
+}

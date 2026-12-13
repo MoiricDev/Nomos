@@ -1,0 +1,184 @@
+{
+  "type": "object",
+  "properties": {
+    "graph": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "pair_tag": {
+            "type": "string"
+          },
+          "vertices": {
+            "type": "integer"
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "integer"
+                },
+                "to": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "type": "integer"
+          },
+          "target": {
+            "type": "integer"
+          },
+          "reachable": {
+            "type": "boolean"
+          },
+          "distance": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reasoning": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "pair_tag",
+          "vertices",
+          "edges",
+          "source",
+          "target",
+          "reachable",
+          "distance",
+          "reasoning"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "repair": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "template": {
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "expected_expression": {
+            "type": "string"
+          },
+          "public_examples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "valid_bits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "wrong_witness": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "bits": {
+                    "type": "string"
+                  },
+                  "x": {
+                    "type": "integer"
+                  },
+                  "y": {
+                    "type": "integer"
+                  },
+                  "expected": {
+                    "type": "integer"
+                  },
+                  "actual": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "bits",
+                  "x",
+                  "y",
+                  "expected",
+                  "actual"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reasoning": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "template",
+          "choices",
+          "expected_expression",
+          "public_examples",
+          "valid_bits",
+          "wrong_witness",
+          "reasoning"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "graph",
+    "repair"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,302 @@
+{
+  "schema": "violet-x30-davis-handoff-result-v1",
+  "status": "complete_localization_diagnostic",
+  "localization_external_trial_gate": "pass",
+  "tracking_benefit_gate": "not_met",
+  "motion_disposition": "insufficient_positive_events_under_strict_rule",
+  "dataset": {
+    "name": "Ref-DAVIS17 480p official validation split",
+    "candidate_sequences": 30,
+    "eligible_sequences": 29,
+    "enrolled_sources": 18,
+    "frames_per_source": 31,
+    "frame_ordinals": [
+      0,
+      10,
+      20,
+      30
+    ],
+    "pool_strict_motion": {
+      "quiet": 6,
+      "up": 0,
+      "down": 0,
+      "undefined": 23
+    },
+    "truth": "published mask instance boxes, first-frame text from annotators 1 and 2",
+    "source_overlap_with_checkpoint_training": "unknown",
+    "semantics_match_frame0_audit": {
+      "count": 18,
+      "category_supported_count": 18,
+      "instance_pixels_in_semantics_percent_range": [
+        95.66,
+        100
+      ]
+    },
+    "enrollment_transfer_bytes": 92296819
+  },
+  "paired_aggregate": {
+    "alternate_first_success": {
+      "free": 15,
+      "mapped": 17
+    },
+    "arms": {
+      "detector_free": {
+        "all_four_correct": 15,
+        "later_all_conditional_start_denominator": 17,
+        "later_all_conditional_start_numerator": 15,
+        "later_all_correct": 16,
+        "mean_later_iou": 0.901702,
+        "motion": {
+          "dominant": {
+            "assertions_on_undefined_truth": 2,
+            "correct_on_strict_truth": 2,
+            "strict_truth_denominator": 2,
+            "undefined_prediction_on_strict_truth": 0,
+            "unsupported_assertions": 0,
+            "wrong_supported_on_strict_truth": 0
+          },
+          "strict": {
+            "assertions_on_undefined_truth": 2,
+            "correct_on_strict_truth": 2,
+            "strict_truth_denominator": 2,
+            "undefined_prediction_on_strict_truth": 0,
+            "unsupported_assertions": 0,
+            "wrong_supported_on_strict_truth": 0
+          }
+        },
+        "start_correct": 17
+      },
+      "detector_mapped": {
+        "all_four_correct": 15,
+        "later_all_conditional_start_denominator": 17,
+        "later_all_conditional_start_numerator": 15,
+        "later_all_correct": 16,
+        "mean_later_iou": 0.915023,
+        "motion": {
+          "dominant": {
+            "assertions_on_undefined_truth": 2,
+            "correct_on_strict_truth": 2,
+            "strict_truth_denominator": 2,
+            "undefined_prediction_on_strict_truth": 0,
+            "unsupported_assertions": 0,
+            "wrong_supported_on_strict_truth": 0
+          },
+          "strict": {
+            "assertions_on_undefined_truth": 2,
+            "correct_on_strict_truth": 2,
+            "strict_truth_denominator": 2,
+            "undefined_prediction_on_strict_truth": 0,
+            "unsupported_assertions": 0,
+            "wrong_supported_on_strict_truth": 0
+          }
+        },
+        "start_correct": 17
+      },
+      "tracker_free": {
+        "all_four_correct": 16,
+        "later_all_conditional_start_denominator": 17,
+        "later_all_conditional_start_numerator": 16,
+        "later_all_correct": 16,
+        "mean_later_iou": 0.832637,
+        "motion": {
+          "dominant": {
+            "assertions_on_undefined_truth": 1,
+            "correct_on_strict_truth": 2,
+            "strict_truth_denominator": 2,
+            "undefined_prediction_on_strict_truth": 0,
+            "unsupported_assertions": 1,
+            "wrong_supported_on_strict_truth": 0
+          },
+          "strict": {
+            "assertions_on_undefined_truth": 0,
+            "correct_on_strict_truth": 2,
+            "strict_truth_denominator": 2,
+            "undefined_prediction_on_strict_truth": 0,
+            "unsupported_assertions": 0,
+            "wrong_supported_on_strict_truth": 0
+          }
+        },
+        "start_correct": 17,
+        "vs_detector_free": {
+          "advance_external": true,
+          "losses": 0,
+          "net": 1,
+          "tracking_benefit": false,
+          "wins": 1
+        }
+      },
+      "tracker_mapped": {
+        "all_four_correct": 16,
+        "later_all_conditional_start_denominator": 17,
+        "later_all_conditional_start_numerator": 16,
+        "later_all_correct": 16,
+        "mean_later_iou": 0.832547,
+        "motion": {
+          "dominant": {
+            "assertions_on_undefined_truth": 3,
+            "correct_on_strict_truth": 2,
+            "strict_truth_denominator": 2,
+            "undefined_prediction_on_strict_truth": 0,
+            "unsupported_assertions": 1,
+            "wrong_supported_on_strict_truth": 0
+          },
+          "strict": {
+            "assertions_on_undefined_truth": 1,
+            "correct_on_strict_truth": 2,
+            "strict_truth_denominator": 2,
+            "undefined_prediction_on_strict_truth": 0,
+            "unsupported_assertions": 0,
+            "wrong_supported_on_strict_truth": 0
+          }
+        },
+        "start_correct": 17,
+        "vs_detector_mapped": {
+          "advance_external": true,
+          "losses": 0,
+          "net": 1,
+          "tracking_benefit": false,
+          "wins": 1
+        }
+      },
+      "tracker_reference": {
+        "all_four_correct": 17,
+        "later_all_conditional_start_denominator": 18,
+        "later_all_conditional_start_numerator": 17,
+        "later_all_correct": 17,
+        "mean_later_iou": 0.88061,
+        "motion": {
+          "dominant": {
+            "assertions_on_undefined_truth": 2,
+            "correct_on_strict_truth": 2,
+            "strict_truth_denominator": 2,
+            "undefined_prediction_on_strict_truth": 0,
+            "unsupported_assertions": 0,
+            "wrong_supported_on_strict_truth": 0
+          },
+          "strict": {
+            "assertions_on_undefined_truth": 1,
+            "correct_on_strict_truth": 2,
+            "strict_truth_denominator": 2,
+            "undefined_prediction_on_strict_truth": 0,
+            "unsupported_assertions": 0,
+            "wrong_supported_on_strict_truth": 0
+          }
+        },
+        "start_correct": 18
+      }
+    },
+    "category_coverage_by_checkpoint": [
+      18,
+      18,
+      17,
+      18
+    ],
+    "category_first_correct": 14,
+    "dominant_truth_counts_secondary": {
+      "down": 0,
+      "quiet": 2,
+      "undefined": 15,
+      "up": 1
+    },
+    "free_to_mapped_start": {
+      "losses": 0,
+      "wins": 0
+    },
+    "reference_frame0_equals_key": 18,
+    "sequences": 18,
+    "strict_truth_counts": {
+      "down": 0,
+      "quiet": 2,
+      "undefined": 16,
+      "up": 0
+    }
+  },
+  "verification": {
+    "descriptions_recomputed": 144,
+    "native_frame_bindings_checked": 72,
+    "reference_seeds_equal_to_published_box": 18,
+    "test_version": "Rust 1.100.0"
+  },
+  "runtime_device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "runtime": {
+    "detector": {
+      "revision": "471ef9a631842c4505b4bf871d39327693171e4a",
+      "adapter_seconds": 44.915476,
+      "sampled_gpu_peak_bytes": 1774104032,
+      "final_gpu_bytes": 0,
+      "worker_ram_peak_bytes": 1418637312,
+      "x00_qualification_sha256": "c375112dfaddf60903db1e9e2f35060f84d5f8a9ccc5b44c70ff10fcf1fbeba1",
+      "physical_cpu_cores": 4,
+      "lanes": {
+        "detector": {
+          "rows": 72,
+          "model_parameters": 172249090,
+          "inference_seconds": 19.486329,
+          "model_load_seconds": 1.300705,
+          "trace_sha256": "1596815971b7ec9c37a4943f61dd8782f27e737c2ad3d6ba892632b07d061550"
+        }
+      }
+    },
+    "tracker": {
+      "revision": "3cbbb75b74c6a175af4545b26625dbdb06b1fe9c",
+      "adapter_seconds": 218.904776,
+      "sampled_gpu_peak_bytes": 721333728,
+      "final_gpu_bytes": 0,
+      "worker_ram_peak_bytes": 2122440704,
+      "x00_qualification_sha256": "c375112dfaddf60903db1e9e2f35060f84d5f8a9ccc5b44c70ff10fcf1fbeba1",
+      "physical_cpu_cores": 4,
+      "lanes": {
+        "free": {
+          "rows": 18,
+          "model_parameters": 38962498,
+          "inference_seconds": 62.15513,
+          "model_load_seconds": 0.282667,
+          "trace_sha256": "d36056dc2f997bb2eb83238ee9d26a4ec91d1172b53a4171ff46b431b0ca8e92"
+        },
+        "mapped": {
+          "rows": 18,
+          "model_parameters": 38962498,
+          "inference_seconds": 55.092164,
+          "model_load_seconds": 0.259332,
+          "trace_sha256": "1a1533268c2f20c01f25b56fd01a37c83f3c3294e162bd0a630499e5fdcc4ebf"
+        },
+        "reference": {
+          "rows": 18,
+          "model_parameters": 38962498,
+          "inference_seconds": 63.362746,
+          "model_load_seconds": 0.29611,
+          "trace_sha256": "cfdd8921818d247a8da1dc6ad2974b3f24dbe4e91857e69ea73829050a973af7"
+        }
+      }
+    }
+  },
+  "scope": "Four-checkpoint box localization on 18 short forwards-only benchmark clips. Two eligible quiet motion cases under the strict rule.",
+  "artifact_sha256": {
+    "enrollment": "236c016e1d476788dccca005d1ebc79dee0f985bd8e97f0a9df3b1acc6686047",
+    "detector_frame_projection": "7771c85cfddb352affa51bdc31af2e03bc774ed70e0ba6bcd09a3f57e79a2c8d",
+    "frame_binding": "b14fc73ffdbef511049f2b54bf04113cb4b1bda5ccaf7db34e7ffbc089a13c81",
+    "detector_receipt": "a9a7dfad647a83c6fe914600fea17678ce944967a5c97f764cbe92b8a9a6b756",
+    "detector_rejected_receipt": "e592c815b56ca20f1b782331ee96177fddbfbcee2b7837f180ed5e8da7d20f29",
+    "native_choices": "9ded20bea8966a36ede9b60bd1af19a0fd610201ce533698b1ff3768c967f266",
+    "native_binary": "8cf06f5f0672a31ad8e3ca20b986a13bb953c5b6f52d7fd9f03f5d55bb451d65",
+    "tracker_binding": "3183a3d4598e584a7c7d6beec42d0d3b2ed9f20c44c533e8edd356322a04e832",
+    "tracker_receipt": "320ec6c97f29876b6ec4b7f32de8d3e359ccc3c8fa8d9a2baf523327abbb43d4",
+    "comparison": "96e1d27aca54bd3c82f24409a67fdae3d5afe394961595fca6b0f629f6352b36",
+    "independent_grade": "e25476b1cda0091cbbe5b3fb274018afe69d9f267d4a460573285f7bc38d173a",
+    "independent_mapping_replay": "4eba4d4ec8e2059ff948fb5a22539c8bfd344f0c20a417ca83f0c52474c5ac32",
+    "frame0_instance_mask_archive": "115be92f26a66c14a4406d6701b687b43d3e0692b4c739452a2c49556924c32a",
+    "instance_semantic_audit": "0456e796052866b2ae1ab1ca8af2751b3a466e8aff36c96b5697d4fadf6c6d01"
+  },
+  "signed_fabric_query_records": {
+    "intake-interrupted": "2216",
+    "intake": "2211",
+    "input-projection": "2212",
+    "detector-rejected": "2213",
+    "detector-retry": "2214",
+    "mapping-and-tracker-projection": "2215",
+    "tracker": "2217",
+    "comparison": "2218",
+    "grading": "2219",
+    "instance-semantic-audit": "2220"
+  }
+}

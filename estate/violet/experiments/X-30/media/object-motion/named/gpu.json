@@ -1,0 +1,11 @@
+{
+  "detector_release_sha256": "614b49d38ca19c29e13d1d957b97a9acda3b5d9f643c51d3facb5f95a34033db",
+  "schema": "violet-x30-named-motion-gpu-v1",
+  "slots": {
+    "detected": "a3eaa40dc57fc29d32dbc4591199274156d224a191bb39d00086ebb11c020ec6",
+    "main": "5f866fc4c61d8281347b8657dd6227d4536e7d98be78b46b25f4231b41ca5e30",
+    "probe": "1b3e0a984295ea6fdbd67e2a0c30f129ba9acc44d57a44163a5f7ab104c88d65",
+    "reference": "c346b0a32805ec6ed422d7238222740bf172ec2231943b6789c193fe4e94561a"
+  },
+  "tracker_release_sha256": "ce4e2dcc5173e841962b843359a856045712baa71f54e0804fe4cae49a2264c2"
+}

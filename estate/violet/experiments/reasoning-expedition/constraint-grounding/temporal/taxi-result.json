@@ -1,0 +1,149 @@
+{
+  "checked_live_transitions": 2400,
+  "gymnasium_version": "1.2.3",
+  "illustrative_witnesses": {
+    "arrive": {
+      "actions": [
+        0,
+        0,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2
+      ],
+      "length": 8,
+      "reset_seed": 416,
+      "start_observation": 1
+    },
+    "attempt": {
+      "actions": [
+        5
+      ],
+      "length": 1,
+      "reset_seed": 416,
+      "start_observation": 1
+    },
+    "empty": {
+      "actions": [
+        0,
+        0,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2,
+        5
+      ],
+      "length": 9,
+      "reset_seed": 416,
+      "start_observation": 1
+    },
+    "unload": {
+      "actions": [
+        4,
+        5
+      ],
+      "length": 2,
+      "reset_seed": 416,
+      "start_observation": 1
+    }
+  },
+  "max_action_depth": 30,
+  "predictions_sha256": "3ecd76157207ed946b846673b8be88e8b327bb6d6e9ff47bf90d38795211f674",
+  "reachable_graph_states": 400,
+  "reset_seeds_tested": 10000,
+  "schema": "violet-taxi-reachable-witness-v1",
+  "scope": "seeded Taxi-v3 starts, deterministic dry/non-fickle transitions, lexicographic shortest action witnesses",
+  "scorer_sha256": "ed8eeba7a651be95da6fcf53b155738375f550d185d4300027cb5438f33fe8b2",
+  "summary": {
+    "arrive": {
+      "cases": 300,
+      "found": 300,
+      "matching_shortest_lex": 300,
+      "max_depth": 8,
+      "no_witness": 0,
+      "sum_depth": 1383
+    },
+    "attempt": {
+      "cases": 300,
+      "found": 300,
+      "matching_shortest_lex": 300,
+      "max_depth": 1,
+      "no_witness": 0,
+      "sum_depth": 300
+    },
+    "empty": {
+      "cases": 300,
+      "found": 300,
+      "matching_shortest_lex": 300,
+      "max_depth": 9,
+      "no_witness": 0,
+      "sum_depth": 1671
+    },
+    "equivalent": {
+      "cases": 300,
+      "found": 0,
+      "matching_shortest_lex": 300,
+      "max_depth": 0,
+      "no_witness": 300,
+      "sum_depth": 0
+    },
+    "exact": {
+      "cases": 300,
+      "found": 0,
+      "matching_shortest_lex": 300,
+      "max_depth": 0,
+      "no_witness": 300,
+      "sum_depth": 0
+    },
+    "unload": {
+      "cases": 300,
+      "found": 300,
+      "matching_shortest_lex": 300,
+      "max_depth": 10,
+      "no_witness": 0,
+      "sum_depth": 1971
+    }
+  },
+  "taxi_sha256": "158cfeb253c008139b86e83eaaf90a40ab30552bf29e8f02cd795aefe28838cf",
+  "unique_reset_observations": 300,
+  "score_sha256": "b41f858e27eb218342cf068def0cbe01a08bd0cff59b2d447ba86269cccdbe5d",
+  "source_revision": "48669e19dbde04a310bd6406a707c4288a3b2425",
+  "projection_sha256": "e1d479c80b355ef6c722774c2c9df07de5db01684bec4a56ddc9f132a905d411",
+  "executable_sha256": "27bcc78a260160d319e2f5515d0e83c2b470bb91d300d513f7d2fa79c123bbf7",
+  "gymnasium_revision": "365080941ea3a815ac09e57a7d4ee263a142651d",
+  "native_unit_tests_passed": 2,
+  "projection_byte_identical": true,
+  "native_replay_byte_identical": true,
+  "workers": {
+    "native": {
+      "receipt_sha256": "911d1611ccde64a39db24f293ae68b9aad2977547d3d3e54b738eb524d2f901d",
+      "wall_seconds": 0.832371,
+      "memory_peak_bytes": 63295488,
+      "status": "passed",
+      "physical_cores": 1,
+      "fabric_id": "2269"
+    },
+    "grader_v1": {
+      "receipt_sha256": "a7af5d471a0445ffba6ec057eed54d1a2f56ab79c97c9c26cffd5f375718d035",
+      "wall_seconds": 0.664867,
+      "memory_peak_bytes": 34516992,
+      "status": "failed",
+      "physical_cores": 1,
+      "fabric_id": "2270"
+    },
+    "grader_v2": {
+      "receipt_sha256": "192d6124a023bc1710681eeba4d73034010e7c4bef46f5d6a7a8ce82bbbdf228",
+      "wall_seconds": 1.765458,
+      "memory_peak_bytes": 34230272,
+      "status": "passed",
+      "physical_cores": 1,
+      "fabric_id": "2271"
+    }
+  },
+  "failed_grader_sha256": "0a1dc2cb03fed7d13e58adc9b64651cac98b2463f883dc72603f565c9280e17d",
+  "failed_grader_defect": "Compared rule truth alone with witness existence; the corrected scorer tests rule truth against native termination."
+}

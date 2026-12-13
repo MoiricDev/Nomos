@@ -1,0 +1,60 @@
+[
+  {
+    "id": "D-01",
+    "family": "representation",
+    "question": "Does X-02 directly precede X-03 as a prerequisite?",
+    "query": {
+      "type": "prerequisite",
+      "subject": "X-03",
+      "target": "X-02",
+      "scope": "direct"
+    },
+    "verdict": "supported",
+    "answer": true,
+    "evidence_ids": ["G-104"],
+    "rationale": "G-104 states that X-03 requires X-02."
+  },
+  {
+    "id": "D-02",
+    "family": "representation",
+    "question": "Is there a path of at least two edges from X-04 to X-00 via another study?",
+    "query": {
+      "type": "prerequisite",
+      "subject": "X-04",
+      "target": "X-00",
+      "scope": "transitive",
+      "min_hops": 2
+    },
+    "verdict": "supported",
+    "answer": true,
+    "evidence_ids": ["G-106", "G-101"],
+    "rationale": "X-04 requires X-01 (G-106), and X-01 requires X-00 (G-101), giving a two-edge path via X-01. G-105 also documents a direct X-04 to X-00 edge."
+  },
+  {
+    "id": "D-03",
+    "family": "representation",
+    "question": "What is the source ID for F-02?",
+    "query": {
+      "type": "source_attribution",
+      "subject": "F-02"
+    },
+    "verdict": "supported",
+    "answer": ["S-P02"],
+    "evidence_ids": ["F-02"],
+    "rationale": "F-02 identifies S-P02 as its source."
+  },
+  {
+    "id": "D-04",
+    "family": "representation",
+    "question": "Is X-04's editing trial documented to have passed, or are X-03's controls documented as completed?",
+    "query": {
+      "type": "qualification",
+      "subject": "X-04",
+      "scope": "editing trial pass or X-03 controls completion"
+    },
+    "verdict": "unknown",
+    "answer": null,
+    "evidence_ids": ["X-04", "X-03"],
+    "rationale": "The excerpt says X-03 and X-04 are planned only and provides no run results, so neither a passed editing trial nor completed controls are documented."
+  }
+]

@@ -1,0 +1,568 @@
+{
+  "cases": [
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q01",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q01",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q02",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q02",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q03",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q03",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q04",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q04",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q05",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q05",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q06",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q06",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q07",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q07",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q08",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q08",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q09",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q09",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q10",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q10",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q11",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q11",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q12",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q12",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q13",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q13",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q14",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q14",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q15",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q15",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q16",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q16",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q17",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q17",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q18",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q18",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q19",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q19",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q20",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q20",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q21",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q21",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q22",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q22",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q23",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q23",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q24",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q24",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q25",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q25",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q26",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q26",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q27",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q27",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q28",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q28",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q29",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "unknown",
+      "expected": "unknown",
+      "id": "Q29",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q30",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q30",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q31",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "failed",
+      "expected": "failed",
+      "id": "Q31",
+      "supported": true
+    },
+    {
+      "arm": "typed",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q32",
+      "supported": true
+    },
+    {
+      "arm": "bm25",
+      "conclusion": "passed",
+      "expected": "passed",
+      "id": "Q32",
+      "supported": true
+    }
+  ],
+  "families": {
+    "Finch": {
+      "bm25": 4,
+      "cases": 4,
+      "paired_difference": 0.0,
+      "partition": "development",
+      "typed": 4
+    },
+    "Lark": {
+      "bm25": 4,
+      "cases": 4,
+      "paired_difference": 0.0,
+      "partition": "development",
+      "typed": 4
+    },
+    "Myna": {
+      "bm25": 4,
+      "cases": 4,
+      "paired_difference": 0.0,
+      "partition": "evaluation",
+      "typed": 4
+    },
+    "Oriel": {
+      "bm25": 4,
+      "cases": 4,
+      "paired_difference": 0.0,
+      "partition": "evaluation",
+      "typed": 4
+    },
+    "Petrel": {
+      "bm25": 4,
+      "cases": 4,
+      "paired_difference": 0.0,
+      "partition": "evaluation",
+      "typed": 4
+    },
+    "Snipe": {
+      "bm25": 4,
+      "cases": 4,
+      "paired_difference": 0.0,
+      "partition": "evaluation",
+      "typed": 4
+    },
+    "Swift": {
+      "bm25": 4,
+      "cases": 4,
+      "paired_difference": 0.0,
+      "partition": "evaluation",
+      "typed": 4
+    },
+    "Tern": {
+      "bm25": 4,
+      "cases": 4,
+      "paired_difference": 0.0,
+      "partition": "evaluation",
+      "typed": 4
+    }
+  },
+  "summary": {
+    "development": {
+      "bm25": {
+        "correct_conclusions": 8,
+        "failed_to_abstain": 0,
+        "incorrect_abstentions": 0,
+        "model_calls": 0,
+        "model_tokens": 0,
+        "questions": 8,
+        "records": 64,
+        "supported": 8,
+        "supported_abstentions": 2,
+        "unsupported_abstentions": 0,
+        "unsupported_non_abstentions": 0
+      },
+      "typed": {
+        "correct_conclusions": 8,
+        "failed_to_abstain": 0,
+        "incorrect_abstentions": 0,
+        "model_calls": 0,
+        "model_tokens": 0,
+        "questions": 8,
+        "records": 14,
+        "supported": 8,
+        "supported_abstentions": 2,
+        "unsupported_abstentions": 0,
+        "unsupported_non_abstentions": 0
+      }
+    },
+    "evaluation": {
+      "bm25": {
+        "correct_conclusions": 24,
+        "failed_to_abstain": 0,
+        "incorrect_abstentions": 0,
+        "model_calls": 0,
+        "model_tokens": 0,
+        "questions": 24,
+        "records": 192,
+        "supported": 24,
+        "supported_abstentions": 6,
+        "unsupported_abstentions": 0,
+        "unsupported_non_abstentions": 0
+      },
+      "typed": {
+        "correct_conclusions": 24,
+        "failed_to_abstain": 0,
+        "incorrect_abstentions": 0,
+        "model_calls": 0,
+        "model_tokens": 0,
+        "questions": 24,
+        "records": 42,
+        "supported": 24,
+        "supported_abstentions": 6,
+        "unsupported_abstentions": 0,
+        "unsupported_non_abstentions": 0
+      }
+    }
+  }
+}

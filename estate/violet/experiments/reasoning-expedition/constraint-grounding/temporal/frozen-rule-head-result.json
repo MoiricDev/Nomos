@@ -1,0 +1,126 @@
+{
+  "candidate_revision": "3e13c034698b74bc98037216d97f9b630de2abae",
+  "fabric": {
+    "candidate": "2344",
+    "enrollment": "2343",
+    "grade": "2345",
+    "superseded_enrollment": "2342"
+  },
+  "family_metrics": {
+    "avoidance": {
+      "lexical": 5,
+      "native": 8,
+      "original": 3,
+      "pretrained": 5,
+      "reset": 7,
+      "total": 11
+    },
+    "sequence": {
+      "lexical": 7,
+      "native": 9,
+      "original": 0,
+      "pretrained": 6,
+      "reset": 9,
+      "total": 13
+    }
+  },
+  "metrics": {
+    "lexical": {
+      "correct": 12,
+      "missing": 0,
+      "wrong": 12
+    },
+    "native": {
+      "correct": 17,
+      "missing": 0,
+      "wrong": 7
+    },
+    "original": {
+      "correct": 3,
+      "missing": 0,
+      "wrong": 21
+    },
+    "pretrained": {
+      "correct": 11,
+      "missing": 0,
+      "wrong": 13
+    },
+    "reset": {
+      "correct": 16,
+      "missing": 0,
+      "wrong": 8
+    }
+  },
+  "order_reversal": {
+    "both_correct": {
+      "lexical": 1,
+      "native": 1,
+      "original": 0,
+      "pretrained": 2,
+      "reset": 2
+    },
+    "pair_count": 4
+  },
+  "original_diagnostic": {
+    "losses": 3,
+    "net": 8,
+    "one_sided_exact_p": 0.0286865234375,
+    "wins": 11
+  },
+  "pins_sha256": {
+    "panel-private/check-v2.py": "8e79d9e14cb010d659337e4343702d8610037e0780de701693562bfe7359ad12",
+    "panel-private/enroll-v2.py": "3fa3abcafb5153e9c4f10fa3ae88331158f4890e5684d37fe5878acf55616609",
+    "panel-private/grade.py": "63f30e5c005a575bde0ae3fb9ea1d88f0c60c3b0044aad3c36110567b5a740b3",
+    "panel-run-v2.sh": "3683e0d3a6e523c8d71346687fb250413f03807f0fef4bbb8fa183cfcbfb2b58",
+    "panel-run-v2/candidates.sha256": "441af40b90d34e27720410d5d37c361cb8633954ad6412b4661b4e983088e0da",
+    "panel-run-v2/score.json": "cbd043aac5e1c8de67dd610c5e363ef4e8c9f51299f00590ec005a21e88113a5",
+    "private_key": "a62bdaa5aacb30dc5a9d348da315319511b78ba21b8b32e34820e315360dd2ab",
+    "protocol": "a288039cd9cc121b09989705992a9e8192884880e5800e2861a7d19c78531e06",
+    "v2/panel-inputs/eval.tsv": "65efcaacc1bb01fd79d8bb784d448af086edeb0a773f7fcd4f9069da5c726bd8",
+    "v2/panel-inputs/train.tsv": "b9d8bca66f7ec46dd1a5cecc214e0fdae91703c0b88c2f6eac49ea3ab870f426"
+  },
+  "primary_comparisons": {
+    "lexical": {
+      "gate_met": false,
+      "losses": 4,
+      "net": -1,
+      "one_sided_exact_p": 0.7734375,
+      "wins": 3
+    },
+    "native": {
+      "gate_met": false,
+      "losses": 11,
+      "net": -6,
+      "one_sided_exact_p": 0.9615936279296875,
+      "wins": 5
+    },
+    "reset": {
+      "gate_met": false,
+      "losses": 8,
+      "net": -5,
+      "one_sided_exact_p": 0.96728515625,
+      "wins": 3
+    }
+  },
+  "primary_gate_met": false,
+  "runtime": {
+    "elapsed_seconds": 64.824946,
+    "memory_peak_bytes": 2846404608,
+    "physical_cores": 4
+  },
+  "schema": "violet-frozen-rule-head-result-v1",
+  "scope": "Public CleanUp World source annotations over four independent Boolean room predicates.",
+  "split": {
+    "excluded_overlap": 34,
+    "held": 24,
+    "held_families": {
+      "avoidance": 11,
+      "sequence": 13
+    },
+    "held_groups": 12,
+    "held_references_in_deck": 24,
+    "prior_held": 72,
+    "train_deck_formulas": 13,
+    "training": 318
+  }
+}

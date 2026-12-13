@@ -1,0 +1,4 @@
+{"id": "D-01", "family": "representation", "question": "Does X-02 directly precede X-03 as a prerequisite?", "query": {"type": "prerequisite", "subject": "X-03", "target": "X-02", "scope": "direct"}}
+{"id": "D-02", "family": "representation", "question": "Is there a path of at least two edges from X-04 to X-00 via another study?", "query": {"type": "prerequisite", "subject": "X-04", "target": "X-00", "scope": "transitive", "min_hops": 2}}
+{"id": "D-03", "family": "representation", "question": "What is the source ID for F-02?", "query": {"type": "source_attribution", "subject": "F-02"}}
+{"id": "D-04", "family": "representation", "question": "Does the snapshot establish that X-04 passed its editing trial?", "query": {"type": "qualification", "subject": "X-04"}}

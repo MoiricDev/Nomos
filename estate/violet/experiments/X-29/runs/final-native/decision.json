@@ -1,0 +1,948 @@
+{
+  "comparisons": {
+    "h1.cogent_b.direct": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 17,
+        "graded": 64,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 1,
+        "graded": 64,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Independent custody grade SHA256 bc260892a82254b2a1df7b916d764905d4d8b9516f9aca9e3bdde7afb11abf3a. descriptive local native source; family independence, source budgets and competent comparator unqualified",
+      "missing_roots": 0,
+      "paired_descriptives": {
+        "candidate_mean": 0.2948717948717949,
+        "clusters": 13,
+        "conditional_win_interval_95": null,
+        "control_mean": 0.40384615384615385,
+        "descriptive_sign_p": null,
+        "losses": 6,
+        "mean_difference": -0.10897435897435898,
+        "mean_difference_bootstrap_95": null,
+        "practical_threshold_met": false,
+        "ties": 5,
+        "wins": 2
+      },
+      "paired_graded_roots": 64,
+      "planned_roots": 64,
+      "registered_p": 1.0,
+      "submitted_pairs": 64
+    },
+    "h1.cogent_b.hosted": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Eight public hosted raw-image probes scored 7/8. Every original 96-source PNG exceeded the study envelope and full matched hosted confirmation was not enrolled. Local original pixels scored descriptively.",
+      "missing_roots": 64,
+      "paired_descriptives": null,
+      "paired_graded_roots": 0,
+      "planned_roots": 64,
+      "registered_p": 1.0,
+      "submitted_pairs": 0
+    },
+    "h1.cogent_b.operator_off": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 17,
+        "graded": 64,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 1,
+        "graded": 64,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Independent custody grade SHA256 bc260892a82254b2a1df7b916d764905d4d8b9516f9aca9e3bdde7afb11abf3a. descriptive local native source; family independence, source budgets and competent comparator unqualified",
+      "missing_roots": 0,
+      "paired_descriptives": {
+        "candidate_mean": 0.2948717948717949,
+        "clusters": 13,
+        "conditional_win_interval_95": null,
+        "control_mean": 0.40384615384615385,
+        "descriptive_sign_p": null,
+        "losses": 6,
+        "mean_difference": -0.10897435897435898,
+        "mean_difference_bootstrap_95": null,
+        "practical_threshold_met": false,
+        "ties": 5,
+        "wins": 2
+      },
+      "paired_graded_roots": 64,
+      "planned_roots": 64,
+      "registered_p": 1.0,
+      "submitted_pairs": 64
+    },
+    "h1.cogs.direct": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 84,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 15,
+        "graded": 84,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Independent custody grade SHA256 bc260892a82254b2a1df7b916d764905d4d8b9516f9aca9e3bdde7afb11abf3a. descriptive local native source; family independence, source budgets and competent comparator unqualified",
+      "missing_roots": 0,
+      "paired_descriptives": {
+        "candidate_mean": 0.9880952380952381,
+        "clusters": 21,
+        "conditional_win_interval_95": null,
+        "control_mean": 0.6904761904761905,
+        "descriptive_sign_p": null,
+        "losses": 1,
+        "mean_difference": 0.2976190476190476,
+        "mean_difference_bootstrap_95": null,
+        "practical_threshold_met": true,
+        "ties": 8,
+        "wins": 12
+      },
+      "paired_graded_roots": 84,
+      "planned_roots": 84,
+      "registered_p": 1.0,
+      "submitted_pairs": 84
+    },
+    "h1.cogs.hosted": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Full original hosted confirmation did not enroll; the distinct 4 public COGS dev probes scored 0/4 with one actual external search exposure. Corrected route passed an independent synthetic canary.",
+      "missing_roots": 84,
+      "paired_descriptives": null,
+      "paired_graded_roots": 0,
+      "planned_roots": 84,
+      "registered_p": 1.0,
+      "submitted_pairs": 0
+    },
+    "h1.cogs.operator_off": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 84,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 20,
+        "graded": 84,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Independent custody grade SHA256 bc260892a82254b2a1df7b916d764905d4d8b9516f9aca9e3bdde7afb11abf3a. descriptive local native source; family independence, source budgets and competent comparator unqualified",
+      "missing_roots": 0,
+      "paired_descriptives": {
+        "candidate_mean": 0.9880952380952381,
+        "clusters": 21,
+        "conditional_win_interval_95": null,
+        "control_mean": 0.6904761904761905,
+        "descriptive_sign_p": null,
+        "losses": 1,
+        "mean_difference": 0.2976190476190476,
+        "mean_difference_bootstrap_95": null,
+        "practical_threshold_met": true,
+        "ties": 8,
+        "wins": 12
+      },
+      "paired_graded_roots": 84,
+      "planned_roots": 84,
+      "registered_p": 1.0,
+      "submitted_pairs": 84
+    },
+    "h1.conceptarc.direct": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 32,
+        "graded": 32,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 32,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Independent custody grade SHA256 bc260892a82254b2a1df7b916d764905d4d8b9516f9aca9e3bdde7afb11abf3a. descriptive local native source; family independence, source budgets and competent comparator unqualified",
+      "missing_roots": 0,
+      "paired_descriptives": {
+        "candidate_mean": 0.0,
+        "clusters": 16,
+        "conditional_win_interval_95": null,
+        "control_mean": 0.03125,
+        "descriptive_sign_p": null,
+        "losses": 1,
+        "mean_difference": -0.03125,
+        "mean_difference_bootstrap_95": null,
+        "practical_threshold_met": false,
+        "ties": 15,
+        "wins": 0
+      },
+      "paired_graded_roots": 32,
+      "planned_roots": 32,
+      "registered_p": 1.0,
+      "submitted_pairs": 32
+    },
+    "h1.conceptarc.hosted": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "A full matched entitled hosted confirmation cohort was not enrolled, after the general competence and cross-source admission gates failed. The 4 public native dev cases scored 0/4.",
+      "missing_roots": 32,
+      "paired_descriptives": null,
+      "paired_graded_roots": 0,
+      "planned_roots": 32,
+      "registered_p": 1.0,
+      "submitted_pairs": 0
+    },
+    "h1.conceptarc.operator_off": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 32,
+        "graded": 32,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 32,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Independent custody grade SHA256 bc260892a82254b2a1df7b916d764905d4d8b9516f9aca9e3bdde7afb11abf3a. descriptive local native source; family independence, source budgets and competent comparator unqualified",
+      "missing_roots": 0,
+      "paired_descriptives": {
+        "candidate_mean": 0.0,
+        "clusters": 16,
+        "conditional_win_interval_95": null,
+        "control_mean": 0.03125,
+        "descriptive_sign_p": null,
+        "losses": 1,
+        "mean_difference": -0.03125,
+        "mean_difference_bootstrap_95": null,
+        "practical_threshold_met": false,
+        "ties": 15,
+        "wins": 0
+      },
+      "paired_graded_roots": 32,
+      "planned_roots": 32,
+      "registered_p": 1.0,
+      "submitted_pairs": 32
+    },
+    "h2.fresh_rung2.operator_off": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Fresh finite-CPT derived reference produced 270/270 causal versus 252/270 association and 30/30 vs 22/30 feasible opposite pairs. It differs from author-native prose; a full independently identifiable original-prose fresh comparison is unavailable.",
+      "missing_roots": 0,
+      "paired_descriptives": null,
+      "paired_graded_roots": 0,
+      "planned_roots": null,
+      "registered_p": 1.0,
+      "submitted_pairs": 0
+    },
+    "h2.fresh_rung3.operator_off": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Derived fresh finite-CPT data include exact same-unit counterfactuals, prospective rename/sham and models across ten topologies; 50/80 opposite cells unavailable. The original author-prose data/SCM mapping and full native counterfactual paired set have not passed the registered gate.",
+      "missing_roots": 0,
+      "paired_descriptives": null,
+      "paired_graded_roots": 0,
+      "planned_roots": null,
+      "registered_p": 1.0,
+      "submitted_pairs": 0
+    },
+    "h2.rung2.direct": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 39,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 39,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Independent Terra source-output grade e7d6d5749a33dff4f1909a49399156e591bbfd39c3338fdf2be5367103406c33; all 39 rows present. One fixed draw yielded both higher rungs in 9/10 planned topologies, so registered inference is unavailable.",
+      "missing_roots": 0,
+      "paired_descriptives": {
+        "candidate_mean": 0.7583333333333333,
+        "clusters": 10,
+        "conditional_win_interval_95": null,
+        "control_mean": 0.38333333333333336,
+        "descriptive_sign_p": null,
+        "losses": 0,
+        "mean_difference": 0.375,
+        "mean_difference_bootstrap_95": null,
+        "practical_threshold_met": true,
+        "ties": 2,
+        "wins": 8
+      },
+      "paired_graded_roots": 39,
+      "planned_roots": 39,
+      "registered_p": 1.0,
+      "submitted_pairs": 39
+    },
+    "h2.rung2.hosted": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 39,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 39,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Independent Terra source-output grade e7d6d5749a33dff4f1909a49399156e591bbfd39c3338fdf2be5367103406c33; all 39 rows present. One fixed draw yielded both higher rungs in 9/10 planned topologies, so registered inference is unavailable.",
+      "missing_roots": 0,
+      "paired_descriptives": {
+        "candidate_mean": 0.7583333333333333,
+        "clusters": 10,
+        "conditional_win_interval_95": null,
+        "control_mean": 0.0,
+        "descriptive_sign_p": null,
+        "losses": 0,
+        "mean_difference": 0.7583333333333333,
+        "mean_difference_bootstrap_95": null,
+        "practical_threshold_met": true,
+        "ties": 0,
+        "wins": 10
+      },
+      "paired_graded_roots": 39,
+      "planned_roots": 39,
+      "registered_p": 1.0,
+      "submitted_pairs": 39
+    },
+    "h2.rung2.operator_off": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 39,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 39,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Independent Terra source-output grade bd65792f72a29b8c19646c94a36007605ef3b4ca44846b6047350f6948d85ffa; all 39 rows present. One fixed draw yielded both higher rungs in 9/10 planned topologies, so registered inference is unavailable.",
+      "missing_roots": 0,
+      "paired_descriptives": {
+        "candidate_mean": 0.7583333333333333,
+        "clusters": 10,
+        "conditional_win_interval_95": null,
+        "control_mean": 0.475,
+        "descriptive_sign_p": null,
+        "losses": 1,
+        "mean_difference": 0.2833333333333333,
+        "mean_difference_bootstrap_95": null,
+        "practical_threshold_met": true,
+        "ties": 5,
+        "wins": 4
+      },
+      "paired_graded_roots": 39,
+      "planned_roots": 39,
+      "registered_p": 1.0,
+      "submitted_pairs": 39
+    },
+    "h2.rung3.direct": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 33,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 33,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Independent Terra source-output grade e7d6d5749a33dff4f1909a49399156e591bbfd39c3338fdf2be5367103406c33; all 33 rows present. One fixed draw yielded both higher rungs in 9/10 planned topologies, so registered inference is unavailable.",
+      "missing_roots": 0,
+      "paired_descriptives": {
+        "candidate_mean": 0.4166666666666667,
+        "clusters": 9,
+        "conditional_win_interval_95": null,
+        "control_mean": 0.4444444444444444,
+        "descriptive_sign_p": null,
+        "losses": 4,
+        "mean_difference": -0.027777777777777776,
+        "mean_difference_bootstrap_95": null,
+        "practical_threshold_met": false,
+        "ties": 2,
+        "wins": 3
+      },
+      "paired_graded_roots": 33,
+      "planned_roots": 33,
+      "registered_p": 1.0,
+      "submitted_pairs": 33
+    },
+    "h2.rung3.hosted": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 33,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 33,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Independent Terra source-output grade e7d6d5749a33dff4f1909a49399156e591bbfd39c3338fdf2be5367103406c33; all 33 rows present. One fixed draw yielded both higher rungs in 9/10 planned topologies, so registered inference is unavailable.",
+      "missing_roots": 0,
+      "paired_descriptives": {
+        "candidate_mean": 0.4166666666666667,
+        "clusters": 9,
+        "conditional_win_interval_95": null,
+        "control_mean": 0.027777777777777776,
+        "descriptive_sign_p": null,
+        "losses": 0,
+        "mean_difference": 0.3888888888888889,
+        "mean_difference_bootstrap_95": null,
+        "practical_threshold_met": true,
+        "ties": 4,
+        "wins": 5
+      },
+      "paired_graded_roots": 33,
+      "planned_roots": 33,
+      "registered_p": 1.0,
+      "submitted_pairs": 33
+    },
+    "h2.rung3.operator_off": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 33,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 33,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Independent Terra source-output grade bd65792f72a29b8c19646c94a36007605ef3b4ca44846b6047350f6948d85ffa; all 33 rows present. One fixed draw yielded both higher rungs in 9/10 planned topologies, so registered inference is unavailable.",
+      "missing_roots": 0,
+      "paired_descriptives": {
+        "candidate_mean": 0.4166666666666667,
+        "clusters": 9,
+        "conditional_win_interval_95": null,
+        "control_mean": 0.19444444444444445,
+        "descriptive_sign_p": null,
+        "losses": 0,
+        "mean_difference": 0.2222222222222222,
+        "mean_difference_bootstrap_95": null,
+        "practical_threshold_met": true,
+        "ties": 7,
+        "wins": 2
+      },
+      "paired_graded_roots": 33,
+      "planned_roots": 33,
+      "registered_p": 1.0,
+      "submitted_pairs": 33
+    },
+    "h3.longmemeval.flat_off": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 60,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 60,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Independent custody grade SHA256 d451d93f4d601fb231e85ec8d20e184d627b549e5a37356ae4b529dc2f3f7c48. independent calibrated alternative judge; native histories share sessions and correction controls unavailable",
+      "missing_roots": 0,
+      "paired_descriptives": {
+        "candidate_mean": 0.002403846153846154,
+        "clusters": 8,
+        "conditional_win_interval_95": null,
+        "control_mean": 0.002403846153846154,
+        "descriptive_sign_p": null,
+        "losses": 0,
+        "mean_difference": 0.0,
+        "mean_difference_bootstrap_95": null,
+        "practical_threshold_met": false,
+        "ties": 8,
+        "wins": 0
+      },
+      "paired_graded_roots": 60,
+      "planned_roots": 60,
+      "registered_p": 1.0,
+      "submitted_pairs": 60
+    },
+    "h3.longmemeval.hosted": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "The two developmental hosted state chains both failed at earlier pages under strict 4KiB carry. No final query reached a valid state. Full native hosted comparator was not enrolled.",
+      "missing_roots": 60,
+      "paired_descriptives": null,
+      "paired_graded_roots": 0,
+      "planned_roots": 60,
+      "registered_p": 1.0,
+      "submitted_pairs": 0
+    },
+    "h3.longmemeval_correction.flat_on": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "No authentic forked native correction/evidence history paired with its independently judged final answer has been released. The six development answers did not engage the binding grammar.",
+      "missing_roots": 0,
+      "paired_descriptives": null,
+      "paired_graded_roots": 0,
+      "planned_roots": null,
+      "registered_p": 1.0,
+      "submitted_pairs": 0
+    },
+    "h3.longmemeval_correction.structured_off": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "No authentic forked native correction/evidence history paired with its independently judged final answer has been released. The six development answers did not engage the binding grammar.",
+      "missing_roots": 0,
+      "paired_descriptives": null,
+      "paired_graded_roots": 0,
+      "planned_roots": null,
+      "registered_p": 1.0,
+      "submitted_pairs": 0
+    },
+    "h3.scienceworld.flat_off": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 60,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 6
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 60,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 6
+      },
+      "evidence": "Independent custody grade SHA256 d5df2d1bfdc5189ae104269c8e6b856dd55a5f2cd9832329453e6d683d556dd6. native source descriptive; correction and matched competent control gates unqualified",
+      "missing_roots": 0,
+      "paired_descriptives": {
+        "candidate_mean": 0.1115,
+        "clusters": 30,
+        "conditional_win_interval_95": null,
+        "control_mean": 0.1115,
+        "descriptive_sign_p": null,
+        "losses": 0,
+        "mean_difference": 0.0,
+        "mean_difference_bootstrap_95": null,
+        "practical_threshold_met": false,
+        "ties": 30,
+        "wins": 0
+      },
+      "paired_graded_roots": 60,
+      "planned_roots": 60,
+      "registered_p": 1.0,
+      "submitted_pairs": 60
+    },
+    "h3.scienceworld.hosted": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "Two original developer variations completed transport with 73/100 and 0/100 (one native -100 failure); neither reached the underlying goal. No hosted 60-episode original-roster comparator was enrolled.",
+      "missing_roots": 60,
+      "paired_descriptives": null,
+      "paired_graded_roots": 0,
+      "planned_roots": 60,
+      "registered_p": 1.0,
+      "submitted_pairs": 0
+    },
+    "h3.scienceworld_correction.flat_on": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "No authenticated, answer-changing native goal fork on the chosen test roots with independent final action/score grades has been returned. Developmental reversible door actions were shared across every arm.",
+      "missing_roots": 0,
+      "paired_descriptives": null,
+      "paired_graded_roots": 0,
+      "planned_roots": null,
+      "registered_p": 1.0,
+      "submitted_pairs": 0
+    },
+    "h3.scienceworld_correction.structured_off": {
+      "admitted": false,
+      "available": false,
+      "candidate_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "control_counts": {
+        "candidate_failures": 0,
+        "graded": 0,
+        "infrastructure_failures": 0,
+        "scienceworld_terminal_failures": 0
+      },
+      "evidence": "No authenticated, answer-changing native goal fork on the chosen test roots with independent final action/score grades has been returned. Developmental reversible door actions were shared across every arm.",
+      "missing_roots": 0,
+      "paired_descriptives": null,
+      "paired_graded_roots": 0,
+      "planned_roots": null,
+      "registered_p": 1.0,
+      "submitted_pairs": 0
+    }
+  },
+  "decisions": {
+    "h1": {
+      "below_threshold": [],
+      "failed_gates": [
+        "h1.dependencies_and_budget",
+        "h1.competent_controls"
+      ],
+      "family_p": 1.0,
+      "holm_p": 1.0,
+      "max_comparison_p": 1.0,
+      "missing_gates": [
+        "h1.custody_and_blind_grading",
+        "h1.shared_engine_and_raw_modality",
+        "h1.recoding_and_noop",
+        "h1.changed_rule_pairs",
+        "h1.fresh_compositions"
+      ],
+      "unavailable_comparisons": [
+        "h1.cogent_b.direct",
+        "h1.cogent_b.hosted",
+        "h1.cogent_b.operator_off",
+        "h1.cogs.direct",
+        "h1.cogs.hosted",
+        "h1.cogs.operator_off",
+        "h1.conceptarc.direct",
+        "h1.conceptarc.hosted",
+        "h1.conceptarc.operator_off"
+      ],
+      "verdict": "failed_control"
+    },
+    "h2": {
+      "below_threshold": [],
+      "failed_gates": [
+        "h2.dependencies_and_budget"
+      ],
+      "family_p": 1.0,
+      "holm_p": 1.0,
+      "max_comparison_p": 1.0,
+      "missing_gates": [
+        "h2.custody_and_blind_grading",
+        "h2.competent_controls",
+        "h2.four_cells",
+        "h2.legal_inputs_and_parser",
+        "h2.association_positive",
+        "h2.rename_and_noop",
+        "h2.changed_pairs",
+        "h2.operator_restore"
+      ],
+      "unavailable_comparisons": [
+        "h2.fresh_rung2.operator_off",
+        "h2.fresh_rung3.operator_off",
+        "h2.rung2.direct",
+        "h2.rung2.hosted",
+        "h2.rung2.operator_off",
+        "h2.rung3.direct",
+        "h2.rung3.hosted",
+        "h2.rung3.operator_off"
+      ],
+      "verdict": "failed_control"
+    },
+    "h3": {
+      "below_threshold": [],
+      "failed_gates": [
+        "h3.dependencies_and_budget"
+      ],
+      "family_p": 1.0,
+      "holm_p": 1.0,
+      "max_comparison_p": 1.0,
+      "missing_gates": [
+        "h3.custody_and_blind_grading",
+        "h3.competent_controls",
+        "h3.authenticated_correction",
+        "h3.restart_and_duplicate_replay",
+        "h3.identical_evidence",
+        "h3.binding_shuffle_and_rescue",
+        "h3.unrelated_facts_preserved",
+        "h3.native_action_and_answer_scoring"
+      ],
+      "unavailable_comparisons": [
+        "h3.longmemeval.flat_off",
+        "h3.longmemeval.hosted",
+        "h3.longmemeval_correction.flat_on",
+        "h3.longmemeval_correction.structured_off",
+        "h3.scienceworld.flat_off",
+        "h3.scienceworld.hosted",
+        "h3.scienceworld_correction.flat_on",
+        "h3.scienceworld_correction.structured_off"
+      ],
+      "verdict": "failed_control"
+    }
+  },
+  "gates": {
+    "h1.changed_rule_pairs": {
+      "evidence": "The independently scored changed-rule pairs across all three native domains are pending.",
+      "status": "missing"
+    },
+    "h1.competent_controls": {
+      "evidence": "SmolVLM scored 7/8 initial public images but failed the crossed-image competence test. All public hosted H1 attempts for ARC/COGS did not establish general competence; one COGS case saw unauthorized search. Fixed on/off/general comparisons are available descriptively and hosted confirmation was not enrolled.",
+      "status": "fail"
+    },
+    "h1.custody_and_blind_grading": {
+      "evidence": "All 1060 native local decisions from five arms are frozen and source-native endpoint grades independently returned. Complete independent grades for every required comparator and fresh paired operator control remain unavailable.",
+      "status": "missing"
+    },
+    "h1.dependencies_and_budget": {
+      "evidence": "All 96 official original CoGenT PNGs exceed the 32 KiB joint visible-input limit, and generating parents are unknown; 13 components from verifiable sources are not proof of independent genesis. ARC concept categories and COGS grammar categories recur.",
+      "status": "fail"
+    },
+    "h1.four_cells": {
+      "evidence": "Custody independently graded all four frozen local conditions and the fixed general native control on ARC32, COGS84, CoGenT A32/B64. Selected revision R2, source-native raw pixels, 1060/1060 attempts. Flat and structured views agreed on the returned exact grades.",
+      "status": "pass"
+    },
+    "h1.fresh_compositions": {
+      "evidence": "No full native-related sealed new-composition grade has been released.",
+      "status": "missing"
+    },
+    "h1.recoding_and_noop": {
+      "evidence": "Independent replay of recodings and no-op answers on each held-out native family is pending.",
+      "status": "missing"
+    },
+    "h1.shared_engine_and_raw_modality": {
+      "evidence": "Same fixed local R2 revision processed all three official sources. Native pixel inputs exceed the strict wire budget and no complete matched hosted raw-image/scorer comparison was qualified. Privileged source-scene sensitivity remains separate.",
+      "status": "missing"
+    },
+    "h2.association_positive": {
+      "evidence": "The native held-out associational rung positive control has no released independent result.",
+      "status": "missing"
+    },
+    "h2.changed_pairs": {
+      "evidence": "Independent finite-CPT oracle confirms causal 30/30 versus association 22/30 precommitted feasible opposite-answer pairs. A further 50/80 planned contrast cells were unavailable, without backfilling. The registered native author-prose all-pairs gate is not filled by these derived cases.",
+      "status": "missing"
+    },
+    "h2.competent_controls": {
+      "evidence": "Sealed direct Qwen 1.5B raw grades 8/15,15/39,16/33 by rung; 0/2 public dev negatives correct. The 87-delivery Luna output had 86 format errors and 1 correct on rung 3. These descriptive comparators fail to demonstrate full qualified controls.",
+      "status": "missing"
+    },
+    "h2.custody_and_blind_grading": {
+      "evidence": "All 87 official native rows were independently graded and join-checked (paired native machine SHA 054c576e\u2026). Separate exact finite-CPT 20-parent supplement returned 270/270 complete outputs per Rust arm. Full author-prose fresh intervention/control grade scope remains unavailable.",
+      "status": "missing"
+    },
+    "h2.dependencies_and_budget": {
+      "evidence": "One fixed repaired story-disjoint matching selected ten unique topology/story assignments; only nine support both higher rungs. Registered full design is unfulfilled. Original 58-row draft shared five story templates; no subsequent inferential redraw.",
+      "status": "fail"
+    },
+    "h2.four_cells": {
+      "evidence": "Independent native full-panel outcomes for all four frozen cells are pending.",
+      "status": "missing"
+    },
+    "h2.legal_inputs_and_parser": {
+      "evidence": "The author native input projection uses the three permitted public fields. Some native probability statements do not identify a requested population effect. Two compatible fair-binary IV models can agree on source P(X|Z), P(Y|Z) and yield ATE +.40 or \u2212.20. The complete requested parse/oracle audit is unavailable.",
+      "status": "missing"
+    },
+    "h2.operator_restore": {
+      "evidence": "Native downstream answer/state rescue on the complete registered H2 family has not been certified.",
+      "status": "missing"
+    },
+    "h2.rename_and_noop": {
+      "evidence": "Independent finite-CPT grammar supports all 80/80 rename and 80/80 unchanged control pairs for the causal policy (association 75/80). The original native author-prose fresh cohort and all pair types have not been independently identified.",
+      "status": "missing"
+    },
+    "h3.authenticated_correction": {
+      "evidence": "Public toy guarded journal also solved 12/12 synthetic replay cases. No independently authenticated answer-changing fork was measured on the full 60+60 original source panel.",
+      "status": "missing"
+    },
+    "h3.binding_shuffle_and_rescue": {
+      "evidence": "Additional native evidence on selective binding shuffle and true-state rescue is pending.",
+      "status": "missing"
+    },
+    "h3.competent_controls": {
+      "evidence": "All five local implementations produced shared endpoint actions/answers throughout 60 native episodes and 60 native histories. Separate entitled hosted development gave 73 and 0 progress, with no true ScienceWorld completions, and both LongMem state chains failed before final query. No qualified hosted production control.",
+      "status": "missing"
+    },
+    "h3.custody_and_blind_grading": {
+      "evidence": "All 60 native ScienceWorld episodes and 60 LongMemEval histories ran in five fixed local conditions. The alternate blind semantic grader passed 12 calibration controls and all 15 independent study repeats on its 87 requests. Authenticated native correction forks and full hosted comparators are absent.",
+      "status": "missing"
+    },
+    "h3.dependencies_and_budget": {
+      "evidence": "All 300 LongMem policy trajectories scanned more than the registered 4 KiB visible-read dose at final decision. The 60 roots share eight session components. Independent identity SHA 46676b00e48bd7475526bff919db081be849b65aea2abc684aa831ae5eaedd1e. Public two-source inline 4 KiB sensitivity changed both answers.",
+      "status": "fail"
+    },
+    "h3.four_cells": {
+      "evidence": "Four prospectively frozen local cells plus guarded timestamp control executed on all 60 ScienceWorld and 60 LongMemEval source roots. All native action/score/done trajectories matched across five arms; final LongMem answers and retrieved evidence matched across all five on each of 60 roots.",
+      "status": "pass"
+    },
+    "h3.identical_evidence": {
+      "evidence": "The held-out equal-source-ID, bytes, order, and retrieval-window native clamp is pending.",
+      "status": "missing"
+    },
+    "h3.native_action_and_answer_scoring": {
+      "evidence": "Native ScienceWorld raw progress was independently scored, with explicit negative terminal sentinels; average 11.15/100, 0 completions for every arm. Calibrated alternative Astra native-source LongMem score was 1/60 for each local arm, under a substituted semantic judge. Full original scorer/production caps and native correction endpoints remain unqualified.",
+      "status": "missing"
+    },
+    "h3.restart_and_duplicate_replay": {
+      "evidence": "All 300 LongMem trajectories retained exact harness restore state. This supplies no independent OS process identity or complete native duplicate-event and all correction-fork results.",
+      "status": "missing"
+    },
+    "h3.unrelated_facts_preserved": {
+      "evidence": "No independent unaffected-fact checks across both native panels have been released.",
+      "status": "missing"
+    }
+  }
+}

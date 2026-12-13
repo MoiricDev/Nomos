@@ -1,0 +1,173 @@
+{
+  "schema": "violet/inference-cpu/pooled/v1",
+  "archive": "/data/violet/public-models/inference-cpu-01",
+  "native_batch_size": 8,
+  "ready_shards": [
+    8,
+    8
+  ],
+  "input_sha256": "221296200a00e77deaac3c44de8b333b59734b47f87e6b26715876804936d688",
+  "cpu": "Intel Core i7-10750H",
+  "threads": 4,
+  "precision": "FP32",
+  "affinity": "shared worker, unpinned",
+  "boundary": "Monotonic wall from first typed CLI launch through publication of both shards; fresh processes, warmed filesystem. Reference checks outside the timed block.",
+  "runs": [
+    {
+      "revision": "212ee7d43d585e18e81be5742e7d3a6ee126f6b5",
+      "manifest": {
+        "file": "interface/pool/pool.json",
+        "sha256": "99679606d94c83ebdef44a55e91f2d3891f08b126ae0f2d33030fb05b33ad790"
+      },
+      "receipt": {
+        "file": "interface/pool.worker.json",
+        "sha256": "5837b2002df195f2549cd17cd6e8487a59ce52829eb9d6d9227fa3a80b9f769f"
+      },
+      "verification": {
+        "file": "independent-verification/pool-readback-02.json",
+        "sha256": "11b6d29e394ce91684216a2b71f74e74bb6a8e67c0a425d5c811dd7ee6d09999"
+      },
+      "service_peak_bytes": 1376948224,
+      "median": {
+        "seconds": {
+          "split": 10.735241055,
+          "pooled": 8.249643683
+        }
+      },
+      "paired": [
+        {
+          "order": [
+            "split",
+            "pooled"
+          ],
+          "seconds": {
+            "split": 10.685804142,
+            "pooled": 8.413156067
+          },
+          "throughput_ratio": 1.2701302646594541
+        },
+        {
+          "order": [
+            "pooled",
+            "split"
+          ],
+          "seconds": {
+            "pooled": 8.249643683,
+            "split": 10.735241055
+          },
+          "throughput_ratio": 1.301297542962014
+        },
+        {
+          "order": [
+            "split",
+            "pooled"
+          ],
+          "seconds": {
+            "split": 10.801306685,
+            "pooled": 8.24774751
+          },
+          "throughput_ratio": 1.3096068559208356
+        }
+      ]
+    },
+    {
+      "revision": "1428378e30671b5cb23ba1d2dba0596a7bbf2828",
+      "manifest": {
+        "file": "interface/pool-cgroup/pool.json",
+        "sha256": "412b947129d1108e18ec1336c29d5cfc5e962c2d41401eff248a65ee6729d1e1"
+      },
+      "receipt": {
+        "file": "interface/pool-cgroup.worker.json",
+        "sha256": "e073e8059a61ed2ef2d8c58ea7bc65be59695045570cba1585c84b00e7a800e1"
+      },
+      "verification": {
+        "file": "independent-verification/pool-cgroup-readback-02.json",
+        "sha256": "d4ec59ee9a93f3cb010ca46bf56dbd62c1a7f7b95d6251382c582a8cc8cb18cc"
+      },
+      "service_peak_bytes": 1218154496,
+      "median": {
+        "seconds": {
+          "split": 10.714587145,
+          "pooled": 8.269762918
+        },
+        "service_cpu_seconds": {
+          "split": 31.012562,
+          "pooled": 26.96204
+        },
+        "average_busy_logical_cpus": {
+          "split": 2.8944243562825585,
+          "pooled": 3.2603159567385314
+        }
+      },
+      "paired": [
+        {
+          "order": [
+            "split",
+            "pooled"
+          ],
+          "seconds": {
+            "split": 10.651952373,
+            "pooled": 8.262630388
+          },
+          "throughput_ratio": 1.2891720763003105,
+          "service_cpu_seconds": {
+            "split": 30.854363,
+            "pooled": 26.914499
+          },
+          "average_busy_logical_cpus": {
+            "split": 2.896592279008681,
+            "pooled": 3.257376614484477
+          }
+        },
+        {
+          "order": [
+            "pooled",
+            "split"
+          ],
+          "seconds": {
+            "pooled": 8.269762918,
+            "split": 10.714587145
+          },
+          "throughput_ratio": 1.295634137428364,
+          "service_cpu_seconds": {
+            "pooled": 26.96204,
+            "split": 31.012562
+          },
+          "average_busy_logical_cpus": {
+            "pooled": 3.2603159567385314,
+            "split": 2.8944243562825585
+          }
+        },
+        {
+          "order": [
+            "split",
+            "pooled"
+          ],
+          "seconds": {
+            "split": 10.785096724,
+            "pooled": 8.304701975
+          },
+          "throughput_ratio": 1.2986735413825612,
+          "service_cpu_seconds": {
+            "split": 31.163925,
+            "pooled": 27.338437
+          },
+          "average_busy_logical_cpus": {
+            "split": 2.8895359770535145,
+            "pooled": 3.291922706232935
+          }
+        }
+      ]
+    }
+  ],
+  "cpu_measurement": "The replication uses Linux cgroup v2 cpu.stat for the whole worker. The first run recorded child-resource counters covering only the launcher.",
+  "cpu_audit": {
+    "file": "independent-verification/cgroup-audit.json",
+    "sha256": "c0869567d94efe6ad8453026ff02c890cc07324f1705d1a86e0c0af5fe13fbee"
+  },
+  "verification_worker": {
+    "file": "independent-verification/final-readback-02.worker.json",
+    "sha256": "1f2b85198be8ba1edbc544c31725a9432262d88d4ef1a2b6741439e73d558108"
+  },
+  "tiny_stories": "Both seeded requests (42, 43) produced identical predictions and raw traces under pooled and separate invocations in both runs."
+}

@@ -1,0 +1,39 @@
+#!/usr/bin/bash
+# Install only the root-owned cgroup helper and its four allowed arguments.
+set -euo pipefail
+umask 077
+[[ $EUID == 0 && $# == 1 && $1 =~ ^[1-9][0-9]*$ ]] || { echo "usage: install NUMERIC_USER_ID (as administrator)" >&2; exit 2; }
+getent passwd "$1" >/dev/null
+base=$(cd -- "$(dirname -- "$0")" && pwd)
+dst=/usr/local/libexec/violet-gpu-limit
+rule=/etc/sudoers.d/violet-gpu-limit
+tmp=$(mktemp -d)
+trap 'rm -r -- "$tmp"' EXIT
+install -m 0755 -o root -g root "$base/limit" "$tmp/limit"
+# Fedora's pam_systemd would move this command into a separate root cgroup.
+printf 'Cmnd_Alias VIOLET_GPU_LIMIT = %s 512, %s 768, %s 1792, %s 3584\n' "$dst" "$dst" "$dst" "$dst" > "$tmp/rule"
+printf 'Defaults!VIOLET_GPU_LIMIT !pam_session\n' >> "$tmp/rule"
+printf '#%s ALL=(root) NOPASSWD: VIOLET_GPU_LIMIT\n' "$1" >> "$tmp/rule"
+chmod 0440 "$tmp/rule"
+/usr/sbin/visudo -cf "$tmp/rule"
+[[ ! -L $dst && ! -L $rule ]] || { echo "unexpected symbolic link at installation target" >&2; exit 1; }
+for item in "$dst" "$rule"; do
+    if [[ -e $item ]]; then
+        cp -a -- "$item" "$tmp/old-${item##*/}-$(dirname "$item" | tr / _)"
+    fi
+done
+undo() {
+    trap - ERR
+    for item in "$dst" "$rule"; do
+        prior="$tmp/old-${item##*/}-$(dirname "$item" | tr / _)"
+        if [[ -f $prior ]]; then cp -a -- "$prior" "$item"; else rm -f -- "$item"; fi
+    done
+    exit 1
+}
+trap undo ERR
+install -d -m 0755 /usr/local/libexec
+install -m 0755 -o root -g root "$tmp/limit" "$dst"
+install -m 0440 -o root -g root "$tmp/rule" "$rule"
+restorecon "$dst" "$rule"
+/usr/sbin/visudo -cf /etc/sudoers
+trap - ERR

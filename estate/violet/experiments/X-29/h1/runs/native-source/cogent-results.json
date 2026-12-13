@@ -1,0 +1,215 @@
+{
+  "counts_assigned_valid_exact_missing": {
+    "flat_off/A/cube": [
+      12,
+      12,
+      4,
+      0
+    ],
+    "flat_off/A/cylinder": [
+      12,
+      12,
+      3,
+      0
+    ],
+    "flat_off/A/sphere": [
+      8,
+      8,
+      5,
+      0
+    ],
+    "flat_off/B/cube": [
+      24,
+      24,
+      7,
+      0
+    ],
+    "flat_off/B/cylinder": [
+      24,
+      23,
+      8,
+      0
+    ],
+    "flat_off/B/sphere": [
+      16,
+      16,
+      9,
+      0
+    ],
+    "flat_off/all": [
+      96,
+      95,
+      36,
+      0
+    ],
+    "flat_on/A/cube": [
+      12,
+      8,
+      2,
+      0
+    ],
+    "flat_on/A/cylinder": [
+      12,
+      9,
+      3,
+      0
+    ],
+    "flat_on/A/sphere": [
+      8,
+      7,
+      5,
+      0
+    ],
+    "flat_on/B/cube": [
+      24,
+      15,
+      3,
+      0
+    ],
+    "flat_on/B/cylinder": [
+      24,
+      17,
+      6,
+      0
+    ],
+    "flat_on/B/sphere": [
+      16,
+      15,
+      12,
+      0
+    ],
+    "flat_on/all": [
+      96,
+      71,
+      31,
+      0
+    ],
+    "general_control/A/cube": [
+      12,
+      12,
+      4,
+      0
+    ],
+    "general_control/A/cylinder": [
+      12,
+      12,
+      3,
+      0
+    ],
+    "general_control/A/sphere": [
+      8,
+      8,
+      5,
+      0
+    ],
+    "general_control/B/cube": [
+      24,
+      24,
+      7,
+      0
+    ],
+    "general_control/B/cylinder": [
+      24,
+      23,
+      8,
+      0
+    ],
+    "general_control/B/sphere": [
+      16,
+      16,
+      9,
+      0
+    ],
+    "general_control/all": [
+      96,
+      95,
+      36,
+      0
+    ],
+    "structured_off/A/cube": [
+      12,
+      12,
+      4,
+      0
+    ],
+    "structured_off/A/cylinder": [
+      12,
+      12,
+      3,
+      0
+    ],
+    "structured_off/A/sphere": [
+      8,
+      8,
+      5,
+      0
+    ],
+    "structured_off/B/cube": [
+      24,
+      24,
+      7,
+      0
+    ],
+    "structured_off/B/cylinder": [
+      24,
+      23,
+      8,
+      0
+    ],
+    "structured_off/B/sphere": [
+      16,
+      16,
+      9,
+      0
+    ],
+    "structured_off/all": [
+      96,
+      95,
+      36,
+      0
+    ],
+    "structured_on/A/cube": [
+      12,
+      8,
+      2,
+      0
+    ],
+    "structured_on/A/cylinder": [
+      12,
+      9,
+      3,
+      0
+    ],
+    "structured_on/A/sphere": [
+      8,
+      7,
+      5,
+      0
+    ],
+    "structured_on/B/cube": [
+      24,
+      15,
+      3,
+      0
+    ],
+    "structured_on/B/cylinder": [
+      24,
+      17,
+      6,
+      0
+    ],
+    "structured_on/B/sphere": [
+      16,
+      15,
+      12,
+      0
+    ],
+    "structured_on/all": [
+      96,
+      71,
+      31,
+      0
+    ]
+  },
+  "scope": "descriptive native source only; source lineage and competent comparator not qualified"
+}

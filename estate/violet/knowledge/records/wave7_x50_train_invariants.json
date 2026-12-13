@@ -1,0 +1,361 @@
+{
+  "schema": "violet/kb-records-shard/v2",
+  "shard_id": "wave7-x50-train-invariants-v1",
+  "attempts": [
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "study": "X-50",
+      "host_profile": "fedora-blade CPU Flex, nice 19, CPUs 4-5",
+      "policy_revision": "fedora-shared-v3",
+      "git_sha": "ddebf029ec4b2c312bc7b8fdec0961a9c0bec980",
+      "input_sha256": "6c9ba8a9fa2361cf59d64b3f9959c8baa4f7d3aef9b461c71ac3dac75866a7b3",
+      "evaluator_sha256": "38d133f687b346f61981cfcd950a21ef0d7090a41fa2df0b9470153d01f7db12",
+      "terminal_status": "scoped_invariants_passed",
+      "receipt_path": "/data/violet/x50-runs/verification/train-invariants.gLdRjEoe/report.json",
+      "fabric_row": null
+    }
+  ],
+  "metric_cells": [
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "candidate-contrast-k4",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-audited-one-h46a-optimizer-turn",
+      "stratum_id": "candidate_projection",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "gradient_rms",
+      "value": 0.000007355879114132659,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "candidate-contrast-k4",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-audited-one-h46a-optimizer-turn",
+      "stratum_id": "energy_head",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "gradient_rms",
+      "value": 0.00024565537728345166,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "candidate-contrast-k4",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-audited-one-h46a-optimizer-turn",
+      "stratum_id": "online_encoder_final_norm",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "gradient_rms",
+      "value": 0.0005728258136820924,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "candidate-contrast-k4",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-audited-one-h46a-optimizer-turn",
+      "stratum_id": "perceiver_key",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "gradient_rms",
+      "value": 0.0001453245865448747,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "candidate-contrast-k4",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-audited-one-h46a-optimizer-turn",
+      "stratum_id": "predictor_output",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "gradient_rms",
+      "value": 0.00048438781352242154,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "candidate-contrast-k4",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-audited-one-h46a-optimizer-turn",
+      "stratum_id": "recurrent_step_alpha",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "gradient_rms",
+      "value": 0.00011348394318256464,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "candidate-contrast-k4",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-audited-one-h46a-optimizer-turn",
+      "stratum_id": "all",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "terminal_turn_loss",
+      "value": 0.3487909734249115,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "outcome-perturbation-k4",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-audited-one-h46a-optimizer-turn",
+      "stratum_id": "all",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "terminal_turn_loss",
+      "value": 0.3487909734249115,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "successor-perturbation-k4",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-audited-one-h46a-optimizer-turn",
+      "stratum_id": "all",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "terminal_turn_loss",
+      "value": 0.34533584117889404,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "matched-reconstruction-k4",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-audited-one-h46a-optimizer-turn",
+      "stratum_id": "all",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "terminal_turn_loss",
+      "value": 0.09808576107025146,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "candidate-contrast-k4",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-audited-one-h46a-optimizer-turn",
+      "stratum_id": "all",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "contrast_hinge_increment",
+      "value": 0.25070521235466003,
+      "denominator": 1
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "candidate-contrast-k4",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-audited-one-h46a-optimizer-turn",
+      "stratum_id": "predictor-output",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "shared_gradient_max_absolute_delta",
+      "value": 0,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "optimizer",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-production-optimizer-and-probe",
+      "stratum_id": "all",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "episodes",
+      "value": 768,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "probe",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-production-optimizer-and-probe",
+      "stratum_id": "all",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "episodes",
+      "value": 96,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "optimizer",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-production-optimizer-and-probe",
+      "stratum_id": "all",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "families",
+      "value": 6,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "probe",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-production-optimizer-and-probe",
+      "stratum_id": "all",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "families",
+      "value": 6,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "scheduled-probe",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-production-optimizer-and-probe",
+      "stratum_id": "all",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "selected_episodes",
+      "value": 6,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "optimizer-probe-intersection",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-production-optimizer-and-probe",
+      "stratum_id": "all",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "shared_episode_ids",
+      "value": 0,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "optimizer-probe-intersection",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-production-optimizer-and-probe",
+      "stratum_id": "all",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "shared_families",
+      "value": 0,
+      "denominator": null
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "frozen-production-proposer-k32",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-held-exclusive-floor-operator-one-bit",
+      "stratum_id": "all",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "preferred_ranked_first_original_menu",
+      "value": 5,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "frozen-production-proposer-k32",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-held-exclusive-floor-operator-one-bit",
+      "stratum_id": "all",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "preferred_ranked_first_both_menus",
+      "value": 5,
+      "denominator": 16
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "frozen-production-proposer-k32",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-held-exclusive-floor-operator-one-bit",
+      "stratum_id": "sat",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "preferred_ranked_first_original_menu",
+      "value": 5,
+      "denominator": 8
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "frozen-production-proposer-k32",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-held-exclusive-floor-operator-one-bit",
+      "stratum_id": "sat",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "preferred_ranked_first_both_menus",
+      "value": 5,
+      "denominator": 8
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "frozen-production-proposer-k32",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-held-exclusive-floor-operator-one-bit",
+      "stratum_id": "unsat",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "preferred_ranked_first_original_menu",
+      "value": 0,
+      "denominator": 8
+    },
+    {
+      "attempt_id": "ATT-X50-TRAIN-INVARIANTS-20261129",
+      "arm_id": "frozen-production-proposer-k32",
+      "fit_id": "frozen-v5",
+      "cohort_id": "x50-train-held-exclusive-floor-operator-one-bit",
+      "stratum_id": "unsat",
+      "budget_id": "local-cpu-0-cu",
+      "metric_id": "preferred_ranked_first_both_menus",
+      "value": 0,
+      "denominator": 8
+    }
+  ],
+  "analyses": [
+    {
+      "analysis_id": "AN-X50-TRAIN-OBJECTIVE-INVARIANTS",
+      "study": "X-50",
+      "challenger_arm": "candidate-contrast-k4",
+      "control_arm": "matched-reconstruction-k4",
+      "cohort_id": "x50-train-audited-one-h46a-optimizer-turn",
+      "cluster_unit": "audited optimizer episode",
+      "n_clusters": 1,
+      "budget_id": "local-cpu-0-cu",
+      "estimand": "Compare objectives at identical frozen weights on one terminal Train turn. Proposal scores and predictor gradients were identical, with no candidate or energy gradient in matched reconstruction. The measured loss increment equaled the active contrast hinge. Flipping the verified outcome preserved current scores and loss, while varying the successor changed only the loss. Six monitored tensors received finite nonzero gradients and the teacher stayed detached.",
+      "point_delta": 0.25070521235466003,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    },
+    {
+      "analysis_id": "AN-X50-TRAIN-HELD-ONE-BIT-RANKING",
+      "study": "X-50",
+      "challenger_arm": "frozen-production-proposer-k32",
+      "control_arm": "same-proposer-reversed-candidate-menu",
+      "cohort_id": "x50-train-held-exclusive-floor-operator-one-bit",
+      "cluster_unit": "held Train operator pair",
+      "n_clusters": 16,
+      "budget_id": "local-cpu-0-cu",
+      "estimand": "Count authorized candidates ranked first by the frozen production proposer in each menu order. The proposer ranked 5/16 first in both orders, 5/8 SAT and 0/8 UNSAT. The study registered family and episode disjointness for launch admission. This census is a scoped ranking diagnostic on one held Train family.",
+      "point_delta": null,
+      "ci95_low": null,
+      "ci95_high": null,
+      "p_value": null,
+      "multiplicity_family": null,
+      "canonical_status": "tested",
+      "disposition": "scoped_only"
+    }
+  ],
+  "epistemic_lineage": [],
+  "support_groups": [
+    {
+      "group_id": "SG-AN-X50-TRAIN-OBJECTIVE-INVARIANTS",
+      "record_id": "AN-X50-TRAIN-OBJECTIVE-INVARIANTS",
+      "rationale": "Full digest-bound qualification report records the objective losses, gradients, and target perturbations."
+    },
+    {
+      "group_id": "SG-AN-X50-TRAIN-HELD-ONE-BIT-RANKING",
+      "record_id": "AN-X50-TRAIN-HELD-ONE-BIT-RANKING",
+      "rationale": "Qualification report records every single-operator candidate pair with ordering reversal and authorized outcome class."
+    }
+  ],
+  "support_group_members": [
+    {
+      "group_id": "SG-AN-X50-TRAIN-OBJECTIVE-INVARIANTS",
+      "premise_id": "V-X50-TRAIN-INVARIANTS"
+    },
+    {
+      "group_id": "SG-AN-X50-TRAIN-HELD-ONE-BIT-RANKING",
+      "premise_id": "V-X50-TRAIN-INVARIANTS"
+    },
+    {
+      "group_id": "SG-AN-X50-TRAIN-HELD-ONE-BIT-RANKING",
+      "premise_id": "V-X50-LAUNCH-PROTOCOL"
+    }
+  ],
+  "storage_bundles": []
+}

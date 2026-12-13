@@ -1,0 +1,4 @@
+{"id": "D-01", "verdict": "supported", "answer": true, "evidence_ids": ["G-104"], "rationale": "G-104 states that X-03 requires X-02."}
+{"id": "D-02", "verdict": "supported", "answer": true, "evidence_ids": ["G-106", "G-101"], "rationale": "X-04 requires X-01 (G-106), and X-01 requires X-00 (G-101), giving a two-edge path via X-01. G-105 also documents a direct X-04 to X-00 edge."}
+{"id": "D-03", "verdict": "supported", "answer": ["S-P02"], "evidence_ids": ["F-02"], "rationale": "F-02 identifies S-P02 as its source."}
+{"id": "D-04", "verdict": "unknown", "answer": null, "evidence_ids": ["X-04"], "rationale": "The experiment node records planning and supplies no trial receipt."}

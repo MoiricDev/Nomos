@@ -1,0 +1,187 @@
+{
+  "categories": {
+    "OJ_A": {
+      "blank_sources_in_anchor_positive_negative_order": [
+        0,
+        0,
+        1
+      ],
+      "empty_sources_in_anchor_positive_negative_order": [
+        0,
+        0,
+        0
+      ],
+      "exact_distinct_anchors": 200,
+      "exact_distinct_sources": 598,
+      "execution_input_or_trace_fields": [],
+      "nonblank_group_token_dice": {
+        "negative_wins": 83,
+        "positive_wins": 115,
+        "ties": 1
+      },
+      "nonblank_group_trigram_jaccard": {
+        "negative_wins": 89,
+        "positive_wins": 110,
+        "ties": 0
+      },
+      "pairs": 400,
+      "root_groups": 200,
+      "token_dice": {
+        "negative_wins": 83,
+        "positive_wins": 116,
+        "ties": 1
+      },
+      "trigram_jaccard": {
+        "negative_wins": 89,
+        "positive_wins": 111,
+        "ties": 0
+      },
+      "upstream_fields_outside_source_and_labels": [
+        "problem_html_content",
+        "problem_html_path",
+        "problem_path",
+        "program_1_length",
+        "program_1_path",
+        "program_1_similarity",
+        "program_2_length",
+        "program_2_path",
+        "program_2_similarity"
+      ]
+    },
+    "OJ_V": {
+      "blank_sources_in_anchor_positive_negative_order": [
+        0,
+        0,
+        2
+      ],
+      "empty_sources_in_anchor_positive_negative_order": [
+        0,
+        0,
+        2
+      ],
+      "exact_distinct_anchors": 200,
+      "exact_distinct_sources": 597,
+      "execution_input_or_trace_fields": [],
+      "nonblank_group_token_dice": {
+        "negative_wins": 2,
+        "positive_wins": 195,
+        "ties": 1
+      },
+      "nonblank_group_trigram_jaccard": {
+        "negative_wins": 2,
+        "positive_wins": 193,
+        "ties": 3
+      },
+      "pairs": 400,
+      "root_groups": 200,
+      "token_dice": {
+        "negative_wins": 2,
+        "positive_wins": 197,
+        "ties": 1
+      },
+      "trigram_jaccard": {
+        "negative_wins": 2,
+        "positive_wins": 195,
+        "ties": 3
+      },
+      "upstream_fields_outside_source_and_labels": [
+        "problem_html_content",
+        "problem_html_path",
+        "problem_path",
+        "program_1_length",
+        "program_1_path",
+        "program_1_similarity",
+        "program_2_length",
+        "program_2_path",
+        "program_2_similarity"
+      ]
+    },
+    "OJ_VA": {
+      "blank_sources_in_anchor_positive_negative_order": [
+        0,
+        0,
+        2
+      ],
+      "empty_sources_in_anchor_positive_negative_order": [
+        0,
+        0,
+        2
+      ],
+      "exact_distinct_anchors": 200,
+      "exact_distinct_sources": 595,
+      "execution_input_or_trace_fields": [],
+      "nonblank_group_token_dice": {
+        "negative_wins": 87,
+        "positive_wins": 110,
+        "ties": 1
+      },
+      "nonblank_group_trigram_jaccard": {
+        "negative_wins": 95,
+        "positive_wins": 102,
+        "ties": 1
+      },
+      "pairs": 400,
+      "root_groups": 200,
+      "token_dice": {
+        "negative_wins": 87,
+        "positive_wins": 112,
+        "ties": 1
+      },
+      "trigram_jaccard": {
+        "negative_wins": 95,
+        "positive_wins": 104,
+        "ties": 1
+      },
+      "upstream_fields_outside_source_and_labels": [
+        "problem_html_content",
+        "problem_html_path",
+        "problem_path",
+        "program_1_length",
+        "program_1_path",
+        "program_1_similarity",
+        "program_2_length",
+        "program_2_path",
+        "program_2_similarity"
+      ]
+    }
+  },
+  "exact_shared_anchors_by_category_pair": {
+    "OJ_A/OJ_V": 200,
+    "OJ_A/OJ_VA": 2,
+    "OJ_V/OJ_VA": 2
+  },
+  "exact_sources_in_multiple_categories": 598,
+  "exact_sources_in_multiple_category_roots": 598,
+  "schema": "violet/x17-equibench-qualification/v1",
+  "unique_exact_sources": 1189,
+  "provenance": {
+    "dataset": "anjiangwei/EquiBench-Datasets",
+    "dataset_revision": "620244852a8bf20614265647ab751219dfc35094",
+    "data_sha256": {
+      "OJ_A": "0d2c267f902303b6df29fa866f6fedf29c4ca71534d4d38f2ccfa39af7965ba5",
+      "OJ_V": "87e7aeb98fa0198fda7330a6b42f0ae3656e90c85976973630efb8a4c130de13",
+      "OJ_VA": "8d330bdacf2f6bf1df8d2b0fac74542d8031b086ad831f44a5978bf466463082"
+    },
+    "executed_programs": 0,
+    "result_sha256": "815e4a8333a2e33040d24c8a8ac221d0470d9415bacb1c8015b20ccaf50c9d26",
+    "independent_full_sha256": "f0005505b33e424f61db54bfe85556528e7f4b22c94977c0d4e2c8f415b3adfa",
+    "independent_nonblank_sha256": "a4a7071beaf37492b9e29c31453b8556a4cf4cdfae0253079b133a7d061d2ac3",
+    "attempts": {
+      "01": {
+        "worker_sha256": "9656a2fba429899238b60e3d331be79557d88eb9159264ab6a7a53957738b344",
+        "outcome": "failed",
+        "source_revision": "95a51731c10d2d852b4f14a1abb487450e8ead98",
+        "fabric_row": "2028",
+        "fabric_record_sha256": "b7052836a7a131dc6a3384a286bf3d37b82c4751a91ca54fd0977194f9b13a4d"
+      },
+      "02": {
+        "worker_sha256": "007ac7e739ece0dcd4667894a87e709c5f213c6a2753157f6685a1a40199e534",
+        "outcome": "passed",
+        "source_revision": "bb7ca446c7ce21729addc879018e7f1189311304",
+        "fabric_row": "2029",
+        "fabric_record_sha256": "748c76e907a8f72f99961c5d6765a1c2eb6b95315e78890b016583941d50f254"
+      }
+    },
+    "original_scope": "public dataset qualification only; no X-17 latent-model outcome measured"
+  }
+}

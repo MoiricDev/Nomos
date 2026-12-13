@@ -1,0 +1,204 @@
+{
+  "clip": {
+    "dtype": "BF16",
+    "license": "mit",
+    "model": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+    "parameters": 151277313,
+    "rendered_views": 240,
+    "revision": "1a25a446712ba5ee05982a381eed697ef9b435cf",
+    "weights_bytes": 605157884,
+    "weights_sha256": "74813fbcdc750f235c9784c367ca1394d2a5c25eb0aac92761752ac239db7cff"
+  },
+  "cohort": {
+    "category_sha256": "0365beb28dcb1a0ae3bf852236b6001526a783a88b291e0d504d6edb8bde83b2",
+    "counts": {
+      "other": 12,
+      "person": 12
+    },
+    "download_bytes_accounted": 7987587,
+    "image_count": 24,
+    "parquet_sha256": "215148d42089524ac6225f6ce3aa1d18dca16c3e2abb845ca6e070675bc90c5e",
+    "source_manifest_sha256": "0705541be1a09d213bd927bccc03076681ab41e83e1d8b5d01e81b1096537592"
+  },
+  "disposition": "clip_combined_not_promoted",
+  "evidence_sha256": {
+    "choice-output/replay.json": "117ab682c0373a2f48e21db8982771404c25eb63d8fc839ceb291815bb8964c0",
+    "choices.json": "117ab682c0373a2f48e21db8982771404c25eb63d8fc839ceb291815bb8964c0",
+    "chooser.bin": "383432e61141ed62943a74d0fa0b3862f9f2682bd4ddb400a63ede1b65c89862",
+    "clip-registry.json": "34c7bf8a6f9d8ba81e86a40d6165baedafdcd9eab4fcceff2059511704091d77",
+    "detector-gpu/predictions.jsonl": "d5ab30cc83a07e03cec1835393e77026a1c3a1d79b3bf134f2ca9ab9cd4498e8",
+    "detector-gpu/receipt.json": "d02fdb93a6c55ff7933541701559655cf5318281f7a85e3de12cd0690730f3c9",
+    "diagnostics.json": "04c938acfefa161d898b11fcd9077395d24269d014ae2711b70fa9ef04d07017",
+    "rank-gpu/predictions.jsonl": "d7c7242c43f307e84f99b71693b37daece647166e276ad36d28e47edadc658bf",
+    "rank-gpu/receipt.json": "e9d6eb4c6e85c0fc7e71ebc1094444491fde9feeb6417cfbf9f59dad9ee2b8f9",
+    "rank-input/manifest.json": "e5430191ac6ccfa7f156d3fedb9a8245a21114ef55081fb04bdf298fed1307eb",
+    "release.json": "180ef5cd3e0781f04ad533d8258770666c10f2c440c0edf29ba9e15b4a02e2d8",
+    "run-chooser.sh": "1cc1fa52078e3340a3bf9cdcf0a4814501f25f7d856b940dba46cd3ef2edb043",
+    "scorer/candidate/manifest.json": "0705541be1a09d213bd927bccc03076681ab41e83e1d8b5d01e81b1096537592",
+    "scorer/coco-categories.json": "0365beb28dcb1a0ae3bf852236b6001526a783a88b291e0d504d6edb8bde83b2",
+    "scorer/enroll.py": "020989189994934eb22d16c8d6a45e49bfdc5d690396a3901589f92a2d744e77",
+    "scorer/grade.json": "fc674a7721c7ac22e71adf71c702a4ffae9ed060bf6c4789f2ab861ec4832e63",
+    "scorer/grade.py": "d530c3b01a26f9f9cf1cb3046159463f3c330a9701d8df5885a9762c3c71a5e1",
+    "scorer/key.json": "1f623c6ddd2bb5dca22e0dc78c0aeb2180d0e014910e93837ba2b4a58156f014",
+    "scorer/refcocog-test.parquet": "215148d42089524ac6225f6ce3aa1d18dca16c3e2abb845ca6e070675bc90c5e",
+    "scorer/replayed-grade.json": "fc674a7721c7ac22e71adf71c702a4ffae9ed060bf6c4789f2ab861ec4832e63",
+    "wire_inputs.py": "7444ef4a88613055ffdac1818261e301e3463d8ff36c0bf44aa61e865c1e991e"
+  },
+  "execution": {
+    "clip": {
+      "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "final_gpu_bytes": 0,
+      "full_worker_seconds": 27.730722,
+      "physical_cores": 4,
+      "sampled_peak_gpu_bytes": 574533088,
+      "sandbox_inference_ns": 1885505361,
+      "source_revision": "dfa9c07ddf942ecebb98e76f523c01ccb8b7b0df"
+    },
+    "detector": {
+      "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "final_gpu_bytes": 0,
+      "full_worker_seconds": 34.319912,
+      "physical_cores": 4,
+      "sampled_peak_gpu_bytes": 2459872736,
+      "sandbox_inference_ns": 6331728890,
+      "source_revision": "43e811c011b6fd5c4713b3909c7adec4bf0d2c95"
+    }
+  },
+  "fabrico11y_canonical_records": {
+    "crop_and_context_scores": "2205",
+    "detector_input_projection": "2202",
+    "detector_proposals": "2203",
+    "disjoint_enrollment": "2201",
+    "exact_shortlist_and_readout_build": "2204",
+    "independent_grade": "2207",
+    "isolated_choices_and_invariance_check": "2206",
+    "offline_replay_of_the_grade": "2209"
+  },
+  "paired_diagnostics": {
+    "clip_combined_vs_crop": {
+      "both_losses": 4,
+      "both_wins": 0,
+      "target_losses": 6,
+      "target_wins": 4
+    },
+    "clip_crop_vs_blur": {
+      "both_losses": 1,
+      "both_wins": 5,
+      "target_losses": 5,
+      "target_wins": 10
+    },
+    "dino_mapped_vs_free": {
+      "both_losses": 1,
+      "both_wins": 3,
+      "target_losses": 1,
+      "target_wins": 3
+    },
+    "independent_score_sha256": "fc674a7721c7ac22e71adf71c702a4ffae9ed060bf6c4789f2ab861ec4832e63"
+  },
+  "summary": {
+    "coverage_both_images": 24,
+    "coverage_targets": 48,
+    "gain_both_images": -5,
+    "gain_targets": -6,
+    "gate_pass": false,
+    "methods": {
+      "category_order": {
+        "both_by_stratum": {
+          "other": 0,
+          "person": 0
+        },
+        "both_images": 0,
+        "both_on_fully_covered": 0,
+        "both_switched": 0,
+        "correct_targets": 19,
+        "other_paired_object": 19
+      },
+      "clip_blur": {
+        "both_by_stratum": {
+          "other": 0,
+          "person": 7
+        },
+        "both_images": 7,
+        "both_on_fully_covered": 7,
+        "both_switched": 2,
+        "correct_targets": 25,
+        "other_paired_object": 12
+      },
+      "clip_category": {
+        "both_by_stratum": {
+          "other": 0,
+          "person": 0
+        },
+        "both_images": 0,
+        "both_on_fully_covered": 0,
+        "both_switched": 0,
+        "correct_targets": 21,
+        "other_paired_object": 21
+      },
+      "clip_combined": {
+        "both_by_stratum": {
+          "other": 1,
+          "person": 6
+        },
+        "both_images": 7,
+        "both_on_fully_covered": 7,
+        "both_switched": 1,
+        "correct_targets": 28,
+        "other_paired_object": 11
+      },
+      "clip_crop": {
+        "both_by_stratum": {
+          "other": 4,
+          "person": 7
+        },
+        "both_images": 11,
+        "both_on_fully_covered": 11,
+        "both_switched": 0,
+        "correct_targets": 30,
+        "other_paired_object": 7
+      },
+      "dino_free": {
+        "both_by_stratum": {
+          "other": 6,
+          "person": 4
+        },
+        "both_images": 10,
+        "both_on_fully_covered": 10,
+        "both_switched": 0,
+        "correct_targets": 32,
+        "other_paired_object": 7
+      },
+      "dino_mapped": {
+        "both_by_stratum": {
+          "other": 6,
+          "person": 6
+        },
+        "both_images": 12,
+        "both_on_fully_covered": 12,
+        "both_switched": 0,
+        "correct_targets": 34,
+        "other_paired_object": 9
+      }
+    },
+    "paired_vs_baseline": {
+      "category_order": {
+        "image_losses": 0,
+        "image_wins": 7,
+        "target_losses": 6,
+        "target_wins": 15
+      },
+      "dino_free": {
+        "image_losses": 8,
+        "image_wins": 5,
+        "target_losses": 12,
+        "target_wins": 8
+      },
+      "dino_mapped": {
+        "image_losses": 8,
+        "image_wins": 3,
+        "target_losses": 12,
+        "target_wins": 6
+      }
+    }
+  }
+}

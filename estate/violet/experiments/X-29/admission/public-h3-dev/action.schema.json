@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "properties": {
+    "action": {"type": "string", "maxLength": 96}
+  },
+  "required": ["action"],
+  "additionalProperties": false
+}

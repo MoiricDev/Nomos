@@ -1,0 +1,21 @@
+#!/usr/bin/python3 -B
+"""Materialize two deterministic public batches from the pinned development release."""
+import argparse
+from pathlib import Path
+from archive import encode, locked, put
+from cohort import development
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    parser.add_argument("dev_public", type=Path)
+    args = parser.parse_args()
+    with locked(args.archive):
+        for number, block in enumerate(development(args.dev_public), 1):
+            put(args.archive / "public" / f"dev-{number:02d}.jsonl",
+                b"".join(encode(row) for row in block))
+
+
+if __name__ == "__main__":
+    main()

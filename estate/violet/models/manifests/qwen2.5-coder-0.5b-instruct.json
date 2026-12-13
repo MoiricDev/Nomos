@@ -1,0 +1,61 @@
+{
+  "schema": "violet-model-manifest-v1",
+  "id": "qwen2.5-coder-0.5b-instruct",
+  "group": "group1_control",
+  "architecture": "qwen2",
+  "parameters": "0.49B",
+  "upstream_repo": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "upstream_revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+  "base_model": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "license": "Apache-2.0",
+  "quantization": "BF16 safetensors (plain)",
+  "tokenizer": {
+    "family": "Qwen2 BPE (151,936 vocab)",
+    "file": "tokenizer.json",
+    "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "bytes": 7031645,
+    "llguidance_compatible": true
+  },
+  "local_dir": "/data/violet/models/qwen2.5-coder-0.5b-instruct",
+  "canonical_dir": "/data/violet/public-models/baselines/qwen-coder-instruct/ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+  "reuse_note": "Zero re-download; symlinked to existing staged public-models baseline.",
+  "primary_weight": {
+    "file": "model.safetensors",
+    "bytes": 988097824,
+    "sha256": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44"
+  },
+  "auxiliary_files": {
+    "config.json": {
+      "bytes": 659,
+      "sha256": "b1e58593cd31852f7da5c2fc31ddf6135b9c066c0fd9177a4bbe95717083adff"
+    },
+    "tokenizer_config.json": {
+      "bytes": 7305,
+      "sha256": "959e7f1d9a1b7641a6d6ce05ca97b75c7894fcb66cbe5a040406458fb1128ee4"
+    },
+    "generation_config.json": {
+      "bytes": 243,
+      "sha256": "fdaccbcb02f3e1e7914ccb0f69ebe899071ffd27cf825166d823163e156870f2"
+    }
+  },
+  "runtime": {
+    "engine": "mistralrs-v0.9.5",
+    "engine_binary": "/home/kmosoti/Projects/local-inference/artifacts/engines/mistralrs-v0.9.5/mistralrs",
+    "engine_binary_sha256": "9452703109416f422c1bf99bf7ae3d51200445f868801ec8c5b59e5cadd34172",
+    "constrained_backend": "llguidance-1.4.0 (native mistral.rs) + llguidance-1.9.1 parity"
+  },
+  "measured_footprint": {
+    "status": "metered_under_3584_mib_gpu_gate",
+    "peak_vram_bytes": 1334701536,
+    "peak_vram_mib": 1272.87,
+    "worker_sampled_vram_peak_bytes": 1334701536,
+    "worker_final_vram_bytes": 0,
+    "peak_ram_bytes": 1894727680,
+    "worker_cgroup_ram_peak_bytes": 1952862208,
+    "cold_load_ms": 2267.16,
+    "gpu_slot_receipt": "/data/violet/x35-runs/dev-qwen05b/receipt.json",
+    "gpu_slot_receipt_sha256": "40a49cbc777285d8434d23b57b78469eb7f4342e3b955bf017d18a0d560ba474",
+    "gpu_worker_receipt": "/data/violet/x35-runs/worker-v2-dev-qwen05b.json",
+    "gpu_worker_receipt_sha256": "b9fe8419fb061eb719140e7f91fc1948e462faf08ae56c03e08eef0253d50819"
+  }
+}

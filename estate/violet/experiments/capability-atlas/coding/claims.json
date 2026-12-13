@@ -1,0 +1,33 @@
+[
+  {
+    "module": "opendcoder",
+    "capability": "Use a retained right flank when filling a masked Rust operator",
+    "site": "Masked-slot readout at position slot-1, with readout-side to right-flank attention blocked in decoder blocks 0–23",
+    "tensors": [],
+    "evidence_kind": "architecture_control",
+    "observation": "The real suffix passed 24/30 tests and an equal-token-count space suffix passed 23/30, with four wins and three losses (p=.50). Seven choices changed and the mean canonical margin increased by 4.269 logits. Blocking the cross-seam path made both restricted logits identical across all 30 suffix pairs, with 21/30 native passes in both blocked arms.",
+    "limitation": "Space replacement changes code plausibility as well as suffix content. Public Exercism functions, one masked slot and two allowed outcomes.",
+    "result": "experiments/capability-atlas/coding/result.json"
+  },
+  {
+    "module": "opendcoder",
+    "capability": "Retain a measurable suffix effect after silencing the final attention output projection",
+    "site": "Decoder block 23, loaded self-attention output projection, with exact restore on the same inputs",
+    "tensors": [],
+    "runtime_parameters": ["model.layers.23.self_attn.o_proj.weight"],
+    "evidence_kind": "architecture_control",
+    "observation": "All 802,816 weights of the loaded projection were temporarily zeroed. Real-suffix native results stayed at 24/30 with one win and one loss against the original. Neutral-suffix passing fell from 23/30 to 16/30 after the edit. The mean absolute change in the suffix margin effect was 0.965 logits. Restore reproduced the original tensor digest and both logits exactly on all 30 cases.",
+    "limitation": "The runtime group edit removes every output feature of one attention block. The secondary difference is driven by the worse neutral arm. The original checkpoint remains intact.",
+    "result": "experiments/capability-atlas/coding/result.json"
+  },
+  {
+    "module": "qwen-coder-instruct",
+    "capability": "Predict two-token Rust operator margin shifts from a final RMS-normalization scale edit",
+    "site": "Final RMS normalization gain 718 with magnitude-matched gain 752 as sham, reloaded immutable checkpoint files",
+    "tensors": ["model.norm.weight"],
+    "evidence_kind": "weight_intervention",
+    "observation": "The signed analytic shift matched live reloads on all 30 cases with maximum absolute error 1.23e-6 for target and 1.25e-6 for sham. Parent, target and sham emitted identical choices and each passed 21/30 native tests (both target comparisons p=1).",
+    "limitation": "One fixed BF16 scalar per edited checkpoint and binary completion on a prospective public Exercism cohort. This reproduces the margin mechanism without a measured native gain.",
+    "result": "experiments/capability-atlas/coding/result.json"
+  }
+]

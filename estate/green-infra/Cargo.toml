@@ -1,0 +1,95 @@
+[workspace]
+resolver = "3"
+members = [
+    ".",
+    "crates/boundary",
+    "crates/reconciler",
+    "crates/core",
+    "crates/shell",
+    "crates/fabric-telemetry",
+    "crates/infra-ui",
+    "crates/drive-store",
+    "crates/node-ctrl",
+    "crates/node-vcs",
+    "crates/agent-harness",
+    "crates/secrets",
+]
+
+[workspace.dependencies]
+# Upstream Moiric platform repositories (official alpha release tag commits; overridden locally via .cargo/config.toml [patch])
+nomos-core = { git = "https://github.com/kmosoti/Nomos.git", rev = "ebdb9920fb64a669847d35453e216f98a5c20c42" }
+nomos-cipher = { git = "https://github.com/kmosoti/Nomos.git", rev = "ebdb9920fb64a669847d35453e216f98a5c20c42" }
+nomos-cipher-age-vtpm = { git = "https://github.com/kmosoti/Nomos.git", rev = "ebdb9920fb64a669847d35453e216f98a5c20c42" }
+nomos-protocol = { git = "https://github.com/kmosoti/Nomos.git", rev = "ebdb9920fb64a669847d35453e216f98a5c20c42" }
+nomos-protocol-quic = { git = "https://github.com/kmosoti/Nomos.git", rev = "ebdb9920fb64a669847d35453e216f98a5c20c42" }
+nomos-cloud = { git = "https://github.com/kmosoti/Nomos.git", rev = "ebdb9920fb64a669847d35453e216f98a5c20c42" }
+nomos-cloud-gcp = { git = "https://github.com/kmosoti/Nomos.git", rev = "ebdb9920fb64a669847d35453e216f98a5c20c42" }
+
+fabric-client = { git = "https://github.com/kmosoti/FabricO11y.git", rev = "5b3638fc79168068ef7e25f23e8321a0e079da64" }
+
+hephaestus-core = { git = "https://github.com/kmosoti/Hephaestus.git", rev = "58fc357a06ebf9349999b44296f73b2ad3d4306a" }
+hephaestus-store = { git = "https://github.com/kmosoti/Hephaestus.git", rev = "58fc357a06ebf9349999b44296f73b2ad3d4306a" }
+hephaestus-store-object = { git = "https://github.com/kmosoti/Hephaestus.git", rev = "58fc357a06ebf9349999b44296f73b2ad3d4306a" }
+hephaestus-store-sqlite = { git = "https://github.com/kmosoti/Hephaestus.git", rev = "58fc357a06ebf9349999b44296f73b2ad3d4306a" }
+
+metron-sandbox = { git = "https://github.com/kmosoti/Metron.git", rev = "d138627cee7a335be3ad8cd62c6d787a303b1d24" }
+
+iso-diagram = { git = "https://github.com/kmosoti/Jacquard.git", rev = "dbd5c8b71507e896de122d43aed249c1f07f7859" }
+cockpit-leptos = { git = "https://github.com/kmosoti/Jacquard.git", rev = "dbd5c8b71507e896de122d43aed249c1f07f7859", default-features = false, features = ["ssr"] }
+
+[package]
+name = "green-infra"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "green-infra"
+path = "src/main.rs"
+
+[[bin]]
+name = "metron-jail"
+path = "src/bin/metron_jail.rs"
+
+[dependencies]
+boundary = { path = "crates/boundary" }
+green-core = { package = "core", path = "crates/core" }
+green-reconciler = { path = "crates/reconciler" }
+metron-sandbox = { workspace = true }
+nomos-cloud = { workspace = true }
+nomos-cloud-gcp = { workspace = true }
+nomos-core = { workspace = true }
+secrets = { path = "crates/secrets" }
+shell = { path = "crates/shell" }
+tokio = { version = "1.54.1", features = ["rt", "macros"] }
+
+[dev-dependencies]
+agent-harness = { path = "crates/agent-harness" }
+axum = "0.8.9"
+drive-store = { path = "crates/drive-store" }
+fabric-telemetry = { path = "crates/fabric-telemetry" }
+infra-ui = { path = "crates/infra-ui", features = ["sim-live"] }
+iso-diagram = { workspace = true }
+node-ctrl = { path = "crates/node-ctrl" }
+node-vcs = { path = "crates/node-vcs" }
+nomos-protocol = { workspace = true }
+nomos-protocol-quic = { workspace = true }
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls"] }
+serde_json = "1.0.154"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "net"] }
+tokio-util = "0.7.20"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

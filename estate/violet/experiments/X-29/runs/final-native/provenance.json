@@ -1,0 +1,52 @@
+{
+  "aggregate_projection_sha256": "ac6bee68fc39d20c831acd59c1070418e279d7f4db727c1503a7f7658db1ff00",
+  "closure_gates_sha256": "9ce2d70df91d79d185c5d2ae95ba6ca03dba44d630e1ace81b20b27841df2190",
+  "exact_private_machine_result_sha256": "25b60fc5b3a4892f232f22db3a6c435cb37e2a2775fba81644d5a1c0a306b69c",
+  "isolated_fabric_receipt": {
+    "authority": "48e512d8-99b3-4958-ad10-b6da09e4256c",
+    "canonical_id": "1762",
+    "record_sha256": "10a4c4374789eabeb3e49e68171dc4a7f4dcaf6c9326bd4092879f9959af0b63",
+    "report_id": "97aec2ce-1295-5ad6-938e-73013be67bb0"
+  },
+  "isolated_fabric_receipt_sha256": "04aea6c4b3f4e431224a5995f9e6d4f481e3b55a847b524b2719355fe3053080",
+  "join_program_sha256": "6176f00ce7234559e61322fe51f9da5724c0bf4bd315d100839b8f9f280cbe78",
+  "joined_cohorts_sha256": "27d9f3968b4291f862c17c9c09f61c0b902fe15d953ec63841ef53e796afd0ac",
+  "joined_grades_sha256": "6a24e595409f77703f2a0c0d16241b677ddeb291e176a4603aa2e3c5d734b8eb",
+  "private_native_inputs": {
+    "h1_source_cohorts": {
+      "archive_relative_path": "h1/all-native-grading-v1/cohorts.json",
+      "sha256": "4cadf608edebabccb6554f4bdb2bd11a4ec80042643d792777b7c15842e22607"
+    },
+    "h1_source_evidence": {
+      "archive_relative_path": "h1/all-native-grading-v1/evidence.json",
+      "sha256": "bc260892a82254b2a1df7b916d764905d4d8b9516f9aca9e3bdde7afb11abf3a"
+    },
+    "h2_base_cohorts": {
+      "archive_relative_path": "statistics/paired-h2-release/manifest.json",
+      "sha256": "c54d57d036607e396ba8955c13ddef4fdbbd68bb5a77ae7001df9b5e84324702"
+    },
+    "h2_base_evidence": {
+      "archive_relative_path": "statistics/paired-h2-release/grades-v2.json",
+      "sha256": "0eda827ac94062d12d86f23703902394e6fd382926bfe71a022d74b871e1f142"
+    },
+    "longmemeval_cohorts": {
+      "archive_relative_path": "h3/longmem-independent-v1/cohorts.json",
+      "sha256": "d3929405b1c90aae7d483144eda9e493857ff34c00543bd8a36fe69e8dfc8ea3"
+    },
+    "longmemeval_evidence": {
+      "archive_relative_path": "h3/longmem-independent-v1/evidence.json",
+      "sha256": "d451d93f4d601fb231e85ec8d20e184d627b549e5a37356ae4b529dc2f3f7c48"
+    },
+    "scienceworld_cohorts": {
+      "archive_relative_path": "h3/scienceworld-independent-v1/cohorts.json",
+      "sha256": "a8b2770bb2d0e5e1c8c7488dd8837303670af71732251b7d85d03a265e43ada7"
+    },
+    "scienceworld_evidence": {
+      "archive_relative_path": "h3/scienceworld-independent-v1/evidence.json",
+      "sha256": "d5df2d1bfdc5189ae104269c8e6b856dd55a5f2cd9832329453e6d683d556dd6"
+    }
+  },
+  "rust_evaluator_sha256": "f2375e88f4597a4d1736ab96ebce178107f71e04375c10e98e63b32ec65749c0",
+  "science_dispositions_revision": "6c7ab5df6b81318daca12990e6c467e15ec91621",
+  "worker_receipt_sha256": "2b9407a3d5027f399a587ef3760d1072124f1c50e39e40121e97071f6d9501c5"
+}

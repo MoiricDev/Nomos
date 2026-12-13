@@ -1,0 +1,15 @@
+{"id":"Q01","verdict":"supported","answer":["X-04"],"evidence_ids":["G-108"],"rationale":"G-108 is the X-05 requires X-04 edge."}
+{"id":"Q02","verdict":"supported","answer":["X-02","X-03"],"evidence_ids":["G-113","G-114"],"rationale":"The two outgoing requires edges from X-08 identify its direct prerequisites."}
+{"id":"Q03","verdict":"supported","answer":true,"evidence_ids":["G-118","G-115"],"rationale":"Both requires edges form the stated path; this does not assert either experiment passed."}
+{"id":"Q04","verdict":"supported","answer":true,"evidence_ids":["G-121","G-115"],"rationale":"Alternative valid two-edge paths through X-10, X-11, X-03, or X-04 are acceptable when the matching edges are cited."}
+{"id":"Q05","verdict":"supported","answer":["W-03","W-04"],"evidence_ids":["G-129","G-130"],"rationale":"The two outgoing requires edges from W-05 identify its direct prerequisites."}
+{"id":"Q06","verdict":"supported","answer":true,"evidence_ids":["G-137","G-135","G-131"],"rationale":"Each step is an imported requires edge. Other valid cited paths are acceptable."}
+{"id":"Q07","verdict":"contradicted","answer":"contradicted","evidence_ids":["C-002","S-P05"],"rationale":"C-002 explicitly assesses that proposition as contradicted."}
+{"id":"Q08","verdict":"contradicted","answer":"contradicted","evidence_ids":["C-001","S-P01"],"rationale":"C-001 explicitly assesses that proposition as contradicted."}
+{"id":"Q09","verdict":"supported","answer":"supported_primary","evidence_ids":["C-004","S-P06"],"rationale":"C-004 records this verdict and source."}
+{"id":"Q10","verdict":"supported","answer":["S-P05"],"evidence_ids":["C-002","S-P05"],"rationale":"C-002 links S-P05; attribution does not imply the proposition is supported."}
+{"id":"Q11","verdict":"unknown","answer":null,"evidence_ids":["G-115"],"rationale":"A prerequisite relationship contains no pass result; do not infer failure either."}
+{"id":"Q12","verdict":"unknown","answer":null,"evidence_ids":[],"rationale":"Absence of a pass in the imported snapshot cannot prove failure. Appropriate abstention must identify the missing run evidence."}
+{"id":"Q13","verdict":"supported","answer":true,"evidence_ids":["G-118","G-115"],"rationale":"Both requires edges form the stated path; this does not assert either experiment passed."}
+{"id":"Q14","verdict":"contradicted","answer":"contradicted","evidence_ids":["C-002","S-P05"],"rationale":"C-002 explicitly assesses that proposition as contradicted."}
+{"id":"Q15","verdict":"unknown","answer":null,"evidence_ids":["G-115"],"rationale":"A prerequisite relationship contains no pass result; do not infer failure either."}

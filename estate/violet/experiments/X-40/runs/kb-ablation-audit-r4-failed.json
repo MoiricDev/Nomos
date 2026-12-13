@@ -1,0 +1,3802 @@
+{
+  "schema": "violet/x40-kb-ablation-audit/v3",
+  "review_date": "2026-11-25",
+  "sqlite_version": "3.54.1",
+  "baseline_git_commit": "442bd0258dda0c5ffdb96ea263705ec8b80e5ce5",
+  "source_git_commit": "2e3ed0142fd16023aa9683ebe9a888ad6271d701",
+  "baseline_db_sha256": "ca771511290500233d943727f5a36b50251c549417615ac00403b34824733d76",
+  "curated_db_logical_sha256": "c0202a077b31eeeaf703df3d3610d7029ac6114c3675f219ff998951a3c20169",
+  "inputs_sha256": "1ac5fc158e435442279d96949c07a787999c7179ef0a78eecd1b52b224dd965d",
+  "code_sha256": "657fc7c8634d8638dbab017a742cccf1e36072afda53089c1c266880a85ce3b2",
+  "judgments_sha256": "3bdaacdc32bdb23961af73f9d8b36ac642d6a582ddb61a0ab42b21e5893e44f6",
+  "gates": {
+    "sql_rust_closure_parity": true,
+    "cli_atlas_sql_parity": true,
+    "zero_live_edges_collapsed_endpoints": true,
+    "zero_unbacked_live_analyses": true,
+    "zero_unbacked_current_decisions": true,
+    "zero_unbacked_live_claims": true,
+    "zero_orphan_sources": true,
+    "zero_unresolved_needs_review": true,
+    "x32_diamond_bug_repaired": true,
+    "diamond_and_shared_root_cuts_ok": true,
+    "fts_over_200_suppressed_passes": true,
+    "active_overlays_consistent": true,
+    "all_54_prerequisites_topological": true,
+    "exact_id_and_successor_gate": true,
+    "exp_e_oracle_and_provenance_ok": true,
+    "sql_direct_write_cycles_rejected": true,
+    "sql_newline_ids_rejected": true,
+    "sql_null_ids_rejected": true,
+    "sql_cascade_over_4096_passes": true,
+    "direct_write_f168_rollback_ok": true,
+    "retrieval_gate_passed": true,
+    "all_passed": true
+  },
+  "experiment_a": {
+    "stages": [
+      {
+        "stage": "1_baseline_stored_compat",
+        "total_records": 914,
+        "live_records": 895,
+        "collapsed_records": 19,
+        "collapsed_ordinary_edges": 0,
+        "live_by_kind": {
+          "analysis": 57,
+          "edge": 209,
+          "finding": 182,
+          "lineage": 35,
+          "node": 412
+        },
+        "collapsed_delta_vs_baseline": []
+      },
+      {
+        "stage": "2_ordering_only",
+        "total_records": 914,
+        "live_records": 895,
+        "collapsed_records": 19,
+        "collapsed_ordinary_edges": 0,
+        "live_by_kind": {
+          "analysis": 57,
+          "edge": 209,
+          "finding": 182,
+          "lineage": 35,
+          "node": 412
+        },
+        "collapsed_delta_vs_baseline": []
+      },
+      {
+        "stage": "3_direct_dispositions_only",
+        "total_records": 914,
+        "live_records": 843,
+        "collapsed_records": 71,
+        "collapsed_ordinary_edges": 0,
+        "live_by_kind": {
+          "analysis": 57,
+          "edge": 209,
+          "finding": 181,
+          "lineage": 35,
+          "node": 361
+        },
+        "collapsed_delta_vs_baseline": [
+          "C-001",
+          "C-002",
+          "C-003",
+          "C-005",
+          "C-006",
+          "C-007",
+          "C-008",
+          "C-009",
+          "C-010",
+          "C-011",
+          "C-013",
+          "C-014",
+          "C-015",
+          "C-016",
+          "D-001",
+          "D-002",
+          "D-003",
+          "D-004",
+          "D-005",
+          "D-006",
+          "D-007",
+          "D-008",
+          "D-009",
+          "D-010",
+          "F-20",
+          "H-001",
+          "H-002",
+          "H-003",
+          "H-010",
+          "HW-BACKEND",
+          "HW-BUDGET",
+          "HW-DEVICE-Q",
+          "HW-ENFORCE",
+          "HW-GRAD",
+          "HW-RAM",
+          "LAB",
+          "R-4GIB",
+          "R-GPU-PRIMARY",
+          "R-MONOREPO",
+          "R-NO-CODE",
+          "V-POLICY",
+          "W-00",
+          "W-01",
+          "W-02",
+          "W-03",
+          "W-04",
+          "W-05",
+          "W-06",
+          "W-07",
+          "W-08",
+          "W-09",
+          "W-10"
+        ]
+      },
+      {
+        "stage": "4_exact_closure_only",
+        "total_records": 914,
+        "live_records": 895,
+        "collapsed_records": 19,
+        "collapsed_ordinary_edges": 0,
+        "live_by_kind": {
+          "analysis": 57,
+          "edge": 209,
+          "finding": 182,
+          "lineage": 35,
+          "node": 412
+        },
+        "collapsed_delta_vs_baseline": []
+      },
+      {
+        "stage": "5_endpoint_closure_only",
+        "total_records": 914,
+        "live_records": 893,
+        "collapsed_records": 21,
+        "collapsed_ordinary_edges": 2,
+        "live_by_kind": {
+          "analysis": 57,
+          "edge": 207,
+          "finding": 182,
+          "lineage": 35,
+          "node": 412
+        },
+        "collapsed_delta_vs_baseline": [
+          "V-REQ-X-36-X-34",
+          "V-REQ-X-38-X-36"
+        ]
+      },
+      {
+        "stage": "6_section1_52_plus_endpoints",
+        "total_records": 914,
+        "live_records": 763,
+        "collapsed_records": 151,
+        "collapsed_ordinary_edges": 80,
+        "live_by_kind": {
+          "analysis": 57,
+          "edge": 129,
+          "finding": 181,
+          "lineage": 35,
+          "node": 361
+        },
+        "collapsed_delta_vs_baseline": [
+          "C-001",
+          "C-002",
+          "C-003",
+          "C-005",
+          "C-006",
+          "C-007",
+          "C-008",
+          "C-009",
+          "C-010",
+          "C-011",
+          "C-013",
+          "C-014",
+          "C-015",
+          "C-016",
+          "D-001",
+          "D-002",
+          "D-003",
+          "D-004",
+          "D-005",
+          "D-006",
+          "D-007",
+          "D-008",
+          "D-009",
+          "D-010",
+          "F-20",
+          "G-001",
+          "G-002",
+          "G-003",
+          "G-004",
+          "G-005",
+          "G-006",
+          "G-007",
+          "G-008",
+          "G-009",
+          "G-010",
+          "G-011",
+          "G-012",
+          "G-013",
+          "G-014",
+          "G-015",
+          "G-016",
+          "G-017",
+          "G-020",
+          "G-021",
+          "G-047",
+          "G-053",
+          "G-055",
+          "G-056",
+          "G-057",
+          "G-059",
+          "G-060",
+          "G-061",
+          "G-062",
+          "G-063",
+          "G-064",
+          "G-065",
+          "G-077",
+          "G-078",
+          "G-079",
+          "G-080",
+          "G-081",
+          "G-083",
+          "G-100",
+          "G-125",
+          "G-126",
+          "G-127",
+          "G-128",
+          "G-129",
+          "G-130",
+          "G-131",
+          "G-132",
+          "G-133",
+          "G-134",
+          "G-135",
+          "G-136",
+          "G-137",
+          "G-138",
+          "G-139",
+          "G-140",
+          "G-142",
+          "G-143",
+          "G-144",
+          "G-145",
+          "G-146",
+          "G-147",
+          "G-148",
+          "G-149",
+          "G-150",
+          "G-151",
+          "G-152",
+          "G-153",
+          "G-154",
+          "G-157",
+          "G-158",
+          "G-159",
+          "G-160",
+          "G-161",
+          "G-162",
+          "G-163",
+          "G-164",
+          "G-165",
+          "G-166",
+          "G-167",
+          "H-001",
+          "H-002",
+          "H-003",
+          "H-010",
+          "HW-BACKEND",
+          "HW-BUDGET",
+          "HW-DEVICE-Q",
+          "HW-ENFORCE",
+          "HW-GRAD",
+          "HW-RAM",
+          "LAB",
+          "R-4GIB",
+          "R-GPU-PRIMARY",
+          "R-MONOREPO",
+          "R-NO-CODE",
+          "V-POLICY",
+          "V-REQ-X-36-X-34",
+          "V-REQ-X-38-X-36",
+          "W-00",
+          "W-01",
+          "W-02",
+          "W-03",
+          "W-04",
+          "W-05",
+          "W-06",
+          "W-07",
+          "W-08",
+          "W-09",
+          "W-10"
+        ]
+      },
+      {
+        "stage": "7_corrected_support_only",
+        "total_records": 914,
+        "live_records": 893,
+        "collapsed_records": 21,
+        "collapsed_ordinary_edges": 2,
+        "live_by_kind": {
+          "analysis": 57,
+          "edge": 207,
+          "finding": 182,
+          "lineage": 35,
+          "node": 412
+        },
+        "collapsed_delta_vs_baseline": [
+          "V-REQ-X-36-X-34",
+          "V-REQ-X-38-X-36"
+        ]
+      },
+      {
+        "stage": "8_curated_graph_raw_bodies",
+        "total_records": 1032,
+        "live_records": 880,
+        "collapsed_records": 152,
+        "collapsed_ordinary_edges": 80,
+        "live_by_kind": {
+          "analysis": 66,
+          "edge": 141,
+          "finding": 186,
+          "lineage": 107,
+          "node": 380
+        },
+        "collapsed_delta_vs_baseline": [
+          "AN-X40-KB-ABLATION-R1-FAILED",
+          "C-001",
+          "C-002",
+          "C-003",
+          "C-005",
+          "C-006",
+          "C-007",
+          "C-008",
+          "C-009",
+          "C-010",
+          "C-011",
+          "C-013",
+          "C-014",
+          "C-015",
+          "C-016",
+          "D-001",
+          "D-002",
+          "D-003",
+          "D-004",
+          "D-005",
+          "D-006",
+          "D-007",
+          "D-008",
+          "D-009",
+          "D-010",
+          "F-20",
+          "G-001",
+          "G-002",
+          "G-003",
+          "G-004",
+          "G-005",
+          "G-006",
+          "G-007",
+          "G-008",
+          "G-009",
+          "G-010",
+          "G-011",
+          "G-012",
+          "G-013",
+          "G-014",
+          "G-015",
+          "G-016",
+          "G-017",
+          "G-020",
+          "G-021",
+          "G-047",
+          "G-053",
+          "G-055",
+          "G-056",
+          "G-057",
+          "G-059",
+          "G-060",
+          "G-061",
+          "G-062",
+          "G-063",
+          "G-064",
+          "G-065",
+          "G-077",
+          "G-078",
+          "G-079",
+          "G-080",
+          "G-081",
+          "G-083",
+          "G-100",
+          "G-125",
+          "G-126",
+          "G-127",
+          "G-128",
+          "G-129",
+          "G-130",
+          "G-131",
+          "G-132",
+          "G-133",
+          "G-134",
+          "G-135",
+          "G-136",
+          "G-137",
+          "G-138",
+          "G-139",
+          "G-140",
+          "G-142",
+          "G-143",
+          "G-144",
+          "G-145",
+          "G-146",
+          "G-147",
+          "G-148",
+          "G-149",
+          "G-150",
+          "G-151",
+          "G-152",
+          "G-153",
+          "G-154",
+          "G-157",
+          "G-158",
+          "G-159",
+          "G-160",
+          "G-161",
+          "G-162",
+          "G-163",
+          "G-164",
+          "G-165",
+          "G-166",
+          "G-167",
+          "H-001",
+          "H-002",
+          "H-003",
+          "H-010",
+          "HW-BACKEND",
+          "HW-BUDGET",
+          "HW-DEVICE-Q",
+          "HW-ENFORCE",
+          "HW-GRAD",
+          "HW-RAM",
+          "LAB",
+          "R-4GIB",
+          "R-GPU-PRIMARY",
+          "R-MONOREPO",
+          "R-NO-CODE",
+          "V-POLICY",
+          "V-REQ-X-36-X-34",
+          "V-REQ-X-38-X-36",
+          "W-00",
+          "W-01",
+          "W-02",
+          "W-03",
+          "W-04",
+          "W-05",
+          "W-06",
+          "W-07",
+          "W-08",
+          "W-09",
+          "W-10"
+        ]
+      },
+      {
+        "stage": "9_curated_final_with_overlays",
+        "total_records": 1032,
+        "live_records": 880,
+        "collapsed_records": 152,
+        "collapsed_ordinary_edges": 80,
+        "live_by_kind": {
+          "analysis": 66,
+          "edge": 141,
+          "finding": 186,
+          "lineage": 107,
+          "node": 380
+        },
+        "collapsed_delta_vs_baseline": [
+          "AN-X40-KB-ABLATION-R1-FAILED",
+          "C-001",
+          "C-002",
+          "C-003",
+          "C-005",
+          "C-006",
+          "C-007",
+          "C-008",
+          "C-009",
+          "C-010",
+          "C-011",
+          "C-013",
+          "C-014",
+          "C-015",
+          "C-016",
+          "D-001",
+          "D-002",
+          "D-003",
+          "D-004",
+          "D-005",
+          "D-006",
+          "D-007",
+          "D-008",
+          "D-009",
+          "D-010",
+          "F-20",
+          "G-001",
+          "G-002",
+          "G-003",
+          "G-004",
+          "G-005",
+          "G-006",
+          "G-007",
+          "G-008",
+          "G-009",
+          "G-010",
+          "G-011",
+          "G-012",
+          "G-013",
+          "G-014",
+          "G-015",
+          "G-016",
+          "G-017",
+          "G-020",
+          "G-021",
+          "G-047",
+          "G-053",
+          "G-055",
+          "G-056",
+          "G-057",
+          "G-059",
+          "G-060",
+          "G-061",
+          "G-062",
+          "G-063",
+          "G-064",
+          "G-065",
+          "G-077",
+          "G-078",
+          "G-079",
+          "G-080",
+          "G-081",
+          "G-083",
+          "G-100",
+          "G-125",
+          "G-126",
+          "G-127",
+          "G-128",
+          "G-129",
+          "G-130",
+          "G-131",
+          "G-132",
+          "G-133",
+          "G-134",
+          "G-135",
+          "G-136",
+          "G-137",
+          "G-138",
+          "G-139",
+          "G-140",
+          "G-142",
+          "G-143",
+          "G-144",
+          "G-145",
+          "G-146",
+          "G-147",
+          "G-148",
+          "G-149",
+          "G-150",
+          "G-151",
+          "G-152",
+          "G-153",
+          "G-154",
+          "G-157",
+          "G-158",
+          "G-159",
+          "G-160",
+          "G-161",
+          "G-162",
+          "G-163",
+          "G-164",
+          "G-165",
+          "G-166",
+          "G-167",
+          "H-001",
+          "H-002",
+          "H-003",
+          "H-010",
+          "HW-BACKEND",
+          "HW-BUDGET",
+          "HW-DEVICE-Q",
+          "HW-ENFORCE",
+          "HW-GRAD",
+          "HW-RAM",
+          "LAB",
+          "R-4GIB",
+          "R-GPU-PRIMARY",
+          "R-MONOREPO",
+          "R-NO-CODE",
+          "V-POLICY",
+          "V-REQ-X-36-X-34",
+          "V-REQ-X-38-X-36",
+          "W-00",
+          "W-01",
+          "W-02",
+          "W-03",
+          "W-04",
+          "W-05",
+          "W-06",
+          "W-07",
+          "W-08",
+          "W-09",
+          "W-10"
+        ]
+      }
+    ],
+    "strata": [
+      {
+        "stratum": "active_reference",
+        "total": 314,
+        "live": 314
+      },
+      {
+        "stratum": "active_relation_or_lineage",
+        "total": 250,
+        "live": 250
+      },
+      {
+        "stratum": "measured_finding",
+        "total": 186,
+        "live": 186
+      },
+      {
+        "stratum": "historical_withdrawn",
+        "total": 152,
+        "live": 0
+      },
+      {
+        "stratum": "design_vocabulary",
+        "total": 34,
+        "live": 34
+      },
+      {
+        "stratum": "negative_constraint",
+        "total": 27,
+        "live": 27
+      },
+      {
+        "stratum": "scoped_empirical",
+        "total": 22,
+        "live": 22
+      },
+      {
+        "stratum": "current_policy",
+        "total": 12,
+        "live": 12
+      },
+      {
+        "stratum": "risk_register",
+        "total": 12,
+        "live": 12
+      },
+      {
+        "stratum": "promoted_capability",
+        "total": 10,
+        "live": 10
+      },
+      {
+        "stratum": "bounded_proof",
+        "total": 7,
+        "live": 7
+      },
+      {
+        "stratum": "open_hypothesis",
+        "total": 6,
+        "live": 6
+      }
+    ],
+    "taxonomy_counts": [
+      {
+        "stratum": "measurement_receipt",
+        "total": 116,
+        "live": 116
+      },
+      {
+        "stratum": "literature",
+        "total": 58,
+        "live": 58
+      },
+      {
+        "stratum": "system_policy_or_doc",
+        "total": 57,
+        "live": 54
+      },
+      {
+        "stratum": "protocol_spec",
+        "total": 29,
+        "live": 29
+      },
+      {
+        "stratum": "synthesis_review",
+        "total": 15,
+        "live": 15
+      }
+    ],
+    "overlay_body_diffs": 36,
+    "overlays_preserve_closure": true,
+    "fts_count_matches_records": true,
+    "sql_rust_atlas_cli_parity": true
+  },
+  "experiment_b": {
+    "original_id_count": 914,
+    "historical_rank1_hits": 914,
+    "live_original_count": 763,
+    "active_live_rank1_hits": 763,
+    "withdrawn_returned_active": 0,
+    "withdrawn_with_successor_nav": 52,
+    "scoped_only_in_successor_nav": 0,
+    "total_withdrawn_checked": 52,
+    "sentinels": [
+      {
+        "id": "C-002",
+        "record_kind": "node",
+        "expected_live": false,
+        "active_hit_rank": null,
+        "historical_hit_rank": 1,
+        "withdrawal_dispositions": [
+          "falsified"
+        ],
+        "historical_mentions": [
+          "EL-018:lineage",
+          "G-139:edge",
+          "EL-1002:lineage",
+          "AN-X30-LEWM-C002:analysis"
+        ],
+        "active_mentions": [
+          "EL-018:lineage",
+          "EL-1002:lineage",
+          "F-05:finding",
+          "AN-X03-PLANNER:analysis",
+          "AN-X30-LEWM-C002:analysis"
+        ],
+        "mentioning_distinguished": true,
+        "successor_ids": [
+          "F-05"
+        ]
+      },
+      {
+        "id": "C-006",
+        "record_kind": "node",
+        "expected_live": false,
+        "active_hit_rank": null,
+        "historical_hit_rank": 1,
+        "withdrawal_dispositions": [
+          "falsified"
+        ],
+        "historical_mentions": [
+          "G-144:edge",
+          "G-145:edge",
+          "EL-1005:lineage",
+          "EL-008:lineage"
+        ],
+        "active_mentions": [
+          "EL-1005:lineage",
+          "EL-008:lineage",
+          "EL-020:lineage"
+        ],
+        "mentioning_distinguished": true,
+        "successor_ids": [
+          "AN-X33-FORMAL-AND-KB"
+        ]
+      },
+      {
+        "id": "F-168",
+        "record_kind": "finding",
+        "expected_live": true,
+        "active_hit_rank": 1,
+        "historical_hit_rank": 1,
+        "withdrawal_dispositions": [],
+        "historical_mentions": [],
+        "active_mentions": [],
+        "mentioning_distinguished": true,
+        "successor_ids": []
+      },
+      {
+        "id": "F-169",
+        "record_kind": "finding",
+        "expected_live": true,
+        "active_hit_rank": 1,
+        "historical_hit_rank": 1,
+        "withdrawal_dispositions": [],
+        "historical_mentions": [
+          "F-185:finding"
+        ],
+        "active_mentions": [
+          "F-185:finding"
+        ],
+        "mentioning_distinguished": true,
+        "successor_ids": []
+      },
+      {
+        "id": "F-173",
+        "record_kind": "finding",
+        "expected_live": true,
+        "active_hit_rank": 1,
+        "historical_hit_rank": 1,
+        "withdrawal_dispositions": [],
+        "historical_mentions": [],
+        "active_mentions": [],
+        "mentioning_distinguished": true,
+        "successor_ids": []
+      },
+      {
+        "id": "V-D-WEIGHTS-READOUT",
+        "record_kind": "node",
+        "expected_live": false,
+        "active_hit_rank": null,
+        "historical_hit_rank": 1,
+        "withdrawal_dispositions": [
+          "superseded"
+        ],
+        "historical_mentions": [
+          "EL-001:lineage"
+        ],
+        "active_mentions": [
+          "EL-001:lineage"
+        ],
+        "mentioning_distinguished": true,
+        "successor_ids": [
+          "V-D-WEIGHTS-RETAIN-NATIVE"
+        ]
+      }
+    ]
+  },
+  "experiment_c": {
+    "arms": [
+      {
+        "arm": "baseline_active",
+        "n_queries": 36,
+        "n_neg_queries": 30,
+        "mean_ndcg5": 0.2004225463286758,
+        "mean_mrr": 0.32418430335097004,
+        "mean_sufficient_recall5": 0.4166666666666667,
+        "total_obsolete_hits5": 14,
+        "mean_scoped_negative_recall5": 0.3333333333333333
+      },
+      {
+        "arm": "baseline_historical",
+        "n_queries": 36,
+        "n_neg_queries": 30,
+        "mean_ndcg5": 0.19825635817456538,
+        "mean_mrr": 0.3170083774250441,
+        "mean_sufficient_recall5": 0.4166666666666667,
+        "total_obsolete_hits5": 26,
+        "mean_scoped_negative_recall5": 0.3333333333333333
+      },
+      {
+        "arm": "curated_active",
+        "n_queries": 36,
+        "n_neg_queries": 30,
+        "mean_ndcg5": 0.3204280517707135,
+        "mean_mrr": 0.48749999999999993,
+        "mean_sufficient_recall5": 0.6666666666666666,
+        "total_obsolete_hits5": 0,
+        "mean_scoped_negative_recall5": 0.5666666666666667
+      },
+      {
+        "arm": "curated_historical",
+        "n_queries": 36,
+        "n_neg_queries": 30,
+        "mean_ndcg5": 0.21827361151331,
+        "mean_mrr": 0.3498015873015873,
+        "mean_sufficient_recall5": 0.5277777777777778,
+        "total_obsolete_hits5": 24,
+        "mean_scoped_negative_recall5": 0.4
+      }
+    ],
+    "negative_intents_passing": 10,
+    "negative_intents_total": 10,
+    "gate_passed": true,
+    "bootstrap_2000_ci": [
+      {
+        "metric": "ndcg5_delta",
+        "delta_mean": 0.12000550544203777,
+        "ci95_low": 0.07806082692935333,
+        "ci95_high": 0.16863432747891446
+      },
+      {
+        "metric": "suff_recall5_delta",
+        "delta_mean": 0.25,
+        "ci95_low": 0.13888888888888887,
+        "ci95_high": 0.3611111111111111
+      },
+      {
+        "metric": "obsolete_hits5_delta",
+        "delta_mean": -1.1666666666666667,
+        "ci95_low": -2.0,
+        "ci95_high": -0.4166666666666667
+      },
+      {
+        "metric": "scoped_neg_recall5_delta",
+        "delta_mean": 0.2333333333333333,
+        "ci95_low": 0.1,
+        "ci95_high": 0.3666666666666667
+      }
+    ],
+    "per_intent": [
+      {
+        "intent": "current_gpu_cap",
+        "baseline_obsolete_hits5": 4,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.0,
+        "curated_ndcg5": 0.17144572649832449,
+        "baseline_suff_recall5": 0.0,
+        "curated_suff_recall5": 0.6666666666666666,
+        "baseline_neg_recall5": null,
+        "curated_neg_recall5": null
+      },
+      {
+        "intent": "old_driver_refusal",
+        "baseline_obsolete_hits5": 1,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.6666666666666666,
+        "curated_ndcg5": 0.6666666666666666,
+        "baseline_suff_recall5": 0.6666666666666666,
+        "curated_suff_recall5": 0.6666666666666666,
+        "baseline_neg_recall5": 0.6666666666666666,
+        "curated_neg_recall5": 0.6666666666666666
+      },
+      {
+        "intent": "backend_choice",
+        "baseline_obsolete_hits5": 4,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.23463936301137822,
+        "curated_ndcg5": 0.3830032586755073,
+        "baseline_suff_recall5": 0.6666666666666666,
+        "curated_suff_recall5": 1.0,
+        "baseline_neg_recall5": null,
+        "curated_neg_recall5": null
+      },
+      {
+        "intent": "planner_deficit",
+        "baseline_obsolete_hits5": 2,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.09869397032195508,
+        "curated_ndcg5": 0.41154645433712606,
+        "baseline_suff_recall5": 0.3333333333333333,
+        "curated_suff_recall5": 0.6666666666666666,
+        "baseline_neg_recall5": 0.3333333333333333,
+        "curated_neg_recall5": 0.6666666666666666
+      },
+      {
+        "intent": "masked_equal_deadline",
+        "baseline_obsolete_hits5": 1,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.40876479517697223,
+        "curated_ndcg5": 0.40876479517697223,
+        "baseline_suff_recall5": 0.6666666666666666,
+        "curated_suff_recall5": 0.6666666666666666,
+        "baseline_neg_recall5": 0.6666666666666666,
+        "curated_neg_recall5": 0.6666666666666666
+      },
+      {
+        "intent": "x06_learned_energy",
+        "baseline_obsolete_hits5": 0,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.0,
+        "curated_ndcg5": 0.1289509357448472,
+        "baseline_suff_recall5": 0.0,
+        "curated_suff_recall5": 0.3333333333333333,
+        "baseline_neg_recall5": 0.0,
+        "curated_neg_recall5": 0.3333333333333333
+      },
+      {
+        "intent": "x13_integration_gate",
+        "baseline_obsolete_hits5": 1,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.21222747957761057,
+        "curated_ndcg5": 0.3423541629083111,
+        "baseline_suff_recall5": 0.3333333333333333,
+        "curated_suff_recall5": 0.6666666666666666,
+        "baseline_neg_recall5": 0.3333333333333333,
+        "curated_neg_recall5": 0.6666666666666666
+      },
+      {
+        "intent": "x14_retrieval_evidence",
+        "baseline_obsolete_hits5": 1,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.2846438833857645,
+        "curated_ndcg5": 0.4252910142176985,
+        "baseline_suff_recall5": 0.6666666666666666,
+        "curated_suff_recall5": 0.6666666666666666,
+        "baseline_neg_recall5": 0.0,
+        "curated_neg_recall5": 0.6666666666666666
+      },
+      {
+        "intent": "x29_invalid_memory",
+        "baseline_obsolete_hits5": 0,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.08802270752419696,
+        "curated_ndcg5": 0.19021390631844004,
+        "baseline_suff_recall5": 0.3333333333333333,
+        "curated_suff_recall5": 0.6666666666666666,
+        "baseline_neg_recall5": 0.3333333333333333,
+        "curated_neg_recall5": 0.6666666666666666
+      },
+      {
+        "intent": "x30_placement_comparator",
+        "baseline_obsolete_hits5": 0,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.21222747957761057,
+        "curated_ndcg5": 0.3333333333333333,
+        "baseline_suff_recall5": 0.6666666666666666,
+        "curated_suff_recall5": 0.6666666666666666,
+        "baseline_neg_recall5": 0.6666666666666666,
+        "curated_neg_recall5": 0.6666666666666666
+      },
+      {
+        "intent": "x32_semantic_support",
+        "baseline_obsolete_hits5": 0,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.12785545579044522,
+        "curated_ndcg5": 0.24090885754831726,
+        "baseline_suff_recall5": 0.3333333333333333,
+        "curated_suff_recall5": 0.6666666666666666,
+        "baseline_neg_recall5": 0.3333333333333333,
+        "curated_neg_recall5": 0.3333333333333333
+      },
+      {
+        "intent": "x39_x41_charter",
+        "baseline_obsolete_hits5": 0,
+        "curated_obsolete_hits5": 0,
+        "baseline_ndcg5": 0.07132875491150918,
+        "curated_ndcg5": 0.14265750982301836,
+        "baseline_suff_recall5": 0.3333333333333333,
+        "curated_suff_recall5": 0.6666666666666666,
+        "baseline_neg_recall5": 0.0,
+        "curated_neg_recall5": 0.3333333333333333
+      }
+    ],
+    "query_traces": [
+      {
+        "intent": "current_gpu_cap",
+        "query": "3,584 MiB dmem",
+        "baseline_active_top10": [
+          "X-37",
+          "EL-032",
+          "AN-X39-05B-FULL24-ON-DEVICE-FIT",
+          "V-FEDORA-UNATTENDED-GPU",
+          "V-X35-RESULT",
+          "V-X37-PROTOCOL",
+          "X-39",
+          "V-X40-SCIENCE",
+          "EL-030",
+          "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS"
+        ],
+        "baseline_historical_top10": [
+          "X-37",
+          "EL-032",
+          "AN-X39-05B-FULL24-ON-DEVICE-FIT",
+          "V-FEDORA-UNATTENDED-GPU",
+          "V-X35-RESULT",
+          "V-X37-PROTOCOL",
+          "X-39",
+          "V-X40-SCIENCE",
+          "AN-X37-FLYWHEEL-VS-B0-WITNESS",
+          "EL-030"
+        ],
+        "curated_active_top10": [
+          "EL-1050",
+          "F-18",
+          "V-POLICY-V3",
+          "HW-GPU",
+          "F-183",
+          "X-37",
+          "EL-032",
+          "AN-X39-05B-FULL24-ON-DEVICE-FIT",
+          "V-X00-V3-GATE",
+          "EL-1062"
+        ],
+        "curated_historical_top10": [
+          "EL-1050",
+          "V-POLICY-V3",
+          "F-183",
+          "X-37",
+          "EL-032",
+          "AN-X39-05B-FULL24-ON-DEVICE-FIT",
+          "V-X00-V3-GATE",
+          "EL-1062",
+          "V-FEDORA-UNATTENDED-GPU",
+          "V-X35-RESULT"
+        ],
+        "matched_suff_active": [
+          "V-POLICY-V3",
+          "F-183"
+        ],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "current_gpu_cap",
+        "query": "effective worker VRAM ceiling",
+        "baseline_active_top10": [
+          "F-20",
+          "HW-GPU",
+          "X-00",
+          "C-011",
+          "C-003",
+          "F-15",
+          "F-17",
+          "V-CANDLE-V2",
+          "V-BURN-V2",
+          "V-CPU-V1"
+        ],
+        "baseline_historical_top10": [
+          "F-20",
+          "HW-GPU",
+          "X-00",
+          "C-011",
+          "C-003",
+          "F-15",
+          "F-17",
+          "V-CANDLE-V2",
+          "V-BURN-V2",
+          "V-CPU-V1"
+        ],
+        "curated_active_top10": [
+          "HW-GPU",
+          "X-00",
+          "F-15",
+          "F-183",
+          "F-17",
+          "V-CANDLE-V2",
+          "F-21",
+          "V-BURN-V2",
+          "V-CPU-V1",
+          "F-147"
+        ],
+        "curated_historical_top10": [
+          "F-20",
+          "HW-GPU",
+          "X-00",
+          "C-011",
+          "C-003",
+          "F-15",
+          "F-183",
+          "F-17",
+          "G-152",
+          "G-153"
+        ],
+        "matched_suff_active": [
+          "F-183"
+        ],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "current_gpu_cap",
+        "query": "4096 MiB allocation budget",
+        "baseline_active_top10": [
+          "HW-BUDGET",
+          "D-004",
+          "V-FEDORA-UNATTENDED-GPU",
+          "F-26",
+          "AN-X39-05B-FULL24-ON-DEVICE-FIT",
+          "X-00",
+          "EL-032",
+          "V-X39-RESULT",
+          "K-005",
+          "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS"
+        ],
+        "baseline_historical_top10": [
+          "HW-BUDGET",
+          "D-004",
+          "V-FEDORA-UNATTENDED-GPU",
+          "F-26",
+          "AN-X39-05B-FULL24-ON-DEVICE-FIT",
+          "X-00",
+          "EL-032",
+          "AN-X37-FLYWHEEL-VS-B0-WITNESS",
+          "V-X39-RESULT",
+          "K-005"
+        ],
+        "curated_active_top10": [
+          "V-FEDORA-UNATTENDED-GPU",
+          "F-26",
+          "HW-GPU",
+          "AN-X39-05B-FULL24-ON-DEVICE-FIT",
+          "F-18",
+          "X-00",
+          "EL-032",
+          "K-005",
+          "V-X39-RESULT",
+          "V-X40-KB-ABLATION-R1-FAILED"
+        ],
+        "curated_historical_top10": [
+          "HW-BUDGET",
+          "D-004",
+          "V-FEDORA-UNATTENDED-GPU",
+          "F-26",
+          "AN-X39-05B-FULL24-ON-DEVICE-FIT",
+          "AN-X40-KB-ABLATION-R1-FAILED",
+          "X-00",
+          "K-005",
+          "EL-032",
+          "AN-X37-FLYWHEEL-VS-B0-WITNESS"
+        ],
+        "matched_suff_active": [],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "old_driver_refusal",
+        "query": "615.78.08 driver 125",
+        "baseline_active_top10": [
+          "F-26",
+          "F-16",
+          "G-125",
+          "S-T05",
+          "G-020",
+          "W-01",
+          "AN-X19-CODEC",
+          "G-155",
+          "G-156",
+          "G-152"
+        ],
+        "baseline_historical_top10": [
+          "F-26",
+          "F-16",
+          "G-125",
+          "S-T05",
+          "G-020",
+          "W-01",
+          "AN-X19-CODEC",
+          "G-155",
+          "G-156",
+          "G-152"
+        ],
+        "curated_active_top10": [
+          "F-26",
+          "EL-1063",
+          "F-16",
+          "S-T05",
+          "G-155",
+          "G-156",
+          "AN-X19-CODEC",
+          "V-NV615",
+          "V-GPU-V1",
+          "S-T03"
+        ],
+        "curated_historical_top10": [
+          "EL-1063",
+          "F-26",
+          "F-16",
+          "G-125",
+          "S-T05",
+          "G-020",
+          "W-01",
+          "G-155",
+          "G-156",
+          "AN-X19-CODEC"
+        ],
+        "matched_suff_active": [
+          "F-26"
+        ],
+        "matched_neg_active": [
+          "F-26"
+        ]
+      },
+      {
+        "intent": "old_driver_refusal",
+        "query": "driver 615.78.08 differed",
+        "baseline_active_top10": [
+          "F-26",
+          "F-16",
+          "S-T05",
+          "G-020",
+          "W-01",
+          "G-155",
+          "G-156",
+          "F-177",
+          "G-152",
+          "G-153"
+        ],
+        "baseline_historical_top10": [
+          "F-26",
+          "F-16",
+          "S-T05",
+          "G-020",
+          "W-01",
+          "G-155",
+          "G-156",
+          "F-177",
+          "G-152",
+          "G-153"
+        ],
+        "curated_active_top10": [
+          "F-26",
+          "EL-1063",
+          "F-16",
+          "S-T05",
+          "F-177",
+          "G-155",
+          "G-156",
+          "V-NV615",
+          "V-GPU-V1",
+          "S-T03"
+        ],
+        "curated_historical_top10": [
+          "F-26",
+          "EL-1063",
+          "F-16",
+          "S-T05",
+          "G-020",
+          "W-01",
+          "G-155",
+          "G-156",
+          "F-177",
+          "G-152"
+        ],
+        "matched_suff_active": [
+          "F-26"
+        ],
+        "matched_neg_active": [
+          "F-26"
+        ]
+      },
+      {
+        "intent": "old_driver_refusal",
+        "query": "CUDA 13.4 compatibility",
+        "baseline_active_top10": [
+          "HW-DEVICE-Q",
+          "S-T05",
+          "S-T02",
+          "S-T04",
+          "C-012",
+          "F-27",
+          "W-09",
+          "A-EBM",
+          "G-155",
+          "G-156"
+        ],
+        "baseline_historical_top10": [
+          "HW-DEVICE-Q",
+          "S-T05",
+          "S-T02",
+          "S-T04",
+          "C-012",
+          "F-27",
+          "W-09",
+          "A-EBM",
+          "G-155",
+          "G-156"
+        ],
+        "curated_active_top10": [
+          "S-T05",
+          "S-T02",
+          "S-T04",
+          "C-012",
+          "F-27",
+          "A-EBM",
+          "G-155",
+          "G-156",
+          "V-EBT",
+          "S-T03"
+        ],
+        "curated_historical_top10": [
+          "HW-DEVICE-Q",
+          "S-T05",
+          "S-T02",
+          "S-T04",
+          "C-012",
+          "F-27",
+          "W-09",
+          "A-EBM",
+          "G-155",
+          "G-156"
+        ],
+        "matched_suff_active": [],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "backend_choice",
+        "query": "Candle selected training",
+        "baseline_active_top10": [
+          "X-01",
+          "D-005",
+          "AN-X01-BACKEND",
+          "C-016",
+          "V-X37-RESULT",
+          "V-CANDLE-BACKPROP",
+          "V-CANDLE-V2",
+          "F-38",
+          "S-T02",
+          "F-47"
+        ],
+        "baseline_historical_top10": [
+          "X-01",
+          "D-005",
+          "AN-X01-BACKEND",
+          "C-016",
+          "V-X37-RESULT",
+          "V-CANDLE-BACKPROP",
+          "V-CANDLE-V2",
+          "F-38",
+          "S-T02",
+          "F-47"
+        ],
+        "curated_active_top10": [
+          "X-01",
+          "AN-X01-BACKEND",
+          "V-X37-RESULT",
+          "V-CANDLE-BACKPROP",
+          "V-CANDLE-V2",
+          "F-27",
+          "F-38",
+          "S-T02",
+          "F-47",
+          "V-X01-BACKEND-SELECTION"
+        ],
+        "curated_historical_top10": [
+          "X-01",
+          "D-005",
+          "AN-X01-BACKEND",
+          "V-X37-RESULT",
+          "C-016",
+          "V-CANDLE-BACKPROP",
+          "V-CANDLE-V2",
+          "F-38",
+          "S-T02",
+          "F-47"
+        ],
+        "matched_suff_active": [
+          "AN-X01-BACKEND"
+        ],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "backend_choice",
+        "query": "Candle Burn CPU parity",
+        "baseline_active_top10": [
+          "AN-X01-BACKEND",
+          "W-03",
+          "X-01",
+          "F-27",
+          "X-00",
+          "C-016",
+          "D-005",
+          "V-BURN-V2",
+          "HW-BACKEND",
+          "V-CANDLE-V2"
+        ],
+        "baseline_historical_top10": [
+          "AN-X01-BACKEND",
+          "W-03",
+          "X-01",
+          "F-27",
+          "X-00",
+          "C-016",
+          "D-005",
+          "V-BURN-V2",
+          "HW-BACKEND",
+          "V-CANDLE-V2"
+        ],
+        "curated_active_top10": [
+          "AN-X01-BACKEND",
+          "X-01",
+          "F-27",
+          "X-00",
+          "V-X01-BACKEND-SELECTION",
+          "V-BURN-V2",
+          "V-CANDLE-V2",
+          "S-T01",
+          "V-INFERENCE-CPU",
+          "V-FEDORA-UNATTENDED-GPU"
+        ],
+        "curated_historical_top10": [
+          "AN-X01-BACKEND",
+          "W-03",
+          "X-01",
+          "F-27",
+          "X-00",
+          "C-016",
+          "V-X01-BACKEND-SELECTION",
+          "D-005",
+          "V-BURN-V2",
+          "HW-BACKEND"
+        ],
+        "matched_suff_active": [
+          "AN-X01-BACKEND",
+          "V-X01-BACKEND-SELECTION"
+        ],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "backend_choice",
+        "query": "Burn/CubeCL primary spike",
+        "baseline_active_top10": [
+          "HW-BACKEND",
+          "S-T01",
+          "V-BURN-V2",
+          "C-016",
+          "F-27",
+          "V-X29-AUDIT3",
+          "V-X29-AUDIT1",
+          "V-X29-AUDIT2",
+          "G-016",
+          "F-05"
+        ],
+        "baseline_historical_top10": [
+          "HW-BACKEND",
+          "S-T01",
+          "V-BURN-V2",
+          "C-016",
+          "F-27",
+          "V-X29-AUDIT3",
+          "V-X29-AUDIT1",
+          "V-X29-AUDIT2",
+          "G-016",
+          "F-05"
+        ],
+        "curated_active_top10": [
+          "S-T01",
+          "EL-1014",
+          "V-BURN-V2",
+          "V-X01-BACKEND-SELECTION",
+          "F-27",
+          "V-X29-AUDIT3",
+          "V-X29-AUDIT1",
+          "V-X29-AUDIT2",
+          "EL-1027",
+          "S-P03"
+        ],
+        "curated_historical_top10": [
+          "HW-BACKEND",
+          "S-T01",
+          "EL-1014",
+          "V-BURN-V2",
+          "C-016",
+          "V-X01-BACKEND-SELECTION",
+          "F-27",
+          "V-X29-AUDIT3",
+          "V-X29-AUDIT1",
+          "V-X29-AUDIT2"
+        ],
+        "matched_suff_active": [
+          "V-X01-BACKEND-SELECTION"
+        ],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "planner_deficit",
+        "query": "13.05 percentage points",
+        "baseline_active_top10": [
+          "X-03",
+          "X-04",
+          "F-72",
+          "F-123",
+          "X-15",
+          "V-X40-NEUROPSYCH",
+          "F-109",
+          "EL-009",
+          "F-182",
+          "X-06"
+        ],
+        "baseline_historical_top10": [
+          "X-03",
+          "X-04",
+          "F-72",
+          "F-123",
+          "X-15",
+          "V-X40-NEUROPSYCH",
+          "F-109",
+          "EL-009",
+          "F-182",
+          "X-06"
+        ],
+        "curated_active_top10": [
+          "X-03",
+          "X-04",
+          "AN-X04-MASKED-ORDINARY-BEHAVIORAL",
+          "F-72",
+          "AN-X04-MASKED",
+          "F-123",
+          "EL-1047",
+          "X-15",
+          "AN-X03-PLANNER",
+          "V-X40-NEUROPSYCH"
+        ],
+        "curated_historical_top10": [
+          "X-03",
+          "X-04",
+          "AN-X04-MASKED-ORDINARY-BEHAVIORAL",
+          "F-72",
+          "EL-1047",
+          "F-123",
+          "X-15",
+          "V-X40-NEUROPSYCH",
+          "F-109",
+          "EL-009"
+        ],
+        "matched_suff_active": [],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "planner_deficit",
+        "query": "latent planner lookup-table",
+        "baseline_active_top10": [
+          "X-03",
+          "AN-X03-PLANNER",
+          "K-002",
+          "V-CAP-LATENT",
+          "K-001",
+          "AN-X07-HANDOFF",
+          "A-SSM",
+          "A-HYBRID",
+          "S-P03",
+          "S-P11"
+        ],
+        "baseline_historical_top10": [
+          "X-03",
+          "AN-X03-PLANNER",
+          "K-002",
+          "V-CAP-LATENT",
+          "K-001",
+          "AN-X07-HANDOFF",
+          "A-SSM",
+          "A-HYBRID",
+          "S-P03",
+          "S-P11"
+        ],
+        "curated_active_top10": [
+          "AN-X03-PLANNER",
+          "X-03",
+          "V-X03-X04-HELDOUT-SCORE",
+          "K-002",
+          "EL-1047",
+          "V-CAP-LATENT",
+          "K-001",
+          "AN-X07-HANDOFF",
+          "A-SSM",
+          "A-HYBRID"
+        ],
+        "curated_historical_top10": [
+          "X-03",
+          "AN-X03-PLANNER",
+          "V-X03-X04-HELDOUT-SCORE",
+          "K-002",
+          "EL-1047",
+          "V-CAP-LATENT",
+          "K-001",
+          "AN-X07-HANDOFF",
+          "A-SSM",
+          "A-HYBRID"
+        ],
+        "matched_suff_active": [
+          "AN-X03-PLANNER"
+        ],
+        "matched_neg_active": [
+          "AN-X03-PLANNER"
+        ]
+      },
+      {
+        "intent": "planner_deficit",
+        "query": "Lower JEPA one-step",
+        "baseline_active_top10": [
+          "C-002",
+          "S-P05",
+          "G-139",
+          "H-001",
+          "V-X40-NEUROPSYCH",
+          "S-P04",
+          "F-05",
+          "A-JEPA",
+          "G-061",
+          "G-032"
+        ],
+        "baseline_historical_top10": [
+          "C-002",
+          "S-P05",
+          "G-139",
+          "H-001",
+          "V-X40-NEUROPSYCH",
+          "S-P04",
+          "F-05",
+          "A-JEPA",
+          "G-061",
+          "G-032"
+        ],
+        "curated_active_top10": [
+          "F-05",
+          "AN-X03-PLANNER",
+          "S-P05",
+          "AN-X17-JEPA-NEARMISS",
+          "AN-X17-JEPA-VS-RECONSTRUCT",
+          "V-X40-NEUROPSYCH",
+          "EL-1002",
+          "S-P04",
+          "A-JEPA",
+          "G-032"
+        ],
+        "curated_historical_top10": [
+          "C-002",
+          "S-P05",
+          "AN-X17-JEPA-VS-RECONSTRUCT",
+          "G-139",
+          "V-X40-NEUROPSYCH",
+          "H-001",
+          "EL-1002",
+          "S-P04",
+          "A-JEPA",
+          "G-061"
+        ],
+        "matched_suff_active": [
+          "F-05",
+          "AN-X03-PLANNER"
+        ],
+        "matched_neg_active": [
+          "F-05",
+          "AN-X03-PLANNER"
+        ]
+      },
+      {
+        "intent": "masked_equal_deadline",
+        "query": "AN-X04-MASKED",
+        "baseline_active_top10": [
+          "AN-X04-MASKED"
+        ],
+        "baseline_historical_top10": [
+          "AN-X04-MASKED"
+        ],
+        "curated_active_top10": [
+          "AN-X04-MASKED",
+          "AN-X04-MASKED-ORDINARY-BEHAVIORAL",
+          "EL-1048"
+        ],
+        "curated_historical_top10": [
+          "AN-X04-MASKED",
+          "AN-X04-MASKED-ORDINARY-BEHAVIORAL",
+          "EL-1048"
+        ],
+        "matched_suff_active": [
+          "AN-X04-MASKED"
+        ],
+        "matched_neg_active": [
+          "AN-X04-MASKED"
+        ]
+      },
+      {
+        "intent": "masked_equal_deadline",
+        "query": "masked grammar equal-deadline",
+        "baseline_active_top10": [
+          "AN-X04-MASKED",
+          "X-04",
+          "V-X07-HANDOFF",
+          "A-HYBRID",
+          "A-MASK",
+          "C-004",
+          "A-GRAPH",
+          "H-002",
+          "AN-X23-COMPOSITE",
+          "V-X29-RULE-NATIVE"
+        ],
+        "baseline_historical_top10": [
+          "AN-X04-MASKED",
+          "X-04",
+          "V-X07-HANDOFF",
+          "A-HYBRID",
+          "A-MASK",
+          "C-004",
+          "A-GRAPH",
+          "H-002",
+          "AN-X23-COMPOSITE",
+          "V-X29-RULE-NATIVE"
+        ],
+        "curated_active_top10": [
+          "AN-X04-MASKED",
+          "AN-X04-MASKED-ORDINARY-BEHAVIORAL",
+          "EL-1048",
+          "X-04",
+          "V-X07-HANDOFF",
+          "V-X03-X04-HELDOUT-SCORE",
+          "A-HYBRID",
+          "A-MASK",
+          "A-GRAPH",
+          "C-004"
+        ],
+        "curated_historical_top10": [
+          "AN-X04-MASKED-ORDINARY-BEHAVIORAL",
+          "AN-X04-MASKED",
+          "EL-1048",
+          "X-04",
+          "V-X07-HANDOFF",
+          "V-X03-X04-HELDOUT-SCORE",
+          "A-HYBRID",
+          "A-MASK",
+          "A-GRAPH",
+          "H-002"
+        ],
+        "matched_suff_active": [
+          "AN-X04-MASKED"
+        ],
+        "matched_neg_active": [
+          "AN-X04-MASKED"
+        ]
+      },
+      {
+        "intent": "masked_equal_deadline",
+        "query": "H100 RTX 3060 throughput",
+        "baseline_active_top10": [
+          "C-005",
+          "K-010",
+          "G-008",
+          "HW-GPU",
+          "R-GPU-PRIMARY",
+          "F-16",
+          "F-90",
+          "F-43",
+          "V-INFERENCE-CPU",
+          "S-P06"
+        ],
+        "baseline_historical_top10": [
+          "C-005",
+          "K-010",
+          "G-008",
+          "HW-GPU",
+          "R-GPU-PRIMARY",
+          "F-16",
+          "F-90",
+          "F-43",
+          "V-INFERENCE-CPU",
+          "S-P06"
+        ],
+        "curated_active_top10": [
+          "K-010",
+          "HW-GPU",
+          "F-16",
+          "F-90",
+          "F-43",
+          "V-INFERENCE-CPU",
+          "EL-1004",
+          "S-P06",
+          "C-004",
+          "X-26"
+        ],
+        "curated_historical_top10": [
+          "C-005",
+          "K-010",
+          "G-008",
+          "HW-GPU",
+          "R-GPU-PRIMARY",
+          "F-16",
+          "F-90",
+          "F-43",
+          "V-INFERENCE-CPU",
+          "EL-1004"
+        ],
+        "matched_suff_active": [],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "x06_learned_energy",
+        "query": "X-06 Ranking trajectories",
+        "baseline_active_top10": [
+          "V-X06-TRAJECTORIES",
+          "V-X06-MATCHED-NORMALIZATION",
+          "V-X06-FITTED-CONTROLS",
+          "V-X06-PROBE-IDENTIFIABILITY",
+          "EL-008",
+          "G-082",
+          "G-093",
+          "G-169",
+          "K-002",
+          "G-109"
+        ],
+        "baseline_historical_top10": [
+          "V-X06-TRAJECTORIES",
+          "V-X06-MATCHED-NORMALIZATION",
+          "V-X06-FITTED-CONTROLS",
+          "V-X06-PROBE-IDENTIFIABILITY",
+          "EL-008",
+          "G-082",
+          "G-093",
+          "G-169",
+          "K-002",
+          "G-109"
+        ],
+        "curated_active_top10": [
+          "V-X06-TRAJECTORIES",
+          "V-X06-MATCHED-NORMALIZATION",
+          "V-X06-FITTED-CONTROLS",
+          "V-X06-PROBE-IDENTIFIABILITY",
+          "EL-008",
+          "G-082",
+          "G-093",
+          "G-169",
+          "F-86",
+          "K-002"
+        ],
+        "curated_historical_top10": [
+          "V-X06-TRAJECTORIES",
+          "V-X06-MATCHED-NORMALIZATION",
+          "V-X06-FITTED-CONTROLS",
+          "V-X06-PROBE-IDENTIFIABILITY",
+          "EL-008",
+          "G-082",
+          "G-093",
+          "G-169",
+          "G-109",
+          "G-110"
+        ],
+        "matched_suff_active": [],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "x06_learned_energy",
+        "query": "exact enumeration fitted control",
+        "baseline_active_top10": [
+          "V-X06-FITTED-CONTROLS",
+          "EL-002",
+          "V-X06-TRAJECTORIES",
+          "F-84",
+          "X-06",
+          "EL-008",
+          "V-X17-FINITE-TRACES",
+          "F-72",
+          "F-125",
+          "F-02"
+        ],
+        "baseline_historical_top10": [
+          "V-X06-FITTED-CONTROLS",
+          "EL-002",
+          "V-X06-TRAJECTORIES",
+          "F-84",
+          "X-06",
+          "EL-008",
+          "V-D-LEWM-POSE-READOUT",
+          "V-X17-FINITE-TRACES",
+          "F-72",
+          "F-125"
+        ],
+        "curated_active_top10": [
+          "V-X06-FITTED-CONTROLS",
+          "EL-002",
+          "V-X06-TRAJECTORIES",
+          "F-84",
+          "F-86",
+          "X-06",
+          "EL-008",
+          "V-X17-FINITE-TRACES",
+          "F-72",
+          "F-125"
+        ],
+        "curated_historical_top10": [
+          "V-X06-FITTED-CONTROLS",
+          "EL-002",
+          "V-X06-TRAJECTORIES",
+          "F-84",
+          "X-06",
+          "EL-008",
+          "V-D-LEWM-POSE-READOUT",
+          "V-X17-FINITE-TRACES",
+          "F-72",
+          "F-125"
+        ],
+        "matched_suff_active": [
+          "F-86"
+        ],
+        "matched_neg_active": [
+          "F-86"
+        ]
+      },
+      {
+        "intent": "x06_learned_energy",
+        "query": "23,365 paths",
+        "baseline_active_top10": [
+          "A-DFM",
+          "F-47",
+          "S-P07",
+          "V-GRAG",
+          "F-07",
+          "V-RETRIEVAL2-REVIEW",
+          "V-X30-ACTION-DIAGNOSTIC-PINS",
+          "V-X20-FEEDBACK",
+          "F-14",
+          "F-46"
+        ],
+        "baseline_historical_top10": [
+          "A-DFM",
+          "F-47",
+          "S-P07",
+          "V-GRAG",
+          "F-07",
+          "V-RETRIEVAL2-REVIEW",
+          "V-X30-ACTION-DIAGNOSTIC-PINS",
+          "V-X20-FEEDBACK",
+          "F-14",
+          "F-46"
+        ],
+        "curated_active_top10": [
+          "A-DFM",
+          "F-47",
+          "S-P07",
+          "V-GRAG",
+          "V-RETRIEVAL2-REVIEW",
+          "F-07",
+          "V-X30-ACTION-DIAGNOSTIC-PINS",
+          "V-X20-FEEDBACK",
+          "F-14",
+          "F-46"
+        ],
+        "curated_historical_top10": [
+          "A-DFM",
+          "F-47",
+          "S-P07",
+          "V-GRAG",
+          "V-RETRIEVAL2-REVIEW",
+          "F-07",
+          "V-X30-ACTION-DIAGNOSTIC-PINS",
+          "V-X20-FEEDBACK",
+          "F-14",
+          "F-46"
+        ],
+        "matched_suff_active": [],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "x13_integration_gate",
+        "query": "CleanUp World transfer gate",
+        "baseline_active_top10": [
+          "F-142",
+          "X-13",
+          "V-X13-CLEANUP-TRANSFER",
+          "V-X13-CLEANUP-TRANSFER-RECEIPTS",
+          "V-X13-CLEANUP-INTAKE",
+          "F-141",
+          "V-X13-CLEANUP-COMPILED-PROTOCOL",
+          "F-11",
+          "G-015",
+          "R-HUMAN-GATE"
+        ],
+        "baseline_historical_top10": [
+          "F-142",
+          "X-13",
+          "V-X13-CLEANUP-TRANSFER",
+          "V-X13-CLEANUP-TRANSFER-RECEIPTS",
+          "V-X13-CLEANUP-INTAKE",
+          "F-141",
+          "V-X13-CLEANUP-COMPILED-PROTOCOL",
+          "F-11",
+          "G-015",
+          "R-HUMAN-GATE"
+        ],
+        "curated_active_top10": [
+          "F-142",
+          "X-13",
+          "V-X13-CLEANUP-TRANSFER",
+          "V-X13-CLEANUP-TRANSFER-RECEIPTS",
+          "V-X13-CLEANUP-INTAKE",
+          "F-141",
+          "V-X13-CLEANUP-COMPILED-PROTOCOL",
+          "F-11",
+          "F-185",
+          "V-EDGE-GOV-X13-CLEANUP"
+        ],
+        "curated_historical_top10": [
+          "F-142",
+          "X-13",
+          "V-X13-CLEANUP-TRANSFER",
+          "V-X13-CLEANUP-TRANSFER-RECEIPTS",
+          "V-X13-CLEANUP-INTAKE",
+          "F-141",
+          "V-X13-CLEANUP-COMPILED-PROTOCOL",
+          "F-11",
+          "F-185",
+          "V-EDGE-GOV-X13-CLEANUP"
+        ],
+        "matched_suff_active": [],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "x13_integration_gate",
+        "query": "witness headroom integration",
+        "baseline_active_top10": [
+          "F-91",
+          "AN-X13-WITNESS-HEADROOM",
+          "V-X13-COUNTEREXAMPLE-HEADROOM",
+          "R-INTEGRATION-OPTIONAL",
+          "G-014",
+          "F-105",
+          "V-X14-HEADROOM",
+          "D-010",
+          "D-001",
+          "EL-021"
+        ],
+        "baseline_historical_top10": [
+          "F-91",
+          "AN-X13-WITNESS-HEADROOM",
+          "V-X13-COUNTEREXAMPLE-HEADROOM",
+          "R-INTEGRATION-OPTIONAL",
+          "G-014",
+          "F-105",
+          "V-X14-HEADROOM",
+          "D-010",
+          "D-001",
+          "X-36"
+        ],
+        "curated_active_top10": [
+          "F-91",
+          "AN-X13-WITNESS-HEADROOM",
+          "V-X13-COUNTEREXAMPLE-HEADROOM",
+          "R-INTEGRATION-OPTIONAL",
+          "V-X14-HEADROOM",
+          "F-105",
+          "EL-021",
+          "EL-022",
+          "EL-033",
+          "EL-027"
+        ],
+        "curated_historical_top10": [
+          "F-91",
+          "V-X13-COUNTEREXAMPLE-HEADROOM",
+          "AN-X13-WITNESS-HEADROOM",
+          "R-INTEGRATION-OPTIONAL",
+          "G-014",
+          "V-X14-HEADROOM",
+          "F-105",
+          "D-010",
+          "D-001",
+          "X-36"
+        ],
+        "matched_suff_active": [
+          "F-91",
+          "AN-X13-WITNESS-HEADROOM"
+        ],
+        "matched_neg_active": [
+          "AN-X13-WITNESS-HEADROOM"
+        ]
+      },
+      {
+        "intent": "x13_integration_gate",
+        "query": "optional interface qualification",
+        "baseline_active_top10": [
+          "W-09",
+          "G-014",
+          "R-INTEGRATION-OPTIONAL",
+          "C-010",
+          "V-QUAL-SYN",
+          "V-X31-QUALIFICATION",
+          "HW-DEVICE-Q",
+          "V-X17-EQUIBENCH",
+          "D-010",
+          "F-29"
+        ],
+        "baseline_historical_top10": [
+          "W-09",
+          "G-014",
+          "R-INTEGRATION-OPTIONAL",
+          "C-010",
+          "V-QUAL-SYN",
+          "V-X31-QUALIFICATION",
+          "HW-DEVICE-Q",
+          "V-X17-EQUIBENCH",
+          "D-010",
+          "V-X29-MEMORY-QUERY"
+        ],
+        "curated_active_top10": [
+          "AN-X13-WITNESS-HEADROOM",
+          "V-QUAL-SYN",
+          "V-X31-QUALIFICATION",
+          "R-INTEGRATION-OPTIONAL",
+          "V-X00-V3-GATE",
+          "V-X17-EQUIBENCH",
+          "F-25",
+          "EL-1064",
+          "F-29",
+          "X-21"
+        ],
+        "curated_historical_top10": [
+          "W-09",
+          "G-014",
+          "R-INTEGRATION-OPTIONAL",
+          "C-010",
+          "V-QUAL-SYN",
+          "V-X31-QUALIFICATION",
+          "HW-DEVICE-Q",
+          "V-X00-V3-GATE",
+          "D-010",
+          "V-X17-EQUIBENCH"
+        ],
+        "matched_suff_active": [
+          "AN-X13-WITNESS-HEADROOM"
+        ],
+        "matched_neg_active": [
+          "AN-X13-WITNESS-HEADROOM"
+        ]
+      },
+      {
+        "intent": "x14_retrieval_evidence",
+        "query": "typed traversal BM25",
+        "baseline_active_top10": [
+          "F-24",
+          "F-14",
+          "AN-X14-RETRIEVAL",
+          "F-77",
+          "F-29",
+          "F-30",
+          "V-D-X32-KEEP-ELIGIBLE-CONTEXT",
+          "F-74",
+          "X-14",
+          "F-79"
+        ],
+        "baseline_historical_top10": [
+          "F-24",
+          "F-14",
+          "AN-X14-RETRIEVAL",
+          "F-77",
+          "F-29",
+          "F-30",
+          "V-D-X32-KEEP-ELIGIBLE-CONTEXT",
+          "F-74",
+          "X-14",
+          "F-79"
+        ],
+        "curated_active_top10": [
+          "AN-X14-RETRIEVAL",
+          "F-24",
+          "F-25",
+          "F-14",
+          "F-77",
+          "F-29",
+          "V-D-X32-KEEP-ELIGIBLE-CONTEXT",
+          "F-74",
+          "X-14",
+          "F-79"
+        ],
+        "curated_historical_top10": [
+          "F-24",
+          "AN-X14-RETRIEVAL",
+          "F-14",
+          "F-77",
+          "F-30",
+          "F-29",
+          "V-D-X32-KEEP-ELIGIBLE-CONTEXT",
+          "F-74",
+          "X-14",
+          "F-79"
+        ],
+        "matched_suff_active": [
+          "AN-X14-RETRIEVAL",
+          "F-24",
+          "F-25"
+        ],
+        "matched_neg_active": [
+          "F-25"
+        ]
+      },
+      {
+        "intent": "x14_retrieval_evidence",
+        "query": "Harness2 GraphRAG retrieval",
+        "baseline_active_top10": [
+          "V-GRAG",
+          "AN-X14-RETRIEVAL",
+          "V-H2-CODE",
+          "F-14",
+          "V-D-WEIGHTS-RETAIN-NATIVE",
+          "F-142",
+          "F-74",
+          "S-P08",
+          "V-QUAL-SYN",
+          "F-08"
+        ],
+        "baseline_historical_top10": [
+          "V-GRAG",
+          "AN-X14-RETRIEVAL",
+          "V-H2-CODE",
+          "F-14",
+          "V-D-WEIGHTS-RETAIN-NATIVE",
+          "F-142",
+          "F-74",
+          "S-P08",
+          "V-QUAL-SYN",
+          "F-08"
+        ],
+        "curated_active_top10": [
+          "AN-X14-RETRIEVAL",
+          "F-25",
+          "V-GRAG",
+          "V-H2-CODE",
+          "F-14",
+          "V-D-WEIGHTS-RETAIN-NATIVE",
+          "F-142",
+          "F-74",
+          "S-P08",
+          "V-QUAL-SYN"
+        ],
+        "curated_historical_top10": [
+          "V-GRAG",
+          "AN-X14-RETRIEVAL",
+          "V-H2-CODE",
+          "F-14",
+          "V-D-WEIGHTS-RETAIN-NATIVE",
+          "F-142",
+          "F-74",
+          "S-P08",
+          "V-QUAL-SYN",
+          "F-08"
+        ],
+        "matched_suff_active": [
+          "AN-X14-RETRIEVAL",
+          "F-25"
+        ],
+        "matched_neg_active": [
+          "F-25"
+        ]
+      },
+      {
+        "intent": "x14_retrieval_evidence",
+        "query": "no implementation Research",
+        "baseline_active_top10": [
+          "R-NO-CODE",
+          "V-H2-CODE",
+          "W-00",
+          "G-006",
+          "LAB",
+          "S-R04",
+          "F-68",
+          "F-13",
+          "V-LOCAL-BENCH",
+          "V-X29-PIVOTS"
+        ],
+        "baseline_historical_top10": [
+          "R-NO-CODE",
+          "V-H2-CODE",
+          "W-00",
+          "G-006",
+          "LAB",
+          "S-R04",
+          "F-68",
+          "F-13",
+          "V-LOCAL-BENCH",
+          "V-X29-PIVOTS"
+        ],
+        "curated_active_top10": [
+          "V-H2-CODE",
+          "R-NO-HOST-CHANGES",
+          "S-R04",
+          "F-68",
+          "F-13",
+          "V-LOCAL-BENCH",
+          "V-X29-PIVOTS",
+          "R-RUST",
+          "F-128",
+          "EL-1025"
+        ],
+        "curated_historical_top10": [
+          "R-NO-CODE",
+          "V-H2-CODE",
+          "W-00",
+          "G-006",
+          "LAB",
+          "S-R04",
+          "F-68",
+          "F-13",
+          "V-LOCAL-BENCH",
+          "V-X29-PIVOTS"
+        ],
+        "matched_suff_active": [],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "x29_invalid_memory",
+        "query": "LongMemEval question_date",
+        "baseline_active_top10": [
+          "EL-017",
+          "EL-016",
+          "V-X28-H3",
+          "F-56",
+          "V-X40-PHILOSOPHY",
+          "X-40"
+        ],
+        "baseline_historical_top10": [
+          "EL-017",
+          "AN-X29-LONGMEMEVAL-CONFOUND",
+          "EL-016",
+          "V-X28-H3",
+          "F-56",
+          "V-X40-PHILOSOPHY",
+          "X-40"
+        ],
+        "curated_active_top10": [
+          "EL-017",
+          "EL-016",
+          "AN-X29-LONGMEMEVAL-DIAGNOSIS",
+          "EL-1069",
+          "V-X28-H3",
+          "F-56",
+          "V-X40-PHILOSOPHY",
+          "X-40"
+        ],
+        "curated_historical_top10": [
+          "EL-017",
+          "AN-X29-LONGMEMEVAL-CONFOUND",
+          "EL-016",
+          "AN-X29-LONGMEMEVAL-DIAGNOSIS",
+          "EL-1069",
+          "V-X28-H3",
+          "F-56",
+          "V-X40-PHILOSOPHY",
+          "X-40"
+        ],
+        "matched_suff_active": [
+          "AN-X29-LONGMEMEVAL-DIAGNOSIS"
+        ],
+        "matched_neg_active": [
+          "AN-X29-LONGMEMEVAL-DIAGNOSIS"
+        ]
+      },
+      {
+        "intent": "x29_invalid_memory",
+        "query": "X-29 temporal memory",
+        "baseline_active_top10": [
+          "X-40",
+          "V-X29-VIDEO",
+          "V-X29-MEMORY-GRADED",
+          "V-X29-AUDIT2",
+          "V-X28-H3",
+          "V-X29-CAPACITY",
+          "EL-017",
+          "V-X29-SSV2-DIRECTION",
+          "EL-016",
+          "X-28"
+        ],
+        "baseline_historical_top10": [
+          "X-40",
+          "V-X29-VIDEO",
+          "V-X29-MEMORY-GRADED",
+          "V-X29-AUDIT2",
+          "V-X29-MEMORY-QUERY",
+          "V-X28-H3",
+          "V-X29-MEMORY-NATIVE",
+          "V-X29-CAPACITY",
+          "EL-017",
+          "V-X29-SSV2-DIRECTION"
+        ],
+        "curated_active_top10": [
+          "X-40",
+          "V-X29-VIDEO",
+          "V-X29-MEMORY-GRADED",
+          "V-X29-AUDIT2",
+          "V-X28-H3",
+          "V-X29-CAPACITY",
+          "EL-017",
+          "V-X29-SSV2-DIRECTION",
+          "EL-016",
+          "AN-X29-LONGMEMEVAL-DIAGNOSIS"
+        ],
+        "curated_historical_top10": [
+          "X-40",
+          "V-X29-VIDEO",
+          "V-X29-MEMORY-GRADED",
+          "V-X29-AUDIT2",
+          "V-X29-MEMORY-QUERY",
+          "V-X28-H3",
+          "V-X29-MEMORY-NATIVE",
+          "V-X29-CAPACITY",
+          "EL-017",
+          "V-X29-SSV2-DIRECTION"
+        ],
+        "matched_suff_active": [],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "x29_invalid_memory",
+        "query": "AN-X29-LONGMEMEVAL-CONFOUND",
+        "baseline_active_top10": [
+          "EL-017",
+          "EL-016"
+        ],
+        "baseline_historical_top10": [
+          "AN-X29-LONGMEMEVAL-CONFOUND",
+          "EL-017",
+          "EL-016"
+        ],
+        "curated_active_top10": [
+          "EL-1069",
+          "EL-017",
+          "EL-016",
+          "AN-X29-LONGMEMEVAL-DIAGNOSIS"
+        ],
+        "curated_historical_top10": [
+          "AN-X29-LONGMEMEVAL-CONFOUND",
+          "EL-1069",
+          "EL-017",
+          "EL-016",
+          "AN-X29-LONGMEMEVAL-DIAGNOSIS"
+        ],
+        "matched_suff_active": [
+          "AN-X29-LONGMEMEVAL-DIAGNOSIS"
+        ],
+        "matched_neg_active": [
+          "AN-X29-LONGMEMEVAL-DIAGNOSIS"
+        ]
+      },
+      {
+        "intent": "x30_placement_comparator",
+        "query": "PushT geometry LeWM IoU",
+        "baseline_active_top10": [
+          "AN-X30-LEWM-C002",
+          "EL-018",
+          "X-30",
+          "EL-002",
+          "EL-004",
+          "EL-003",
+          "V-D-PUSHT-FIXED-GEOMETRY",
+          "V-X30-GEOMETRY-REPLICATION-PROTOCOL",
+          "V-X30-GEOMETRY-REPLICATION-PINS",
+          "F-157"
+        ],
+        "baseline_historical_top10": [
+          "AN-X30-LEWM-C002",
+          "EL-018",
+          "X-30",
+          "EL-002",
+          "EL-004",
+          "EL-003",
+          "V-D-PUSHT-FIXED-GEOMETRY",
+          "V-D-LEWM-PAIR-READOUT",
+          "V-X30-GEOMETRY-REPLICATION-PROTOCOL",
+          "V-X30-GEOMETRY-REPLICATION-PINS"
+        ],
+        "curated_active_top10": [
+          "AN-X30-PAIR-VS-CALIBRATED-GEOMETRY",
+          "AN-X30-ACTUAL-ENDPOINT-DIAGNOSTIC",
+          "AN-X30-LEWM-C002",
+          "EL-018",
+          "X-30",
+          "EL-002",
+          "EL-004",
+          "EL-1068",
+          "EL-003",
+          "V-EDGE-GOV-X30-GEOM"
+        ],
+        "curated_historical_top10": [
+          "AN-X30-PAIR-VS-CALIBRATED-GEOMETRY",
+          "AN-X30-ACTUAL-ENDPOINT-DIAGNOSTIC",
+          "AN-X30-LEWM-C002",
+          "EL-018",
+          "X-30",
+          "EL-002",
+          "EL-004",
+          "EL-1068",
+          "EL-003",
+          "V-EDGE-GOV-X30-GEOM"
+        ],
+        "matched_suff_active": [
+          "AN-X30-PAIR-VS-CALIBRATED-GEOMETRY",
+          "AN-X30-LEWM-C002"
+        ],
+        "matched_neg_active": [
+          "AN-X30-LEWM-C002"
+        ]
+      },
+      {
+        "intent": "x30_placement_comparator",
+        "query": "LeWM visual forecast",
+        "baseline_active_top10": [
+          "EL-002",
+          "AN-X30-LEWM-C002",
+          "EL-003",
+          "V-X30-ACTION-DIAGNOSTIC-PINS",
+          "F-50",
+          "V-X29-NATIVE",
+          "V-D-PUSHT-FIXED-GEOMETRY",
+          "V-X30-PROTOCOL",
+          "V-X29-RAW-VISION",
+          "EL-018"
+        ],
+        "baseline_historical_top10": [
+          "V-D-LEWM-GOAL-OBJECTIVE",
+          "EL-002",
+          "AN-X30-LEWM-C002",
+          "V-D-LEWM-POSE-READOUT",
+          "V-D-LEWM-PAIR-READOUT",
+          "EL-003",
+          "V-X30-ACTION-DIAGNOSTIC-PINS",
+          "F-50",
+          "V-X29-NATIVE",
+          "V-D-PUSHT-FIXED-GEOMETRY"
+        ],
+        "curated_active_top10": [
+          "EL-002",
+          "AN-X30-PAIR-VS-CALIBRATED-GEOMETRY",
+          "EL-003",
+          "AN-X30-LEWM-C002",
+          "V-X30-ACTION-DIAGNOSTIC-PINS",
+          "F-50",
+          "V-X29-NATIVE",
+          "V-D-PUSHT-FIXED-GEOMETRY",
+          "AN-X30-ACTUAL-ENDPOINT-DIAGNOSTIC",
+          "EL-1068"
+        ],
+        "curated_historical_top10": [
+          "V-D-LEWM-GOAL-OBJECTIVE",
+          "EL-002",
+          "AN-X30-LEWM-C002",
+          "V-D-LEWM-POSE-READOUT",
+          "V-D-LEWM-PAIR-READOUT",
+          "AN-X30-PAIR-VS-CALIBRATED-GEOMETRY",
+          "EL-003",
+          "V-X30-ACTION-DIAGNOSTIC-PINS",
+          "F-50",
+          "V-X29-NATIVE"
+        ],
+        "matched_suff_active": [
+          "AN-X30-PAIR-VS-CALIBRATED-GEOMETRY",
+          "AN-X30-LEWM-C002"
+        ],
+        "matched_neg_active": [
+          "AN-X30-LEWM-C002"
+        ]
+      },
+      {
+        "intent": "x30_placement_comparator",
+        "query": "V-D-LEWM-PAIR-READOUT",
+        "baseline_active_top10": [
+          "EL-003",
+          "EL-004"
+        ],
+        "baseline_historical_top10": [
+          "V-D-LEWM-PAIR-READOUT",
+          "EL-003",
+          "EL-004"
+        ],
+        "curated_active_top10": [
+          "EL-003",
+          "EL-004"
+        ],
+        "curated_historical_top10": [
+          "V-D-LEWM-PAIR-READOUT",
+          "EL-003",
+          "EL-004"
+        ],
+        "matched_suff_active": [],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "x32_semantic_support",
+        "query": "trusted card contradictory",
+        "baseline_active_top10": [
+          "EL-019",
+          "AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE",
+          "F-169",
+          "G-144",
+          "G-145",
+          "C-006",
+          "F-168",
+          "X-32"
+        ],
+        "baseline_historical_top10": [
+          "EL-019",
+          "AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE",
+          "F-169",
+          "V-D-X32-CLAIM-SUPPORT",
+          "AN-X32-TRUSTED-CARD-GATE",
+          "G-144",
+          "G-145",
+          "C-006",
+          "F-168",
+          "X-32"
+        ],
+        "curated_active_top10": [
+          "EL-019",
+          "AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE",
+          "F-169",
+          "EL-1005",
+          "F-168",
+          "F-186",
+          "X-32"
+        ],
+        "curated_historical_top10": [
+          "EL-019",
+          "AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE",
+          "F-169",
+          "V-D-X32-CLAIM-SUPPORT",
+          "AN-X32-TRUSTED-CARD-GATE",
+          "G-144",
+          "G-145",
+          "C-006",
+          "EL-1005",
+          "F-168"
+        ],
+        "matched_suff_active": [
+          "AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE",
+          "F-169"
+        ],
+        "matched_neg_active": [
+          "AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE",
+          "F-169"
+        ]
+      },
+      {
+        "intent": "x32_semantic_support",
+        "query": "video semantic support BM25",
+        "baseline_active_top10": [
+          "F-178",
+          "EL-019",
+          "V-X32-EVIDENCE-SELECTION-RESULT",
+          "V-X32-CLAIM-BOUNDARY",
+          "V-X32-CLAIM-BOUNDARY-RESULT",
+          "F-179",
+          "AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE",
+          "F-171",
+          "EL-007",
+          "F-77"
+        ],
+        "baseline_historical_top10": [
+          "F-178",
+          "EL-019",
+          "V-X32-EVIDENCE-SELECTION-RESULT",
+          "AN-X32-TRUSTED-CARD-GATE",
+          "V-D-X32-CLAIM-SUPPORT",
+          "V-X32-CLAIM-BOUNDARY",
+          "V-X32-CLAIM-BOUNDARY-RESULT",
+          "F-179",
+          "AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE",
+          "F-171"
+        ],
+        "curated_active_top10": [
+          "F-185",
+          "F-178",
+          "EL-019",
+          "V-X32-EVIDENCE-SELECTION-RESULT",
+          "V-X32-CLAIM-BOUNDARY",
+          "V-X32-CLAIM-BOUNDARY-RESULT",
+          "F-179",
+          "AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE",
+          "F-171",
+          "EL-007"
+        ],
+        "curated_historical_top10": [
+          "F-185",
+          "F-178",
+          "EL-019",
+          "V-X32-EVIDENCE-SELECTION-RESULT",
+          "V-D-X32-CLAIM-SUPPORT",
+          "AN-X32-TRUSTED-CARD-GATE",
+          "V-X32-CLAIM-BOUNDARY",
+          "V-X32-CLAIM-BOUNDARY-RESULT",
+          "F-179",
+          "AN-X32-SOURCE-SUPPORT-COUNTEREXAMPLE"
+        ],
+        "matched_suff_active": [
+          "F-185"
+        ],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "x32_semantic_support",
+        "query": "V-D-X32-CLAIM-SUPPORT",
+        "baseline_active_top10": [
+          "EL-005"
+        ],
+        "baseline_historical_top10": [
+          "V-D-X32-CLAIM-SUPPORT",
+          "EL-005"
+        ],
+        "curated_active_top10": [
+          "EL-005"
+        ],
+        "curated_historical_top10": [
+          "V-D-X32-CLAIM-SUPPORT",
+          "EL-005"
+        ],
+        "matched_suff_active": [],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "x39_x41_charter",
+        "query": "x39-15b-full-k1 equivalent_rewrite",
+        "baseline_active_top10": [
+          "EL-030",
+          "X-40",
+          "AN-X39-WITNESS-VS-DIRECT-CONFIRM",
+          "AN-X39-15B-FLYWHEEL-VS-X37-05B-LORA",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X39-15B-FLYWHEEL-COVERAGE-VS-B0",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN15B-ZERO",
+          "V-X39-RESULT",
+          "EL-035",
+          "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS"
+        ],
+        "baseline_historical_top10": [
+          "EL-030",
+          "X-40",
+          "AN-X39-WITNESS-VS-DIRECT-CONFIRM",
+          "AN-X39-15B-FLYWHEEL-VS-X37-05B-LORA",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X39-15B-FLYWHEEL-COVERAGE-VS-B0",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN15B-ZERO",
+          "V-X39-RESULT",
+          "EL-035",
+          "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS"
+        ],
+        "curated_active_top10": [
+          "EL-030",
+          "X-40",
+          "AN-X39-WITNESS-VS-DIRECT-CONFIRM",
+          "V-X39-RESULT",
+          "EL-035",
+          "AN-X39-15B-FLYWHEEL-VS-X37-05B-LORA",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN15B-ZERO",
+          "AN-X39-15B-FLYWHEEL-COVERAGE-VS-B0",
+          "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS"
+        ],
+        "curated_historical_top10": [
+          "EL-030",
+          "X-40",
+          "AN-X39-WITNESS-VS-DIRECT-CONFIRM",
+          "AN-X39-15B-FLYWHEEL-VS-X37-05B-LORA",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X39-15B-FLYWHEEL-COVERAGE-VS-B0",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN15B-ZERO",
+          "V-X39-RESULT",
+          "EL-035",
+          "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS"
+        ],
+        "matched_suff_active": [],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "x39_x41_charter",
+        "query": "Leonardo X-41 rewrite",
+        "baseline_active_top10": [
+          "V-X40-CHARTER",
+          "V-D-X40-ASTRA-CHARTER",
+          "EL-035",
+          "X-40",
+          "X-39",
+          "V-X40-SYNTHESIS",
+          "AN-X36-GNN-GATE-CLOSURE",
+          "V-X38-PROTOCOL",
+          "V-X40-ASTRA-REVIEW",
+          "V-X40-SCIENCE"
+        ],
+        "baseline_historical_top10": [
+          "V-X40-CHARTER",
+          "V-D-X40-ASTRA-CHARTER",
+          "EL-035",
+          "X-40",
+          "X-39",
+          "V-X40-SYNTHESIS",
+          "AN-X36-GNN-GATE-CLOSURE",
+          "V-X38-PROTOCOL",
+          "V-X40-ASTRA-REVIEW",
+          "V-X40-SCIENCE"
+        ],
+        "curated_active_top10": [
+          "V-X40-CHARTER",
+          "V-D-X40-ASTRA-CHARTER",
+          "EL-035",
+          "X-40",
+          "X-39",
+          "V-X40-SYNTHESIS",
+          "AN-X36-GNN-GATE-CLOSURE",
+          "V-X38-PROTOCOL",
+          "EL-1008",
+          "V-X40-ASTRA-REVIEW"
+        ],
+        "curated_historical_top10": [
+          "V-X40-CHARTER",
+          "V-D-X40-ASTRA-CHARTER",
+          "EL-035",
+          "X-40",
+          "X-39",
+          "V-X40-SYNTHESIS",
+          "AN-X36-GNN-GATE-CLOSURE",
+          "V-X38-PROTOCOL",
+          "EL-1008",
+          "V-X40-ASTRA-REVIEW"
+        ],
+        "matched_suff_active": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "matched_neg_active": []
+      },
+      {
+        "intent": "x39_x41_charter",
+        "query": "qwen05b-lora-k1 confirm",
+        "baseline_active_top10": [
+          "AN-X37-WITNESS-ON-LORA-DRAFTS",
+          "V-X37-RESULT",
+          "AN-X37-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X39-15B-FLYWHEEL-VS-X37-05B-LORA",
+          "AN-X37-FLYWHEEL-VS-QWEN15B-ZERO",
+          "EL-026",
+          "X-37",
+          "AN-X39-WITNESS-VS-DIRECT-CONFIRM",
+          "AN-X34-ORACLE-HEADROOM-CONFIRM",
+          "AN-X38-LEARNED-VS-SHAM-250MS"
+        ],
+        "baseline_historical_top10": [
+          "AN-X37-WITNESS-ON-LORA-DRAFTS",
+          "V-X37-RESULT",
+          "AN-X37-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X39-15B-FLYWHEEL-VS-X37-05B-LORA",
+          "AN-X37-FLYWHEEL-VS-QWEN15B-ZERO",
+          "AN-X37-FLYWHEEL-VS-B0-WITNESS",
+          "EL-026",
+          "X-37",
+          "AN-X37-LORA-05B-CONFIRM-GATE-HYPOTHESIS",
+          "AN-X39-WITNESS-VS-DIRECT-CONFIRM"
+        ],
+        "curated_active_top10": [
+          "AN-X37-WITNESS-ON-LORA-DRAFTS",
+          "AN-X37-05B-TOP6-OBSERVATION",
+          "V-X37-RESULT",
+          "AN-X37-FLYWHEEL-VS-QWEN05B-ZERO",
+          "EL-1071",
+          "AN-X37-FLYWHEEL-VS-QWEN15B-ZERO",
+          "AN-X39-15B-FLYWHEEL-VS-X37-05B-LORA",
+          "EL-026",
+          "X-37",
+          "AN-X39-WITNESS-VS-DIRECT-CONFIRM"
+        ],
+        "curated_historical_top10": [
+          "AN-X37-WITNESS-ON-LORA-DRAFTS",
+          "AN-X37-05B-TOP6-OBSERVATION",
+          "V-X37-RESULT",
+          "AN-X37-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X39-15B-FLYWHEEL-VS-X37-05B-LORA",
+          "EL-1071",
+          "AN-X37-FLYWHEEL-VS-QWEN15B-ZERO",
+          "AN-X37-FLYWHEEL-VS-B0-WITNESS",
+          "EL-026",
+          "X-37"
+        ],
+        "matched_suff_active": [
+          "AN-X37-05B-TOP6-OBSERVATION"
+        ],
+        "matched_neg_active": [
+          "AN-X37-05B-TOP6-OBSERVATION"
+        ]
+      }
+    ]
+  },
+  "experiment_d": {
+    "factorial_cells": [
+      {
+        "arm": "baseline_after_limit200",
+        "filter_before_limit": false,
+        "uses_curated_bodies": false,
+        "mean_suff_recall5": 0.4166666666666667,
+        "obsolete_hits5": 14
+      },
+      {
+        "arm": "baseline_before_limit",
+        "filter_before_limit": true,
+        "uses_curated_bodies": false,
+        "mean_suff_recall5": 0.4166666666666667,
+        "obsolete_hits5": 14
+      },
+      {
+        "arm": "curated_after_limit200",
+        "filter_before_limit": false,
+        "uses_curated_bodies": true,
+        "mean_suff_recall5": 0.6666666666666666,
+        "obsolete_hits5": 0
+      },
+      {
+        "arm": "curated_before_limit",
+        "filter_before_limit": true,
+        "uses_curated_bodies": true,
+        "mean_suff_recall5": 0.6666666666666666,
+        "obsolete_hits5": 0
+      }
+    ],
+    "conjunctive_factorial_cells": [
+      {
+        "arm": "baseline_after_limit200",
+        "filter_before_limit": false,
+        "uses_curated_bodies": false,
+        "mean_suff_recall5": 0.2777777777777778,
+        "obsolete_hits5": 7
+      },
+      {
+        "arm": "baseline_before_limit",
+        "filter_before_limit": true,
+        "uses_curated_bodies": false,
+        "mean_suff_recall5": 0.2777777777777778,
+        "obsolete_hits5": 7
+      },
+      {
+        "arm": "curated_after_limit200",
+        "filter_before_limit": false,
+        "uses_curated_bodies": true,
+        "mean_suff_recall5": 0.5,
+        "obsolete_hits5": 0
+      },
+      {
+        "arm": "curated_before_limit",
+        "filter_before_limit": true,
+        "uses_curated_bodies": true,
+        "mean_suff_recall5": 0.5,
+        "obsolete_hits5": 0
+      }
+    ],
+    "controlled_body_cells": [
+      {
+        "arm": "curated_raw_bodies_after_limit200",
+        "filter_before_limit": false,
+        "uses_curated_bodies": false,
+        "mean_suff_recall5": 0.5833333333333334,
+        "obsolete_hits5": 0
+      },
+      {
+        "arm": "curated_raw_bodies_before_limit",
+        "filter_before_limit": true,
+        "uses_curated_bodies": false,
+        "mean_suff_recall5": 0.5833333333333334,
+        "obsolete_hits5": 0
+      },
+      {
+        "arm": "curated_effective_bodies_after_limit200",
+        "filter_before_limit": false,
+        "uses_curated_bodies": true,
+        "mean_suff_recall5": 0.6666666666666666,
+        "obsolete_hits5": 0
+      },
+      {
+        "arm": "curated_effective_bodies_before_limit",
+        "filter_before_limit": true,
+        "uses_curated_bodies": true,
+        "mean_suff_recall5": 0.6666666666666666,
+        "obsolete_hits5": 0
+      }
+    ],
+    "conjunctive_controlled_body_cells": [
+      {
+        "arm": "curated_raw_bodies_after_limit200",
+        "filter_before_limit": false,
+        "uses_curated_bodies": false,
+        "mean_suff_recall5": 0.3888888888888889,
+        "obsolete_hits5": 0
+      },
+      {
+        "arm": "curated_raw_bodies_before_limit",
+        "filter_before_limit": true,
+        "uses_curated_bodies": false,
+        "mean_suff_recall5": 0.3888888888888889,
+        "obsolete_hits5": 0
+      },
+      {
+        "arm": "curated_effective_bodies_after_limit200",
+        "filter_before_limit": false,
+        "uses_curated_bodies": true,
+        "mean_suff_recall5": 0.5,
+        "obsolete_hits5": 0
+      },
+      {
+        "arm": "curated_effective_bodies_before_limit",
+        "filter_before_limit": true,
+        "uses_curated_bodies": true,
+        "mean_suff_recall5": 0.5,
+        "obsolete_hits5": 0
+      }
+    ],
+    "shared_active_ids": 763,
+    "removed_baseline_active_ids": 132,
+    "added_curated_active_ids": 117,
+    "changed_overlay_bodies": 36,
+    "synthetic_250_suppressed_live_found": true,
+    "synthetic_250_suppressed_count": 250,
+    "an_x28_null_rendered_na": true,
+    "an_x04_ci_cleared_na": true,
+    "c002_confirmed_live_hits": 0,
+    "historical_c002_preserved": true,
+    "an_x17_control_arm": "sparse_16_probe",
+    "an_x30_control_arm": "fixed_pixel_geometry",
+    "an_x21_parity_free_of_2116": true,
+    "query_4096_mib_live_obsolete_hits": 0,
+    "query_no_impl_live_obsolete_hits": 0,
+    "full_corpus_docs": 1032,
+    "active_corpus_docs": 880,
+    "baseline_active_corpus_docs": 895,
+    "full_corpus_avg_tokens": 42.26937984496124,
+    "active_corpus_avg_tokens": 45.304545454545455,
+    "baseline_active_corpus_avg_tokens": 41.99217877094972
+  },
+  "experiment_e": {
+    "kahn_oracle_agreement_all_cuts": true,
+    "monotonicity_verified": true,
+    "idempotence_verified": true,
+    "single_cuts_checked": 125,
+    "x32_survives_f169": true,
+    "x32_survives_f173": true,
+    "x32_survives_both_findings": true,
+    "x32_collapses_on_v_x32_results": true,
+    "diamond_cuts": [
+      {
+        "target_id": "F-185",
+        "description": "Existential disagreement ({F-143} OR {F-169})",
+        "cut_a_live": true,
+        "cut_b_live": true,
+        "cut_both_live": false,
+        "shared_root_live": null
+      },
+      {
+        "target_id": "AN-X21-SCORER-REPLAY",
+        "description": "Public fixture verdict parity ({V-LOCAL-REPLAY} OR {V-LOCAL-REPLAY-TERRA})",
+        "cut_a_live": true,
+        "cut_b_live": true,
+        "cut_both_live": false,
+        "shared_root_live": null
+      },
+      {
+        "target_id": "C-012",
+        "description": "Vendor MPS docs ({S-T03} OR {S-T04})",
+        "cut_a_live": true,
+        "cut_b_live": true,
+        "cut_both_live": false,
+        "shared_root_live": null
+      },
+      {
+        "target_id": "AN-X30-LEWM-C002",
+        "description": "Shared root V-X30-PAIR-READOUT defeats both X-30 groups",
+        "cut_a_live": true,
+        "cut_b_live": true,
+        "cut_both_live": false,
+        "shared_root_live": false
+      },
+      {
+        "target_id": "AN-X36-GNN-GATE-CLOSURE",
+        "description": "Shared root V-X34-RESULT defeats both X-34 confirm/dev premises",
+        "cut_a_live": false,
+        "cut_b_live": false,
+        "cut_both_live": false,
+        "shared_root_live": false
+      }
+    ],
+    "top_single_premise_spofs": [
+      {
+        "premise_id": "V-X39-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 8,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X39-05B-FULL24-ON-DEVICE-FIT",
+          "AN-X39-15B-FLYWHEEL-COVERAGE-VS-B0",
+          "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN15B-ZERO",
+          "AN-X39-15B-FLYWHEEL-VS-X37-05B-LORA",
+          "AN-X39-WITNESS-VS-DIRECT-CONFIRM",
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X39-RESULT-PINS",
+        "kind": "node",
+        "newly_collapsed_non_edge": 8,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X39-05B-FULL24-ON-DEVICE-FIT",
+          "AN-X39-15B-FLYWHEEL-COVERAGE-VS-B0",
+          "AN-X39-15B-FLYWHEEL-VS-B0-WITNESS",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X39-15B-FLYWHEEL-VS-QWEN15B-ZERO",
+          "AN-X39-15B-FLYWHEEL-VS-X37-05B-LORA",
+          "AN-X39-WITNESS-VS-DIRECT-CONFIRM",
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X40-ASTRA-REVIEW",
+        "kind": "node",
+        "newly_collapsed_non_edge": 6,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X40-BOOLPROJ-SIGNED-EQ-AUDIT",
+          "AN-X40-RLOO-REWARD-CONJUNCTION-GAMING",
+          "AN-X40-SCHEMA-8BARRIER-AUDIT",
+          "F-180",
+          "F-181",
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X03-X04-HELDOUT-SCORE",
+        "kind": "node",
+        "newly_collapsed_non_edge": 5,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X03-PLANNER",
+          "AN-X04-MASKED",
+          "AN-X04-MASKED-ORDINARY-BEHAVIORAL",
+          "F-182",
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X17-FINITE-TRACES",
+        "kind": "node",
+        "newly_collapsed_non_edge": 5,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X17-JEPA-NEARMISS",
+          "AN-X17-JEPA-VS-RECONSTRUCT",
+          "F-182",
+          "F-62",
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X13-CLEANUP-COMPILED",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 1,
+        "affected_records": [
+          "F-148",
+          "F-149",
+          "F-150",
+          "V-D-CLEANUP-COMPILE"
+        ],
+        "lost_decisions": [
+          "V-D-CLEANUP-COMPILE"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X13-CLEANUP-COMPILED-RECEIPTS",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 1,
+        "affected_records": [
+          "F-148",
+          "F-149",
+          "F-150",
+          "V-D-CLEANUP-COMPILE"
+        ],
+        "lost_decisions": [
+          "V-D-CLEANUP-COMPILE"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X08-REPLAY",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X08-REPLAY",
+          "F-182",
+          "F-69",
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X37-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X37-05B-TOP6-OBSERVATION",
+          "AN-X37-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X37-FLYWHEEL-VS-QWEN15B-ZERO",
+          "AN-X37-WITNESS-ON-LORA-DRAFTS"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X37-RESULT-PINS",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X37-05B-TOP6-OBSERVATION",
+          "AN-X37-FLYWHEEL-VS-QWEN05B-ZERO",
+          "AN-X37-FLYWHEEL-VS-QWEN15B-ZERO",
+          "AN-X37-WITNESS-ON-LORA-DRAFTS"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X38-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X38-H-BCP-PROMOTED-250MS",
+          "AN-X38-LEARNED-100MS-EXPLORATORY",
+          "AN-X38-LEARNED-VS-H-BCP-250MS",
+          "AN-X38-LEARNED-VS-SHAM-250MS"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X38-RESULT-PINS",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X38-H-BCP-PROMOTED-250MS",
+          "AN-X38-LEARNED-100MS-EXPLORATORY",
+          "AN-X38-LEARNED-VS-H-BCP-250MS",
+          "AN-X38-LEARNED-VS-SHAM-250MS"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X40-MATH",
+        "kind": "node",
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X40-BOOLPROJ-SIGNED-EQ-AUDIT",
+          "AN-X40-SCHEMA-8BARRIER-AUDIT",
+          "F-180",
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-HOST",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 2,
+        "affected_records": [
+          "F-16",
+          "HW-CPU",
+          "HW-GPU"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X32-EVIDENCE-SELECTION-PINS",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 2,
+        "affected_records": [
+          "F-176",
+          "F-179",
+          "V-D-X32-KEEP-ELIGIBLE-CONTEXT"
+        ],
+        "lost_decisions": [
+          "V-D-X32-KEEP-ELIGIBLE-CONTEXT"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X32-EVIDENCE-SELECTION-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 2,
+        "affected_records": [
+          "F-176",
+          "F-179",
+          "V-D-X32-KEEP-ELIGIBLE-CONTEXT"
+        ],
+        "lost_decisions": [
+          "V-D-X32-KEEP-ELIGIBLE-CONTEXT"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-WEIGHTS-RULE-PINS",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 1,
+        "affected_records": [
+          "F-153",
+          "F-154",
+          "V-D-WEIGHTS-RETAIN-NATIVE"
+        ],
+        "lost_decisions": [
+          "V-D-WEIGHTS-RETAIN-NATIVE"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-WEIGHTS-RULE-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 1,
+        "affected_records": [
+          "F-153",
+          "F-154",
+          "V-D-WEIGHTS-RETAIN-NATIVE"
+        ],
+        "lost_decisions": [
+          "V-D-WEIGHTS-RETAIN-NATIVE"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X30-ACTION-DIAGNOSTIC",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 1,
+        "affected_records": [
+          "AN-X30-ACTUAL-ENDPOINT-DIAGNOSTIC",
+          "F-155",
+          "V-D-PUSHT-FIXED-GEOMETRY"
+        ],
+        "lost_decisions": [
+          "V-D-PUSHT-FIXED-GEOMETRY"
+        ],
+        "hedged_survivors": [
+          "AN-X30-LEWM-C002"
+        ]
+      },
+      {
+        "premise_id": "V-X30-ACTION-DIAGNOSTIC-PINS",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 1,
+        "affected_records": [
+          "AN-X30-ACTUAL-ENDPOINT-DIAGNOSTIC",
+          "F-155",
+          "V-D-PUSHT-FIXED-GEOMETRY"
+        ],
+        "lost_decisions": [
+          "V-D-PUSHT-FIXED-GEOMETRY"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X03-X04-HELDOUT-VERIFICATION",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X03-PLANNER",
+          "AN-X04-MASKED",
+          "AN-X04-MASKED-ORDINARY-BEHAVIORAL"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X25-WSP-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X25-WSP-COLUMN",
+          "F-151",
+          "V-D-WEIGHTS-PARENT"
+        ],
+        "lost_decisions": [
+          "V-D-WEIGHTS-PARENT"
+        ],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X34-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X34-ORACLE-HEADROOM-CONFIRM",
+          "AN-X34-ORACLE-HEADROOM-DEV",
+          "AN-X36-GNN-GATE-CLOSURE"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X35-RESULT",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X35-SEPARATING-WITNESS-GATE",
+          "AN-X35-VS-QWEN05B-CONTROL",
+          "AN-X35-ZERO-SHOT-OBSERVATION"
+        ],
+        "lost_decisions": [],
+        "hedged_survivors": []
+      },
+      {
+        "premise_id": "V-X40-CHARTER",
+        "kind": "node",
+        "newly_collapsed_non_edge": 3,
+        "newly_collapsed_edges": 0,
+        "affected_records": [
+          "AN-X40-RLOO-REWARD-CONJUNCTION-GAMING",
+          "F-182",
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": []
+      }
+    ],
+    "study_ablations": [
+      {
+        "slice": "X-00",
+        "seeds_count": 1,
+        "direct_loss": 1,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "X-14",
+        "seeds_count": 1,
+        "direct_loss": 1,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "X-30",
+        "seeds_count": 16,
+        "direct_loss": 16,
+        "newly_collapsed_non_edge": 2,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "X-32",
+        "seeds_count": 5,
+        "direct_loss": 4,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "X-33",
+        "seeds_count": 4,
+        "direct_loss": 4,
+        "newly_collapsed_non_edge": 1,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "X-35",
+        "seeds_count": 9,
+        "direct_loss": 6,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "X-39",
+        "seeds_count": 10,
+        "direct_loss": 10,
+        "newly_collapsed_non_edge": 1,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "X-40",
+        "seeds_count": 15,
+        "direct_loss": 14,
+        "newly_collapsed_non_edge": 4,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      }
+    ],
+    "shard_ablations": [
+      {
+        "slice": "knowledge/records/epoch1_backfill.json",
+        "seeds_count": 37,
+        "direct_loss": 34,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "knowledge/records/wave1_x33_x34_x36.json",
+        "seeds_count": 4,
+        "direct_loss": 4,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "knowledge/records/wave2_x35.json",
+        "seeds_count": 5,
+        "direct_loss": 2,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "knowledge/records/wave3_x37_x38.json",
+        "seeds_count": 10,
+        "direct_loss": 7,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "knowledge/records/wave4_x39.json",
+        "seeds_count": 7,
+        "direct_loss": 7,
+        "newly_collapsed_non_edge": 1,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "knowledge/records/wave5_x40.json",
+        "seeds_count": 3,
+        "direct_loss": 3,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "knowledge/records/wave5_kb_curation.json",
+        "seeds_count": 10,
+        "direct_loss": 9,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      }
+    ],
+    "epoch_ablations": [
+      {
+        "slice": "epoch_1_infra_world",
+        "seeds_count": 9,
+        "direct_loss": 9,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "epoch_2_falsifications",
+        "seeds_count": 22,
+        "direct_loss": 21,
+        "newly_collapsed_non_edge": 5,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "epoch_3_composition_atlas",
+        "seeds_count": 26,
+        "direct_loss": 26,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "epoch_4_assurance_audits",
+        "seeds_count": 77,
+        "direct_loss": 73,
+        "newly_collapsed_non_edge": 2,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "epoch_5_leonardo_scale",
+        "seeds_count": 61,
+        "direct_loss": 54,
+        "newly_collapsed_non_edge": 5,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [
+          "V-D-X40-ASTRA-CHARTER"
+        ],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      },
+      {
+        "slice": "epoch_6_unsettled_gates",
+        "seeds_count": 3,
+        "direct_loss": 3,
+        "newly_collapsed_non_edge": 0,
+        "newly_collapsed_edges": 0,
+        "lost_decisions": [],
+        "hedged_survivors": [],
+        "lineage_records_intact": true
+      }
+    ],
+    "provenance_completeness": {
+      "total_attempts": 83,
+      "total_metric_cells": 1298,
+      "baseline_attempts_match": true,
+      "baseline_cells_match": true,
+      "missing_full_git_sha": 19,
+      "missing_full_input_sha256": 5,
+      "missing_full_evaluator_sha256": 7
+    }
+  },
+  "experiment_f": {
+    "sql_rust_barrier_64_match": true,
+    "sql_cascade_4200_over_4096_match": true,
+    "sql_support_cycle_rejected": true,
+    "sql_lineage_cycle_rejected": true,
+    "sql_sup_sg_update_cycle_rejected": true,
+    "sql_deferred_fk_cycle_rejected": true,
+    "sql_newline_id_rejected": true,
+    "sql_null_id_rejected": true,
+    "direct_write_test04_cli_atlas_parity": true,
+    "direct_write_f168_rollback_ok": true,
+    "shuffled_insertion_match": true,
+    "prerequisites_total": 54,
+    "backward_prerequisites_in_order": 0,
+    "study_plan_rows": 41,
+    "bounded_proof_count": 7,
+    "obsidian_false_wikilinks": 0
+  }
+}

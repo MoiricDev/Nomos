@@ -1,0 +1,21 @@
+{
+  "by_dataset_n_valid_correct": {
+    "cogent_raw_image": [
+      8,
+      8,
+      7
+    ],
+    "cogs": [
+      4,
+      3,
+      0
+    ],
+    "conceptarc": [
+      4,
+      2,
+      0
+    ]
+  },
+  "scope": "public 16-row development; missing/non-string/invalid failures score zero",
+  "submitted_rows": 16
+}

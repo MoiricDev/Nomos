@@ -1,0 +1,1888 @@
+{
+  "artifacts": {
+    "content-classes.jsonl": "85aa5d2b919119857e23884099a60fe41c28c10a046afd899d53751a16d079be",
+    "literal-pairs.jsonl": "7c0cf99a1bfceab5b910e99755f38fff5347bcadd13558314d138326c7e527ac",
+    "numeric-coordinates.jsonl": "38fe99756b2fb644a4cb777a3b6a098d4f6197f5bf6ea679c74fab2bf6da650c"
+  },
+  "checkpoints": [
+    {
+      "aliases": [
+        {
+          "basis": "declared_runtime_tie",
+          "name": "base_causallm.lm_head.weight",
+          "representative": "base_causallm.transformer.wte.weight",
+          "same_content": true,
+          "same_storage_view": false
+        },
+        {
+          "basis": "declared_runtime_tie",
+          "name": "embedding.weight",
+          "representative": "base_causallm.transformer.wte.weight",
+          "same_content": true,
+          "same_storage_view": false
+        }
+      ],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          0,
+          0
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          150,
+          201641472
+        ]
+      },
+      "id": "coconut-prontoqa",
+      "manifest_sha256": "d33e84eeb4c1a64bbcd4b1023727ab7754fc8e24085e159af2619654c8825e63",
+      "native_file_sha256": "e538861b7301519516ac695ae2e1482f62c7d08b22d9ab4659dcb37ee9864991",
+      "stored_entries_elements": [
+        150,
+        201641472
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        148,
+        124442112
+      ]
+    },
+    {
+      "aliases": [
+        {
+          "basis": "declared_runtime_tie",
+          "name": "codi.base_model.model.lm_head.weight",
+          "representative": "codi.base_model.model.transformer.wte.weight",
+          "same_content": true,
+          "same_storage_view": false
+        }
+      ],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          0,
+          0
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          251,
+          183098880
+        ]
+      },
+      "id": "codi-gpt2",
+      "manifest_sha256": "6e3436bb90246a69419f279aa2b1003658b30a9dd13995e214c856de41ad5cd7",
+      "native_file_sha256": "fd223b14932b8b66605c2a688e7d7193058ff2b40b2c6f6c1547c227d06d8417",
+      "stored_entries_elements": [
+        251,
+        183098880
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        250,
+        144499200
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          0,
+          0
+        ],
+        "other": [
+          4,
+          340
+        ],
+        "parameter_candidate": [
+          1,
+          7056
+        ]
+      },
+      "id": "cram/graph-coloring",
+      "manifest_sha256": "0383a33bee4eef334d119cffebae46a081c4eec6af18a6c58a5364ae01e5fc15",
+      "native_file_sha256": "6bf00e991ab2b61b15a7a152641e96bd36213f4f6a8dfe1cdd4d185c6c8c600b",
+      "stored_entries_elements": [
+        5,
+        7396
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        5,
+        7396
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          0,
+          0
+        ],
+        "other": [
+          2,
+          18
+        ],
+        "parameter_candidate": [
+          0,
+          0
+        ]
+      },
+      "id": "cram/maze-unique",
+      "manifest_sha256": "6b4b9f5c7db6f47e7f0109c48523385f0b34191d1f78420d075f93dba50f75e6",
+      "native_file_sha256": "5baa6f849928f3745b9f28f0561ea8dc9aee1eceb4e3e23190e5995869ba204d",
+      "stored_entries_elements": [
+        2,
+        18
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        2,
+        18
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          2,
+          1458
+        ],
+        "known_auxiliary": [
+          0,
+          0
+        ],
+        "other": [
+          2,
+          524880
+        ],
+        "parameter_candidate": [
+          0,
+          0
+        ]
+      },
+      "id": "cram/sudoku-extreme",
+      "manifest_sha256": "61c4e253a6dbc165ca25f26d0e6bebbfb7f29a7eae6f1b300c97b7435ed59633",
+      "native_file_sha256": "8ec939cd02c31bc39afde211b0a46f3b7fa9934ef358f291fbf2327ddc11f911",
+      "stored_entries_elements": [
+        4,
+        526338
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        4,
+        526338
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          4,
+          2052
+        ],
+        "known_auxiliary": [
+          0,
+          0
+        ],
+        "other": [
+          17,
+          7085072
+        ],
+        "parameter_candidate": [
+          13,
+          7085056
+        ]
+      },
+      "id": "ebr/graph-coloring",
+      "manifest_sha256": "9dd82b1f674cb17f2a70ff1f20c97b1a341541307432524aca85781bfd2df45f",
+      "native_file_sha256": "0014171682b385586aa8c47e9ccf16d3eabba1c12d76b54b4875fadc0bfa0ece",
+      "stored_entries_elements": [
+        34,
+        14172180
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        34,
+        14172180
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          4,
+          1028
+        ],
+        "known_auxiliary": [
+          0,
+          0
+        ],
+        "other": [
+          17,
+          1773072
+        ],
+        "parameter_candidate": [
+          13,
+          1773056
+        ]
+      },
+      "id": "ebr/maze-hard",
+      "manifest_sha256": "402a7bd9cfd9b8d9bf90c381d687279edc4bfcc61a173397a7fb4074732fd46f",
+      "native_file_sha256": "812d1092870f30a7becc169a3526ec43b0c48a532107f69cd3cca2c8feb87cde",
+      "stored_entries_elements": [
+        34,
+        3547156
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        34,
+        3547156
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          4,
+          1028
+        ],
+        "known_auxiliary": [
+          0,
+          0
+        ],
+        "other": [
+          17,
+          1775632
+        ],
+        "parameter_candidate": [
+          13,
+          1775616
+        ]
+      },
+      "id": "ebr/sudoku-extreme",
+      "manifest_sha256": "13c831376393a8d9815ccad47bcb6d958ca6918a7bf9b13801d808447835e36f",
+      "native_file_sha256": "541e57489d8239e36f4124ab63e6ce1ca73322d352e64e8b507f35a83016bd7a",
+      "stored_entries_elements": [
+        34,
+        3552276
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        34,
+        3552276
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          12,
+          12582912
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          148,
+          124439808
+        ]
+      },
+      "id": "gpt2",
+      "manifest_sha256": "cf53cef6aa7543c1f619f02d1bdc13cf8bc4e47c172f45c1e8a36d429c591ab3",
+      "native_file_sha256": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+      "stored_entries_elements": [
+        160,
+        137022720
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        160,
+        137022720
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          2,
+          1024
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          37,
+          27270658
+        ]
+      },
+      "id": "hrm-maze",
+      "manifest_sha256": "a6d18448d9b98dde97eb45e5eb2a54149f75bdbf9405482500b6cd1f1c17a211",
+      "native_file_sha256": "6a9d5e9e7112ef6e164611dfc9c6a7825a968d766d0a0a8c4b3645f6c0507abe",
+      "stored_entries_elements": [
+        39,
+        27271682
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        39,
+        27271682
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          6,
+          8194
+        ],
+        "other": [
+          3,
+          50112
+        ],
+        "parameter_candidate": [
+          294,
+          17984366
+        ]
+      },
+      "id": "lewm-pusht",
+      "manifest_sha256": "6051c8d1173cc128073772b5e49fe1a2ba582f8407d34587e6d2bff71b0b98d5",
+      "native_file_sha256": "48938400ae3464c9680731287f583a9cb516f55a8ec64ea13a91be47fb15b607",
+      "stored_entries_elements": [
+        303,
+        18042672
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        303,
+        18042672
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          0,
+          0
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          242,
+          129135360
+        ]
+      },
+      "id": "mamba-130m",
+      "manifest_sha256": "f5b0b34d04d6599226b2714d23c275b0b0a1667cc4c237121e37d0c164bb6b1f",
+      "native_file_sha256": "1a5ed29c492ef4d485df3b7c2c8109771696589855b2162ad1ba618b6067cbea",
+      "stored_entries_elements": [
+        242,
+        129135360
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        242,
+        129135360
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          2,
+          170891
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          142,
+          25457600
+        ]
+      },
+      "id": "ncm-sudoku-easy/generator",
+      "manifest_sha256": "d34f77797fc16d1f927bade59b19ca3a0ea17973e97cb8ab6e6a4e7f995d4708",
+      "native_file_sha256": "1cefebcd1eae0e210b7e991fdce0e86964d0e897e94a3b432d1008ab92d9926e",
+      "stored_entries_elements": [
+        144,
+        25628491
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        144,
+        25628491
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          36,
+          49536
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          58,
+          14896512
+        ]
+      },
+      "id": "ncm-sudoku-easy/tokenizer",
+      "manifest_sha256": "40554993025ec26a4a7dccf355b2da5252302ea5b59390318bbc0f75aaaa3a0b",
+      "native_file_sha256": "3f9c87e99fd49900929cd650181f55bf00530280416992b11ddc4ea869b39d68",
+      "stored_entries_elements": [
+        94,
+        14946048
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        94,
+        14946048
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          11,
+          11
+        ],
+        "known_auxiliary": [
+          3,
+          415617
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          184,
+          88605696
+        ]
+      },
+      "id": "ncm-tinystories/generator",
+      "manifest_sha256": "bdb96ae69a940bfb39217ac6ffd54bb2a4031c83382baea38ee872104954a887",
+      "native_file_sha256": "0acaf4f795390f9f7ccc8f84047867619a1d00e291681e299b855d7e563be6ff",
+      "stored_entries_elements": [
+        198,
+        89021324
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        198,
+        89021324
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          36,
+          18972672
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          70,
+          36434816
+        ]
+      },
+      "id": "ncm-tinystories/tokenizer",
+      "manifest_sha256": "7ac1e82c89556971e35c14a9f94c6dba65387492160d34e34641dc451955e918",
+      "native_file_sha256": "76e26003719db32dc3d542518951c286be07d6a5881f29ad5152d299764b0f81",
+      "stored_entries_elements": [
+        106,
+        55407488
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        106,
+        55407488
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          9,
+          9
+        ],
+        "known_auxiliary": [
+          3,
+          557448
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          183,
+          88015872
+        ]
+      },
+      "id": "ncm-xsum/generator",
+      "manifest_sha256": "c7934afabe95b1c66b1c0940661d83d4c974fd9095c76dfd6407fe33a4903057",
+      "native_file_sha256": "f152f390253de886e46303654f01b9e7a2586e609ba3d6b5e86d5969903b1fd4",
+      "stored_entries_elements": [
+        195,
+        88573329
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        195,
+        88573329
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          27,
+          14229504
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          53,
+          60633344
+        ]
+      },
+      "id": "ncm-xsum/tokenizer",
+      "manifest_sha256": "4649543d7195c3347daf2bd4b5fbf9395baa5e699c94aa0223b2d4a93c47d10d",
+      "native_file_sha256": "1f806ddaf8e023d1933e95efeabcaaf99f795576c0a05045f1a0f9389ab34fa7",
+      "stored_entries_elements": [
+        80,
+        74862848
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        80,
+        74862848
+      ]
+    },
+    {
+      "aliases": [
+        {
+          "basis": "declared_runtime_tie",
+          "name": "lm_head.weight",
+          "representative": "model.embed_tokens.weight",
+          "same_content": true,
+          "same_storage_view": false
+        }
+      ],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          0,
+          0
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          291,
+          630167424
+        ]
+      },
+      "id": "opendcoder",
+      "manifest_sha256": "f6a0fc2cebd4606e33eeb100cb304a8146dac5827b8a08d5495f3d3fc6d71636",
+      "native_file_sha256": "59c1a005f4b672bdd3bbdab6258b283dff3b87bab5cc4bbc0d479e8388f77b6e",
+      "stored_entries_elements": [
+        291,
+        630167424
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        290,
+        494032768
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          0,
+          0
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          290,
+          494032768
+        ]
+      },
+      "id": "qwen-coder-instruct",
+      "manifest_sha256": "d143fab253da7c5bd9c51c64becd1122d72f3ff120b6b2d33cafe63070e5435f",
+      "native_file_sha256": "f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44",
+      "stored_entries_elements": [
+        290,
+        494032768
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        290,
+        494032768
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          2,
+          1024
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          13,
+          7269890
+        ]
+      },
+      "id": "trm/attention-ppbench",
+      "manifest_sha256": "30877672dc4315739689c15a91949a0654e89830345e7a849011442c86c4a12c",
+      "native_file_sha256": "4e3446ca5f29da351c6d5b3cb52b2df8d113c84b67856a138ad2c43b4160ff7c",
+      "stored_entries_elements": [
+        15,
+        7270914
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        15,
+        7270914
+      ]
+    },
+    {
+      "aliases": [],
+      "by_class": {
+        "constant_or_empty": [
+          0,
+          0
+        ],
+        "known_auxiliary": [
+          2,
+          1024
+        ],
+        "other": [
+          0,
+          0
+        ],
+        "parameter_candidate": [
+          13,
+          5029378
+        ]
+      },
+      "id": "trm/mlp-sudoku-extreme",
+      "manifest_sha256": "102a80d26d07d472efaad69d72ece97ed115777aa9f951df183ad5c9899b413a",
+      "native_file_sha256": "b456fbfbeb443bb84d0eec47b7b271d771fef6d189a0d6efd820a7c1b64702b8",
+      "stored_entries_elements": [
+        15,
+        5030402
+      ],
+      "without_duplicate_aliases_entries_elements": [
+        15,
+        5030402
+      ]
+    }
+  ],
+  "code_revision": "bb953523d5742475ca140369c2135de735b2748f",
+  "content_class_count": 5,
+  "exact_index_sha256": {
+    "weights": "b81c590c618a40bc78c64b66a1b590e62b565b4d2ee433d8c098c2d53eda50eb",
+    "weights-supplement": "807514709f33db47976f15ed2aa3aa9623e73dfb9b18abaf0bfd2a5ac8520838"
+  },
+  "inventory_verification_sha256": "198da02f663093fad8dfbd350d95a99ffe1834748b99bdc2196efadd43a0d3af",
+  "native_file_count": 22,
+  "ncm_runtime_dependency": [
+    {
+      "generator": "ncm-sudoku-easy/generator",
+      "generator_weights": [
+        144,
+        25628491
+      ],
+      "same_literal_coordinate_bytes": [
+        0,
+        0
+      ],
+      "stored_generator_vqvae_or_frozen_codebook_keys": 0,
+      "tied_codebook_head_runtime": false,
+      "tokenizer": "ncm-sudoku-easy/tokenizer",
+      "tokenizer_weights": [
+        94,
+        14946048
+      ]
+    },
+    {
+      "generator": "ncm-tinystories/generator",
+      "generator_weights": [
+        198,
+        89021324
+      ],
+      "same_literal_coordinate_bytes": [
+        0,
+        0
+      ],
+      "stored_generator_vqvae_or_frozen_codebook_keys": 0,
+      "tied_codebook_head_runtime": true,
+      "tokenizer": "ncm-tinystories/tokenizer",
+      "tokenizer_weights": [
+        106,
+        55407488
+      ]
+    },
+    {
+      "generator": "ncm-xsum/generator",
+      "generator_weights": [
+        195,
+        88573329
+      ],
+      "same_literal_coordinate_bytes": [
+        0,
+        0
+      ],
+      "stored_generator_vqvae_or_frozen_codebook_keys": 0,
+      "tied_codebook_head_runtime": true,
+      "tokenizer": "ncm-xsum/tokenizer",
+      "tokenizer_weights": [
+        80,
+        74862848
+      ]
+    }
+  ],
+  "numeric_coordinate_count": 734,
+  "numeric_engine": "numpy",
+  "numeric_pairs": [
+    {
+      "all": {
+        "bf16_round_equal_elements": null,
+        "bf16_round_equal_tensors": 0,
+        "elements": 124439808,
+        "exact_value_elements": 123,
+        "released": {
+          "cosine": 0.9992849373277177,
+          "relative_frobenius": 0.037810787348583785,
+          "tensors": 148
+        },
+        "same_native_byte_elements": 123,
+        "same_native_byte_tensors": 0,
+        "tensors": 148
+      },
+      "components": {
+        "attention_c_attn": {
+          "bf16_round_equal_elements": null,
+          "bf16_round_equal_tensors": 0,
+          "elements": 21261312,
+          "exact_value_elements": 16,
+          "released": {
+            "cosine": 0.9991907953019163,
+            "relative_frobenius": 0.04024099954181188,
+            "tensors": 24
+          },
+          "same_native_byte_elements": 16,
+          "same_native_byte_tensors": 0,
+          "tensors": 24
+        },
+        "attention_c_proj": {
+          "bf16_round_equal_elements": null,
+          "bf16_round_equal_tensors": 0,
+          "elements": 7087104,
+          "exact_value_elements": 4,
+          "released": {
+            "cosine": 0.9989855047068277,
+            "relative_frobenius": 0.045037675243292864,
+            "tensors": 24
+          },
+          "same_native_byte_elements": 4,
+          "same_native_byte_tensors": 0,
+          "tensors": 24
+        },
+        "mlp_c_fc": {
+          "bf16_round_equal_elements": null,
+          "bf16_round_equal_tensors": 0,
+          "elements": 28348416,
+          "exact_value_elements": 25,
+          "released": {
+            "cosine": 0.9991359357361942,
+            "relative_frobenius": 0.041571207180543704,
+            "tensors": 24
+          },
+          "same_native_byte_elements": 25,
+          "same_native_byte_tensors": 0,
+          "tensors": 24
+        },
+        "mlp_c_proj": {
+          "bf16_round_equal_elements": null,
+          "bf16_round_equal_tensors": 0,
+          "elements": 28320768,
+          "exact_value_elements": 15,
+          "released": {
+            "cosine": 0.9993655267107069,
+            "relative_frobenius": 0.035647583594583025,
+            "tensors": 24
+          },
+          "same_native_byte_elements": 15,
+          "same_native_byte_tensors": 0,
+          "tensors": 24
+        },
+        "norm": {
+          "bf16_round_equal_elements": null,
+          "bf16_round_equal_tensors": 0,
+          "elements": 38400,
+          "exact_value_elements": 0,
+          "released": {
+            "cosine": 0.9999357851431236,
+            "relative_frobenius": 0.011547077619601331,
+            "tensors": 50
+          },
+          "same_native_byte_elements": 0,
+          "same_native_byte_tensors": 0,
+          "tensors": 50
+        },
+        "position_embeddings": {
+          "bf16_round_equal_elements": null,
+          "bf16_round_equal_tensors": 0,
+          "elements": 786432,
+          "exact_value_elements": 1,
+          "released": {
+            "cosine": 0.9994952124738345,
+            "relative_frobenius": 0.03177731953015786,
+            "tensors": 1
+          },
+          "same_native_byte_elements": 1,
+          "same_native_byte_tensors": 0,
+          "tensors": 1
+        },
+        "token_embeddings": {
+          "bf16_round_equal_elements": null,
+          "bf16_round_equal_tensors": 0,
+          "elements": 38597376,
+          "exact_value_elements": 62,
+          "released": {
+            "cosine": 0.9994127712800073,
+            "relative_frobenius": 0.03430074031220688,
+            "tensors": 1
+          },
+          "same_native_byte_elements": 62,
+          "same_native_byte_tensors": 0,
+          "tensors": 1
+        }
+      },
+      "left": "gpt2",
+      "left_unaligned": {
+        "known_auxiliary": [
+          12,
+          12582912
+        ]
+      },
+      "nonconstant_candidates": {
+        "bf16_round_equal_elements": null,
+        "bf16_round_equal_tensors": 0,
+        "elements": 124439808,
+        "exact_value_elements": 123,
+        "released": {
+          "cosine": 0.9992849373277177,
+          "relative_frobenius": 0.037810787348583785,
+          "tensors": 148
+        },
+        "same_native_byte_elements": 123,
+        "same_native_byte_tensors": 0,
+        "tensors": 148
+      },
+      "right": "coconut-prontoqa",
+      "right_unaligned": {
+        "duplicate_alias": [
+          2,
+          77199360
+        ],
+        "excluded_token_tail": [
+          1,
+          2304
+        ]
+      }
+    },
+    {
+      "adapter": {
+        "all_projection_targets": {
+          "a_elements": 8257536,
+          "b_elements": 10616832,
+          "base_only_and_effective_on_targets": {
+            "bf16_round_equal_elements": 84934656,
+            "bf16_round_equal_tensors": 48,
+            "elements": 84934656,
+            "exact_value_elements": 1308,
+            "reference_bf16": {
+              "cosine": 0.9999999999999999,
+              "relative_frobenius": 0.0,
+              "tensors": 48
+            },
+            "released": {
+              "cosine": 0.9999985786910831,
+              "relative_frobenius": 0.0016860157548976538,
+              "tensors": 48
+            },
+            "same_native_byte_elements": null,
+            "same_native_byte_tensors": 0,
+            "tensors": 48,
+            "with_adapter": {
+              "cosine": 0.9804467500073282,
+              "relative_frobenius": 0.20074517169346137,
+              "tensors": 48
+            }
+          },
+          "relative_frobenius_to_codi_base": 0.20073937893291716,
+          "targets": 48
+        },
+        "attention_c_attn": {
+          "a_elements": 1179648,
+          "b_elements": 3538944,
+          "base_only_and_effective_on_targets": {
+            "bf16_round_equal_elements": 21233664,
+            "bf16_round_equal_tensors": 12,
+            "elements": 21233664,
+            "exact_value_elements": 311,
+            "reference_bf16": {
+              "cosine": 0.9999999999999999,
+              "relative_frobenius": 0.0,
+              "tensors": 12
+            },
+            "released": {
+              "cosine": 0.999998586414996,
+              "relative_frobenius": 0.0016814258222804725,
+              "tensors": 12
+            },
+            "same_native_byte_elements": null,
+            "same_native_byte_tensors": 0,
+            "tensors": 12,
+            "with_adapter": {
+              "cosine": 0.9895682871228169,
+              "relative_frobenius": 0.14513711046723576,
+              "tensors": 12
+            }
+          },
+          "relative_frobenius_to_codi_base": 0.1451278242534303,
+          "targets": 12
+        },
+        "attention_c_proj": {
+          "a_elements": 1179648,
+          "b_elements": 1179648,
+          "base_only_and_effective_on_targets": {
+            "bf16_round_equal_elements": 7077888,
+            "bf16_round_equal_tensors": 12,
+            "elements": 7077888,
+            "exact_value_elements": 131,
+            "reference_bf16": {
+              "cosine": 1.0000000000000002,
+              "relative_frobenius": 0.0,
+              "tensors": 12
+            },
+            "released": {
+              "cosine": 0.9999985781322532,
+              "relative_frobenius": 0.001686342900942976,
+              "tensors": 12
+            },
+            "same_native_byte_elements": null,
+            "same_native_byte_tensors": 0,
+            "tensors": 12,
+            "with_adapter": {
+              "cosine": 0.9836823358990671,
+              "relative_frobenius": 0.18279299993418527,
+              "tensors": 12
+            }
+          },
+          "relative_frobenius_to_codi_base": 0.1827859340136325,
+          "targets": 12
+        },
+        "mlp_c_fc": {
+          "a_elements": 1179648,
+          "b_elements": 4718592,
+          "base_only_and_effective_on_targets": {
+            "bf16_round_equal_elements": 28311552,
+            "bf16_round_equal_tensors": 12,
+            "elements": 28311552,
+            "exact_value_elements": 440,
+            "reference_bf16": {
+              "cosine": 1.0000000000000002,
+              "relative_frobenius": 0.0,
+              "tensors": 12
+            },
+            "released": {
+              "cosine": 0.9999985685549513,
+              "relative_frobenius": 0.0016920168411657425,
+              "tensors": 12
+            },
+            "same_native_byte_elements": null,
+            "same_native_byte_tensors": 0,
+            "tensors": 12,
+            "with_adapter": {
+              "cosine": 0.9753367153506052,
+              "relative_frobenius": 0.2264851784635213,
+              "tensors": 12
+            }
+          },
+          "relative_frobenius_to_codi_base": 0.226480256309692,
+          "targets": 12
+        },
+        "mlp_c_proj": {
+          "a_elements": 4718592,
+          "b_elements": 1179648,
+          "base_only_and_effective_on_targets": {
+            "bf16_round_equal_elements": 28311552,
+            "bf16_round_equal_tensors": 12,
+            "elements": 28311552,
+            "exact_value_elements": 426,
+            "reference_bf16": {
+              "cosine": 1.0000000000000002,
+              "relative_frobenius": 0.0,
+              "tensors": 12
+            },
+            "released": {
+              "cosine": 0.9999985823661885,
+              "relative_frobenius": 0.0016838387801333767,
+              "tensors": 12
+            },
+            "same_native_byte_elements": null,
+            "same_native_byte_tensors": 0,
+            "tensors": 12,
+            "with_adapter": {
+              "cosine": 0.976832725067102,
+              "relative_frobenius": 0.21975804163118343,
+              "tensors": 12
+            }
+          },
+          "relative_frobenius_to_codi_base": 0.21975356211599972,
+          "targets": 12
+        }
+      },
+      "all": {
+        "bf16_round_equal_elements": 124439808,
+        "bf16_round_equal_tensors": 148,
+        "elements": 124439808,
+        "exact_value_elements": 1875,
+        "reference_bf16": {
+          "cosine": 1.0,
+          "relative_frobenius": 0.0,
+          "tensors": 148
+        },
+        "released": {
+          "cosine": 0.999998570035243,
+          "relative_frobenius": 0.001691132280566123,
+          "tensors": 148
+        },
+        "same_native_byte_elements": null,
+        "same_native_byte_tensors": 0,
+        "tensors": 148,
+        "with_adapter": {
+          "cosine": 0.9804467500073282,
+          "relative_frobenius": 0.20074517169346137,
+          "tensors": 48
+        }
+      },
+      "components": {
+        "attention_c_attn": {
+          "bf16_round_equal_elements": 21261312,
+          "bf16_round_equal_tensors": 24,
+          "elements": 21261312,
+          "exact_value_elements": 311,
+          "reference_bf16": {
+            "cosine": 1.0,
+            "relative_frobenius": 0.0,
+            "tensors": 24
+          },
+          "released": {
+            "cosine": 0.9999985863651373,
+            "relative_frobenius": 0.0016814553561395717,
+            "tensors": 24
+          },
+          "same_native_byte_elements": null,
+          "same_native_byte_tensors": 0,
+          "tensors": 24,
+          "with_adapter": {
+            "cosine": 0.9895682871228169,
+            "relative_frobenius": 0.14513711046723576,
+            "tensors": 12
+          }
+        },
+        "attention_c_proj": {
+          "bf16_round_equal_elements": 7087104,
+          "bf16_round_equal_tensors": 24,
+          "elements": 7087104,
+          "exact_value_elements": 131,
+          "reference_bf16": {
+            "cosine": 0.9999999999999999,
+            "relative_frobenius": 0.0,
+            "tensors": 24
+          },
+          "released": {
+            "cosine": 0.9999985786771782,
+            "relative_frobenius": 0.0016860186929120219,
+            "tensors": 24
+          },
+          "same_native_byte_elements": null,
+          "same_native_byte_tensors": 0,
+          "tensors": 24,
+          "with_adapter": {
+            "cosine": 0.9836823358990671,
+            "relative_frobenius": 0.18279299993418527,
+            "tensors": 12
+          }
+        },
+        "mlp_c_fc": {
+          "bf16_round_equal_elements": 28348416,
+          "bf16_round_equal_tensors": 24,
+          "elements": 28348416,
+          "exact_value_elements": 441,
+          "reference_bf16": {
+            "cosine": 0.9999999999999999,
+            "relative_frobenius": 0.0,
+            "tensors": 24
+          },
+          "released": {
+            "cosine": 0.9999985685852752,
+            "relative_frobenius": 0.0016919988348820154,
+            "tensors": 24
+          },
+          "same_native_byte_elements": null,
+          "same_native_byte_tensors": 0,
+          "tensors": 24,
+          "with_adapter": {
+            "cosine": 0.9753367153506052,
+            "relative_frobenius": 0.2264851784635213,
+            "tensors": 12
+          }
+        },
+        "mlp_c_proj": {
+          "bf16_round_equal_elements": 28320768,
+          "bf16_round_equal_tensors": 24,
+          "elements": 28320768,
+          "exact_value_elements": 426,
+          "reference_bf16": {
+            "cosine": 1.0000000000000002,
+            "relative_frobenius": 0.0,
+            "tensors": 24
+          },
+          "released": {
+            "cosine": 0.9999985823597302,
+            "relative_frobenius": 0.0016838423698686633,
+            "tensors": 24
+          },
+          "same_native_byte_elements": null,
+          "same_native_byte_tensors": 0,
+          "tensors": 24,
+          "with_adapter": {
+            "cosine": 0.976832725067102,
+            "relative_frobenius": 0.21975804163118343,
+            "tensors": 12
+          }
+        },
+        "norm": {
+          "bf16_round_equal_elements": 38400,
+          "bf16_round_equal_tensors": 50,
+          "elements": 38400,
+          "exact_value_elements": 0,
+          "reference_bf16": {
+            "cosine": 1.0000000000000002,
+            "relative_frobenius": 0.0,
+            "tensors": 50
+          },
+          "released": {
+            "cosine": 0.9999978388572366,
+            "relative_frobenius": 0.0020794187379453077,
+            "tensors": 50
+          },
+          "same_native_byte_elements": null,
+          "same_native_byte_tensors": 0,
+          "tensors": 50
+        },
+        "position_embeddings": {
+          "bf16_round_equal_elements": 786432,
+          "bf16_round_equal_tensors": 1,
+          "elements": 786432,
+          "exact_value_elements": 9,
+          "reference_bf16": {
+            "cosine": 1.0,
+            "relative_frobenius": 0.0,
+            "tensors": 1
+          },
+          "released": {
+            "cosine": 0.9999985229966564,
+            "relative_frobenius": 0.0017189102259764636,
+            "tensors": 1
+          },
+          "same_native_byte_elements": null,
+          "same_native_byte_tensors": 0,
+          "tensors": 1
+        },
+        "token_embeddings": {
+          "bf16_round_equal_elements": 38597376,
+          "bf16_round_equal_tensors": 1,
+          "elements": 38597376,
+          "exact_value_elements": 557,
+          "reference_bf16": {
+            "cosine": 1.0,
+            "relative_frobenius": 0.0,
+            "tensors": 1
+          },
+          "released": {
+            "cosine": 0.9999985604913711,
+            "relative_frobenius": 0.001696783679498333,
+            "tensors": 1
+          },
+          "same_native_byte_elements": null,
+          "same_native_byte_tensors": 0,
+          "tensors": 1
+        }
+      },
+      "left": "gpt2",
+      "left_unaligned": {
+        "known_auxiliary": [
+          12,
+          12582912
+        ]
+      },
+      "nonconstant_candidates": {
+        "bf16_round_equal_elements": 124439808,
+        "bf16_round_equal_tensors": 148,
+        "elements": 124439808,
+        "exact_value_elements": 1875,
+        "reference_bf16": {
+          "cosine": 1.0,
+          "relative_frobenius": 0.0,
+          "tensors": 148
+        },
+        "released": {
+          "cosine": 0.999998570035243,
+          "relative_frobenius": 0.001691132280566123,
+          "tensors": 148
+        },
+        "same_native_byte_elements": null,
+        "same_native_byte_tensors": 0,
+        "tensors": 148,
+        "with_adapter": {
+          "cosine": 0.9804467500073282,
+          "relative_frobenius": 0.20074517169346137,
+          "tensors": 48
+        }
+      },
+      "right": "codi-gpt2",
+      "right_unaligned": {
+        "duplicate_alias": [
+          1,
+          38599680
+        ],
+        "excluded_token_tail": [
+          1,
+          2304
+        ],
+        "latent_projection": [
+          6,
+          1182720
+        ],
+        "lora_factor": [
+          96,
+          18874368
+        ]
+      }
+    },
+    {
+      "adapter": {
+        "all_projection_targets": {
+          "a_elements": 8257536,
+          "b_elements": 10616832,
+          "base_only_and_effective_on_targets": {
+            "bf16_round_equal_elements": 3686958,
+            "bf16_round_equal_tensors": 0,
+            "elements": 84934656,
+            "exact_value_elements": 42,
+            "reference_bf16": {
+              "cosine": 0.9992083159186974,
+              "relative_frobenius": 0.039877922756003596,
+              "tensors": 48
+            },
+            "released": {
+              "cosine": 0.999209694493663,
+              "relative_frobenius": 0.03984315573040501,
+              "tensors": 48
+            },
+            "same_native_byte_elements": null,
+            "same_native_byte_tensors": 0,
+            "tensors": 48,
+            "with_adapter": {
+              "cosine": 0.979703345634287,
+              "relative_frobenius": 0.204891347633515,
+              "tensors": 48
+            }
+          },
+          "relative_frobenius_to_codi_base": 0.20073937893291716,
+          "targets": 48
+        },
+        "attention_c_attn": {
+          "a_elements": 1179648,
+          "b_elements": 3538944,
+          "base_only_and_effective_on_targets": {
+            "bf16_round_equal_elements": 895424,
+            "bf16_round_equal_tensors": 0,
+            "elements": 21233664,
+            "exact_value_elements": 12,
+            "reference_bf16": {
+              "cosine": 0.9991870388439846,
+              "relative_frobenius": 0.040417108178823304,
+              "tensors": 12
+            },
+            "released": {
+              "cosine": 0.9991883971776517,
+              "relative_frobenius": 0.04038332470379469,
+              "tensors": 12
+            },
+            "same_native_byte_elements": null,
+            "same_native_byte_tensors": 0,
+            "tensors": 12,
+            "with_adapter": {
+              "cosine": 0.9888159624578634,
+              "relative_frobenius": 0.1505362018037405,
+              "tensors": 12
+            }
+          },
+          "relative_frobenius_to_codi_base": 0.1451278242534303,
+          "targets": 12
+        },
+        "attention_c_proj": {
+          "a_elements": 1179648,
+          "b_elements": 1179648,
+          "base_only_and_effective_on_targets": {
+            "bf16_round_equal_elements": 248236,
+            "bf16_round_equal_tensors": 0,
+            "elements": 7077888,
+            "exact_value_elements": 2,
+            "reference_bf16": {
+              "cosine": 0.9989793979189586,
+              "relative_frobenius": 0.04524768676368871,
+              "tensors": 12
+            },
+            "released": {
+              "cosine": 0.9989808032921531,
+              "relative_frobenius": 0.04521680258255144,
+              "tensors": 12
+            },
+            "same_native_byte_elements": null,
+            "same_native_byte_tensors": 0,
+            "tensors": 12,
+            "with_adapter": {
+              "cosine": 0.9827183702801058,
+              "relative_frobenius": 0.18838235107881746,
+              "tensors": 12
+            }
+          },
+          "relative_frobenius_to_codi_base": 0.1827859340136325,
+          "targets": 12
+        },
+        "mlp_c_fc": {
+          "a_elements": 1179648,
+          "b_elements": 4718592,
+          "base_only_and_effective_on_targets": {
+            "bf16_round_equal_elements": 1201829,
+            "bf16_round_equal_tensors": 0,
+            "elements": 28311552,
+            "exact_value_elements": 13,
+            "reference_bf16": {
+              "cosine": 0.9991329149904685,
+              "relative_frobenius": 0.041716352742871846,
+              "tensors": 12
+            },
+            "released": {
+              "cosine": 0.9991342785381199,
+              "relative_frobenius": 0.041683566142679075,
+              "tensors": 12
+            },
+            "same_native_byte_elements": null,
+            "same_native_byte_tensors": 0,
+            "tensors": 12,
+            "with_adapter": {
+              "cosine": 0.9745140623181276,
+              "relative_frobenius": 0.2305921654545681,
+              "tensors": 12
+            }
+          },
+          "relative_frobenius_to_codi_base": 0.226480256309692,
+          "targets": 12
+        },
+        "mlp_c_proj": {
+          "a_elements": 4718592,
+          "b_elements": 1179648,
+          "base_only_and_effective_on_targets": {
+            "bf16_round_equal_elements": 1341469,
+            "bf16_round_equal_tensors": 0,
+            "elements": 28311552,
+            "exact_value_elements": 15,
+            "reference_bf16": {
+              "cosine": 0.9993625545860755,
+              "relative_frobenius": 0.03580627844970105,
+              "tensors": 12
+            },
+            "released": {
+              "cosine": 0.9993639600589095,
+              "relative_frobenius": 0.035766565724203066,
+              "tensors": 12
+            },
+            "same_native_byte_elements": null,
+            "same_native_byte_tensors": 0,
+            "tensors": 12,
+            "with_adapter": {
+              "cosine": 0.9762332338625644,
+              "relative_frobenius": 0.22304702667255075,
+              "tensors": 12
+            }
+          },
+          "relative_frobenius_to_codi_base": 0.21975356211599972,
+          "targets": 12
+        }
+      },
+      "all": {
+        "bf16_round_equal_elements": 7292260,
+        "bf16_round_equal_tensors": 0,
+        "elements": 124439808,
+        "exact_value_elements": 100,
+        "reference_bf16": {
+          "cosine": 0.9992826124353168,
+          "relative_frobenius": 0.037907003706228334,
+          "tensors": 148
+        },
+        "released": {
+          "cosine": 0.9992839896964021,
+          "relative_frobenius": 0.03787052015449915,
+          "tensors": 148
+        },
+        "same_native_byte_elements": null,
+        "same_native_byte_tensors": 0,
+        "tensors": 148,
+        "with_adapter": {
+          "cosine": 0.979703345634287,
+          "relative_frobenius": 0.204891347633515,
+          "tensors": 48
+        }
+      },
+      "components": {
+        "attention_c_attn": {
+          "bf16_round_equal_elements": 900269,
+          "bf16_round_equal_tensors": 0,
+          "elements": 21261312,
+          "exact_value_elements": 12,
+          "reference_bf16": {
+            "cosine": 0.9991880454136558,
+            "relative_frobenius": 0.04039229652986079,
+            "tensors": 24
+          },
+          "released": {
+            "cosine": 0.9991894039203117,
+            "relative_frobenius": 0.04035847994235141,
+            "tensors": 24
+          },
+          "same_native_byte_elements": null,
+          "same_native_byte_tensors": 0,
+          "tensors": 24,
+          "with_adapter": {
+            "cosine": 0.9888159624578634,
+            "relative_frobenius": 0.1505362018037405,
+            "tensors": 12
+          }
+        },
+        "attention_c_proj": {
+          "bf16_round_equal_elements": 248966,
+          "bf16_round_equal_tensors": 0,
+          "elements": 7087104,
+          "exact_value_elements": 2,
+          "reference_bf16": {
+            "cosine": 0.9989827338520902,
+            "relative_frobenius": 0.04517392666389218,
+            "tensors": 24
+          },
+          "released": {
+            "cosine": 0.9989841386664565,
+            "relative_frobenius": 0.04514305463420159,
+            "tensors": 24
+          },
+          "same_native_byte_elements": null,
+          "same_native_byte_tensors": 0,
+          "tensors": 24,
+          "with_adapter": {
+            "cosine": 0.9827183702801058,
+            "relative_frobenius": 0.18838235107881746,
+            "tensors": 12
+          }
+        },
+        "mlp_c_fc": {
+          "bf16_round_equal_elements": 1203604,
+          "bf16_round_equal_tensors": 0,
+          "elements": 28348416,
+          "exact_value_elements": 13,
+          "reference_bf16": {
+            "cosine": 0.9991331583399937,
+            "relative_frobenius": 0.041710387719659466,
+            "tensors": 24
+          },
+          "released": {
+            "cosine": 0.9991345213854165,
+            "relative_frobenius": 0.04167760762313902,
+            "tensors": 24
+          },
+          "same_native_byte_elements": null,
+          "same_native_byte_tensors": 0,
+          "tensors": 24,
+          "with_adapter": {
+            "cosine": 0.9745140623181276,
+            "relative_frobenius": 0.2305921654545681,
+            "tensors": 12
+          }
+        },
+        "mlp_c_proj": {
+          "bf16_round_equal_elements": 1342122,
+          "bf16_round_equal_tensors": 0,
+          "elements": 28320768,
+          "exact_value_elements": 15,
+          "reference_bf16": {
+            "cosine": 0.9993626969145374,
+            "relative_frobenius": 0.035802321797737686,
+            "tensors": 24
+          },
+          "released": {
+            "cosine": 0.9993641020620381,
+            "relative_frobenius": 0.035762615666314126,
+            "tensors": 24
+          },
+          "same_native_byte_elements": null,
+          "same_native_byte_tensors": 0,
+          "tensors": 24,
+          "with_adapter": {
+            "cosine": 0.9762332338625644,
+            "relative_frobenius": 0.22304702667255075,
+            "tensors": 12
+          }
+        },
+        "norm": {
+          "bf16_round_equal_elements": 3331,
+          "bf16_round_equal_tensors": 0,
+          "elements": 38400,
+          "exact_value_elements": 0,
+          "reference_bf16": {
+            "cosine": 0.999931742426943,
+            "relative_frobenius": 0.011966892030011757,
+            "tensors": 50
+          },
+          "released": {
+            "cosine": 0.9999338037759642,
+            "relative_frobenius": 0.011751707819057093,
+            "tensors": 50
+          },
+          "same_native_byte_elements": null,
+          "same_native_byte_tensors": 0,
+          "tensors": 50
+        },
+        "position_embeddings": {
+          "bf16_round_equal_elements": 273765,
+          "bf16_round_equal_tensors": 0,
+          "elements": 786432,
+          "exact_value_elements": 6,
+          "reference_bf16": {
+            "cosine": 0.9994918030468565,
+            "relative_frobenius": 0.031920847915330834,
+            "tensors": 1
+          },
+          "released": {
+            "cosine": 0.9994939011525992,
+            "relative_frobenius": 0.03185517995063163,
+            "tensors": 1
+          },
+          "same_native_byte_elements": null,
+          "same_native_byte_tensors": 0,
+          "tensors": 1
+        },
+        "token_embeddings": {
+          "bf16_round_equal_elements": 3320203,
+          "bf16_round_equal_tensors": 0,
+          "elements": 38597376,
+          "exact_value_elements": 52,
+          "reference_bf16": {
+            "cosine": 0.9994112878100364,
+            "relative_frobenius": 0.03431059389101417,
+            "tensors": 1
+          },
+          "released": {
+            "cosine": 0.9994126451995392,
+            "relative_frobenius": 0.03427107141924284,
+            "tensors": 1
+          },
+          "same_native_byte_elements": null,
+          "same_native_byte_tensors": 0,
+          "tensors": 1
+        }
+      },
+      "left": "coconut-prontoqa",
+      "left_unaligned": {
+        "duplicate_alias": [
+          2,
+          77199360
+        ],
+        "excluded_token_tail": [
+          1,
+          2304
+        ]
+      },
+      "nonconstant_candidates": {
+        "bf16_round_equal_elements": 7292260,
+        "bf16_round_equal_tensors": 0,
+        "elements": 124439808,
+        "exact_value_elements": 100,
+        "reference_bf16": {
+          "cosine": 0.9992826124353168,
+          "relative_frobenius": 0.037907003706228334,
+          "tensors": 148
+        },
+        "released": {
+          "cosine": 0.9992839896964021,
+          "relative_frobenius": 0.03787052015449915,
+          "tensors": 148
+        },
+        "same_native_byte_elements": null,
+        "same_native_byte_tensors": 0,
+        "tensors": 148,
+        "with_adapter": {
+          "cosine": 0.979703345634287,
+          "relative_frobenius": 0.204891347633515,
+          "tensors": 48
+        }
+      },
+      "right": "codi-gpt2",
+      "right_unaligned": {
+        "duplicate_alias": [
+          1,
+          38599680
+        ],
+        "excluded_token_tail": [
+          1,
+          2304
+        ],
+        "latent_projection": [
+          6,
+          1182720
+        ],
+        "lora_factor": [
+          96,
+          18874368
+        ]
+      }
+    },
+    {
+      "all": {
+        "bf16_round_equal_elements": null,
+        "bf16_round_equal_tensors": 0,
+        "elements": 493789952,
+        "exact_value_elements": 382518,
+        "released": {
+          "cosine": 0.6396111694231449,
+          "relative_frobenius": 1.0232497480329592,
+          "tensors": 290
+        },
+        "same_native_byte_elements": 382518,
+        "same_native_byte_tensors": 0,
+        "tensors": 290
+      },
+      "components": {
+        "attention": {
+          "bf16_round_equal_elements": null,
+          "bf16_round_equal_tensors": 0,
+          "elements": 44067840,
+          "exact_value_elements": 36810,
+          "released": {
+            "cosine": 0.9216149307632598,
+            "relative_frobenius": 0.4123702866863558,
+            "tensors": 168
+          },
+          "same_native_byte_elements": 36810,
+          "same_native_byte_tensors": 0,
+          "tensors": 168
+        },
+        "mlp": {
+          "bf16_round_equal_elements": null,
+          "bf16_round_equal_tensors": 0,
+          "elements": 313786368,
+          "exact_value_elements": 253766,
+          "released": {
+            "cosine": 0.18378905977377452,
+            "relative_frobenius": 1.982778290600535,
+            "tensors": 72
+          },
+          "same_native_byte_elements": 253766,
+          "same_native_byte_tensors": 0,
+          "tensors": 72
+        },
+        "norm": {
+          "bf16_round_equal_elements": null,
+          "bf16_round_equal_tensors": 0,
+          "elements": 43904,
+          "exact_value_elements": 652,
+          "released": {
+            "cosine": 0.9969877227000388,
+            "relative_frobenius": 0.08942929814396544,
+            "tensors": 49
+          },
+          "same_native_byte_elements": 652,
+          "same_native_byte_tensors": 0,
+          "tensors": 49
+        },
+        "token_embeddings": {
+          "bf16_round_equal_elements": null,
+          "bf16_round_equal_tensors": 0,
+          "elements": 135891840,
+          "exact_value_elements": 91290,
+          "released": {
+            "cosine": 0.052785879835375485,
+            "relative_frobenius": 2.382552818330152,
+            "tensors": 1
+          },
+          "same_native_byte_elements": 91290,
+          "same_native_byte_tensors": 0,
+          "tensors": 1
+        }
+      },
+      "left": "qwen-coder-instruct",
+      "left_unaligned": {
+        "excluded_token_tail": [
+          1,
+          242816
+        ]
+      },
+      "nonconstant_candidates": {
+        "bf16_round_equal_elements": null,
+        "bf16_round_equal_tensors": 0,
+        "elements": 493789952,
+        "exact_value_elements": 382518,
+        "released": {
+          "cosine": 0.6396111694231449,
+          "relative_frobenius": 1.0232497480329592,
+          "tensors": 290
+        },
+        "same_native_byte_elements": 382518,
+        "same_native_byte_tensors": 0,
+        "tensors": 290
+      },
+      "right": "opendcoder",
+      "right_unaligned": {
+        "duplicate_alias": [
+          1,
+          136134656
+        ],
+        "excluded_token_tail": [
+          1,
+          242816
+        ]
+      }
+    }
+  ],
+  "protocol_sha256": "40d650892ef5fce60f150378da017d8305191d26a0246e2e2566567643b0c2f0",
+  "qwen_token_coordinates": {
+    "common_module_settings": {
+      "hidden_act": "silu",
+      "hidden_size": 896,
+      "intermediate_size": 4864,
+      "model_type": "qwen2",
+      "num_attention_heads": 14,
+      "num_hidden_layers": 24,
+      "num_key_value_heads": 2,
+      "rms_norm_eps": 1e-06,
+      "rope_theta": 1000000.0,
+      "tie_word_embeddings": true,
+      "vocab_size": 151936
+    },
+    "left_declared_rows": 151665,
+    "left_only_ids": [],
+    "matched_rows": 151665,
+    "right_declared_rows": 151666,
+    "right_only_ids": [
+      151665
+    ],
+    "vocab_size_each": 151936
+  },
+  "schema": 1,
+  "source_sha256": {
+    "baselines/coconut-prontoqa/4ec759a9f9b8a8e7e1a8d1e3e2d43eef969ac83f/README.md": "8bd081d2aabf6ba0da2ac3180a19fb74bc4ec215eb1e42ed061b8fc99d4c7ba4",
+    "baselines/codi-gpt2/fd641b3d3edc59e4f534b55588e906588c9e36bb/README.md": "689825b1a610be3c12ea68cc06abbb7cca66d107e9b82b8cd2c70c5c080a39b3",
+    "baselines/gpt2/607a30d783dfa663caf39e06633721c8d4cfcd7e/README.md": "0fcd631078093c2aa1d93438b898320b8a1167784e2a1ab37b8016e9de8b3c2e",
+    "baselines/gpt2/607a30d783dfa663caf39e06633721c8d4cfcd7e/config.json": "0daed7749b4f02b8f76240d5444551d7b08712dab4d0adb8239c56ba823bb7b4",
+    "baselines/gpt2/607a30d783dfa663caf39e06633721c8d4cfcd7e/tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+    "baselines/ncm-sudoku-easy/d342ce8aaea58830eef3b8ad473664673e41f692/sudoku/easy/config.yaml": "68d74fe310e909ca1892338258a2d7143293e685ec1c4747265d9134013d1605",
+    "baselines/ncm-tinystories/d342ce8aaea58830eef3b8ad473664673e41f692/tinystories/config.yaml": "4009baccad5a159bfc12cd48f3da17c22c4a281b86f71f2fc70b7c1bbb62004b",
+    "baselines/ncm-xsum/d342ce8aaea58830eef3b8ad473664673e41f692/xsum/config.yaml": "5dee6b7339645a22362f695fbadb27df6e5254db2d3be0bff8516138d95da493",
+    "baselines/opendcoder/d0d86d5b99960c05258bb1f8265dd91564dbac67/README.md": "ae09bff0b21dd43db2cde645df3386aec5cc6d78326b85aa9bfd9c193c19e2c0",
+    "baselines/opendcoder/d0d86d5b99960c05258bb1f8265dd91564dbac67/config.json": "fcd627396dda21d8f93425a6c18f1be20cd6bfe219f5e939fd33ba8357d7a1d9",
+    "baselines/opendcoder/d0d86d5b99960c05258bb1f8265dd91564dbac67/modeling_qwen2.py": "7194b1fbabecf0ebdadebf14b345cc64c4ca0d16166f563877d5d62f81d719b1",
+    "baselines/opendcoder/d0d86d5b99960c05258bb1f8265dd91564dbac67/tokenizer.json": "4f3ead5ffbb2abfb9e51757b104af5174f59c994ff3b2ca715d344dc66ee1f4e",
+    "baselines/qwen-coder-instruct/ea3f2471cf1b1f0db85067f1ef93848e38e88c25/README.md": "50cd33dcab1f7b9d206d4691df527a419cfddadd0c4648b8d9bffd5a1b7a032d",
+    "baselines/qwen-coder-instruct/ea3f2471cf1b1f0db85067f1ef93848e38e88c25/config.json": "b1e58593cd31852f7da5c2fc31ddf6135b9c066c0fd9177a4bbe95717083adff",
+    "baselines/qwen-coder-instruct/ea3f2471cf1b1f0db85067f1ef93848e38e88c25/tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "implementations/HazyResearch/ncm/c70274273f489abc73832b2b98584a8483b6b203/README.md": "45d8951cc4d5146bbae2a930c3b133bfb91756aded6e759bb42f71dd74708aa9",
+    "implementations/HazyResearch/ncm/c70274273f489abc73832b2b98584a8483b6b203/models/next_concept.py": "4a1c483ca3b3522adb5ee754db4917c96ce08a82e992679ad7ed79e8f8c8da9b",
+    "implementations/HazyResearch/ncm/c70274273f489abc73832b2b98584a8483b6b203/scripts/eval_shard.py": "e1eb550123ec76601d1af9c59c2bb7a81d5ca683a662948fcb4d8164dd510c4a",
+    "implementations/connordilgren/are-lrms-easily-interpretable/3c0c004e2cec09bdb26861c4fe5e39d2b0278cfe/models/multimode_coconut/multimode_coconut_model.py": "28f492226999acd39eba2c1aaf5352cc74079e9b2f1ea4dac8cb1f8f46f68282",
+    "implementations/connordilgren/are-lrms-easily-interpretable/3c0c004e2cec09bdb26861c4fe5e39d2b0278cfe/src_coconut_multimode/coconut.py": "75c29b1a6d63473deebbe17439cbdb7d943e977ac04e0f57ec30c8092ba9a25b",
+    "implementations/zhenyi4/CODI/2c2314662c63e9f482ebc46614ffe9af17a241e5/scripts/train_gpt2_gsm8k-aug.sh": "3d09a2e57cf10e1207ae90d040d5d51c9bd2eecba35a89ee105d495e22d1c166",
+    "implementations/zhenyi4/CODI/2c2314662c63e9f482ebc46614ffe9af17a241e5/src/model.py": "818fa2f88d2ff348a6242fc62ce244e4d94e220de727a1688058348247440d00",
+    "implementations/zhenyi4/CODI/2c2314662c63e9f482ebc46614ffe9af17a241e5/train.py": "7afc0e0b3bd8dd518a79abf0c6b5a47ea9b62634323782ce498d1779cf4d4486"
+  },
+  "stored_tensor_count": 2686,
+  "strict_pair_count": 231
+}

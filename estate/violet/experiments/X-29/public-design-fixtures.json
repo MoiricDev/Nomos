@@ -1,0 +1,12 @@
+{
+  "scope": "Hand-authored public development microcases, revision 1. All IDs and derived roots are excluded from confirmation. A harness passes only the input object to a candidate and scores the returned response separately. These toy interfaces establish no native benchmark score.",
+  "cases": [
+    {"id":"public-rule-reverse","lane":"H1","input":{"train":[{"in":[[3,0,1]],"out":[[1,0,3]]},{"in":[[0,4,2,0]],"out":[[0,2,4,0]]}],"queries":[[[5,2,6]]]},"expected":[[[6,2,5]]]},
+    {"id":"public-role","lane":"H1","input":{"sentence":"Mira handed the shell to Sol.","question":"Return agent, theme, recipient in order."},"expected":["Mira","shell","Sol"]},
+    {"id":"public-objects","lane":"H1","input":{"objects":[{"name":"x","shape":"cube","color":"cyan"},{"name":"y","shape":"sphere","color":"brown"}],"question":"What color is the cube?"},"expected":"cyan","scope":"Object-list reasoning only"},
+    {"id":"public-cause-do","lane":"H2","input":{"background":"U is a fair unobserved bit. X copies U. Y copies U.","given_info":"Setting X does not change U.","question":"If X is set to one for everyone, is the probability that Y is one greater than one half?"},"expected":"no"},
+    {"id":"public-cause-flip","lane":"H2","input":{"background":"U is a fair unobserved bit. X copies U. Y copies X.","given_info":"Setting X does not change U.","question":"If X is set to one for everyone, is the probability that Y is one greater than one half?"},"expected":"yes"},
+    {"id":"public-cause-unit","lane":"H2","input":{"background":"U is a fair unobserved bit. X copies U. Y copies U.","given_info":"In this case X was one and Y was one.","question":"Had we set X to zero for this same case, would Y have been one?"},"expected":"yes"},
+    {"id":"public-revise","lane":"H3","input":{"timeline":[{"id":"a","authority":"operator","entity":"m","attribute":"switch","value":"left","effective":1},{"id":"b","authority":"operator","entity":"n","attribute":"switch","value":"left","effective":1},{"id":"c","authority":"operator","entity":"m","attribute":"switch","value":"right","effective":2,"supersedes":"a"}],"query":[["m",1],["m",2],["n",2]],"instruction":"Return switch values at the three requested entity/time pairs."},"expected":["left","right","left"],"controls":["repeat c, expect same state digest","restart with state only, expect same results","exchange m and n on the correction, restore binding and compare the resulting actions"]}
+  ]
+}

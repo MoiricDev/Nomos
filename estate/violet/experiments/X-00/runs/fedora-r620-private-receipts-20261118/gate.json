@@ -1,0 +1,90 @@
+{
+  "status": "qualified",
+  "schema": 2,
+  "evidence": "workstation_qualification",
+  "hard_mib": 1792,
+  "matrix_path": "experiments/X-00/runs/fedora-r620-private-receipts-20261118",
+  "source_revision": "a3fe99ae9880fecc65a5070877ba230ecf9c9b32",
+  "driver": "620.70.06",
+  "uuid": "GPU-9cfade90-dabc-1aeb-423c-1a96ba059764",
+  "bdf": "00000000:01:00.0",
+  "kernel": "7.3.4-200.fc44.x86_64",
+  "boot_id": "2737f000-4829-45f3-b024-36d282ef695f",
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/violet.slice/violet-research.service",
+  "policy_sha256": "25ab3b21345998bcbcb4213cdb6cb25a540324bf5fe0a033e4fec1a53079a50b",
+  "runner_sha256": "14b5bdc440584825593d679776cf24bb9742cf694047fe55d329fd04e4e583ec",
+  "helper_sha256": "2c0d64e5184b444c376c0370c466fa0bcf09f4094bb63eb2809da0757d59eb14",
+  "observer_sha256": "edac672b46d2972c5797540279bc0c5fffdf42f019db35001cc192fc2ff9052a",
+  "probe_binary_sha256": "e9d004eb7aa60dbd4633c854b8bc3eabd21a9cbcf00e78755858403c9c358605",
+  "cubin_sha256": "af416ed8585e9edea1cf2f14183ace918dc67e60030cd5c16743bccf19ab46c0",
+  "toolkit_version": "13.5",
+  "nvrtc_sha256": "44ebb8fb03f71db133ae4630d059051ff98f5ecfbd909badf0d21f1f21c2df8f",
+  "inputs": [
+    {
+      "hard_mib": 512,
+      "backend": "sync",
+      "worker": "experiments/X-00/runs/fedora-r620-private-receipts-20261118/512-sync/worker.json",
+      "worker_sha256": "c3a6a05c95396f7285cafa81884e9eea49718b80cccf325de2fe80e1b6e4e1f7",
+      "probe": "experiments/X-00/runs/fedora-r620-private-receipts-20261118/512-sync/probe.jsonl",
+      "probe_sha256": "2604a82eaf426d6e17552b82882f26229b0ef563dbd55000fbaf7c757b90c5d1",
+      "probe_peak_bytes": 130002400,
+      "probe_peak_source": "dmem.peak",
+      "worker_sampled_peak_bytes": 10485760
+    },
+    {
+      "hard_mib": 512,
+      "backend": "pool",
+      "worker": "experiments/X-00/runs/fedora-r620-private-receipts-20261118/512-pool/worker.json",
+      "worker_sha256": "9164402244262c14669a52ab76acec2abf13bb6cef8e3ddcf55ea7bf18f71fca",
+      "probe": "experiments/X-00/runs/fedora-r620-private-receipts-20261118/512-pool/probe.jsonl",
+      "probe_sha256": "ade0f2e8845acd5d3da02d3d7dc3510a20dd51673113d5797550b78698d8ff74",
+      "probe_peak_bytes": 515878368,
+      "probe_peak_source": "dmem.peak",
+      "worker_sampled_peak_bytes": 146779616
+    },
+    {
+      "hard_mib": 768,
+      "backend": "sync",
+      "worker": "experiments/X-00/runs/fedora-r620-private-receipts-20261118/768-sync/worker.json",
+      "worker_sha256": "33c24f4c84186b24cb5ed3ce5fe5244be1b87e6d8a22e1bdac65aedd497883d8",
+      "probe": "experiments/X-00/runs/fedora-r620-private-receipts-20261118/768-sync/probe.jsonl",
+      "probe_sha256": "466e6c1b6341ae163e7f4057e828b152cadbdc9ea8dfde9c26f69fdf6cfb97bd",
+      "probe_peak_bytes": 545259520,
+      "probe_peak_source": "dmem.peak",
+      "worker_sampled_peak_bytes": 130002400
+    },
+    {
+      "hard_mib": 768,
+      "backend": "pool",
+      "worker": "experiments/X-00/runs/fedora-r620-private-receipts-20261118/768-pool/worker.json",
+      "worker_sha256": "6fe5d565a9c2adc57eb4fd2eb84e9c24d6f847846fd531f1f21830d89b443dd8",
+      "probe": "experiments/X-00/runs/fedora-r620-private-receipts-20261118/768-pool/probe.jsonl",
+      "probe_sha256": "d315e5bd627f594bc4514dce291c227d104ee4805d08ffe3639533fa7ae8d322",
+      "probe_peak_bytes": 549432800,
+      "probe_peak_source": "dmem.peak",
+      "worker_sampled_peak_bytes": 146779616
+    },
+    {
+      "hard_mib": 1792,
+      "backend": "sync",
+      "worker": "experiments/X-00/runs/fedora-r620-private-receipts-20261118/1792-sync/worker.json",
+      "worker_sha256": "0de3b2c96f61410a7fee23387b6a7282a6ccd910e08560bf8eb7180cc0e21fd0",
+      "probe": "experiments/X-00/runs/fedora-r620-private-receipts-20261118/1792-sync/probe.jsonl",
+      "probe_sha256": "1187957cdb5fb9e3d62e1ef43316a9e0f1554d07ba5e28224efb5d796c8d9f28",
+      "probe_peak_bytes": 1845493760,
+      "probe_peak_source": "dmem.peak",
+      "worker_sampled_peak_bytes": 130002400
+    },
+    {
+      "hard_mib": 1792,
+      "backend": "pool",
+      "worker": "experiments/X-00/runs/fedora-r620-private-receipts-20261118/1792-pool/worker.json",
+      "worker_sha256": "f779a4a94a470582daf2f14dbe27242f6e946b58119b51775ac6721fc1856f4a",
+      "probe": "experiments/X-00/runs/fedora-r620-private-receipts-20261118/1792-pool/probe.jsonl",
+      "probe_sha256": "d7713272300857faeed7af30035e4b4625d6e811efa15cf679dc8562a83c8b21",
+      "probe_peak_bytes": 1858055648,
+      "probe_peak_source": "dmem.peak",
+      "worker_sampled_peak_bytes": 146779616
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+#!/usr/bin/python3
+"""Submit one immutable sanitized campaign record and verify exact canonical readback."""
+
+import argparse
+import fcntl
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import socket
+import stat
+import subprocess
+import sys
+from tempfile import NamedTemporaryFile
+import time
+from uuid import NAMESPACE_URL, uuid5
+
+
+DEFAULT_CONFIG = Path('/data/violet/composite-v1/fabric/env')
+PRODUCER = 'violet-composite'
+FORMAT = 'violet.composite.record.v1'
+MAX_RECORD_BYTES = 28 * 1024
+
+
+class Pending(Exception):
+    """Transport or projection has yet to establish the report's visibility."""
+
+
+def canonical(value):
+    return json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(',', ':'))
+
+
+def unique_object(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError('record contains a duplicate JSON member')
+    return result
+
+
+def project(path):
+    with path.open('rb') as file:
+        raw = file.read(4 * MAX_RECORD_BYTES + 1)
+    if len(raw) > 4 * MAX_RECORD_BYTES:
+        raise ValueError('input exceeds the reporting size limit')
+    record = json.loads(raw, object_pairs_hook=unique_object)
+    label = record.get('record_id') if isinstance(record, dict) else None
+    if not isinstance(label, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}', label):
+        raise ValueError('record requires a stable record_id of up to 128 ASCII letters, digits or ._-')
+    record_json = canonical(record)
+    serialized = record_json.encode('utf-8')
+    if len(serialized) > MAX_RECORD_BYTES:
+        raise ValueError('canonical record exceeds 28 KiB')
+    report_id = str(uuid5(NAMESPACE_URL, f'urn:violet:composite:record:{label}'))
+    return {'format': FORMAT, 'message': f'{FORMAT}/{report_id}', 'record_id': label,
+            'report_id': report_id, 'record_sha256': sha256(serialized).hexdigest(),
+            'record_json': record_json}
+
+
+def private(path, directory=False):
+    metadata = path.lstat()
+    expected_type = stat.S_ISDIR if directory else stat.S_ISREG
+    if not expected_type(metadata.st_mode) or metadata.st_uid != os.getuid() or metadata.st_mode & 0o077:
+        raise ValueError(f'{path.name} must be private and owned by the current user')
+
+
+def save(path, data):
+    temporary = None
+    try:
+        with NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as file:
+            temporary = Path(file.name)
+            file.write(canonical(data) + '\n')
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(temporary, path)
+        directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def exchange(config, request):
+    body = canonical(request).encode('utf-8')
+    if len(body) > 60 * 1024:
+        raise ValueError('record exceeds the encoded Fabric frame budget')
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+            connection.settimeout(2)
+            connection.connect(config['socket'])
+            connection.sendall(len(body).to_bytes(4, 'big') + body)
+            with connection.makefile('rb') as reader:
+                header = reader.read(4)
+                if len(header) != 4:
+                    raise Pending('Spindle response lost')
+                length = int.from_bytes(header, 'big')
+                if not 0 < length <= 256 * 1024:
+                    raise ValueError('invalid Spindle response size')
+                payload = reader.read(length)
+                if len(payload) != length:
+                    raise Pending('Spindle response incomplete')
+    except OSError as error:
+        raise Pending('Spindle unavailable') from error
+    reply = json.loads(payload)
+    if reply['result'] == 'error':
+        if reply['error'] in {'generation expired', 'storage full'}:
+            raise Pending(f'Spindle: {reply["error"]}')
+        raise ValueError(f'Spindle refused the immutable submission: {reply["error"]}')
+    return reply
+
+
+def submit(config, journals, state_path, report_id):
+    if state_path.exists():
+        private(state_path)
+        outbox = json.loads(state_path.read_bytes())
+    else:
+        outbox = {'sequence': 0, 'expires_unix_s': 0}
+    pending = outbox.get('pending')
+    selected = pending or report_id
+    journal_path = journals / f'{selected}.json'
+    private(journal_path)
+    journal = json.loads(journal_path.read_bytes())
+    if journal['origin'] != config['origin'] or journal['authority'] != config['authority']:
+        raise ValueError('journal belongs to another Fabric deployment')
+    if not ('receipt' in journal or 'canonical_identity' in journal):
+        if pending is None:
+            if outbox['expires_unix_s'] <= time.time() + 1:
+                check_origin(config)
+                lease = exchange(config, {'command': 'lease_for_origin', 'producer': PRODUCER,
+                                          'expected_origin': config['origin']})
+                if lease['result'] != 'lease':
+                    raise ValueError('unexpected Spindle lease reply')
+                outbox = {'generation': lease['generation'], 'expires_unix_s': lease['expires_unix_s'],
+                          'sequence': 0}
+            outbox['sequence'] += 1
+            outbox['pending'] = report_id
+            save(state_path, outbox)
+        identity = {'producer': PRODUCER, 'generation': outbox['generation'],
+                    'sequence': outbox['sequence']}
+        if outbox['expires_unix_s'] <= time.time():
+            # A projected exact match resolves an expired delivery without issuing new bytes.
+            query(config, journal['fields'], journal['timestamp_ns'], identity=identity)
+            journal['canonical_identity'] = identity
+        else:
+            check_origin(config)
+            envelope = {'version': 3, 'registry': 'fabrico11y/3', 'context': {'run_id': selected},
+                        'identity': identity, 'timestamp_ns': journal['timestamp_ns'], 'resource': 'local',
+                        'data': {'kind': 'json_log', 'fields': journal['fields']}}
+            reply = exchange(config, envelope)
+            receipt = reply['receipt']
+            if (reply['result'] != 'receipt' or type(receipt['id']) is not int or receipt['id'] <= 0
+                    or receipt['identity'] != identity or type(receipt['duplicate']) is not bool):
+                raise ValueError('Spindle returned an invalid custody receipt')
+            journal['receipt'] = receipt
+        save(journal_path, journal)
+    if 'pending' in outbox:
+        del outbox['pending']
+        save(state_path, outbox)
+    return journal if selected == report_id else None
+
+
+def check_origin(config):
+    progress = exchange(config, {'command': 'fabric_progress'})
+    if (progress['result'] != 'fabric_progress' or progress['origin'] != config['origin']
+            or progress['authority'] != config['authority']):
+        raise ValueError('Spindle is bound to a different authority or origin')
+
+
+def query(config, fields, timestamp_ns, receipt=None, identity=None):
+    run = {'kind': 'global', 'run_id': fields['report_id']}
+    request = {'version': 1, 'query_id': fields['report_id'], 'authority': config['authority'],
+               'scope': [config['origin']], 'filter': {'run': run},
+               'operation': {'operation': 'evidence'}}
+    environment = dict(os.environ, FABRIC_ENDPOINT=config['endpoint'],
+                       FABRIC_CREDENTIAL_FILE=config['reader_credential_file'])
+    environment.pop('FABRIC_CREDENTIAL', None)
+    command = [Path(config['binary_dir']) / 'fabric-query', 'query']
+    try:
+        result = subprocess.run(command, input=canonical(request).encode('utf-8'),
+                                capture_output=True, timeout=5, env=environment)
+    except subprocess.TimeoutExpired as error:
+        raise Pending('canonical query timed out') from error
+    if result.returncode != 0:
+        # An authenticated receiver can report transient projection or admission delays.
+        if result.stdout:
+            error = json.loads(result.stdout).get('error', '')
+            if any(fragment in error for fragment in ('authority', 'unauthorized', 'scope', 'credential')):
+                raise ValueError(f'canonical query rejected authority or origin: {error}')
+        raise Pending('canonical query unavailable')
+    response = json.loads(result.stdout)['response']
+    coverage, rows = response['coverage'], response['rows']
+    if coverage['canonical_authority'] != config['authority'] or coverage['scope'] != [config['origin']]:
+        raise ValueError('canonical readback has the wrong authority or origin')
+    if len(rows) > 1:
+        raise ValueError('canonical query returned duplicate reports for this record ID')
+    if not coverage['complete'] or coverage['truncated'] or response['next_cursor'] is not None:
+        raise Pending('canonical query coverage incomplete')
+    if not rows:
+        raise Pending('record not yet visible')
+    row = rows[0]
+    original = json.loads(row['raw'])
+    if (row['origin'] != config['origin'] or row['run'] != run
+            or original['version'] != 3 or original['context'] != {'run_id': fields['report_id']}
+            or original['identity']['producer'] != PRODUCER or original['timestamp_ns'] != timestamp_ns
+            or original['data'] != {'kind': 'json_log', 'fields': fields}):
+        raise ValueError('canonical query returned conflicting bytes for this record ID')
+    if identity is not None and original['identity'] != identity:
+        raise ValueError('canonical result disagrees with the durable submission identity')
+    if receipt is not None and (row['source_id'] != str(receipt['id'])
+                                or original['identity'] != receipt['identity']):
+        raise ValueError('canonical result disagrees with local custody receipt')
+    if int(coverage['projection']['frontiers'][config['origin']]) < int(row['source_id']):
+        raise ValueError('canonical row is outside the verified projection frontier')
+    return {'canonical_id': row['canonical_id'], 'source_id': row['source_id'], 'query_coverage': coverage}
+
+
+def report(args, config):
+    fields = project(args.record)
+    state = Path(config['state'])
+    journals = state / 'reports'
+    outbox = state / 'outbox'
+    for directory in (state, journals, outbox):
+        private(directory, directory=True)
+    private(args.campaign, directory=True)
+    receipts = args.campaign / 'fabric-receipts'
+    receipts.mkdir(mode=0o700, exist_ok=True)
+    private(receipts, directory=True)
+    report_id = fields['report_id']
+    journal_path = journals / f'{report_id}.json'
+    result_path = receipts / f'{report_id}.json'
+    result = {key: fields[key] for key in ('record_id', 'report_id', 'record_sha256')}
+    result.update(authority=config['authority'], origin=config['origin'], query_visible=False,
+                  receipt_path=str(result_path))
+    with (state / 'report.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if journal_path.exists():
+            private(journal_path)
+            journal = json.loads(journal_path.read_bytes())
+            if journal['fields'] != fields:
+                raise ValueError('record_id already belongs to different immutable bytes')
+            if journal['origin'] != config['origin'] or journal['authority'] != config['authority']:
+                raise ValueError('journal belongs to another Fabric deployment')
+        else:
+            journal = {'fields': fields, 'timestamp_ns': time.time_ns(),
+                       'origin': config['origin'], 'authority': config['authority']}
+            save(journal_path, journal)
+        timestamp_ns = journal['timestamp_ns']
+        if not ('receipt' in journal or 'canonical_identity' in journal):
+            try:
+                recovered = submit(config, journals, outbox / 'active.json', report_id)
+                if recovered is None:
+                    recovered = submit(config, journals, outbox / 'active.json', report_id)
+                journal = recovered
+            except Pending:
+                pass
+        receipt = journal.get('receipt')
+        result['local_receipt'] = ({key: receipt[key] for key in ('id', 'duplicate')}
+                                   if receipt is not None else None)
+        deadline = time.monotonic() + args.query_timeout
+        while True:
+            try:
+                result.update(query(config, fields, timestamp_ns, receipt, journal.get('canonical_identity')))
+                result['query_visible'] = True
+                break
+            except Pending as error:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    result['pending_reason'] = str(error)
+                    break
+                time.sleep(min(0.25, remaining))
+        save(result_path, result)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('campaign', type=Path)
+    parser.add_argument('record', type=Path)
+    parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument('--query-timeout', type=int, default=15)
+    args = parser.parse_args()
+    if not 0 <= args.query_timeout <= 120:
+        parser.error('--query-timeout must be within 0..120 seconds')
+    args.campaign = args.campaign.resolve(strict=True)
+    os.umask(0o077)
+    private(args.config)
+    config = json.loads(args.config.read_bytes())
+    config['endpoint'] = os.environ.get('FABRICO11Y_ENDPOINT', config['endpoint'])
+    result = report(args, config)
+    print(canonical(result))
+    return 0 if result['query_visible'] else 2
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, KeyError, TypeError, IndexError, RecursionError) as error:
+        print(str(error), file=sys.stderr)
+        sys.exit(1)

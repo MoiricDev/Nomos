@@ -1,0 +1,327 @@
+#!/usr/bin/python3
+"""Run one CPU-only research command in Violet's shared Fedora user service."""
+import argparse
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import platform
+import signal
+import subprocess
+import sys
+from tempfile import NamedTemporaryFile, TemporaryDirectory
+import time
+
+HERE = Path(__file__).resolve().parent
+POLICY = HERE / "policy.json"
+UNIT = "violet-research.service"
+CGROOT = Path("/sys/fs/cgroup")
+CPUROOT = Path("/sys/devices/system/cpu")
+
+
+def timestamp():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def save(path, record):
+    with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as tmp:
+        json.dump(record, tmp, indent=2)
+        tmp.write("\n")
+    os.replace(tmp.name, path)
+
+
+def run_command(command, cancel, *, env=None, stdout=None, sample=None):
+    if cancel.exists():
+        return None, int(cancel.read_text())
+    with subprocess.Popen(command, env=env, stdout=stdout) as child:
+        while True:
+            try:
+                if sample is not None:
+                    sample()
+                return child.wait(timeout=0.2), None
+            except (OSError, ValueError):
+                child.kill()
+                child.wait()
+                raise
+            except subprocess.TimeoutExpired:
+                if cancel.exists():
+                    child.terminate()
+                    try:
+                        child.wait(timeout=1)
+                    except subprocess.TimeoutExpired:
+                        child.kill()
+                        child.wait()
+                    return child.returncode, int(cancel.read_text())
+
+
+def physical_core_cpus(allowed_cpus, count, cpu_root=CPUROOT):
+    if count < 1:
+        raise ValueError("--physical-cores must be positive")
+    representatives = {}
+    for cpu in sorted(allowed_cpus):
+        topology = cpu_root / f"cpu{cpu}" / "topology"
+        package = int((topology / "physical_package_id").read_text())
+        core = int((topology / "core_id").read_text())
+        if package < 0 or core < 0:
+            raise ValueError(f"unknown physical topology for logical CPU {cpu}")
+        representatives.setdefault((package, core), cpu)
+    if count > len(representatives):
+        raise ValueError(f"requested {count} physical cores but only {len(representatives)} are available")
+    return [dict(cpu=cpu, package_id=package, core_id=core)
+            for (package, core), cpu in list(representatives.items())[:count]]
+
+
+def cpu_usage_sample(leaf):
+    try:
+        stats = dict(line.split() for line in (leaf / "cpu.stat").read_text().splitlines())
+        usage = int(stats["usage_usec"])
+        if usage < 0:
+            raise ValueError("negative cpu.stat usage_usec")
+        return usage, None
+    except (OSError, ValueError, KeyError) as exc:
+        return None, f"could not read cpu.stat usage_usec: {exc}"
+
+
+def worker(path, cancel):
+    record = json.loads(path.read_text())
+    try:
+        group = next(line[3:] for line in Path("/proc/self/cgroup").read_text().splitlines()
+                     if line.startswith("0::/"))
+        leaf = CGROOT / group.lstrip("/")
+        if leaf.name != UNIT:
+            raise ValueError("wrong service cgroup")
+        limits = {name: (leaf / name).read_text().strip() for name in
+                  ("memory.max", "memory.swap.max", "cpu.max", "cpu.weight", "io.weight")}
+        for opt_name in ("memory.swap.current", "memory.swap.peak", "memory.zswap.max"):
+            if (leaf / opt_name).is_file():
+                limits[opt_name] = (leaf / opt_name).read_text().strip()
+        cpu_chain, ram_bounds = {}, []
+        for parent in (leaf, *leaf.parents):
+            if parent == CGROOT:
+                break
+            if (parent / "cpu.max").is_file():
+                cpu_chain[str(parent.relative_to(CGROOT))] = (parent / "cpu.max").read_text().strip()
+            if (parent / "memory.max").is_file():
+                memory = (parent / "memory.max").read_text().strip()
+                if memory != "max":
+                    ram_bounds.append(int(memory))
+        allowed_cpus = os.sched_getaffinity(0)
+        limits.update(cpu_hierarchy=cpu_chain, effective_ram_bytes=min(ram_bounds),
+                      available_cpus=len(allowed_cpus), nice=os.nice(0),
+                      cuda_visible=os.getenv("CUDA_VISIBLE_DEVICES"))
+        record.update(cgroup=group, effective=limits)
+        policy = record["policy"]
+        budget = policy["ram_bytes"]
+        if record.get("mode") == "qualification":
+            from gpu_worker import OBSERVER_RAM
+            budget -= OBSERVER_RAM
+        if (not 0 < int(limits["memory.max"]) <= budget
+                or int(limits["memory.swap.max"]) != policy["swap_bytes"]
+                or any(v.split()[0] != "max" for v in cpu_chain.values())
+                or limits["nice"] != policy["nice"]
+                or limits["cpu.weight"] != str(policy["cpu_weight"])
+                or f"default {policy['io_weight']}" not in limits["io.weight"].splitlines()
+                or limits["cuda_visible"] != ""):
+            raise ValueError("worker resource readback does not match the shared policy")
+        cpu_mode = record.get("mode", "cpu") == "cpu"
+        if "physical_cores" in record:
+            placement = record["cpu_placement"] = dict(allowed_cpus=sorted(allowed_cpus))
+            placement["selected"] = physical_core_cpus(allowed_cpus, record["physical_cores"])
+            selected = {entry["cpu"] for entry in placement["selected"]}
+            # The workload inherits this mask across fork and exec, as do its children.
+            os.sched_setaffinity(0, selected)
+            effective_cpus = os.sched_getaffinity(0)
+            placement["effective_cpus"] = sorted(effective_cpus)
+            limits["available_cpus"] = len(effective_cpus)
+            if effective_cpus != selected:
+                raise ValueError("worker CPU affinity readback does not match selected physical cores")
+        record.update(status="running", worker_started_at=timestamp())
+        save(path, record)
+        if cpu_mode:
+            usage_before, before_error = cpu_usage_sample(leaf)
+        start = time.monotonic()
+        if cpu_mode:
+            command_exit, cancelled = run_command(record["command"], cancel)
+        else:
+            import gpu_worker
+            command_exit, cancelled = gpu_worker.execute(record, leaf, path, cancel, run_command)
+        elapsed = time.monotonic() - start
+        if cpu_mode and command_exit is not None:
+            usage_after, after_error = cpu_usage_sample(leaf)
+            accounting = dict(usage_usec_before=usage_before, usage_usec_after=usage_after,
+                              elapsed_seconds=round(elapsed, 6), usage_usec=None, core_equivalents=None)
+            if before_error or after_error:
+                accounting["error"] = before_error or after_error
+            elif usage_after < usage_before:
+                accounting["error"] = "cpu.stat usage_usec decreased during the command"
+            else:
+                accounting["usage_usec"] = usage_after - usage_before
+                if elapsed > 0:
+                    accounting["core_equivalents"] = round(accounting["usage_usec"] / (elapsed * 1e6), 6)
+            record["command_cpu"] = accounting
+        code = 128 + cancelled if cancelled else command_exit
+        swap_accounting = {}
+        for swap_file, field in (("memory.swap.peak", "memory_swap_peak_bytes"),
+                                 ("memory.swap.current", "memory_swap_current_bytes")):
+            swap_path = leaf / swap_file
+            if swap_path.is_file():
+                swap_val = int(swap_path.read_text().strip())
+                swap_accounting[field] = swap_val
+                if policy["swap_bytes"] == 0 and swap_val != 0:
+                    raise ValueError(f"non-zero cgroup swap usage ({swap_file}={swap_val})")
+        record.update(worker_exit=command_exit, elapsed_seconds=round(elapsed, 6),
+                      memory_peak_bytes=int((leaf / "memory.peak").read_text()),
+                      memory_events=(leaf / "memory.events").read_text().splitlines(),
+                      **swap_accounting,
+                      status="interrupted" if cancelled else ("passed" if code == 0 else "failed"))
+    except (OSError, ValueError, KeyError, StopIteration, subprocess.SubprocessError) as exc:
+        record.update(status="error", error=str(exc))
+        code = 125
+    save(path, {**record, "finished_at": timestamp()})
+    return 128 - code if code < 0 else code
+
+
+def launch(path, command, cancel, gpu_args=None, *, physical_cores=None):
+    policy = json.loads(POLICY.read_text())
+    page = os.sysconf("SC_PAGE_SIZE")
+    ram = policy["ram_bytes"]
+    revision = subprocess.check_output(["git", "-C", HERE, "rev-parse", "HEAD"], text=True).strip()
+    record = dict(status="starting", started_at=timestamp(), source_revision=revision,
+                  command=command, cwd=str(Path.cwd()), policy=policy, kernel=platform.release(),
+                  policy_sha256=sha256(POLICY.read_bytes()).hexdigest(),
+                  runner_sha256=sha256(Path(__file__).read_bytes()).hexdigest())
+    if gpu_args is not None:
+        import gpu_worker as gpu
+        qualification = gpu_args.qualify is not None
+        if qualification:
+            ram -= gpu.OBSERVER_RAM
+        record.update(mode="qualification" if qualification else "gpu",
+                      hard_mib=gpu_args.qualify or policy["gpu_operating_mib"],
+                      gate=str(gpu_args.gate.resolve()) if gpu_args.gate else None,
+                      build_receipt=str(gpu_args.build_receipt.resolve()) if gpu_args.build_receipt else None,
+                      match_bytes=gpu_args.match_bytes, runner_sha256=gpu.runner_digest(),
+                      boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
+                      toolkit=str(gpu_args.toolkit.resolve()))
+        if qualification and gpu_args.x50_inference:
+            record["qualification_profile"] = "x50-inference"
+    if physical_cores is not None:
+        record["physical_cores"] = physical_cores
+    limit = (ram // page) * page
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # The initial receipt already includes the command and working directory.
+    with open(path, "x", opener=lambda name, flags: os.open(name, flags, 0o600)) as f:
+        json.dump(record, f, indent=2)
+        f.write("\n")
+    settings = ["MemoryAccounting=yes", f"MemoryMax={limit}", f"MemorySwapMax={policy['swap_bytes']}",
+                f"Nice={policy['nice']}", f"CPUWeight={policy['cpu_weight']}",
+                f"IOWeight={policy['io_weight']}", "IOSchedulingClass=idle",
+                "TimeoutStopSec=5s", "KillMode=control-group"]
+    if policy["swap_bytes"] == 0:
+        settings.append("MemoryZSwapMax=0")
+    invocation = ["systemd-run", "--user", f"--unit={UNIT}", "--collect", "--wait", "--pipe",
+                  "--quiet", "--same-dir", "-E", "CUDA_VISIBLE_DEVICES=", "-E", "PATH=" + os.environ["PATH"]]
+    if gpu_args is not None:
+        invocation.append("--slice=violet.slice")
+    invocation.extend("--property=" + setting for setting in settings)
+    invocation.extend([sys.executable, str(HERE / "run-cpu"), "--worker", str(path), str(cancel)])
+    # Signal only this launch. A late interrupt must never stop a different job.
+    def request_stop(signum, frame):
+        save(cancel, signum)
+
+    handlers = {s: signal.signal(s, request_stop) for s in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        code = subprocess.run(invocation, start_new_session=True).returncode
+    except OSError as exc:
+        print(exc, file=sys.stderr)
+        code = 125
+    finally:
+        for signum, handler in handlers.items():
+            signal.signal(signum, handler)
+    record = json.loads(path.read_text())
+    if cancel.exists():
+        record["interrupt_requested"] = int(cancel.read_text())
+    if record["status"] in ("starting", "running"):
+        record.update(status="launch_failed" if record["status"] == "starting" else "interrupted",
+                      finished_at=timestamp())
+        code = code or 125
+    record["service_exit"] = code
+    save(path, record)
+    if record.get("error"):
+        print(record["error"], file=sys.stderr)
+    return code if code >= 0 else 128 - code
+
+
+def main():
+    if len(sys.argv) == 4 and sys.argv[1] == "--worker":
+        return worker(Path(sys.argv[2]), Path(sys.argv[3]))
+    gpu_mode = Path(sys.argv[0]).name == "run-gpu"
+    parser = argparse.ArgumentParser(description="Run the Violet GPU worker." if gpu_mode else __doc__)
+    parser.add_argument("--receipt", type=Path, help="new JSON file for this attempt")
+    parser.set_defaults(physical_cores=None)
+    if gpu_mode:
+        import gpu_worker as gpu
+        mode = parser.add_mutually_exclusive_group()
+        mode.add_argument("--qualify", type=int, choices=(512, 768, 3584), metavar="MiB")
+        mode.add_argument("--gate", type=Path, help="verified X-00 gate in its matrix directory")
+        parser.add_argument("--allocator", choices=("sync", "pool"))
+        parser.add_argument("--x50-inference", action="store_true", help="use the X-50 X-00 qualification profile")
+        parser.add_argument("--build-receipt", type=Path, help="committed Violet candidate or vision profile")
+        parser.add_argument("--match-bytes", type=int)
+        parser.add_argument("--toolkit", type=Path, help="CUDA SDK; defaults to the configured workstation SDK")
+    else:
+        parser.add_argument("--physical-cores", type=int, metavar="N",
+                            help="pin the workload to one logical CPU on each of N distinct physical cores")
+    parser.add_argument("command", nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+    command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    if gpu_mode and args.qualify is not None:
+        if not args.receipt or not args.allocator or command or args.build_receipt:
+            parser.error("qualification requires --receipt and --allocator and runs the X-00 probe")
+        if ((args.qualify == 768) != (args.match_bytes is not None)
+                or (args.match_bytes is not None and not 0 < args.match_bytes < 768 * gpu.MIB)):
+            parser.error("only the 768 MiB control requires the exact --match-bytes from its 512 MiB trial")
+        command = [str(gpu.BINARY), args.allocator, str(gpu.CUBIN)]
+    elif gpu_mode and (args.x50_inference or args.allocator or args.match_bytes is not None or not args.build_receipt or not args.receipt):
+        parser.error("GPU studies require --build-receipt, --receipt and a reviewed executable")
+    if args.physical_cores is not None and args.physical_cores < 1:
+        parser.error("--physical-cores must be positive")
+    if not command:
+        parser.error("supply the executable after --")
+    try:
+        if gpu_mode:
+            args.toolkit = gpu.toolkit_path(args.toolkit)
+            if (args.build_receipt and args.build_receipt.resolve()
+                    in (gpu.vision_manifest("pilot"), gpu.vision_manifest("film"),
+                        gpu.motion_manifest(), gpu.object_motion_manifest(), gpu.named_motion_manifest(),
+                        gpu.referring_manifest(), gpu.ranking_manifest("proposals"), gpu.ranking_manifest("rank"),
+                        gpu.video_handoff_manifest("davis", "detector"), gpu.video_handoff_manifest("davis", "tracker"),
+                        gpu.video_handoff_manifest("creator", "detector"), gpu.video_handoff_manifest("creator", "tracker"),
+                        gpu.video_handoff_manifest("crop", "tracker"), gpu.x35_manifest(), gpu.x37_manifest(),
+                        gpu.x39_manifest(), gpu.x41_manifest(), gpu.x43_manifest(),
+                        gpu.x44_screen_manifest(), gpu.x44_study_manifest(), gpu.x45_study_manifest(),
+                        gpu.x46_study_manifest(), gpu.x50_manifest(), gpu.x50_controls_manifest())):
+                args.physical_cores = 4
+            if args.qualify is None and args.gate is None:
+                if args.receipt.exists():
+                    raise FileExistsError(args.receipt)
+                if not args.build_receipt.is_file():
+                    parser.error("build receipt does not exist")
+                qualify_args = [str(HERE / "qualify-gpu"), "X-00", "--ensure", "--toolkit", str(args.toolkit)]
+                if gpu.uses_x50_inference_gate(args.build_receipt.resolve()):
+                    qualify_args.append("--x50-inference")
+                result = subprocess.run(qualify_args, stdout=subprocess.PIPE, text=True)
+                if result.returncode:
+                    return result.returncode
+                args.gate = Path(result.stdout.strip())
+        with TemporaryDirectory() as tmp:
+            scratch = Path(tmp)
+            path = args.receipt.resolve() if args.receipt else scratch / "receipt.json"
+            return launch(path, command, scratch / "cancel", args if gpu_mode else None,
+                          physical_cores=args.physical_cores)
+    except FileExistsError:
+        parser.error("receipt already exists; choose a fresh run ID")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

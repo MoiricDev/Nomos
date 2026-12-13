@@ -1,0 +1,35 @@
+{
+  "arm": "fixed-bm25",
+  "completed": true,
+  "exit": 0,
+  "id": "E1",
+  "model": "gpt-6-luna",
+  "prompt_sha256": "a1644d54f80e6464d536bcccd9a28648795aebf4059ea884fc4540c97dd20d93",
+  "response": {
+    "conclusion": "unknown",
+    "evidence": [
+      "I209"
+    ],
+    "lesson": ""
+  },
+  "retrieval": [
+    "I209",
+    "I201",
+    "I202",
+    "I203",
+    "I204",
+    "I205",
+    "R201",
+    "R202"
+  ],
+  "seconds": 3.582472,
+  "session": "01a1edbc-872a-7302-860a-af82b46aeaaf",
+  "tool_items": [],
+  "usage": {
+    "cache_write_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "input_tokens": 18938,
+    "output_tokens": 27,
+    "reasoning_output_tokens": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "grammar-8": {"sources":[{"source":"grammar","count":8}],"selector":"public"},
+  "retrieval-8": {"sources":[{"source":"retrieval","count":8}],"selector":"public"},
+  "opendcoder-8": {"sources":[{"source":"dcoder","count":8}],"selector":"public"},
+  "mix-grammar-retrieval-4x4": {"sources":[{"source":"grammar","count":4},{"source":"retrieval","count":4}],"selector":"public"},
+  "mix-grammar-opendcoder-4x4": {"sources":[{"source":"grammar","count":4},{"source":"dcoder","count":4}],"selector":"public"},
+  "grammar-8-fixed": {"sources":[{"source":"grammar","count":8}],"selector":"fixed"},
+  "retrieval-8-fixed": {"sources":[{"source":"retrieval","count":8}],"selector":"fixed"},
+  "opendcoder-8-fixed": {"sources":[{"source":"dcoder","count":8}],"selector":"fixed"},
+  "mix-grammar-retrieval-4x4-fixed": {"sources":[{"source":"grammar","count":4},{"source":"retrieval","count":4}],"selector":"fixed"},
+  "mix-grammar-opendcoder-4x4-fixed": {"sources":[{"source":"grammar","count":4},{"source":"dcoder","count":4}],"selector":"fixed"},
+  "grammar-8-unary": {"sources":[{"source":"grammar","count":8}],"selector":"unary"},
+  "retrieval-8-unary": {"sources":[{"source":"retrieval","count":8}],"selector":"unary"},
+  "opendcoder-8-unary": {"sources":[{"source":"dcoder","count":8}],"selector":"unary"},
+  "mix-grammar-retrieval-4x4-unary": {"sources":[{"source":"grammar","count":4},{"source":"retrieval","count":4}],"selector":"unary"},
+  "mix-grammar-opendcoder-4x4-unary": {"sources":[{"source":"grammar","count":4},{"source":"dcoder","count":4}],"selector":"unary"},
+  "public-full": {"sources":[{"source":"full","count":64}],"selector":"public"},
+  "fixed-full": {"sources":[{"source":"full","count":64}],"selector":"fixed"},
+  "unary-full": {"sources":[{"source":"full","count":64}],"selector":"unary"}
+}

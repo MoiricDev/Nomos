@@ -1,0 +1,80 @@
+{
+  "cells_by_length": {
+    "1": 12,
+    "2": 36,
+    "3": 108,
+    "4": 324
+  },
+  "implementation_sha256": "09406380a3d3426edc64a40b445743709bf3d8dd48d4e2898513c61dbd0d6f9a",
+  "known_law_path_parity_checks": 960,
+  "pairs": [
+    {
+      "different_cells_by_length": {
+        "1": 0,
+        "2": 8,
+        "3": 48,
+        "4": 192
+      },
+      "left": "immediate",
+      "minimum_distinguishing_probe_length": 2,
+      "right": "boundary"
+    },
+    {
+      "different_cells_by_length": {
+        "1": 0,
+        "2": 0,
+        "3": 32,
+        "4": 128
+      },
+      "left": "immediate",
+      "minimum_distinguishing_probe_length": 3,
+      "right": "delayed"
+    },
+    {
+      "different_cells_by_length": {
+        "1": 0,
+        "2": 8,
+        "3": 64,
+        "4": 232
+      },
+      "left": "immediate",
+      "minimum_distinguishing_probe_length": 2,
+      "right": "combined"
+    },
+    {
+      "different_cells_by_length": {
+        "1": 0,
+        "2": 8,
+        "3": 64,
+        "4": 232
+      },
+      "left": "boundary",
+      "minimum_distinguishing_probe_length": 2,
+      "right": "delayed"
+    },
+    {
+      "different_cells_by_length": {
+        "1": 0,
+        "2": 0,
+        "3": 32,
+        "4": 128
+      },
+      "left": "boundary",
+      "minimum_distinguishing_probe_length": 3,
+      "right": "combined"
+    },
+    {
+      "different_cells_by_length": {
+        "1": 0,
+        "2": 8,
+        "3": 48,
+        "4": 192
+      },
+      "left": "delayed",
+      "minimum_distinguishing_probe_length": 2,
+      "right": "combined"
+    }
+  ],
+  "schema": "violet/x06-public-reset-probe-audit/v1",
+  "transition_specification_sha256": "f7fac83b6a5fc78499d6e2a41c8f8d64dad649bd65371c245457ae4dd18bd150"
+}

@@ -1,0 +1,283 @@
+{
+  "study": "X-29",
+  "kind": "native_router_diagnostic",
+  "record_id": "violet.x29.switch.router.2bc4aa8e",
+  "rows": 8,
+  "layers": {
+    "encoder.block.1.layer.1.mlp.router": {
+      "requested": [
+        114,
+        107,
+        118,
+        107,
+        118,
+        131,
+        91,
+        142
+      ],
+      "dispatched": [
+        114,
+        107,
+        118,
+        107,
+        118,
+        131,
+        91,
+        142
+      ]
+    },
+    "encoder.block.3.layer.1.mlp.router": {
+      "requested": [
+        103,
+        127,
+        124,
+        127,
+        105,
+        98,
+        127,
+        117
+      ],
+      "dispatched": [
+        103,
+        127,
+        124,
+        127,
+        105,
+        98,
+        127,
+        117
+      ]
+    },
+    "encoder.block.5.layer.1.mlp.router": {
+      "requested": [
+        117,
+        114,
+        104,
+        126,
+        137,
+        114,
+        98,
+        118
+      ],
+      "dispatched": [
+        117,
+        114,
+        104,
+        126,
+        137,
+        114,
+        98,
+        118
+      ]
+    },
+    "encoder.block.7.layer.1.mlp.router": {
+      "requested": [
+        122,
+        88,
+        110,
+        148,
+        114,
+        119,
+        101,
+        126
+      ],
+      "dispatched": [
+        122,
+        88,
+        110,
+        148,
+        114,
+        119,
+        101,
+        126
+      ]
+    },
+    "encoder.block.9.layer.1.mlp.router": {
+      "requested": [
+        109,
+        105,
+        121,
+        112,
+        147,
+        109,
+        123,
+        102
+      ],
+      "dispatched": [
+        109,
+        105,
+        121,
+        112,
+        147,
+        109,
+        123,
+        102
+      ]
+    },
+    "encoder.block.11.layer.1.mlp.router": {
+      "requested": [
+        103,
+        151,
+        91,
+        98,
+        127,
+        105,
+        131,
+        122
+      ],
+      "dispatched": [
+        103,
+        151,
+        91,
+        98,
+        127,
+        105,
+        131,
+        122
+      ]
+    },
+    "decoder.block.1.layer.2.mlp.router": {
+      "requested": [
+        16,
+        31,
+        33,
+        33,
+        28,
+        16,
+        25,
+        26
+      ],
+      "dispatched": [
+        16,
+        31,
+        33,
+        33,
+        28,
+        16,
+        25,
+        26
+      ]
+    },
+    "decoder.block.3.layer.2.mlp.router": {
+      "requested": [
+        28,
+        18,
+        27,
+        22,
+        26,
+        24,
+        37,
+        26
+      ],
+      "dispatched": [
+        28,
+        18,
+        27,
+        22,
+        26,
+        24,
+        37,
+        26
+      ]
+    },
+    "decoder.block.5.layer.2.mlp.router": {
+      "requested": [
+        15,
+        25,
+        30,
+        31,
+        24,
+        31,
+        24,
+        28
+      ],
+      "dispatched": [
+        15,
+        25,
+        30,
+        31,
+        24,
+        31,
+        24,
+        28
+      ]
+    },
+    "decoder.block.7.layer.2.mlp.router": {
+      "requested": [
+        26,
+        25,
+        17,
+        30,
+        23,
+        25,
+        25,
+        37
+      ],
+      "dispatched": [
+        26,
+        25,
+        17,
+        30,
+        23,
+        25,
+        25,
+        37
+      ]
+    },
+    "decoder.block.9.layer.2.mlp.router": {
+      "requested": [
+        34,
+        34,
+        21,
+        27,
+        20,
+        20,
+        24,
+        28
+      ],
+      "dispatched": [
+        34,
+        34,
+        21,
+        27,
+        20,
+        20,
+        24,
+        28
+      ]
+    },
+    "decoder.block.11.layer.2.mlp.router": {
+      "requested": [
+        25,
+        33,
+        24,
+        35,
+        23,
+        14,
+        27,
+        27
+      ],
+      "dispatched": [
+        25,
+        33,
+        24,
+        35,
+        23,
+        14,
+        27,
+        27
+      ]
+    }
+  },
+  "expert_capacity": 64,
+  "instrumented_logits_sha256": "57f5741c5b03882918aaba3637a906e673ca80560403e2572c75be2979666cdb",
+  "uninstrumented_logits_sha256": "57f5741c5b03882918aaba3637a906e673ca80560403e2572c75be2979666cdb",
+  "raw_trace_sha256": "65e80646faba73b1ba2f0c20dab3be536f2c76185e7812748dc2d5bd317b32f2",
+  "worker_sha256": "4cfc147a9065a0e07ed36a7c2f76e36e5750a0a5a61f1362c7b668e272682018",
+  "worker": {
+    "status": "passed",
+    "memory_peak_bytes": 4037926912,
+    "elapsed_seconds": 5.811804,
+    "source_revision": "b038f1a01bafc1bc7ba0239bfc81bb173dd0fa7e"
+  }
+}

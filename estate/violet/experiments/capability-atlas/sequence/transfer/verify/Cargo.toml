@@ -1,0 +1,9 @@
+[package]
+name = "verify-sequence-transfer"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+
+[dependencies]
+serde_json = "=1.0.149"
+sha2 = "=0.10.9"

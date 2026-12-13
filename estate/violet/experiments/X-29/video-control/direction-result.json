@@ -1,0 +1,216 @@
+{
+  "cohort": {
+    "balanced_classes": {
+      "43": 6,
+      "45": 6
+    },
+    "candidate_manifest_sha256": "260933ddb6e47175796ef429fb5c0a81efe02e12d4ad42cce43168941acc4296",
+    "case_count": 12
+  },
+  "evidence_sha256": {
+    "methods": {
+      "pixel-grade.py": "b00eebc92384208e07def4d9d5a6d0fda2bbebf8bf1c466ac2d25d61aedad5b0",
+      "run-pixel-isolated.py": "1ad746157c13277fd559c584cf718187fc1dbbe0190b4911fc00c91f39b0bc85",
+      "scorer/independent-pixel.py": "0282a73982fe6f52606c820b95a0b53dae40ddb278c00635d1d9e081a5646055",
+      "scorer/independent-verify.py": "e5beae4dda0089343a48a427d302b0d43b074e98e215d2c40169131878039c27",
+      "scorer/retention-check.json": "7539297afa2516208c39c090d0d42fa055a915868ff04422fb87e218a0cd684d"
+    },
+    "native": {
+      "grade.fabric.json": "e115469b5fee12b5c9133a1b13ef353095e7ccd95ec1769d0ae404c27890937a",
+      "native.fabric.json": "f8834623e469f14e53cc04dfa8f2935cb1a43e6eef368828c717078971042ee0",
+      "native.worker.json": "3d2b0806a107cdf95ba4675bcd53ec133bef97acbdcd351000b3506956708b20",
+      "native/inference.json": "82035f4c801681b0e8bde40c009144f4888eca7444258933a27ea56be324c81b",
+      "native/predictions.jsonl": "479bb63745729390d8cebb9906b2402c1ee6f95eb99ee028266884a1abbf2ba0",
+      "score.json": "35c66ac54a815cc72549a4f65d8fff9a6e8442cf695cb258a7ff7063259a741e",
+      "score.worker.json": "47ae27106fd917816dc5b4476d3d390ac9c2a9af8f4118f0b50f679c83b5ab96",
+      "scorer/independent-native.json": "67aed84e6ac36d45c1637c1c9c912e3501bfd190f10852d15dd817cbc3e6030f"
+    },
+    "pixels": {
+      "pixel-grade.fabric.json": "da976736cd1b1f8629afbfa1499becdcc11844d8bf7f83768ac25a32db425066",
+      "pixel-inference.json": "cd433fdaa281e7d5c1dc45b2baf785f9404ddc2776c28c3b12509e0a111ccddc",
+      "pixel-predictions.jsonl": "c873b5d47755e4a908e73d243160bae276650f7c00095c25e1e3366c21c82287",
+      "pixel-score.json": "16de2460983d96b86f46fcf462fa83b61c20ba21b3148c21e33596d7aea38464",
+      "pixel-score.worker.json": "57d202b110c2f689e4c7754b0634a809065f427e864c538be5f43895afa14609",
+      "pixel.worker.json": "6e41c31ceb62f0f9ce06ef90f7bffeaba6aa2135e47b4cb0d31467e27e7f82db",
+      "pixels.fabric.json": "069b7bed645c21e223c5eb0ddfce00cdbfe074d72f3ecbcc160e0341b679bb1c",
+      "scorer/independent-pixel.json": "a66e708f2437962c56ac21ddf09ab2798f654f93779fc433cb6e5f703f9dbf29"
+    },
+    "stage": {
+      "input/clips.json": "260933ddb6e47175796ef429fb5c0a81efe02e12d4ad42cce43168941acc4296",
+      "projection.json": "f7c2d48cf92596259b556eb9e237d7286a6ef2451294e2d6d935a5ccfce7d2b3",
+      "scorer/independent-stage.json": "64424b9fdcc27369d889e23369de60f73d4e99030e5f82ef0e42eda09ad8a87e",
+      "stage.fabric.json": "430913ad97fac9d0a1e2bd5fad4f1b7b7891d63e938572be72e485a4be97dbd1",
+      "stage_generator_sha256": "fd7655b742b57b98a0003d05da0b1c8492c25a369255964f1dca57d9463387ed"
+    }
+  },
+  "execution_source_revisions": {
+    "native": "aadfffc62f1dda58e7bf5107670d358ba85d11a5",
+    "pixel": "0d193364b60076ad65c3693c070dc2c0f999f587"
+  },
+  "fabric": {
+    "grade": {
+      "canonical_id": "2124",
+      "record_id": "composite-v1.worker.x29-ssv2-motion-order-grade-v1-20261122",
+      "record_sha256": "0b0e2bffe0635bb9ae9dc9c9949c95217acb433c5e4cc4446c63d5c444d70913"
+    },
+    "native": {
+      "canonical_id": "2123",
+      "record_id": "composite-v1.worker.x29-ssv2-motion-order-native-v1-20261122",
+      "record_sha256": "add3d5e0f2992a4f97aa34394f62dd8ef00463d8ed0dfe4680371223b3292831"
+    },
+    "pixel-grade": {
+      "canonical_id": "2126",
+      "record_id": "composite-v1.worker.x29-ssv2-motion-order-pixel-grade-v1-20261122",
+      "record_sha256": "6ea72e4a62ca1644bd1b670d0fb1e1d24d154156f17e2a505394e5581aefea88"
+    },
+    "pixels": {
+      "canonical_id": "2125",
+      "record_id": "composite-v1.worker.x29-ssv2-motion-order-pixels-v1-20261122",
+      "record_sha256": "11ad2c56e91c05da1a3573e779ea732fcc5a065eebfa28ffe3bffa24236c6f14"
+    },
+    "stage": {
+      "canonical_id": "2122",
+      "record_id": "composite-v1.worker.x29-ssv2-motion-order-stage-v1-20261122",
+      "record_sha256": "146b30d0daccd5dac768a90e75aa86f038eb03a5c75f2ce318e922accc77e39c"
+    }
+  },
+  "learned_head": {
+    "counts": {
+      "interior_scrambled": {
+        "clips": 12,
+        "pair_reference": 2,
+        "ties": 0,
+        "top1_reference": 0,
+        "top5_reference": 7
+      },
+      "ordered": {
+        "clips": 12,
+        "pair_reference": 12,
+        "ties": 0,
+        "top1_reference": 9,
+        "top5_reference": 11
+      },
+      "reversed": {
+        "clips": 12,
+        "pair_reference": 12,
+        "ties": 0,
+        "top1_reference": 9,
+        "top5_reference": 9
+      }
+    },
+    "direction_role_screen": true,
+    "enrolled": 12,
+    "interior_order_screen": true,
+    "median_original_label_margin_difference": {
+      "ordered_minus_interior_reversal": 11.32995319366455,
+      "ordered_minus_reversed": 17.40653944015503
+    },
+    "paired_by_official_label": {
+      "43": {
+        "clips": 6,
+        "ordered_pair": 6,
+        "paired_both": 6,
+        "reversed_inverse_pair": 6
+      },
+      "45": {
+        "clips": 6,
+        "ordered_pair": 6,
+        "paired_both": 6,
+        "reversed_inverse_pair": 6
+      }
+    },
+    "paired_effects": {
+      "ordered_and_reversed_pair_correct": 12,
+      "ordered_margin_larger_than_interior_reversal": 12,
+      "ordered_margin_larger_than_reversed": 12,
+      "ordered_preference_gained_under_interior_reversal": 0,
+      "ordered_preference_lost_under_interior_reversal": 10
+    },
+    "peak_rss_kib": 2075552,
+    "predictions_sha256": "479bb63745729390d8cebb9906b2402c1ee6f95eb99ee028266884a1abbf2ba0",
+    "reference_kind": {
+      "interior_scrambled": "original_label_retention",
+      "ordered": "official_native_label",
+      "reversed": "synthetic_inverse_label"
+    },
+    "schema": "violet-ssv2-motion-order-score-v1",
+    "unchanged_encoder_features": {
+      "interior_reversal_features_same": 0,
+      "reversed_features_same": 0
+    },
+    "worker_decision_wall_s_by_arm": {
+      "interior_scrambled": [
+        10.826581951,
+        11.576267849,
+        12.071897314
+      ],
+      "ordered": [
+        10.809367543,
+        11.114118026,
+        13.515784105
+      ],
+      "reversed": [
+        10.847168891,
+        11.4529943995,
+        13.561969329
+      ]
+    }
+  },
+  "model_weights_sha256": "35aeab96e8513d9cc60ee08c1642dd121c86452c926ce3599b3317896a320396",
+  "ordered_paired_correctness": {
+    "both_correct": 11,
+    "native_only": 1,
+    "neither_correct": 0,
+    "pixel_only": 0
+  },
+  "pixel_binary_sha256": "c153366f1df4c476457c06c6fcbeef84af90325f8e76268fde536aed2de91f7c",
+  "pixel_motion": {
+    "by_official_label": {
+      "43": {
+        "enrolled": 6,
+        "ordered_correct": 6,
+        "paired_both": 6,
+        "reversed_inverse_correct": 6
+      },
+      "45": {
+        "enrolled": 6,
+        "ordered_correct": 5,
+        "paired_both": 5,
+        "reversed_inverse_correct": 5
+      }
+    },
+    "comparison_screens": {
+      "direction": true,
+      "endpoint_fixed": true
+    },
+    "counts": {
+      "interior_scrambled": {
+        "abstained": 0,
+        "correct": 2,
+        "enrolled": 12
+      },
+      "ordered": {
+        "abstained": 0,
+        "correct": 11,
+        "enrolled": 12
+      },
+      "reversed": {
+        "abstained": 0,
+        "correct": 11,
+        "enrolled": 12
+      }
+    },
+    "paired": {
+      "interior_preference_gained": 1,
+      "interior_preference_lost": 10,
+      "ordered_and_reversed_correct": 11
+    }
+  },
+  "schema": "violet-ssv2-same-frame-direction-comparison-v1",
+  "timing": {
+    "native_candidate_wall_seconds": 421.676582271,
+    "native_physical_cpu_cores": 4,
+    "pixel_candidate_wall_seconds": 1.0668075159774162,
+    "pixel_physical_cpu_cores": 1
+  }
+}

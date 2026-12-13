@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "started_at": "2026-11-20T11:54:49+00:00",
+  "source_revision": "2e09bb6ee6bc930bc89262491eb7e3dd6c517f83",
+  "command": [
+    "/usr/bin/bash",
+    "-ec",
+    "exec /data/violet/x29-runs/statistics/target-v3/release/violet-x29-statistics /data/violet/x29-runs/statistics/paired-h2-release/manifest.json /data/violet/x29-runs/statistics/paired-h2-release/grades-v2.json > /data/violet/x29-runs/statistics/paired-h2-release/decision-v2.json"
+  ],
+  "cwd": "/data/violet/x29-work/qualifier",
+  "policy": {
+    "revision": "fedora-shared-v3",
+    "effective_date": "2026-11-18",
+    "ram_bytes": 16000000000,
+    "vram_bytes": 4000000000,
+    "swap_bytes": 0,
+    "cpu_quota": null,
+    "max_workers": 1,
+    "cpu_weight": 10,
+    "io_weight": 10,
+    "nice": 10,
+    "gpu_qualification": "current-boot X-00 receipt required; refreshed automatically on demand",
+    "gpu_operating_mib": 3584,
+    "qualification_evidence": "experiments/X-00/runs"
+  },
+  "kernel": "7.3.4-200.fc44.x86_64",
+  "policy_sha256": "784c22fa7acf4c6d3b26165c3a145ae14b6c9e8361d02a1544a14676bfc1d6d9",
+  "runner_sha256": "8c436df3c9ce56e7e23bd3ca8798e5d038e24784e56e70d44231e88fc98d960d",
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service",
+  "effective": {
+    "memory.max": "16000000000",
+    "memory.swap.max": "0",
+    "cpu.max": "max 100000",
+    "cpu.weight": "10",
+    "io.weight": "default 10",
+    "cpu_hierarchy": {
+      "user.slice/user-1000.slice/user@1000.service/app.slice/violet-research.service": "max 100000",
+      "user.slice/user-1000.slice/user@1000.service/app.slice": "max 100000",
+      "user.slice/user-1000.slice/user@1000.service": "max 100000",
+      "user.slice/user-1000.slice": "max 100000",
+      "user.slice": "max 100000"
+    },
+    "effective_ram_bytes": 16000000000,
+    "available_cpus": 12,
+    "nice": 10,
+    "cuda_visible": ""
+  },
+  "worker_started_at": "2026-11-20T11:54:49+00:00",
+  "command_cpu": {
+    "usage_usec_before": 38411,
+    "usage_usec_after": 41787,
+    "elapsed_seconds": 0.007519,
+    "usage_usec": 3376,
+    "core_equivalents": 0.448969
+  },
+  "worker_exit": 0,
+  "elapsed_seconds": 0.007519,
+  "memory_peak_bytes": 11149312,
+  "memory_events": [
+    "low 0",
+    "high 0",
+    "max 0",
+    "oom 0",
+    "oom_kill 0",
+    "oom_group_kill 0",
+    "sock_throttled 0"
+  ],
+  "finished_at": "2026-11-20T11:54:49+00:00",
+  "service_exit": 0
+}

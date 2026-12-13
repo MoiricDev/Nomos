@@ -1,0 +1,52 @@
+toolkit/cuda-crt-13-5-13.5.37-1.x86_64.rpm:
+    Header OpenPGP V4 RSA/SHA512 signature, key fingerprint: 129994480ec63d2789bc98e490dfed2f73cd9b30: OK
+    Header SHA256 digest: OK
+    Payload SHA256 digest: OK
+toolkit/cccl-13-5-13.3.5.0.6-1.x86_64.rpm:
+    Header OpenPGP V4 RSA/SHA512 signature, key fingerprint: 129994480ec63d2789bc98e490dfed2f73cd9b30: OK
+    Header SHA256 digest: OK
+    Payload SHA256 digest: OK
+toolkit/cuda-cudart-13-5-13.5.37-1.x86_64.rpm:
+    Header OpenPGP V4 RSA/SHA512 signature, key fingerprint: 129994480ec63d2789bc98e490dfed2f73cd9b30: OK
+    Header SHA256 digest: OK
+    Payload SHA256 digest: OK
+toolkit/cuda-cudart-devel-13-5-13.5.37-1.x86_64.rpm:
+    Header OpenPGP V4 RSA/SHA512 signature, key fingerprint: 129994480ec63d2789bc98e490dfed2f73cd9b30: OK
+    Header SHA256 digest: OK
+    Payload SHA256 digest: OK
+toolkit/cuda-culibos-devel-13-5-13.5.25-1.x86_64.rpm:
+    Header OpenPGP V4 RSA/SHA512 signature, key fingerprint: 129994480ec63d2789bc98e490dfed2f73cd9b30: OK
+    Header SHA256 digest: OK
+    Payload SHA256 digest: OK
+toolkit/cuda-driver-devel-13-5-13.5.37-1.x86_64.rpm:
+    Header OpenPGP V4 RSA/SHA512 signature, key fingerprint: 129994480ec63d2789bc98e490dfed2f73cd9b30: OK
+    Header SHA256 digest: OK
+    Payload SHA256 digest: OK
+toolkit/cuda-nvcc-13-5-13.5.37-1.x86_64.rpm:
+    Header OpenPGP V4 RSA/SHA512 signature, key fingerprint: 129994480ec63d2789bc98e490dfed2f73cd9b30: OK
+    Header SHA256 digest: OK
+    Payload SHA256 digest: OK
+toolkit/cuda-nvrtc-13-5-13.5.37-1.x86_64.rpm:
+    Header OpenPGP V4 RSA/SHA512 signature, key fingerprint: 129994480ec63d2789bc98e490dfed2f73cd9b30: OK
+    Header SHA256 digest: OK
+    Payload SHA256 digest: OK
+toolkit/cuda-nvrtc-devel-13-5-13.5.37-1.x86_64.rpm:
+    Header OpenPGP V4 RSA/SHA512 signature, key fingerprint: 129994480ec63d2789bc98e490dfed2f73cd9b30: OK
+    Header SHA256 digest: OK
+    Payload SHA256 digest: OK
+toolkit/libcublas-13-5-13.10.0.20-1.x86_64.rpm:
+    Header OpenPGP V4 RSA/SHA512 signature, key fingerprint: 129994480ec63d2789bc98e490dfed2f73cd9b30: OK
+    Header SHA256 digest: OK
+    Payload SHA256 digest: OK
+toolkit/libcublas-devel-13-5-13.10.0.20-1.x86_64.rpm:
+    Header OpenPGP V4 RSA/SHA512 signature, key fingerprint: 129994480ec63d2789bc98e490dfed2f73cd9b30: OK
+    Header SHA256 digest: OK
+    Payload SHA256 digest: OK
+toolkit/libcurand-13-5-10.4.5.25-1.x86_64.rpm:
+    Header OpenPGP V4 RSA/SHA512 signature, key fingerprint: 129994480ec63d2789bc98e490dfed2f73cd9b30: OK
+    Header SHA256 digest: OK
+    Payload SHA256 digest: OK
+toolkit/libcurand-devel-13-5-10.4.5.25-1.x86_64.rpm:
+    Header OpenPGP V4 RSA/SHA512 signature, key fingerprint: 129994480ec63d2789bc98e490dfed2f73cd9b30: OK
+    Header SHA256 digest: OK
+    Payload SHA256 digest: OK

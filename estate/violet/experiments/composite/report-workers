@@ -1,0 +1,85 @@
+#!/usr/bin/python3 -B
+"""Reconcile terminal campaign worker receipts into the campaign's isolated Fabric."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+from archive import digest, encode, put, read
+from coordinator import HERE
+
+# Only these run-owned locations contain worker receipts. Do not traverse models,
+# benchmark repositories, credentials or private evaluation inputs.
+LOCATIONS = (".", "proposals", "proposals/data-pivot", "proposals/loss-mechanism", "providers", "transfer/receipts", "custody", "custody/data-pivot", "custody/attribution", "replay")
+SURVEY_LOCATIONS = (
+    "core", "checks", "codec", "ncm", "other", "provider", "puzzles", "puzzles/recheck",
+    "latents", "latents/runs", "latents/scored",
+    "verification", "evaluation", "observations", "observations/weights", "observations/runtime",
+    "observations/runtime/ncm-01", "observations/runtime/puzzles-01", "observations/runtime/latents-01", "observations/coding",
+    "observations/fabric",
+)
+TERMINAL = {"passed", "failed", "error", "interrupted", "launch_failed"}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("archive", type=Path)
+    p.add_argument("--recheck", action="store_true", help="repeat query verification for visible receipts")
+    p.add_argument("--study", choices=("x23", "x26"), default="x23")
+    a = p.parse_args()
+    archive = a.archive.resolve()
+    if a.study == "x26":
+        label = "X-26 standalone intelligence modules"
+        candidates = {p for folder in SURVEY_LOCATIONS for p in (archive / folder).glob("*worker*.json")}
+        candidates.update((archive / "grader-private").glob("*-receipt.json"))
+        candidates.update((archive / "core").glob("*-receipt.json"))
+        candidates.update((archive / "puzzles").glob("stage-source-attempt-*.json"))
+    else:
+        label = "X-23 composite research"
+        candidates = {p for folder in LOCATIONS for p in (archive / folder).glob("*worker*.json")}
+        candidates.update((archive/"scoring").glob("*/attempt-*/worker.json"))
+    # A family may report a terminal attempt directly with scientific result hashes.
+    # Reuse its immutable record and verify readback under the original run ID.
+    exports = {}
+    if a.study == "x26":
+        for previous_file in (archive / "worker-records").glob("*.json"):
+            previous = read(previous_file)
+            if previous.get("kind") == "worker":
+                exports[previous["receipt_sha256"]] = previous_file
+    tally = {"visible": 0, "pending": 0}
+    for receipt in sorted(candidates):
+        data = read(receipt)
+        if a.study == "x26" and "runner_sha256" not in data:
+            continue
+        if data.get("status") not in TERMINAL or "service_exit" not in data:
+            tally["pending"] += 1
+            continue
+        rel = receipt.relative_to(archive).as_posix()
+        slug = a.study + "-" + digest(rel.encode())[:24]
+        marker = archive / "worker-exports" / (slug + ".json")
+        identity = {"receipt_sha256":digest(receipt.read_bytes()), "relative_receipt": rel}
+        if marker.exists():
+            if read(marker) != identity:
+                raise ValueError("worker receipt changed after reporting")
+            if not a.recheck:
+                tally["visible"] += 1
+                continue
+        cmd = [HERE.parents[1]/"workflow/report-run", receipt, "--study", label,
+               "--run-id", slug, "--campaign-dir", archive]
+        if identity["receipt_sha256"] in exports:
+            cmd = [HERE/"fabric/report", archive, exports[identity["receipt_sha256"]]]
+        run = subprocess.run(cmd, stdout=subprocess.PIPE, text=True)
+        if run.returncode == 2:
+            tally["pending"] += 1
+            continue
+        run.check_returncode()
+        if not json.loads(run.stdout)["query_visible"]:
+            raise ValueError("missing query readback")
+        put(marker, encode(identity))
+        tally["visible"] += 1
+    print(json.dumps(tally))
+    return 2 if tally["pending"] else 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())

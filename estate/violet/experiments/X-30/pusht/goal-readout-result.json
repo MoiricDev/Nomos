@@ -1,0 +1,251 @@
+{
+  "artifact_pins_sha256": {
+    "development-candidate/projection.json": "3e42d2b13339c5cafd4d422d6fd1dae9326b071adfe396b80e47597480f69571",
+    "development-key/calibration-grade.json": "4baa6a30820873ecd4b2315105bd623f64be32e6be2d0d6d41e56927ec4d0f40",
+    "development-key/manifest.json": "317ee1d50a46bbe9e7f55874e70198cd494af87f066108a6ce9716e20ddb398d",
+    "held-candidate/projection.json": "542f3d1a7b0ff5c4140e882f5157b22514e6abe61c5909b80c5ae05af898bc32",
+    "held-key/held-grade.json": "52d742a47736cc9e8f2700c0124e090ae283be7515b49c68863b1f3f0de208e0",
+    "held-key/manifest.json": "7e23e5a9d986214a8672940d79b897bd40512593954ce450c6a5966411bf9a7b",
+    "held-key/pair-readback.json": "6aac380af923cdf855b5815f375ebe19083fb98c45e88275c9c92ba64abf9dd0",
+    "referee/grade-v2.py": "77b88804be71fd5c9b12fed4e92e8c50a02a6d3a16fca941dffc00d4d7a84c89",
+    "referee/grade.py": "0d8e10961d861a57f0dd4a85287b2ce4f839d90952f90e60a00e0fcf5571b8b4",
+    "referee/pair_readback.py": "dc2bb1f05f8c5050ff07908079750456e099750145bca7ac549e9603f1d4ac29",
+    "referee/stage.py": "95a8a0da974cf05f66bee43b5731a2d6af27f7bd787ed5cabc1b8dfcba731645",
+    "run/calibration.sha256": "db786cd101d361dc830bb8239e870f96f88f43e75b65a4d9816c11e842281db4",
+    "run/candidate.sh": "918460b937a17a9d0946f1de3498c7b12aeb4b0aae4709567aa991c51f9e5dc1",
+    "run/fit.sha256": "0f802b68c43a7a6b7ad041e54ba247bdf8ad51bb09b8b0ea2a21bd4e62cd6098",
+    "run/held-candidate.sh": "29e962b3c938dc562f02ffa12b60ab38e97b0c5148bebaec1cecde0f17c5accb",
+    "run/held.sha256": "e966135912e1af4bf864c2bf8b6a2723fc39426e323f2cca8a275dcd32d214d2",
+    "run/models.tsv": "a4e5a4f6f4a57960b8070df72ede1e35bf2d1a8ba37959cfbbaf1fc90975e266"
+  },
+  "calibration_grade": {
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 30541,
+    "deltas": {
+      "current_ridge": {
+        "mean": 0.00018052496271518626,
+        "paired_95_percentile": [
+          -0.02620144105128008,
+          0.024740349126748596
+        ]
+      },
+      "pixel": {
+        "mean": -0.007701501590057898,
+        "paired_95_percentile": [
+          -0.0430124067510769,
+          0.03512095771053048
+        ]
+      }
+    },
+    "grader_sha256": "0d8e10961d861a57f0dd4a85287b2ce4f839d90952f90e60a00e0fcf5571b8b4",
+    "max_independent_polygon_iou_error": 0.0,
+    "means": {
+      "current_ridge": 0.2611427395615002,
+      "exact": 0.29773477194781145,
+      "forecast_ridge": 0.2613232645242154,
+      "original_goal": 0.2739808145958504,
+      "pixel": 0.2690247661142733
+    },
+    "physical_gate": null,
+    "pose_error": {
+      "current_ridge": {
+        "mean_absolute_angle_radians": 0.2552993012923928,
+        "mean_centroid_world_pixels": 37.3526359389599
+      },
+      "forecast_ridge": {
+        "mean_absolute_angle_radians": 0.2049976303170876,
+        "mean_centroid_world_pixels": 33.0166015822573
+      }
+    },
+    "registration": {
+      "calibration_pass": true,
+      "median_absolute_angle_degrees": 0.4269169135914374,
+      "median_centroid_world_pixels": 0.567241743128914
+    },
+    "roots": 32,
+    "score_key_sha256": "510440f7b87ec5356fbb8b8a131a1ed5a65418906e6b8e0294b987c24c887a29",
+    "seal_sha256": "db786cd101d361dc830bb8239e870f96f88f43e75b65a4d9816c11e842281db4",
+    "split": "calibration"
+  },
+  "calibration_roots": 32,
+  "candidate_revision": "c34d7f2c10cc7b949c3fd1adbe315ffb5d2e14e2",
+  "cohorts": {
+    "development": {
+      "cold_repeat_count": 2,
+      "count": 128,
+      "mean_exact_minus_pixel_headroom": 0.020801431696031943,
+      "median_iou_gap": 0.21149367773107336,
+      "minimum_moving_contact_branches": 2
+    },
+    "held": {
+      "cold_repeat_count": 2,
+      "count": 32,
+      "mean_exact_minus_pixel_headroom": 0.02723639811828417,
+      "median_iou_gap": 0.22167371669266922,
+      "minimum_moving_contact_branches": 2
+    }
+  },
+  "descriptive_pair_readback": {
+    "grade_sha256": "52d742a47736cc9e8f2700c0124e090ae283be7515b49c68863b1f3f0de208e0",
+    "physical_iou_ties": 0,
+    "physical_preference": {
+      "branch_1": 16,
+      "branch_2": 16
+    },
+    "ranking": {
+      "current": {
+        "correct": 20,
+        "credit": 20.0,
+        "incorrect": 12,
+        "prediction_ties": 0
+      },
+      "forecast": {
+        "correct": 19,
+        "credit": 19.0,
+        "incorrect": 13,
+        "prediction_ties": 0
+      },
+      "original": {
+        "correct": 22,
+        "credit": 22.0,
+        "incorrect": 10,
+        "prediction_ties": 0
+      },
+      "pixel": {
+        "correct": 30,
+        "credit": 30.0,
+        "incorrect": 2,
+        "prediction_ties": 0
+      }
+    },
+    "roots": 32,
+    "scope": "descriptive opposite-order pair readback; no qualification",
+    "score_key_sha256": "375be7f61d08f85e7e8d76a0da1e6b247e2c72e016e219b1b4cd638e82b9e5cd",
+    "script_sha256": "dc2bb1f05f8c5050ff07908079750456e099750145bca7ac549e9603f1d4ac29",
+    "seal_sha256": "e966135912e1af4bf864c2bf8b6a2723fc39426e323f2cca8a275dcd32d214d2",
+    "tie_tolerance": 1e-09,
+    "yaw_pair": {
+      "current": {
+        "correct_sign": 24,
+        "incorrect_sign": 8,
+        "mean_absolute_wrapped_pair_error_radians": 0.4984145530443642,
+        "physical_ties": 0,
+        "prediction_ties": 0
+      },
+      "forecast": {
+        "correct_sign": 21,
+        "incorrect_sign": 11,
+        "mean_absolute_wrapped_pair_error_radians": 0.3834922157437347,
+        "physical_ties": 0,
+        "prediction_ties": 0
+      }
+    }
+  },
+  "fabric": {
+    "calibration_grade": "2355",
+    "development": "2354",
+    "enrollment": "2353",
+    "held": "2356",
+    "held_grade": "2357",
+    "pair_readback": "2358"
+  },
+  "fit_artifact_bytes": 49942,
+  "fit_roots": 96,
+  "held_roots": 32,
+  "held_stage_wall_seconds": {
+    "compile": 0.57,
+    "forecast": 6.53,
+    "geometry": 0.77,
+    "readout": 0.03
+  },
+  "independent_held_grade": {
+    "bootstrap_samples": 10000,
+    "bootstrap_seed": 30541,
+    "deltas": {
+      "current_ridge": {
+        "mean": -0.00992795851539134,
+        "paired_95_percentile": [
+          -0.040103916455277624,
+          0.029525878583912788
+        ]
+      },
+      "pixel": {
+        "mean": -0.022660892099908316,
+        "paired_95_percentile": [
+          -0.053336998891458494,
+          0.01738159648789429
+        ]
+      }
+    },
+    "grader_sha256": "77b88804be71fd5c9b12fed4e92e8c50a02a6d3a16fca941dffc00d4d7a84c89",
+    "max_independent_polygon_iou_error": 0.0,
+    "means": {
+      "current_ridge": 0.24474116018182757,
+      "exact": 0.2847104918846287,
+      "forecast_ridge": 0.23481320166643624,
+      "original_goal": 0.25529113233195083,
+      "pixel": 0.25747409376634456
+    },
+    "physical_gate": false,
+    "pose_error": {
+      "current_ridge": {
+        "mean_absolute_angle_radians": 0.25549889313502216,
+        "mean_centroid_world_pixels": 36.50910345727159
+      },
+      "forecast_ridge": {
+        "mean_absolute_angle_radians": 0.2080201081309268,
+        "mean_centroid_world_pixels": 32.048769025281786
+      }
+    },
+    "registration": {
+      "calibration_pass": null,
+      "median_absolute_angle_degrees": 0.29620803318649275,
+      "median_centroid_world_pixels": 0.6485265909496077
+    },
+    "roots": 32,
+    "score_key_sha256": "375be7f61d08f85e7e8d76a0da1e6b247e2c72e016e219b1b4cd638e82b9e5cd",
+    "seal_sha256": "e966135912e1af4bf864c2bf8b6a2723fc39426e323f2cca8a275dcd32d214d2",
+    "split": "held"
+  },
+  "protocol_sha256": "957f8b642c9188b9019edf8ecdbed44d56e1aaeaced44288948c7a6af19213cd",
+  "runtime": {
+    "calibration_grade": {
+      "elapsed_seconds": 0.204022,
+      "memory_peak_bytes": 31858688,
+      "physical_cores": 1,
+      "status": "passed"
+    },
+    "development": {
+      "elapsed_seconds": 24.233435,
+      "memory_peak_bytes": 413691904,
+      "physical_cores": 4,
+      "status": "passed"
+    },
+    "enrollment": {
+      "elapsed_seconds": 29.181716,
+      "memory_peak_bytes": 130625536,
+      "physical_cores": 4,
+      "status": "passed"
+    },
+    "held": {
+      "elapsed_seconds": 8.322968,
+      "memory_peak_bytes": 396201984,
+      "physical_cores": 4,
+      "status": "passed"
+    },
+    "held_grade": {
+      "elapsed_seconds": 0.20085,
+      "memory_peak_bytes": 31002624,
+      "physical_cores": 1,
+      "status": "passed"
+    },
+    "pair_readback": {
+      "elapsed_seconds": 0.064136,
+      "memory_peak_bytes": 18391040,
+      "physical_cores": 1,
+      "status": "passed"
+    }
+  },
+  "schema": "violet-pusht-goal-readout-v1",
+  "scope": "Native RGB PushT, fixed four-branch menu and independent physical terminal T-block placement scoring."
+}

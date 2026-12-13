@@ -1,0 +1,87 @@
+{
+  "derivation": "For each state [visible, latch], arm produces [visible, 1]; clear produces [visible, 0]; pulse produces [visible XOR latch, 0]. The observation is the next state's visible bit. Enumerating all four states for each action gives the 12 transitions below. For the replay, apply each action in order, beginning at [0, 0], and record [action, next_visible, next_latch, observation].",
+  "transitions": [
+    [0, 0, "arm", 0, 1, 0],
+    [0, 0, "clear", 0, 0, 0],
+    [0, 0, "pulse", 0, 0, 0],
+    [0, 1, "arm", 0, 1, 0],
+    [0, 1, "clear", 0, 0, 0],
+    [0, 1, "pulse", 1, 0, 1],
+    [1, 0, "arm", 1, 1, 1],
+    [1, 0, "clear", 1, 0, 1],
+    [1, 0, "pulse", 1, 0, 1],
+    [1, 1, "arm", 1, 1, 1],
+    [1, 1, "clear", 1, 0, 1],
+    [1, 1, "pulse", 0, 0, 0]
+  ],
+  "replay": [
+    ["arm", 0, 1, 0],
+    ["pulse", 1, 0, 1],
+    ["pulse", 1, 0, 1],
+    ["arm", 1, 1, 1],
+    ["clear", 1, 0, 1],
+    ["pulse", 1, 0, 1],
+    ["arm", 1, 1, 1],
+    ["arm", 1, 1, 1],
+    ["pulse", 0, 0, 0]
+  ],
+  "development": [
+    {
+      "id": "D-01",
+      "family": "representation",
+      "question": "Is X-02 a direct prerequisite of X-03?",
+      "query": {
+        "kind": "prerequisite",
+        "subject": "X-03",
+        "target": "X-02",
+        "scope": "direct"
+      },
+      "verdict": "supported",
+      "answer": true,
+      "evidence_ids": ["G-104"],
+      "rationale": "G-104 explicitly records the direct edge X-03 -> X-02."
+    },
+    {
+      "id": "D-02",
+      "family": "representation",
+      "question": "Does a prerequisite chain of at least two edges connect X-04 to X-02?",
+      "query": {
+        "kind": "prerequisite",
+        "subject": "X-04",
+        "target": "X-02",
+        "scope": "transitive",
+        "min_hops": 2
+      },
+      "verdict": "unknown",
+      "answer": null,
+      "evidence_ids": ["G-105", "G-106", "G-107"],
+      "rationale": "The excerpt records X-04 -> X-00, X-04 -> X-01, and X-04 -> X-02. It supplies no outgoing prerequisite edges from X-00 or X-01, so it does not establish a chain of at least two edges from X-04 to X-02. This is scoped to the supplied graph excerpt."
+    },
+    {
+      "id": "D-03",
+      "family": "representation",
+      "question": "Which source is attributed to F-02?",
+      "query": {
+        "kind": "source_attribution",
+        "subject": "F-02"
+      },
+      "verdict": "supported",
+      "answer": ["S-P02"],
+      "evidence_ids": ["F-02"],
+      "rationale": "The excerpt attributes F-02 to S-P02 and describes F-02 as LeJEPA introducing SIGReg and evaluating representation learning across datasets and architectures."
+    },
+    {
+      "id": "D-04",
+      "family": "representation",
+      "question": "Is X-02 recorded as qualified or passed in this snapshot?",
+      "query": {
+        "kind": "qualification",
+        "subject": "X-02"
+      },
+      "verdict": "unknown",
+      "answer": null,
+      "evidence_ids": ["X-02"],
+      "rationale": "The excerpt records X-02 as a proposed exact transition worlds experiment with status planned, but provides no receipt or qualification evidence. The snapshot therefore does not directly establish that X-02 passed."
+    }
+  ]
+}

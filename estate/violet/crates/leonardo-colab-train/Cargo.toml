@@ -1,0 +1,28 @@
+[package]
+name = "leonardo-colab-train"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+cuda = ["candle-core/cuda", "candle-nn/cuda"]
+
+[dependencies]
+anyhow.workspace = true
+candle-core = { version = "=0.11.1", default-features = false }
+candle-nn = { version = "=0.11.1", default-features = false }
+clap.workspace = true
+half = "=2.7.1"
+hf-hub = { version = "=1.0.0", default-features = false, features = ["blocking", "rustls-tls"] }
+safetensors = "=0.8.0"
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokenizers = { version = "=0.23.2", default-features = false, features = ["fancy-regex"] }

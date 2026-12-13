@@ -1,0 +1,167 @@
+{
+  "protocol_commit": "854602a5b7ec385b84ab9d062dfa0d3ca36512ad",
+  "alpha": 0.05,
+  "method": "Exact conditional sign tests, Holm step-down across all 11; unavailable p=1, H9 max of two p-values.",
+  "sources": {
+    "coding.json": "9c3704c9ab2a5eb23706bf8efd49d734204a2c3479774ebe8ca1dff594431463",
+    "cram-02.json": "856fade2329fb57857fb90973e5ecf617e67bdb51b0d345be9b1fc78f8fb2d84",
+    "latent-text-02.json": "ed0126ac501ea6ee8bd36457de8d49bcaf7be99cbb4299566615322a6c1bc8f4",
+    "ncm-xsum.json": "8d5e0b05bbf309b0b2b45c106ba19f8cacdc1053e088a59b11e85193f7675c22",
+    "pusht.json": "b1b2d74d33ddeaffe09b5adbb8eac438fcf580ca54199844212726c39f604a45",
+    "sequence.json": "bc79557baf39975327c1c28ce097bcd31402c5ddee5a46a84a2ba61e3f9ecba3"
+  },
+  "rows": [
+    {
+      "id": "H1",
+      "source": "ncm-xsum.json",
+      "raw_p": 0.03515625,
+      "effect": 24.749903228296006,
+      "effect_unit": "ROUGE-L points",
+      "practical_pass": true,
+      "safeguard": {
+        "name": "Fully source-supported nonempty summaries at least lead count",
+        "pass": false,
+        "native_supported": 0,
+        "lead_supported": 8,
+        "evidence": "Grounding primary audit SHA-256 6cd8b09e594c119cc2a4b3ab4743cdfc8cd5d6e0fbc250179f69b18287985c9c; independent reader SHA-256 b491d124c2802dab0c4ac0cc77afd2eb27cfc9d16e1a5bd0b824da24f5dcbce5"
+      },
+      "scope": "Eight XSum source prefixes; scorer-row arithmetic, not independent ROUGE implementation.",
+      "holm_adjusted_p": 0.24609375,
+      "statistically_supported": false,
+      "safeguarded_claim_supported": false
+    },
+    {
+      "id": "H2",
+      "source": "cram-02.json",
+      "raw_p": 0.001953125,
+      "effect": 0.5625,
+      "effect_unit": "accuracy fraction",
+      "practical_pass": true,
+      "safeguard": null,
+      "scope": "16 fresh task-specific supplied pairs; tie-broken option-index rule.",
+      "holm_adjusted_p": 0.01953125,
+      "statistically_supported": true,
+      "safeguarded_claim_supported": true
+    },
+    {
+      "id": "H3",
+      "source": "cram-02.json",
+      "raw_p": 0.015625,
+      "effect": 0.375,
+      "effect_unit": "accuracy fraction",
+      "practical_pass": true,
+      "safeguard": null,
+      "scope": "16 fresh task-specific supplied pairs; tie-broken option-index rule.",
+      "holm_adjusted_p": 0.140625,
+      "statistically_supported": false,
+      "safeguarded_claim_supported": false
+    },
+    {
+      "id": "H4",
+      "source": "cram-02.json",
+      "raw_p": 1.0,
+      "effect": 0.0,
+      "effect_unit": "accuracy fraction",
+      "practical_pass": false,
+      "safeguard": null,
+      "scope": "16 fresh task-specific supplied pairs; tie-broken option-index rule.",
+      "holm_adjusted_p": 1.0,
+      "statistically_supported": false,
+      "safeguarded_claim_supported": false
+    },
+    {
+      "id": "H5",
+      "source": "latent-text-02.json",
+      "raw_p": 1.0,
+      "effect": 0.0,
+      "effect_unit": "accuracy fraction",
+      "practical_pass": false,
+      "safeguard": null,
+      "scope": "48 source-order questions; native versus zero feedback.",
+      "holm_adjusted_p": 1.0,
+      "statistically_supported": false,
+      "safeguarded_claim_supported": false
+    },
+    {
+      "id": "H6",
+      "source": "latent-text-02.json",
+      "raw_p": 0.021484375,
+      "effect": 0.16666666666666666,
+      "effect_unit": "accuracy fraction",
+      "practical_pass": true,
+      "safeguard": null,
+      "scope": "48 source-order questions; native versus zero feedback.",
+      "holm_adjusted_p": 0.171875,
+      "statistically_supported": false,
+      "safeguarded_claim_supported": false
+    },
+    {
+      "id": "H7",
+      "source": "pusht.json",
+      "raw_p": 5.960464477539063e-08,
+      "effect": 0.8907119741995686,
+      "effect_unit": "relative MSE reduction",
+      "practical_pass": true,
+      "safeguard": null,
+      "scope": "24 additional published training-corpus clips; factual encoder targets at step 40.",
+      "holm_adjusted_p": 6.556510925292969e-07,
+      "statistically_supported": true,
+      "safeguarded_claim_supported": true
+    },
+    {
+      "id": "H8",
+      "source": "coding.json",
+      "raw_p": 0.5,
+      "effect": 0.03333333333333333,
+      "effect_unit": "pass fraction",
+      "practical_pass": false,
+      "safeguard": null,
+      "scope": "30 public Exercism cases; frozen native verdict mapping.",
+      "holm_adjusted_p": 1.0,
+      "statistically_supported": false,
+      "safeguarded_claim_supported": false
+    },
+    {
+      "id": "H9",
+      "source": "coding.json",
+      "raw_p": 1.0,
+      "effect": {
+        "target_minus_parent": 0.0,
+        "target_minus_sham": 0.0
+      },
+      "effect_unit": "pass fraction",
+      "practical_pass": false,
+      "safeguard": null,
+      "scope": "30 public Exercism cases; conjunction of both controls.",
+      "holm_adjusted_p": 1.0,
+      "statistically_supported": false,
+      "safeguarded_claim_supported": false
+    },
+    {
+      "id": "H10",
+      "source": "sequence.json",
+      "raw_p": 0.96484375,
+      "effect": -0.012430907314303062,
+      "effect_unit": "bits per byte",
+      "practical_pass": false,
+      "safeguard": null,
+      "scope": "Eight source-prefix articles; target-zero versus matched sham; 1e-6 bpb article tie tolerance.",
+      "holm_adjusted_p": 1.0,
+      "statistically_supported": false,
+      "safeguarded_claim_supported": false
+    },
+    {
+      "id": "H11",
+      "source": "sequence.json",
+      "raw_p": 0.14453125,
+      "effect": 0.00860753790276715,
+      "effect_unit": "bits per byte",
+      "practical_pass": false,
+      "safeguard": null,
+      "scope": "Eight source-prefix articles; target-zero versus matched sham; 1e-6 bpb article tie tolerance.",
+      "holm_adjusted_p": 0.8671875,
+      "statistically_supported": false,
+      "safeguarded_claim_supported": false
+    }
+  ]
+}

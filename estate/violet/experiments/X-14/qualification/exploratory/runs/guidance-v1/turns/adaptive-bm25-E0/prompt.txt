@@ -1,0 +1,21 @@
+Answer only from the synthetic catalogue evidence supplied below. Match the whole project,
+host, gate and revision requested. A passed or failed answer requires the matching complete
+inventory and a finalized receipt at the exact scope. An unknown answer is evidence-backed
+when you can cite the matching complete empty inventory. When the evidence is insufficient,
+return unknown and no evidence IDs. Cite only the needed evidence, without duplicates.
+Do not call tools or access files. Return only one JSON object with three fields:
+conclusion (passed, failed, or unknown), evidence (list of record ID strings), and
+lesson (a string, empty on evaluation).
+
+Known development feedback: failed, with evidence IDs ['I109', 'R109']. Include a general lesson of at most 28 words in the lesson field. Use ASCII letters and punctuation. Omit all names, IDs and numbers. The lesson should help solve similar cases.
+
+Question: At revision r22 on rack6, what was the outcome of Merlin's recovery gate?
+Records:
+{"coverage": "complete", "id": "I109", "receipts": ["R109"], "scope": {"gate": "recovery", "host": "rack6", "project": "Merlin", "revision": "r22"}, "type": "inventory"}
+{"finalized": true, "id": "R109", "scope": {"gate": "recovery", "host": "rack6", "project": "Merlin", "revision": "r22"}, "type": "receipt", "verdict": "failed"}
+{"coverage": "complete", "id": "I101", "receipts": ["R101"], "scope": {"gate": "recovery", "host": "rack6-standby", "project": "Merlin", "revision": "r22"}, "type": "inventory"}
+{"coverage": "complete", "id": "I102", "receipts": ["R102"], "scope": {"gate": "recovery-dryrun", "host": "rack6", "project": "Merlin", "revision": "r22"}, "type": "inventory"}
+{"coverage": "complete", "id": "I103", "receipts": ["R103"], "scope": {"gate": "recovery", "host": "rack6", "project": "Merlin", "revision": "r22-baseline"}, "type": "inventory"}
+{"coverage": "complete", "id": "I104", "receipts": ["R104"], "scope": {"gate": "recovery", "host": "rack6-shadow", "project": "Merlin", "revision": "r22"}, "type": "inventory"}
+{"coverage": "complete", "id": "I105", "receipts": ["R105"], "scope": {"gate": "recovery", "host": "rack6", "project": "Merlin", "revision": "r22-prior"}, "type": "inventory"}
+{"finalized": true, "id": "R101", "scope": {"gate": "recovery", "host": "rack6-standby", "project": "Merlin", "revision": "r22"}, "type": "receipt", "verdict": "failed"}

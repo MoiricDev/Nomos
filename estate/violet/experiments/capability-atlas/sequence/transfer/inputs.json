@@ -1,0 +1,143 @@
+{
+  "cases": [
+    {
+      "article_bytes": 5613,
+      "heading_row_zero_based": 1,
+      "id": "wikitext2-1",
+      "prefix_bytes": 256,
+      "prefix_sha256": "30c54db4a94d84ef1fb1b4e413ae0a7d91872889efe39f050fe86136f3e20eed",
+      "title_sha256": "b6626494bd663bdd24c0c8b2739cd98b1e245519e7785df39824a570e530ab9c"
+    },
+    {
+      "article_bytes": 24475,
+      "heading_row_zero_based": 32,
+      "id": "wikitext2-32",
+      "prefix_bytes": 256,
+      "prefix_sha256": "5cd8213266aebf34e9f926e3ef960b75647a39990761cf97f54423be23d047e4",
+      "title_sha256": "aab4030b53e6427eed7ef0d266e8b70d774e0aade191f0298abb956ebcf93851"
+    },
+    {
+      "article_bytes": 12217,
+      "heading_row_zero_based": 116,
+      "id": "wikitext2-116",
+      "prefix_bytes": 256,
+      "prefix_sha256": "cc54b671da92a960e92dd63cf331ab28a7d8d3bd6b128ae9404581568b87bcf7",
+      "title_sha256": "86764e345664bea4667494480af36e4873b0fd1b5fbabfc3d2f7906695f4f502"
+    },
+    {
+      "article_bytes": 35883,
+      "heading_row_zero_based": 177,
+      "id": "wikitext2-177",
+      "prefix_bytes": 256,
+      "prefix_sha256": "6e2897d79c17c768ae635a7638e430d0fb953bc9db1e8a495ea3621ce9fadca5",
+      "title_sha256": "8a4ef583c3bdb67bed7a2fa2eba845c7345fbb40715c1ee82fc256a94f41fb76"
+    },
+    {
+      "article_bytes": 10595,
+      "heading_row_zero_based": 264,
+      "id": "wikitext2-264",
+      "prefix_bytes": 256,
+      "prefix_sha256": "7701288182635c8ca50c5a58d22f90c64ffdf21b6cf628de67c5f52cacf03e03",
+      "title_sha256": "7532b9906d6a5e9a875981da02d3dd68563975c0abc6d225da4dd772a175c2cc"
+    },
+    {
+      "article_bytes": 12550,
+      "heading_row_zero_based": 295,
+      "id": "wikitext2-295",
+      "prefix_bytes": 256,
+      "prefix_sha256": "b2c66efd1e081db2ca88281095fde97fa619237a198f74b85aa9d5f986be418c",
+      "title_sha256": "9880810cb2ebc332fa0ea5b0b5b5c433c29c2afc25b75504a506d5ac2e29a040"
+    },
+    {
+      "article_bytes": 54473,
+      "heading_row_zero_based": 322,
+      "id": "wikitext2-322",
+      "prefix_bytes": 256,
+      "prefix_sha256": "774da92bbfc0a350f13fe7b8e9577371af8a9f471f330541b228cfb94f25cf75",
+      "title_sha256": "d5949d899057ee1f2ab39603406dc9c0737aa7291c7f1361382afc09794a5054"
+    },
+    {
+      "article_bytes": 11018,
+      "heading_row_zero_based": 447,
+      "id": "wikitext2-447",
+      "prefix_bytes": 256,
+      "prefix_sha256": "d95ebeba5819693e56a21145b64222ddad5310c6faa17015a1b3f4f8ac8a9930",
+      "title_sha256": "b17acc1224fd99d376f030338cb8a83ab699553cb353bd8a8e9820c293509d5c"
+    },
+    {
+      "article_bytes": 58499,
+      "heading_row_zero_based": 530,
+      "id": "wikitext2-530",
+      "prefix_bytes": 256,
+      "prefix_sha256": "416ce97a6adeb4b51b5c00b000672066f38893fa14ee83152577668b18242ba3",
+      "title_sha256": "37e0c6c234a4ab7332236e13cdcdb6d74e0dedd425667ee1692a9af06a613c4b"
+    },
+    {
+      "article_bytes": 9256,
+      "heading_row_zero_based": 704,
+      "id": "wikitext2-704",
+      "prefix_bytes": 256,
+      "prefix_sha256": "df98aadaa85dd0144984a0c2332b3e449f1cc702dd740cb2fd551d605f05f080",
+      "title_sha256": "df58c900fd6cedf4980e6f6e8fd207339139aea230a3c5fc5c92ea0e579024ea"
+    },
+    {
+      "article_bytes": 15569,
+      "heading_row_zero_based": 734,
+      "id": "wikitext2-734",
+      "prefix_bytes": 256,
+      "prefix_sha256": "8fc31a858346680d892df19e7cc052a9fbb89b6b10d1d87201977d42673e95d9",
+      "title_sha256": "ec538815dc786fee154b7305fec998eaa38c50822916cc8921a08e8b18b21ddf"
+    },
+    {
+      "article_bytes": 45817,
+      "heading_row_zero_based": 789,
+      "id": "wikitext2-789",
+      "prefix_bytes": 256,
+      "prefix_sha256": "f6bbd5b3ab6789f0d3e955f5b8ec81694df82d225b3288e5e18af5a538bfc283",
+      "title_sha256": "9d16f9d5645239ac159c49f8013c22c18f927e50b4e1914f04a6f0e9da0c7437"
+    },
+    {
+      "article_bytes": 4974,
+      "heading_row_zero_based": 930,
+      "id": "wikitext2-930",
+      "prefix_bytes": 256,
+      "prefix_sha256": "51c7ebed57a34834a516b3d6088650bf4cdb57225c5ffb5b12239fb4f4db3f24",
+      "title_sha256": "360e2cb2dfdbe219ef4ea66856902efcba6a0408d575b0cd2111115b8404221f"
+    },
+    {
+      "article_bytes": 12422,
+      "heading_row_zero_based": 954,
+      "id": "wikitext2-954",
+      "prefix_bytes": 256,
+      "prefix_sha256": "0a4ae5fc567da6d8475a9d9ef6708887e124f07c56a3cb2151b44f6f98ea4e52",
+      "title_sha256": "1a72b2efdfa32abe0be2351ce77178cb35c5427351cae06497d92652eb6f4311"
+    },
+    {
+      "article_bytes": 2341,
+      "heading_row_zero_based": 991,
+      "id": "wikitext2-991",
+      "prefix_bytes": 256,
+      "prefix_sha256": "c19522c3dca9cf9cda46c62f7cb352b29cad50b0ed5f12b9ccd17af4515284eb",
+      "title_sha256": "0d6b7fe2deb6647c197813a8355711977db5f74544667f48b12c838fb99f18a4"
+    },
+    {
+      "article_bytes": 8573,
+      "heading_row_zero_based": 1009,
+      "id": "wikitext2-1009",
+      "prefix_bytes": 256,
+      "prefix_sha256": "c89096b96503ab52aa98071cb4e628627edc9becf9e2d53486b55fef1c93f181",
+      "title_sha256": "6c2c67db98138fb57497eaf44f6ea80de8ddac38459dd167907868bdb40e5d02"
+    }
+  ],
+  "input_sha256": "cf037b1f58a02c40f86d936e83417a10f5629ff70a96a195b9277c04dba1afd4",
+  "parquet_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+  "projection_source_sha256": {
+    "experiments/capability-atlas/sequence/transfer/run.py": "c398e23636341d2bb09dec12c5f9ace3e88a6f774e10e1b95cc1c2d51cc5edb7"
+  },
+  "protocol_commit": "c5dc93088a36f72af9eb823712106493ae612d22",
+  "protocol_sha256": {
+    "experiments/capability-atlas/sequence/transfer/protocol.md": "346028182ab719ad67d233ecee36a461c57dac960f27fb3d4de84838dca7ca73"
+  },
+  "pyarrow_version": "26.0.1",
+  "source_commit": "d0f5d95c2cbd986925d774c9d312d9f8e56c3349"
+}

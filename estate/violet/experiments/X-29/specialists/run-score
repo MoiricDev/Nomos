@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Replay graded endpoints under the same queue, with references outside inference.
+set -euo pipefail
+cd "$(dirname -- "${BASH_SOURCE[0]}")/../../.."
+root=$(pwd -P)
+archive=${VIOLET_X29_SPECIALISTS_ARCHIVE:-/data/violet/x29-runs/specialists}
+lock=/data/violet/x29-runs/queue.lock
+umask 077
+registry=/data/violet/public-models
+atlas="$registry/capability-atlas-01"
+wsp="$registry/wsp-rust-01"
+native="$archive/native"
+scores="$archive/scores"
+study=experiments/capability-atlas
+toolchain=$(rustc +1.100.0 --print sysroot)
+mkdir -p "$scores" "$archive/workers" "$archive/logs"
+job=${1:?missing score job}
+attempt=${2:-score-$job}
+[[ "$attempt" =~ ^[a-z0-9][a-z0-9-]+$ ]]
+ready() {
+    jq -e '.status == "passed" and .service_exit == 0' "$archive/workers/$1.json" > /dev/null
+}
+link() {
+    if [[ ! -L "$2" ]]; then ln -s -- "$1" "$2"; fi
+    [[ "$1" == "$(readlink -- "$2")" ]]
+}
+limit=60
+cores=1
+
+case "$job" in
+    xsum)
+        ready xsum
+        command=("$registry/module-survey-01/grader-private/venv/bin/python" -B
+            experiments/intelligence-modules/evaluation/score_xsum.py
+            --inputs "$atlas/ncm/panels/cases/xsum.jsonl" --refs "$atlas/ncm/panels/references/xsum.jsonl")
+        for arm in native first-head last-head decoder restored-decoder first-scale mid-scale penultimate-scale; do
+            chmod a-w "$native/xsum/$arm.predictions.jsonl"
+            command+=(--prediction "$arm=$native/xsum/$arm.predictions.jsonl")
+        done
+        command+=(--output "$scores/$attempt.json")
+        ;;
+    structured)
+        stage="$scores/structured-inputs"
+        mkdir -m 700 -p "$stage"
+        link "$atlas/structured/fixture-01" "$stage/fixture-01"
+        arguments=()
+        for name in cram-graph ebr-graph trm-pencil; do
+            ready "$name"
+            for extension in json run.json stderr; do
+                link "$native/$name.$extension" "$stage/$name.$extension"
+            done
+            link "$archive/workers/$name.json" "$stage/$name.worker.json"
+            arguments+=("$name")
+        done
+        command=(python3 -B "$study/structured/analyze.py" "$stage" "$scores/$attempt" "${arguments[@]}")
+        ;;
+    latent-fresh|latent-archived)
+        stage="$scores/$job-inputs"
+        mkdir -m 700 -p "$stage"
+        for name in prontoqa_boolean.refs.jsonl gsm8k_numeric.refs.jsonl pusht.cases.jsonl; do link "$atlas/latent/$name" "$stage/$name"; done
+        if [[ "$job" == latent-fresh ]]; then
+            for name in pusht pusht-encode prontoqa_boolean gsm8k-first; do
+                ready "$name"
+                chmod a-w "$native/$name.predictions.jsonl"
+            done
+            for name in pusht pusht-encode prontoqa_boolean; do
+                link "$native/$name.predictions.jsonl" "$stage/$name-01.predictions.jsonl"
+            done
+            link "$native/gsm8k-first.predictions.jsonl" "$stage/gsm8k_numeric-01.predictions.jsonl"
+            count=1
+        else
+            for name in pusht pusht-encode prontoqa_boolean gsm8k_numeric; do
+                link "$atlas/latent/$name-01.predictions.jsonl" "$stage/$name-01.predictions.jsonl"
+            done
+            count=48
+        fi
+        command=(rustup run 1.100.0 cargo run --offline --locked --manifest-path "$study/latent/Cargo.toml"
+                 --target-dir "$scores/latent-target" --bin atlas-latent-grade -- "$stage" "$count")
+        ;;
+    sequence)
+        ready gpt2
+        ready mamba-130m
+        command=(rustup run 1.100.0 cargo run --offline --locked --manifest-path "$study/sequence/verify/Cargo.toml"
+            --target-dir "$scores/sequence-target" -- "$atlas/sequence" "$study/sequence/inputs.json"
+            "$registry/baselines/gpt2/607a30d783dfa663caf39e06633721c8d4cfcd7e" "$registry/module-survey-01/other/mamba-1e76775f")
+        ;;
+    w25)
+        for arm in baseline target sham restored; do
+            ready "w25-$arm"
+            chmod a-w "$native/w25-$arm/"{predictions,logits}.jsonl
+        done
+        cmp "$native/w25-baseline/predictions.jsonl" "$native/w25-restored/predictions.jsonl"
+        cmp "$native/w25-baseline/logits.jsonl" "$native/w25-restored/logits.jsonl"
+        command=(python3 -B experiments/public-models/wsp-rust/grade_exercism.py
+            --fixtures "$wsp/exercism" --toolchain "$toolchain"
+            --predictions "$native/"w25-{baseline,target,sham}/predictions.jsonl --output "$scores/$attempt")
+        ;;
+    rust-body-archived)
+        command=(python3 -B "$study/rust-generation/grade.py" --archive "$atlas/rust-generation" --output "$scores/$attempt")
+        ;;
+    rust-definition-archived)
+        stage="$scores/rust-definition-inputs"
+        mkdir -m 700 -p "$stage"
+        for name in cohort qwen-coder-instruct; do link "$atlas/rust-generation/$name" "$stage/$name"; done
+        link "$scores/score-rust-body-archived" "$stage/grade"
+        command=(python3 -B "$study/rust-generation/replay_definition.py" "$stage" "$scores/$attempt")
+        ;;
+    coding|coding-archived)
+        if [[ "$job" == coding ]]; then
+            ready dcoder
+            stage="$scores/coding-inputs"
+            mkdir -m 700 -p "$stage"
+            link "$native/dcoder" "$stage/dcoder"
+            link "$archive/workers/dcoder.json" "$stage/dcoder.worker.json"
+            for name in cohort qwen qwen.worker.json stage.worker.json; do link "$atlas/coding/$name" "$stage/$name"; done
+        else
+            stage="$atlas/coding"
+        fi
+        command=(python3 -B "$study/coding/grade.py" --archive "$stage" --toolchain "$toolchain" --output "$scores/$attempt")
+        ;;
+    *) printf 'Unknown score job %s\n' "$job" >&2; exit 2 ;;
+esac
+
+(
+    set -o noclobber
+    flock -w 1800 "$lock" "$root/workflow/run-cpu" --physical-cores "$cores" --receipt "$archive/workers/$attempt.json" -- \
+        timeout --kill-after=5s "${limit}s" "${command[@]}" > "$archive/logs/$attempt.log" 2>"$archive/logs/$attempt.stderr"
+)

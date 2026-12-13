@@ -1,0 +1,3 @@
+# Development questions
+
+Codex 0.167.1 reported `gpt-6-luna`, read-only, reasoning effort none, ephemeral session `01a1ed3f-cfa6-7741-a701-e81596a1f128`. The second invocation used the [X-02 command](../../X-02/fixtures/provenance.md) with `development-prompt.md` and `development-response.json` paths in its temporary directory. The corresponding prompt and raw response are preserved here. D-04 was narrowed from a two-part question to its X-04 qualification clause so the structured query and natural-language question refer to the same subject. The positive D-02 fixture cites G-106 and G-101 and requires at least two hops.

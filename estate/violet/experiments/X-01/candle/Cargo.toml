@@ -1,0 +1,17 @@
+[package]
+name = "violet-x01-candle"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[features]
+backend-selection = []
+
+[dependencies]
+violet-x01-reference = { path = "../reference" }
+candle-core = { version = "=0.11.1", default-features = false, features = ["cuda"] }
+cudarc = { version = "=0.19.10", default-features = false, features = ["cuda-13040"] }
+
+[profile.dev]
+debug = 0

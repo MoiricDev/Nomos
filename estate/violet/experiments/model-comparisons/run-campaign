@@ -1,0 +1,204 @@
+#!/usr/bin/python3 -B
+"""Resume a frozen model campaign at whole study-and-seed blocks."""
+import argparse
+from datetime import datetime, timezone
+import fcntl
+from hashlib import file_digest
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import subprocess
+import sys
+
+from campaign import ARMS, digest, write_json
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+WORKFLOW = ROOT / "workflow"
+STUDY_TITLES = {"planning": "Multi-step planning", "editing": "Structured editing"}
+
+
+def fingerprint(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def paired_order(study, seed, manifest):
+    arms = ARMS[study]
+    offset = manifest["seeds"].index(seed) % len(arms)
+    arms = arms[offset:] + arms[:offset]
+    if manifest["seeds"].index(seed) % 2:
+        arms = arms[::-1]
+    return [f"{study}-{arm}-{seed}.json" for arm in arms]
+
+
+def sha_identity(args, campaign_digest):
+    return {
+        "manifest_sha256": campaign_digest,
+        "binary_sha256": fingerprint(args.binary),
+        "gpu_gate_sha256": fingerprint(args.gpu_gate) if args.gpu_gate else None,
+        "binary_receipt_sha256": fingerprint(args.build_receipt) if args.build_receipt else None,
+    }
+
+
+def existing_block(marker_path, identity, archive):
+    if not marker_path.exists():
+        return False
+    marker = json.loads(marker_path.read_bytes())
+    if marker["identity"] != identity:
+        raise ValueError(f"{marker_path.name} belongs to a different campaign or GPU gate; use a new archive")
+    for name, expected in marker["files"].items():
+        if fingerprint(archive / name) != expected:
+            raise ValueError(f"completed block artifact changed: {name}")
+    return True
+
+
+def report(args, receipt, attempt, campaign, item, name, result_digest, *, retry=False):
+    data = item["workload"]
+    run_id = f"{args.label}.{attempt.name}.{receipt.stem}"
+    suffix = "fabric-retry.json" if retry else "fabric.json"
+    request = [
+            WORKFLOW / "report-run", receipt, "--study", STUDY_TITLES[data["study"]],
+            "--run-id", run_id, "--arm", data["arm"], "--seed", str(item["seed"]),
+            "--dataset-sha256", campaign["data_sha256"], "--evaluator-sha256",
+            campaign["oracle_sha256"], "--query-timeout", "0",
+    ]
+    if result_digest is not None:
+        request += ["--result-sha256", result_digest]
+    with (attempt / f"{name}.{suffix}").open("xb") as output:
+        call = subprocess.run(request, stdout=output, check=False)
+    if call.returncode:
+        print(f"FabricO11y result for {run_id} needs reconciliation (exit {call.returncode}).",
+              file=sys.stderr)
+    return call.returncode
+
+
+def run_worker(args, command, config, output):
+    with output.open("xb") as stream:
+        child = subprocess.Popen([*command, "--", args.binary, config], cwd=ROOT, stdout=stream)
+        try:
+            return child.wait()
+        except KeyboardInterrupt:
+            # The launcher retains ownership of cleanup and writes the terminal receipt.
+            child.send_signal(signal.SIGINT)
+            child.wait()
+            return 130
+
+
+def validate_prediction(path, item, gpu, name):
+    data = path.read_bytes()
+    prediction = json.loads(data)
+    expected = item["workload"]
+    if (prediction["seed"], prediction["data_sha256"], prediction["result"]["arm"],
+            prediction["result"]["study"]) != (item["seed"], item["data_sha256"], expected["arm"],
+                                                expected["study"]):
+        raise ValueError(f"{name} did not return the expected workload identity")
+    actual_device = prediction["device"]
+    if actual_device != ("candle-cuda" if gpu else "candle-cpu"):
+        raise ValueError(f"workload ran on an unexpected device: {actual_device}")
+    if [p["id"] for p in prediction["result"]["predictions"]] != [q["id"] for q in expected["queries"]]:
+        raise ValueError(f"{name} has missing, duplicate or out-of-order predictions")
+    return digest(data)
+
+
+def run_block(args, study, seed, manifest, identity, pending):
+    archive = args.archive
+    block_name = f"{study}-{seed}"
+    marker = archive / "blocks" / f"{block_name}.json"
+    if existing_block(marker, identity, archive):
+        return
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
+    attempt = archive / "attempts" / f"{block_name}.{timestamp}"
+    attempt.mkdir()
+    manifest_hashes = manifest["configs"]
+    names = paired_order(study, seed, manifest)
+    for name in names:
+        config = args.campaign / "configs" / name
+        payload = config.read_bytes()
+        if digest(payload) != manifest_hashes[name]:
+            raise ValueError(f"frozen model configuration changed: {name}")
+        item = json.loads(payload)
+        receipt = attempt / f"{Path(name).stem}.worker.json"
+        command = [WORKFLOW / "run-cpu", "--receipt", receipt]
+        if args.gpu_gate:
+            command = [WORKFLOW / "run-gpu", "--receipt", receipt, "--gate", args.gpu_gate,
+                       "--build-receipt", args.build_receipt, "--toolkit", args.gpu_toolkit]
+        result = run_worker(args, command, config, attempt / name)
+        result_digest = None
+        try:
+            if result == 0:
+                result_digest = validate_prediction(attempt / name, item, args.gpu_gate, name)
+        finally:
+            if receipt.is_file() and args.report:
+                replay = (args, receipt, attempt, manifest, item, name, result_digest)
+                if report(*replay):
+                    pending.append(replay)
+        if result:
+            raise SystemExit(f"{block_name} interrupted or failed. Whole paired block will rerun; evidence in {attempt}.")
+    files = {}
+    for name in names:
+        original = attempt / name
+        final = archive / "predictions" / name
+        temporary = attempt / f"{name}.publish"
+        temporary.write_bytes(original.read_bytes())
+        temporary.replace(final)
+        files[str(final.relative_to(archive))] = fingerprint(final)
+        receipt = attempt / f"{Path(name).stem}.worker.json"
+        files[str(receipt.relative_to(archive))] = fingerprint(receipt)
+    complete = attempt / "block.json"
+    write_json(complete, {"identity": identity, "files": files, "attempt": attempt.name})
+    complete.replace(marker)
+
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("campaign", type=Path, help="generated frozen configuration directory")
+    parser.add_argument("archive", type=Path, help="separate path for attempts and resumable paired results")
+    parser.add_argument("binary", type=Path)
+    parser.add_argument("--label", required=True, help="stable campaign label used in FabricO11y")
+    parser.add_argument("--gpu-gate", type=Path)
+    parser.add_argument("--gpu-toolkit", type=Path)
+    parser.add_argument("--build-receipt", type=Path)
+    parser.add_argument("--no-report", dest="report", action="store_false",
+                        help="skip Fabric reporting for an offline replay")
+    parser.add_argument("--block", help="run a single paired block, e.g. planning:11")
+    args = parser.parse_args()
+    if re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,23}", args.label) is None:
+        parser.error("campaign label must contain at most 24 safe ASCII characters")
+    gpu_options = (args.gpu_gate, args.gpu_toolkit, args.build_receipt)
+    if any(gpu_options) and not all(gpu_options):
+        parser.error("use --gpu-gate, --gpu-toolkit and --build-receipt together")
+    for name in ("archive", "campaign", "binary", "gpu_gate", "gpu_toolkit", "build_receipt"):
+        if getattr(args, name) is not None:
+            setattr(args, name, getattr(args, name).resolve())
+    if args.archive.is_relative_to(args.campaign):
+        parser.error("store mutable attempts separately from frozen campaign configurations")
+    raw = (args.campaign / "manifest.json").read_bytes()
+    manifest = json.loads(raw)
+    if manifest["schema"] != 1:
+        parser.error("unsupported campaign manifest")
+    blocks = [(study, seed) for seed in manifest["seeds"] for study in ARMS]
+    if args.block:
+        blocks = [pair for pair in blocks if f"{pair[0]}:{pair[1]}" == args.block]
+        if not blocks:
+            parser.error("block does not match manifest")
+    args.archive.mkdir(parents=True, exist_ok=True)
+    with (args.archive / ".lock").open("ab") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        for name in ("attempts", "blocks", "predictions"):
+            (args.archive / name).mkdir(exist_ok=True)
+        identity = sha_identity(args, digest(raw))
+        pending = []
+        try:
+            for study, seed in blocks:
+                run_block(args, study, seed, manifest, identity, pending)
+        finally:
+            for replay in pending:
+                report(*replay, retry=True)
+
+
+if __name__ == "__main__":
+    main()

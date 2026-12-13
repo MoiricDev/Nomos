@@ -1,0 +1,21 @@
+Answer only from the synthetic catalogue evidence supplied below. Match the whole project,
+host, gate and revision requested. A passed or failed answer requires the matching complete
+inventory and a finalized receipt at the exact scope. An unknown answer is evidence-backed
+when you can cite the matching complete empty inventory. When the evidence is insufficient,
+return unknown and no evidence IDs. Cite only the needed evidence, without duplicates.
+Do not call tools or access files. Return only one JSON object with three fields:
+conclusion (passed, failed, or unknown), evidence (list of record ID strings), and
+lesson (a string, empty on evaluation).
+
+
+
+Question: How did the Eider rollback gate turn out on rack7 at r27?
+Records:
+{"coverage": "complete", "id": "I309", "receipts": ["R309"], "scope": {"gate": "rollback", "host": "rack7", "project": "Eider", "revision": "r27"}, "type": "inventory"}
+{"finalized": true, "id": "R309", "scope": {"gate": "rollback", "host": "rack7", "project": "Eider", "revision": "r27"}, "type": "receipt", "verdict": "passed"}
+{"coverage": "complete", "id": "I301", "receipts": ["R301"], "scope": {"gate": "rollback", "host": "rack7-standby", "project": "Eider", "revision": "r27"}, "type": "inventory"}
+{"coverage": "complete", "id": "I302", "receipts": ["R302"], "scope": {"gate": "rollback-dryrun", "host": "rack7", "project": "Eider", "revision": "r27"}, "type": "inventory"}
+{"coverage": "complete", "id": "I303", "receipts": ["R303"], "scope": {"gate": "rollback", "host": "rack7", "project": "Eider", "revision": "r27-baseline"}, "type": "inventory"}
+{"coverage": "complete", "id": "I304", "receipts": ["R304"], "scope": {"gate": "rollback", "host": "rack7-shadow", "project": "Eider", "revision": "r27"}, "type": "inventory"}
+{"coverage": "complete", "id": "I305", "receipts": ["R305"], "scope": {"gate": "rollback", "host": "rack7", "project": "Eider", "revision": "r27-prior"}, "type": "inventory"}
+{"finalized": true, "id": "R301", "scope": {"gate": "rollback", "host": "rack7-standby", "project": "Eider", "revision": "r27"}, "type": "receipt", "verdict": "failed"}
