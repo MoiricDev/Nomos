@@ -64,7 +64,7 @@ jobs:
                 rust=true
                 packaging=true
                 ;;
-              crates/*|tests/*|kit/*|verification/*|*.rs)
+              crates/*|tests/*|kit/*|verification/*|.agents/*|.mcp.json|*.rs)
                 rust=true
                 ;;
             esac
@@ -82,6 +82,8 @@ jobs:
           echo "Docs-only develop PR: Rust build/test skipped (docs-lint, trust-boundary, research-frozen still run)."
       - if: needs.changes.outputs.rust == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - if: needs.changes.outputs.rust == 'true'
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-10-01
         with:
@@ -155,10 +157,20 @@ jobs:
       # map is the one they generate (verification-strategy.md, Test Taxonomy).
       - if: needs.changes.outputs.rust == 'true'
         run: cargo xtask check-evidence-tests
+      # Anti-gaming static hygiene and in-tree hostile-byte / FSM fuzzing
+      # with mandatory cover milestones and linear allocation ceilings (ADR 0033).
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo xtask check-test-hygiene
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo xtask fuzz
       # Every receipt names a registered check and claims passed only with
       # evidence of a run.
       - if: needs.changes.outputs.rust == 'true'
         run: cargo xtask receipts validate
+      # Diff-scoped boundary and logic mutation check on changed implementation
+      # lines of a pull request (ADR 0033 §4).
+      - if: needs.changes.outputs.rust == 'true' && github.event_name == 'pull_request'
+        run: cargo xtask mutants diff --base "origin/${{ github.base_ref }}"
       # Pre-compile test binaries as non-root so sudo never writes root-owned
       # files into target/, then save cache strictly on push to main.
       - if: needs.changes.outputs.rust == 'true'
@@ -390,6 +402,10 @@ jobs:
             release=
           fi
           cargo xtask check-trust-boundary --base "$base" $release
+          if [ "$EVENT_NAME" = pull_request ]; then
+            jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/pr-body.md"
+            cargo xtask check-change-template --file "$RUNNER_TEMP/pr-body.md"
+          fi
 
   # Accepted research snapshots never change; a revision is a new dated snapshot.
   # Checksums cannot catch a file and its manifest rewritten together, so this

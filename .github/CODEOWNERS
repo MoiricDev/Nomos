@@ -17,6 +17,7 @@
 /docs/formal/                       @kmosoti
 /formal/                            @kmosoti
 /docs/adr/                          @kmosoti
+/docs/architecture/capabilities.toml @kmosoti
 
 # Verifier (Trust-Boundary: verifier).
 /crates/bin/nomos-xtask/            @kmosoti
@@ -29,6 +30,9 @@
 /.github/PULL_REQUEST_TEMPLATE.md   @kmosoti
 /.github/ISSUE_TEMPLATE/            @kmosoti
 /.github/rulesets/                  @kmosoti
+/.agents/                           @kmosoti
+/.claude/                           @kmosoti
+/.mcp.json                          @kmosoti
 /.cargo/                            @kmosoti
 /Cargo.toml                         @kmosoti
 /rust-toolchain.toml                @kmosoti
