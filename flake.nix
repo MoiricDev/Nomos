@@ -9,6 +9,7 @@
     nixosModules = rec {
       base-ipv6 = import ./nix/modules/base-ipv6.nix;
       wireguard-wg0 = import ./nix/modules/wireguard-wg0.nix;
+      nomos-mesh = import ./nix/modules/mesh.nix;
       secrets = import ./nix/modules/secrets.nix;
       deadman-rollback = import ./nix/modules/deadman-rollback.nix;
       nomos-cell = import ./nix/modules/nomos-cell.nix;
@@ -19,6 +20,7 @@
         imports = [
           base-ipv6
           wireguard-wg0
+          nomos-mesh
           secrets
           deadman-rollback
           nomos-cell
