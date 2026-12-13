@@ -145,7 +145,7 @@ When `--web-assets-dir` is omitted, HTTP fallback requests return a compact JSON
 
 ## Reusable NixOS Modules
 
-`flake.nix` exports parameterized NixOS modules under `nixosModules` (`default`, `base-ipv6`, `wireguard-wg0`, `secrets`, and `deadman-rollback`) using RFC 3849 and RFC 4193 IPv6 defaults. Import `nomos.nixosModules.default` and configure host-specific endpoints and keys in your own flake:
+`flake.nix` exports parameterized NixOS modules under `nixosModules` (`default`, `base-ipv6`, `wireguard-wg0`, `nomos-mesh`, `secrets`, `deadman-rollback`, `nomos-cell`, `nomos-loom`, and `binary-cache`) using RFC 3849 and RFC 4193 IPv6 defaults. Import `nomos.nixosModules.default` and configure host-specific endpoints and keys in your own flake:
 
 ```nix
 {
