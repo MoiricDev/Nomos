@@ -19,9 +19,9 @@ use nomos_substrate::{Mutate, Observe};
 
 use crate::kernel::{Event, Input, KernelSnapshot, replay, step};
 
-fn effect_deadline_reached<S: Mutate>(
+fn effect_deadline_reached(
     snapshot: &KernelSnapshot,
-    substrate: &S,
+    live_now: Option<Instant>,
     settle_by: Instant,
 ) -> bool {
     let kernel_now = snapshot.now();
@@ -29,7 +29,7 @@ fn effect_deadline_reached<S: Mutate>(
         return true;
     }
     if kernel_now > Instant(0)
-        && let Some(live_now) = substrate.current_instant()
+        && let Some(live_now) = live_now
     {
         return live_now >= settle_by;
     }
@@ -48,7 +48,8 @@ fn perform_effects<S: Observe + Mutate>(
                 next.push(Input::Observed(substrate.observe(&paths)));
             }
             EffectRequest::Apply(request) => {
-                if effect_deadline_reached(snapshot, substrate, request.settle_by) {
+                let live_now = substrate.current_instant();
+                if effect_deadline_reached(snapshot, live_now, request.settle_by) {
                     next.push(Input::Receipt(request.key.clone(), Receipt::Refused));
                 } else {
                     for receipt in substrate.apply(&request) {
