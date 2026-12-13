@@ -2,6 +2,7 @@
 
 pub mod auth;
 pub mod batch;
+pub mod gcs;
 pub mod lro;
 pub mod rest;
 mod rest_diff;
@@ -19,6 +20,7 @@ use nomos_cloud::{
 use nomos_core::plan::Generation;
 
 pub use auth::{GcpAuthMode, GcpTokenProvider};
+pub use gcs::{GcsEndpointConfig, GcsObjectStore};
 pub use rest::GcpEndpointConfig;
 
 /// Google Cloud substrate adapter driving Compute Engine and Batch over IPv6 REST APIs.
