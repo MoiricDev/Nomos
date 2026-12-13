@@ -271,7 +271,7 @@ fn trace(args: &Args, out: &mut impl Write, err: &mut impl Write) -> Result<i32,
     // nothing, and repairs nothing.
     let (start, recovered) = match replay(&args.state, err)? {
         Some(log) => {
-            let recovered = !log.events().is_empty();
+            let recovered = !log.events_slice().is_empty();
             (JournaledCell::open(log).snapshot().clone(), recovered)
         }
         None => (KernelSnapshot::new(), false),
@@ -325,8 +325,8 @@ fn enforce(args: &Args, out: &mut impl Write, err: &mut impl Write) -> Result<i3
             "nomos-cell: the journal's last record was cut short; {truncated} bytes truncated"
         );
     }
-    let recovered = !log.events().is_empty();
-    let max_persisted_ns = max_journal_instant(&log.events());
+    let recovered = !log.events_slice().is_empty();
+    let max_persisted_ns = max_journal_instant(log.events_slice());
     let offset_ns =
         nomos_substrate_linux::boot_clock::reconcile_boot_clock(&args.state, max_persisted_ns)?;
     let mut host = host(Some(store))?
