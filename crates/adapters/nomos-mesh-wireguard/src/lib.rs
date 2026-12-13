@@ -6,6 +6,7 @@
 //! - [`shell`]: async Tokio + `IPV6_V6ONLY` `quinn-udp` GSO/GRO/ECN I/O, `ArcSwap<KeyTable>`, and adaptive ChaCha20-Poly1305 AEAD.
 
 pub mod boundary;
+pub mod control;
 pub mod engine;
 pub mod shell;
 
@@ -13,6 +14,9 @@ pub use boundary::{
     BufHandle, BufPool, CipherDirection, CipherTask, CoreOutput, DecryptedRx, EcnCodepoint,
     FixedRing, GSO_SUPER_BYTES, KeyTable, KeyTableUpdate, MAX_BATCH_SPLIT, PacketLayout,
     SLOT_BYTES, SessionKeys, SliceWriter,
+};
+pub use control::{
+    InMemoryNetlinkTransport, KernelWireGuardControl, NetlinkControlTransport, compute_peer_diff,
 };
 pub use engine::{
     COOKIE_REPLY_LEN, CookieGenerator, CoreEngine, DEFAULT_REKEY_AFTER_BYTES, INITIATION_LEN,
