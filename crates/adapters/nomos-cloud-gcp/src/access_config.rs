@@ -37,26 +37,37 @@ fn validate_access_config_name(name: &str) -> CloudResult<()> {
     Ok(())
 }
 
+/// Target instance interface and access-config name for Compute Engine access-config RPCs.
+#[derive(Debug, Clone, Copy)]
+pub struct AccessConfigTarget<'a> {
+    /// GCP project ID.
+    pub project_id: &'a str,
+    /// GCP zone.
+    pub zone: &'a str,
+    /// Instance name.
+    pub instance_name: &'a str,
+    /// Network interface name (e.g. `nic0`).
+    pub network_interface: &'a str,
+    /// Access config resource name (e.g. `nomos-ipv4-bridge`).
+    pub access_config_name: &'a str,
+}
+
 /// Issues a single `POST` RPC (`addAccessConfig`) to attach an ephemeral `STANDARD`-tier
-/// IPv4 access config on `network_interface` with a non-zero `?requestId=`.
+/// IPv4 access config on `target.network_interface` with a non-zero `?requestId=`.
 ///
 /// Time: $O(1)$. Auxiliary space: $O(1)$.
 pub async fn add_ipv4_access_config(
     client: &reqwest::Client,
     cfg: &GcpEndpointConfig,
     token: &Secret<String>,
-    project_id: &str,
-    zone: &str,
-    instance_name: &str,
-    network_interface: &str,
-    access_config_name: &str,
+    target: AccessConfigTarget<'_>,
     request_id: [u8; 16],
 ) -> CloudResult<CloudOperation> {
-    validate_gcp_project_id(project_id)?;
-    validate_gcp_resource_name("zone", zone)?;
-    validate_gcp_resource_name("instance_name", instance_name)?;
-    validate_gcp_resource_name("network_interface", network_interface)?;
-    validate_access_config_name(access_config_name)?;
+    validate_gcp_project_id(target.project_id)?;
+    validate_gcp_resource_name("zone", target.zone)?;
+    validate_gcp_resource_name("instance_name", target.instance_name)?;
+    validate_gcp_resource_name("network_interface", target.network_interface)?;
+    validate_access_config_name(target.access_config_name)?;
     let req_id = format_non_zero_request_id(request_id)?;
 
     let url = build_gcp_url(
@@ -64,22 +75,22 @@ pub async fn add_ipv4_access_config(
         "compute_base_url",
         &[
             "projects",
-            project_id,
+            target.project_id,
             "zones",
-            zone,
+            target.zone,
             "instances",
-            instance_name,
+            target.instance_name,
             "addAccessConfig",
         ],
         &[
-            ("networkInterface", network_interface),
+            ("networkInterface", target.network_interface),
             ("requestId", &req_id),
         ],
     )?;
 
     let body = AddAccessConfigBody {
         kind: "ONE_TO_ONE_NAT",
-        name: access_config_name,
+        name: target.access_config_name,
         network_tier: "STANDARD",
     };
 
@@ -105,25 +116,21 @@ pub async fn add_ipv4_access_config(
 }
 
 /// Issues a single `POST` RPC (`deleteAccessConfig`) to detach an IPv4 access config
-/// from `network_interface` with a non-zero `?requestId=`.
+/// from `target.network_interface` with a non-zero `?requestId=`.
 ///
 /// Time: $O(1)$. Auxiliary space: $O(1)$.
 pub async fn delete_ipv4_access_config(
     client: &reqwest::Client,
     cfg: &GcpEndpointConfig,
     token: &Secret<String>,
-    project_id: &str,
-    zone: &str,
-    instance_name: &str,
-    network_interface: &str,
-    access_config_name: &str,
+    target: AccessConfigTarget<'_>,
     request_id: [u8; 16],
 ) -> CloudResult<CloudOperation> {
-    validate_gcp_project_id(project_id)?;
-    validate_gcp_resource_name("zone", zone)?;
-    validate_gcp_resource_name("instance_name", instance_name)?;
-    validate_gcp_resource_name("network_interface", network_interface)?;
-    validate_access_config_name(access_config_name)?;
+    validate_gcp_project_id(target.project_id)?;
+    validate_gcp_resource_name("zone", target.zone)?;
+    validate_gcp_resource_name("instance_name", target.instance_name)?;
+    validate_gcp_resource_name("network_interface", target.network_interface)?;
+    validate_access_config_name(target.access_config_name)?;
     let req_id = format_non_zero_request_id(request_id)?;
 
     let url = build_gcp_url(
@@ -131,16 +138,16 @@ pub async fn delete_ipv4_access_config(
         "compute_base_url",
         &[
             "projects",
-            project_id,
+            target.project_id,
             "zones",
-            zone,
+            target.zone,
             "instances",
-            instance_name,
+            target.instance_name,
             "deleteAccessConfig",
         ],
         &[
-            ("accessConfig", access_config_name),
-            ("networkInterface", network_interface),
+            ("accessConfig", target.access_config_name),
+            ("networkInterface", target.network_interface),
             ("requestId", &req_id),
         ],
     )?;
@@ -180,9 +187,11 @@ mod tests {
 
     use super::*;
 
+    type RecordedCall = (String, BTreeMap<String, String>, Value);
+
     #[derive(Clone, Default)]
     struct MockState {
-        calls: Arc<Mutex<Vec<(String, BTreeMap<String, String>, Value)>>>,
+        calls: Arc<Mutex<Vec<RecordedCall>>>,
     }
 
     async fn handle_add(
@@ -249,50 +258,28 @@ mod tests {
         let token = Secret::new("test-token".to_owned());
         let req_id = derive_request_id(Digest::from_bytes(*blake3::hash(b"s17-test").as_bytes()));
 
-        let zero_err = add_ipv4_access_config(
-            &client,
-            &cfg,
-            &token,
-            "nomos-dev",
-            "us-central1-a",
-            "hub-gcp",
-            "nic0",
-            "nomos-ipv4-bridge",
-            [0u8; 16],
-        )
-        .await
-        .unwrap_err();
+        let target = AccessConfigTarget {
+            project_id: "nomos-dev",
+            zone: "us-central1-a",
+            instance_name: "hub-gcp",
+            network_interface: "nic0",
+            access_config_name: "nomos-ipv4-bridge",
+        };
+
+        let zero_err = add_ipv4_access_config(&client, &cfg, &token, target, [0u8; 16])
+            .await
+            .unwrap_err();
         assert!(matches!(zero_err, CloudError::InvalidSpec(_)));
 
-        let op_add = add_ipv4_access_config(
-            &client,
-            &cfg,
-            &token,
-            "nomos-dev",
-            "us-central1-a",
-            "hub-gcp",
-            "nic0",
-            "nomos-ipv4-bridge",
-            req_id,
-        )
-        .await
-        .expect("add");
+        let op_add = add_ipv4_access_config(&client, &cfg, &token, target, req_id)
+            .await
+            .expect("add");
         assert_eq!(op_add.name, "op-add-1");
         assert!(op_add.done);
 
-        let op_del = delete_ipv4_access_config(
-            &client,
-            &cfg,
-            &token,
-            "nomos-dev",
-            "us-central1-a",
-            "hub-gcp",
-            "nic0",
-            "nomos-ipv4-bridge",
-            req_id,
-        )
-        .await
-        .expect("delete");
+        let op_del = delete_ipv4_access_config(&client, &cfg, &token, target, req_id)
+            .await
+            .expect("delete");
         assert_eq!(op_del.name, "op-del-1");
         assert!(op_del.done);
 
