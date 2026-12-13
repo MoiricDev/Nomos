@@ -127,7 +127,14 @@ mod scratch;
 mod semantic;
 mod snapshot;
 mod strict_json;
-use nomos_xtask::{capabilities, change_template, jj_setup, trust};
+use nomos_xtask::{
+    capabilities, change_template, fuzz, hygiene, jj_setup, mutants_diff, tooling_mcp, trust,
+    verify_slice,
+};
+use stats_alloc::StatsAlloc;
+
+#[global_allocator]
+static GLOBAL_ALLOC: StatsAlloc<std::alloc::System> = StatsAlloc::system();
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -148,12 +155,22 @@ const USAGE: &str = "usage:
   cargo xtask evidence-tests      write
   cargo xtask check-workflow-pins [--dir <workflows-dir>]
   cargo xtask capabilities check
+  cargo xtask check-test-hygiene
   cargo xtask check-change-template --file <path>
+  cargo xtask fuzz                [--target <name>] [--iterations <k>] [--replay-only]
+  cargo xtask mutants semantic    [--corpus <corpus.toml>]
+  cargo xtask mutants diff        --base <ref> [--limit <k>]
+  cargo xtask verify-slice        --base <ref> [--iterations <k>] [--diff-limit <k>]
+  cargo xtask lookup crate        <crate-name> [--filter <symbol>]
+  cargo xtask lookup symbol       <query>
+  cargo xtask lookup diagnostics  [-p <package>]
+  cargo xtask lookup nixos-option <option-path>
+  cargo xtask lookup nixpkgs      <attr-path>
+  cargo xtask mcp                 [--root <workspace-dir>]
   cargo xtask jj-setup
   cargo xtask stack check         --base <ref>
   cargo xtask receipts validate   [--dir <receipts-dir>]
   cargo xtask receipts record     <check-id> --out <file.ndjson> [--unchecked <text>] [--properties a,b] -- <command...>
-  cargo xtask mutants semantic    [--corpus <corpus.toml>]
   cargo xtask hermeticity         [--scratch <dir>] [--out <file.json>] [--control build-script]
   cargo xtask generator-variance  [--candidates <dir>] [--out <file.json>]
   cargo xtask debian              --release <12|13> [--test <package>/<test>] [--package <dir> [--expect-sha256 <hex>]] [--out <file.json>]
@@ -177,12 +194,18 @@ fn main() -> ExitCode {
         ["evidence-tests", "write"] => evidence_tests_write(),
         ["check-workflow-pins", rest @ ..] => check_workflow_pins(rest),
         ["capabilities", "check"] => capabilities_check(),
+        ["check-test-hygiene"] => check_test_hygiene(),
         ["check-change-template", rest @ ..] => check_change_template(rest),
+        ["fuzz", rest @ ..] => fuzz_cmd(rest),
         ["jj-setup"] => jj_setup_cmd(),
         ["stack", "check", rest @ ..] => stack_check(rest),
         ["receipts", "validate", rest @ ..] => receipts_validate(rest),
         ["receipts", "record", check_id, rest @ ..] => receipts_record(check_id, rest),
         ["mutants", "semantic", rest @ ..] => mutants_semantic(rest),
+        ["mutants", "diff", rest @ ..] => mutants_diff_cmd(rest),
+        ["verify-slice", rest @ ..] => verify_slice_cmd(rest),
+        ["lookup", rest @ ..] => lookup_cmd(rest),
+        ["mcp", rest @ ..] => mcp_cmd(rest),
         ["hermeticity", rest @ ..] => hermeticity(rest),
         ["generator-variance", rest @ ..] => generator_variance(rest),
         ["debian", rest @ ..] => debian(rest),
@@ -860,4 +883,157 @@ fn reproduce(rest: &[&str]) -> Result<(), String> {
     }
     print!("{rendered}");
     Ok(())
+}
+
+fn check_test_hygiene() -> Result<(), String> {
+    let root = std::env::current_dir().map_err(|e| e.to_string())?;
+    let report = hygiene::check(&root)?;
+    let rendered = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())? + "\n";
+    print!("{rendered}");
+    for v in &report.violations {
+        eprintln!("{v}");
+    }
+    if report.violations.is_empty() {
+        println!(
+            "checked {} member path(s) and {} evidence test(s): 0 hygiene violations",
+            report.members_checked, report.tests_checked
+        );
+        Ok(())
+    } else {
+        Err(format!(
+            "{} test-hygiene violation(s) found",
+            report.violations.len()
+        ))
+    }
+}
+
+fn fuzz_cmd(rest: &[&str]) -> Result<(), String> {
+    let root = std::env::current_dir().map_err(|e| e.to_string())?;
+    let target = option(rest, "--target")?;
+    let replay_only = rest.contains(&"--replay-only");
+    let iterations = match option(rest, "--iterations")? {
+        Some(s) => s
+            .parse::<usize>()
+            .map_err(|e| format!("invalid --iterations `{s}`: {e}"))?,
+        None => fuzz::DEFAULT_ITERATIONS,
+    };
+    let report = fuzz::run(&root, target, iterations, replay_only, Some(&GLOBAL_ALLOC))?;
+    let rendered = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())? + "\n";
+    print!("{rendered}");
+    for v in &report.violations {
+        eprintln!("{v}");
+    }
+    if report.violations.is_empty() {
+        println!(
+            "fuzz passed across {} target(s) with all cover milestones reached and allocation ceilings respected",
+            report.targets.len()
+        );
+        Ok(())
+    } else {
+        Err(format!(
+            "{} fuzz violation(s) found",
+            report.violations.len()
+        ))
+    }
+}
+
+fn mutants_diff_cmd(rest: &[&str]) -> Result<(), String> {
+    let base =
+        option(rest, "--base")?.ok_or_else(|| format!("--base <ref> is required\n{USAGE}"))?;
+    let limit = match option(rest, "--limit")? {
+        Some(s) => s
+            .parse::<usize>()
+            .map_err(|e| format!("invalid --limit `{s}`: {e}"))?,
+        None => mutants_diff::DEFAULT_DIFF_LIMIT,
+    };
+    let root = std::env::current_dir().map_err(|e| e.to_string())?;
+    let target_dir = std::env::var("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| root.join("target/diff-mutants"));
+    let report = mutants_diff::run(&root, base, limit, &target_dir)?;
+    let rendered = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())? + "\n";
+    print!("{rendered}");
+    for row in &report.rows {
+        eprintln!("{row}");
+    }
+    if report.survived == 0 {
+        println!(
+            "diff mutants against {base}: {} evaluated ({} caught, {} unviable, {} excused), 0 survived",
+            report.mutants_evaluated, report.caught, report.unviable, report.excused
+        );
+        Ok(())
+    } else {
+        Err(format!(
+            "{} diff mutant(s) survived unexcused; write a killing test or classify in {}",
+            report.survived,
+            mutants_diff::EQUIVALENT_PATH
+        ))
+    }
+}
+
+fn verify_slice_cmd(rest: &[&str]) -> Result<(), String> {
+    let base =
+        option(rest, "--base")?.ok_or_else(|| format!("--base <ref> is required\n{USAGE}"))?;
+    let iterations = match option(rest, "--iterations")? {
+        Some(s) => s
+            .parse::<usize>()
+            .map_err(|e| format!("invalid --iterations `{s}`: {e}"))?,
+        None => fuzz::DEFAULT_ITERATIONS,
+    };
+    let diff_limit = match option(rest, "--diff-limit")? {
+        Some(s) => s
+            .parse::<usize>()
+            .map_err(|e| format!("invalid --diff-limit `{s}`: {e}"))?,
+        None => mutants_diff::DEFAULT_DIFF_LIMIT,
+    };
+    let root = std::env::current_dir().map_err(|e| e.to_string())?;
+    let (report, errors) =
+        verify_slice::run(&root, base, iterations, diff_limit, Some(&GLOBAL_ALLOC))?;
+    let rendered = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())? + "\n";
+    print!("{rendered}");
+    for err in &errors {
+        eprintln!("{err}");
+    }
+    // Also check evidence-bearing pins and oracle map directly in the binary.
+    check_evidence_tests()?;
+    if report.passed() {
+        println!("verify-slice against {base}: ALL GATES PASSED");
+        Ok(())
+    } else {
+        Err(format!(
+            "verify-slice failed with {} violation(s)",
+            errors.len()
+        ))
+    }
+}
+
+fn lookup_cmd(rest: &[&str]) -> Result<(), String> {
+    let root = std::env::current_dir().map_err(|e| e.to_string())?;
+    let val = match rest {
+        ["crate", name, tail @ ..] => {
+            let filter = option(tail, "--filter")?;
+            tooling_mcp::lookup_crate_api(&root, name, filter)?
+        }
+        ["symbol", query] => tooling_mcp::lookup_workspace_symbol(&root, query)?,
+        ["diagnostics", tail @ ..] => {
+            let pkg = option(tail, "-p")?;
+            tooling_mcp::lookup_diagnostics(&root, pkg)?
+        }
+        ["nixos-option", opt] => tooling_mcp::lookup_nixos_option(&root, opt)?,
+        ["nixpkgs", attr] => tooling_mcp::lookup_nixpkgs_pkg(&root, attr)?,
+        _ => return Err(USAGE.to_string()),
+    };
+    let rendered = serde_json::to_string_pretty(&val).map_err(|e| e.to_string())? + "\n";
+    print!("{rendered}");
+    Ok(())
+}
+
+fn mcp_cmd(rest: &[&str]) -> Result<(), String> {
+    let root = match option(rest, "--root")? {
+        Some(dir) => PathBuf::from(dir),
+        None => std::env::current_dir().map_err(|e| e.to_string())?,
+    };
+    let stdin = std::io::stdin();
+    let stdout = std::io::stdout();
+    tooling_mcp::serve_mcp_loop(&root, stdin.lock(), stdout.lock())
 }

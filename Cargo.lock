@@ -2697,9 +2697,11 @@ name = "nomos-xtask"
 version = "0.2.1-alpha.1"
 dependencies = [
  "jsonschema",
+ "nomos-core",
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "stats_alloc",
  "toml 1.2.2+spec-1.1.0",
 ]
 

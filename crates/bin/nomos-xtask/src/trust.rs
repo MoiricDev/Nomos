@@ -75,7 +75,7 @@ impl TrustCode {
 /// The sets a path can belong to. `Neutral` is everything else.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize)]
 #[serde(rename_all = "kebab-case")]
-pub(crate) enum Class {
+pub enum Class {
     /// `[protected.specification]`
     Specification,
     /// `[protected.verifier]`
@@ -265,6 +265,20 @@ impl Policy {
             Class::Neutral
         }
     }
+}
+
+/// Classifies repository-relative `paths` under `root/verification/trust-boundary.toml`.
+pub fn classify_paths(root: &Path, paths: &[String]) -> Result<Vec<(String, Class)>, String> {
+    let policy_path = root.join(POLICY_PATH);
+    let raw = std::fs::read_to_string(&policy_path)
+        .map_err(|e| format!("{}: {e}", policy_path.display()))?;
+    let policy: Policy =
+        toml::from_str(&raw).map_err(|e| format!("{}: {}", policy_path.display(), e.message()))?;
+    let off = BTreeSet::new();
+    Ok(paths
+        .iter()
+        .map(|p| (p.clone(), policy.classify(p, &off)))
+        .collect())
 }
 
 /// A full lowercase commit SHA.

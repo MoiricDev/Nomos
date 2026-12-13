@@ -1,0 +1,9 @@
+StorePath: /nix/store/0123456789abcdfghijklmnpqrsvwxyz-nomos
+URL: nar/0123456789abcdfghijklmnpqrsvwxyz0123456789abcdfghijk.nar.zst
+Compression: zst
+FileHash: sha256:0123456789abcdfghijklmnpqrsvwxyz0123456789abcdfghijk
+FileSize: 2048
+NarHash: sha256:0123456789abcdfghijklmnpqrsvwxyz0123456789abcdfghijk
+NarSize: 8192
+References: 0123456789abcdfghijklmnpqrsvwxyz-dep
+Sig: cache-1:YWJjZA==

@@ -1,0 +1,9 @@
+# Excused diff-scoped syntactic mutants (ADR 0015 §8, ADR 0033 §4).
+#
+# Read by `cargo xtask mutants diff --base <ref>`. No mutation score is a target;
+# every viable mutant generated on changed `[implementation]` lines must either be
+# caught by a test or listed here with its content-addressed `DM-<sha256[..12]>`
+# identifier, a disposition (`equivalent` or `excluded`), and a non-empty reason.
+# This file is a verifier path (`Trust-Boundary: verifier`).
+
+excused = []

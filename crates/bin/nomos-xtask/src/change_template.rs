@@ -18,6 +18,8 @@ pub enum TemplateCode {
     MissingSection,
     /// A complexity bound uses bare `O(n)` instead of named domain variables.
     UnnamedComplexityVariable,
+    /// A pull request or slice card cites a percentage coverage or mutation score target (ADR 0015 §8).
+    ForbiddenScoreTarget,
 }
 
 impl TemplateCode {
@@ -26,6 +28,7 @@ impl TemplateCode {
         match self {
             TemplateCode::MissingSection => "missing-section",
             TemplateCode::UnnamedComplexityVariable => "unnamed-complexity-variable",
+            TemplateCode::ForbiddenScoreTarget => "forbidden-score-target",
         }
     }
 }
@@ -72,6 +75,7 @@ const PR_BODY_SECTIONS: &[&str] = &[
     "Layers",
     "Capabilities",
     "Oracle",
+    "Anti-Gaming and Frozen Proof",
     "Complexity",
     "Trust Boundary",
     "Deletions",
@@ -121,7 +125,43 @@ pub fn check_markdown(markdown: &str) -> Vec<TemplateViolation> {
         }
     }
 
+    if let Some(anti_gaming_body) = sections.get("Anti-Gaming and Frozen Proof") {
+        let cleaned = strip_html_comments(anti_gaming_body);
+        if !cleaned.trim().is_empty() {
+            check_anti_gaming_section(&cleaned, &mut violations);
+        }
+    }
+
     violations
+}
+
+fn check_anti_gaming_section(body: &str, violations: &mut Vec<TemplateViolation>) {
+    if let Some(exempt_reason) = find_exempt_reason(body) {
+        if exempt_reason.is_empty() {
+            violations.push(TemplateViolation {
+                code: TemplateCode::MissingSection,
+                section: "Anti-Gaming and Frozen Proof".to_owned(),
+                detail: "'exempt:' requires a non-empty reason".to_owned(),
+            });
+        }
+        return;
+    }
+
+    for line in body.lines() {
+        let lower = line.to_ascii_lowercase();
+        if (lower.contains("mutation score") || lower.contains("coverage"))
+            && lower.bytes().any(|b| b == b'%')
+        {
+            violations.push(TemplateViolation {
+                code: TemplateCode::ForbiddenScoreTarget,
+                section: "Anti-Gaming and Frozen Proof".to_owned(),
+                detail: format!(
+                    "percentage coverage or mutation score claim is forbidden (ADR 0015 §8): '{}'",
+                    line.trim()
+                ),
+            });
+        }
+    }
 }
 
 fn check_complexity_section(body: &str, violations: &mut Vec<TemplateViolation>) {
@@ -307,6 +347,9 @@ none: docs
 ## Oracle
 lint_prose.py
 
+## Anti-Gaming and Frozen Proof
+exempt: documentation only
+
 ## Complexity
 exempt: documentation only
 
@@ -378,6 +421,44 @@ None.
             violations[0]
                 .to_string()
                 .starts_with("TEMPLATE [unnamed-complexity-variable]")
+        );
+    }
+
+    #[test]
+    fn negative_control_forbidden_percentage_score_claim() {
+        let md = r#"
+## What and Why
+Add feature.
+## Slice
+docs/plans/slices/24-example.md
+## Layers
+| Layer | Change |
+| --- | --- |
+| Core | touched |
+## Capabilities
+- Reuses: clock-stamp
+## Oracle
+SM-CLOCK-001
+## Anti-Gaming and Frozen Proof
+Achieved mutation score: 96% and line coverage: 98%.
+## Complexity
+exempt: docs
+## Trust Boundary
+none
+## Deletions
+0 lines
+## Commands Run
+- [x] `cargo test --workspace --locked`
+## Unchecked Behavior
+None.
+"#;
+        let violations = check_markdown(md);
+        assert_eq!(violations.len(), 1, "{violations:?}");
+        assert_eq!(violations[0].code, TemplateCode::ForbiddenScoreTarget);
+        assert!(
+            violations[0]
+                .to_string()
+                .starts_with("TEMPLATE [forbidden-score-target]")
         );
     }
 }
