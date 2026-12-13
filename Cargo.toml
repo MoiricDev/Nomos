@@ -25,6 +25,7 @@ members = [
     "crates/adapters/nomos-cloud-gcp",
     # Driving adapters and composition roots.
     "crates/bin/nomos-cell",
+    "crates/bin/nomos-ctl",
     "crates/bin/nomos-loom",
     # Development tooling, invoked as `cargo xtask` (ADR 0003).
     "crates/bin/nomos-xtask",

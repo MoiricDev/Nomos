@@ -2549,6 +2549,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "nomos-ctl"
+version = "0.2.1-alpha.1"
+dependencies = [
+ "nomos-app",
+ "nomos-cloud",
+ "nomos-cloud-gcp",
+ "nomos-core",
+ "nomos-store",
+ "nomos-store-sqlite",
+ "nomos-substrate",
+ "nomos-substrate-linux",
+ "serde_json",
+]
+
+[[package]]
 name = "nomos-loom"
 version = "0.2.1-alpha.1"
 dependencies = [
