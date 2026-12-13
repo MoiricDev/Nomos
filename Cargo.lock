@@ -2451,8 +2451,11 @@ dependencies = [
 name = "nomos-cell"
 version = "0.2.1-alpha.1"
 dependencies = [
+ "axum",
  "nomos-app",
  "nomos-canon",
+ "nomos-cloud",
+ "nomos-cloud-gcp",
  "nomos-core",
  "nomos-store",
  "nomos-store-fs",
@@ -2462,6 +2465,7 @@ dependencies = [
  "nomos-warp",
  "proptest",
  "rustix",
+ "tokio",
 ]
 
 [[package]]
@@ -2594,6 +2598,8 @@ dependencies = [
  "nomos-cloud",
  "nomos-cloud-gcp",
  "nomos-core",
+ "ring",
+ "sha2 0.10.9",
  "tokio",
  "zeroize",
 ]

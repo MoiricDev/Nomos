@@ -16,5 +16,7 @@ nomos-app.workspace = true
 nomos-cloud.workspace = true
 nomos-cloud-gcp.workspace = true
 nomos-core.workspace = true
+ring.workspace = true
+sha2.workspace = true
 tokio.workspace = true
 zeroize.workspace = true

@@ -2,6 +2,7 @@
 //! and the Substrate read through, and the commands an operator runs
 //! ([`cli`], [`render`]).
 
+pub mod cache_proxy;
 pub mod cli;
 pub mod render;
 

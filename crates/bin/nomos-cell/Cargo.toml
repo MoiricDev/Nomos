@@ -12,13 +12,17 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+axum.workspace = true
 nomos-app.workspace = true
 nomos-canon.workspace = true
+nomos-cloud.workspace = true
+nomos-cloud-gcp.workspace = true
 nomos-core.workspace = true
 nomos-store.workspace = true
 nomos-store-fs.workspace = true
 nomos-substrate.workspace = true
 nomos-substrate-linux.workspace = true
+tokio.workspace = true
 
 [dev-dependencies]
 nomos-canon.workspace = true

@@ -15,6 +15,8 @@ use axum::{Json, Router};
 use nomos_cipher::SecretsPosture;
 use nomos_cloud::{AuthPosture, CloudSubstrate};
 use nomos_core::cipher::Secret;
+use nomos_core::offload::nar::{CacheTokenScope, MAX_CACHE_LEASE_SECS};
+use nomos_core::time::ClockStamp;
 use nomos_mesh::{MeshControlPlane, MeshPosture, PeerTelemetry, max_quic_payload};
 use nomos_protocol::QuicStats;
 use tokio::sync::Semaphore;
@@ -109,6 +111,7 @@ pub fn build_router(state: LoomState) -> Router {
     Router::new()
         .route("/health", get(health))
         .route("/v1/leases", get(list_leases).post(issue_lease))
+        .route("/v1/leases/gcs-cache", post(issue_gcs_cache_lease))
         .route("/v1/leases/{id}", delete(revoke_lease))
         .route("/v1/leases/verify", post(verify_lease))
         .route("/v1/governor", get(get_governor))
@@ -184,6 +187,93 @@ async fn issue_lease(
         Json(LeaseIssuedResponse {
             lease: issued.record,
             token,
+        }),
+    ))
+}
+
+/// Request payload for `POST /v1/leases/gcs-cache`.
+#[derive(Clone, Debug, serde::Deserialize, serde::Serialize)]
+pub struct GcsCacheLeaseRequest {
+    /// Logical subject requesting the read-only cache lease.
+    pub subject: String,
+    /// Object prefix scope (defaults to `"nix/"`).
+    #[serde(default = "default_gcs_cache_prefix")]
+    pub prefix: String,
+    /// Requested lease TTL in seconds (`1..=900`).
+    pub ttl_secs: u64,
+}
+
+fn default_gcs_cache_prefix() -> String {
+    "nix/".to_owned()
+}
+
+/// Response payload for `POST /v1/leases/gcs-cache`.
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct GcsCacheLeaseResponse {
+    /// Persisted lease metadata from `LeaseBroker`.
+    pub lease: LeaseRecord,
+    /// One-time bearer token for cache proxy / read-only cache access.
+    pub token: String,
+    /// Validated read-only object prefix (`"nix/"`).
+    pub prefix: String,
+    /// Hard TTL ceiling enforced by `CacheTokenScope` (`900s`).
+    pub max_ttl_secs: u64,
+    /// Expiry monotonic boottime nanoseconds from [`ClockStamp`].
+    pub expires_boottime_ns: u64,
+    /// Expiry Unix epoch seconds from [`ClockStamp`].
+    pub expires_wall_epoch_secs: u64,
+}
+
+async fn issue_gcs_cache_lease(
+    State(state): State<LoomState>,
+    headers: HeaderMap,
+    Json(req): Json<GcsCacheLeaseRequest>,
+) -> Result<(StatusCode, Json<GcsCacheLeaseResponse>), (StatusCode, String)> {
+    authorize_control_admin(state.control_token_hash, &state.leases, &headers)?;
+    let scope = CacheTokenScope::ReadOnlyPrefix(req.prefix.clone());
+    scope
+        .validate(req.ttl_secs)
+        .map_err(|err| (StatusCode::BAD_REQUEST, err.to_string()))?;
+
+    let lease_req = IssueLeaseRequest {
+        subject: req.subject,
+        scope: "credential".to_owned(),
+        ttl_secs: req.ttl_secs,
+    };
+    let leases = state.leases.clone();
+    let issued = tokio::task::spawn_blocking(move || leases.issue(&lease_req))
+        .await
+        .map_err(|e| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                format!("lease task join error: {e}"),
+            )
+        })?
+        .map_err(|e| (StatusCode::BAD_REQUEST, e))?;
+
+    let expires_clock = ClockStamp {
+        boot_id_hash: nomos_core::resource::Digest::from_bytes([0u8; 32]),
+        boottime_ns: req.ttl_secs.saturating_mul(1_000_000_000),
+        wall_epoch_secs: issued.record.expires_at,
+    };
+
+    state.governor.emit_event(
+        "gcs_cache_lease_issued",
+        format!(
+            "id={} subject={} prefix={} ttl_secs={}",
+            issued.record.id, issued.record.subject, req.prefix, req.ttl_secs
+        ),
+    );
+    let token = issued.token.expose().clone();
+    Ok((
+        StatusCode::CREATED,
+        Json(GcsCacheLeaseResponse {
+            lease: issued.record,
+            token,
+            prefix: req.prefix,
+            max_ttl_secs: MAX_CACHE_LEASE_SECS,
+            expires_boottime_ns: expires_clock.boottime_ns,
+            expires_wall_epoch_secs: expires_clock.wall_epoch_secs,
         }),
     ))
 }
