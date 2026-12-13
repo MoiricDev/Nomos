@@ -17,10 +17,11 @@ Releases are identified by tags; [docs/releases/](docs/releases/) has their note
 | Runtime behavior | `docs/architecture/runtime.md` |
 | Algorithms and proof obligations | `docs/formal/` |
 | What a change declares about time and space | `docs/formal/complexity-evidence.md` |
-| How work is scoped and delivered | `docs/plans/slices/`, ADR 0022 |
-| Which module owns a capability | `docs/architecture/capabilities.toml` (slice S01; until it lands, the slice card's Reuses table) |
-| What counts as evidence, and what is checked | `docs/formal/verification-strategy.md`, `docs/formal/verification-matrix.md` |
-| How code is written and judged | `docs/adr/0015-generator-verifier-development-model.md` |
+| How work is scoped and delivered | `docs/plans/slices/`, ADR 0022, `.agents/skills/frozen-proof/SKILL.md` |
+| Which module owns a capability (and its `SM-*` anchors) | `docs/architecture/capabilities.toml` |
+| What counts as evidence, and what is checked | `docs/formal/verification-strategy.md`, `docs/formal/verification-matrix.md`, ADR 0033 |
+| Live locked Rust crate APIs and NixOS 26.11 option schemas | `cargo xtask lookup`, `cargo xtask mcp` (`.mcp.json`), `.nixd.json` |
+| How code is written and judged | `docs/adr/0015-generator-verifier-development-model.md`, `docs/adr/0033-anti-gaming-verification-and-frozen-proof.md` |
 | What a core crate may depend on | `docs/formal/core-purity.md`, `crates/core/PURITY.toml` |
 | Past decisions | `docs/adr/` |
 | Research findings, grounding experiments, and their results | `docs/research/` |
@@ -47,11 +48,27 @@ Development tooling runs as `cargo xtask <command>` (ADR 0003). CI also runs the
 cargo xtask research verify-all docs/research   # every accepted snapshot: manifest, graph, schema
 cargo xtask check-layers                         # the dependency rule, declared and resolved graphs
 cargo xtask check-core-purity                    # crates/core/PURITY.toml: no_std, no build script, allowlisted deps
+cargo xtask capabilities check                   # single-owner symbols, layer rules, and active SM-* anchors
 cargo xtask check-trust-boundary --base <base>   # every commit declares its oracle changes; <base> is the pull request's target
+cargo xtask check-change-template --file <pr.md> # required PR / slice sections, named complexity vars, no score targets
 cargo xtask check-evidence-tests                 # evidence-bearing tests are protected by their path or their pin
+cargo xtask check-test-hygiene                   # no unclassified members, discarded decisions, or vacuous assertions
 cargo xtask check-workflow-pins                  # every workflow action is pinned to a full commit SHA
+cargo xtask fuzz                                 # hostile-byte and FSM fuzzing with cover milestones and alloc ceilings
 cargo xtask receipts validate                    # every receipt names an executed, registered check
 cargo xtask mutants semantic                     # every active semantic mutant is caught by its named test
+cargo xtask mutants diff --base <base>           # zero unexcused boundary/logic survivors on changed implementation lines
+cargo xtask verify-slice --base <base>           # unified local Frozen-Proof and anti-gaming slice check
+```
+
+Before writing Rust against an external crate or authoring NixOS 26.11 module options, query the locked dependency graph and pinned `flake.lock` rather than guessing from model memory (`rust-analyzer` and `nixd` ship in `flake.nix` `devShells`; `.mcp.json` exposes the same queries over stdio via `cargo xtask mcp`):
+
+```sh
+cargo xtask lookup symbol <query>                # workspace public symbols + capabilities.toml owners
+cargo xtask lookup crate <crate> [--filter <fn>] # exact Cargo.lock version, features, and public signatures
+cargo xtask lookup diagnostics [-p <package>]    # locked compiler diagnostics
+cargo xtask lookup nixos-option <dot.path>       # pinned nixos-26.11 option type, description, or child keys
+cargo xtask lookup nixpkgs <attr>                # pinned nixpkgs pname, version, and broken status
 ```
 
 `cargo test --workspace` runs the same checks as unit tests, through the same functions. A failure prints a stable code: `[checksum-mismatch]` from the snapshot verifier, `FORBIDDEN [app-depends-outside-core-and-ports]` from the layer checker, and `IMPURE [core-dependency-denied-class]` from the purity checker. The trust-boundary gate prints `UNDECLARED [undeclared-oracle-change]`, and the receipt validator prints `REJECTED [receipt-passed-without-evidence]`. Changing what any gate accepts is a trust-boundary change under rule 11. CI also runs `cargo xtask research frozen` and `check-trust-boundary` on every push and pull request, against the base branch for a pull request, the previous head for a push to the default branch, and the default branch otherwise; a base that cannot be resolved fails the job. `cargo mutants` runs on a schedule and never on the required path.
@@ -85,12 +102,15 @@ Workspace crates are referenced through `[workspace.dependencies]` in the root `
 13. **One owner per capability.** Before adding a type, trait, or function, find who owns that capability: the capability registry once it exists, the slice card, and a search of `crates/`. Extend the owner or consume it. A second clock, lease, retry loop, driver loop, request-ID scheme, or budget calculation is a defect even when it compiles and passes its tests.
 14. **Stay inside the slice.** Touch only the layers the slice card marks. A port method performs one I/O operation; retry, backoff, and polling are pure policy in core, driven by the app layer. An adapter that hides a loop behind a port method breaks the port's cost contract.
 15. **Declare complexity.** Every function you add or change in core, app, or an adapter, and every port method, gets a time and auxiliary-space bound in named size variables, with the evidence `docs/formal/complexity-evidence.md` asks for. Hot paths need a deterministic scaling record. Wall time is not evidence of a bound. A bound you cannot argue is a bound you do not know; write that instead of guessing.
+16. **Ground crate APIs and NixOS options deterministically.** Never invent crate signatures or deprecated NixOS options from training weights. Inspect `Cargo.lock` and `flake.lock` via `cargo xtask lookup` (or the `cargo xtask mcp` tools) before editing Rust or Nix files.
 
 ## Generator-Verifier Discipline
 
-You are the generator. The specification and the verifier judge what you write, and they are protected ([ADR 0015](docs/adr/0015-generator-verifier-development-model.md)).
+You are the generator. The specification and the verifier judge what you write, and they are protected ([ADR 0015](docs/adr/0015-generator-verifier-development-model.md), [ADR 0033](docs/adr/0033-anti-gaming-verification-and-frozen-proof.md)). Follow `.agents/skills/frozen-proof/SKILL.md` on every slice.
 
-- **Protected paths.** `docs/PROJECT-SPEC.md`, `docs/formal/`, `formal/`, and `docs/adr/` are the specification. `crates/bin/nomos-xtask/`, `tests/`, `crates/*/*/tests/` (the integration tests of every crate), `verification/`, `crates/core/PURITY.toml`, `.github/workflows/`, the change templates (`.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/`), `.github/CODEOWNERS`, `.github/rulesets/`, `.cargo/`, the root `Cargo.toml`, and `rust-toolchain.toml` are the verifier. The list is `verification/trust-boundary.toml`.
+- **Protected paths.** `docs/PROJECT-SPEC.md`, `docs/formal/`, `formal/`, `docs/adr/`, and `docs/architecture/capabilities.toml` are the specification. `crates/bin/nomos-xtask/`, `tests/`, `crates/*/*/tests/` (the integration tests of every crate), `verification/`, `crates/core/PURITY.toml`, `.github/workflows/`, the change templates (`.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/`), `.github/CODEOWNERS`, `.github/rulesets/`, `.agents/`, `.claude/`, `.mcp.json`, `.cargo/`, the root `Cargo.toml`, and `rust-toolchain.toml` are the verifier. Every Cargo workspace crate, `nix/`, `flake.nix`, `flake.lock`, and `.nixd.json` are classified in `verification/trust-boundary.toml`; `cargo xtask check-test-hygiene` rejects any unclassified member (`[trust-unclassified-member]`).
+- **Two-room frozen-proof ordering.** For behavior-changing slices, freeze black-box oracle tests, active `SM-*` semantic-mutant anchors for touched capabilities, and `fuzz` `cover` milestones in a `Trust-Boundary: verifier` commit from the ADR and slice card *before* landing `[implementation]` commits. Implementation commits touch `[implementation]` paths only.
+- **Anti-gaming hygiene, fuzzing, and diff mutants.** Evidence-bearing tests may not omit assertions, assert only `.is_ok()` without checking concrete values or effects (`[test-vacuous-assertion]`), or discard transition outputs via `let _ = step_*(...)` (`[test-discarded-decision]`). Every active capability in `docs/architecture/capabilities.toml` names at least one active `SM-*` mutant (`[capability-unanchored-by-mutant]`). `cargo xtask fuzz` enforces non-zero hits on every declared `cover` milestone (`[fuzz-cover-unreached]`) and linear heap-allocation ceilings (`[fuzz-alloc-budget-exceeded]`). On pull requests, `cargo xtask mutants diff --base <base>` rejects unexcused surviving boundary/logic mutants on changed implementation lines (`[diff-mutant-survived]`; equivalent dispositions live in `verification/equivalent-mutants.toml`), and `trust-boundary` validates the live pull-request body with `cargo xtask check-change-template`.
 - **Where a test goes.** An integration test of a crate is a verifier path, so a new or changed one is its own `Trust-Boundary: verifier` commit, apart from the implementation it judges. A test inside a production source file that the semantic-mutant corpus names is pinned in `verification/evidence-oracles.toml`: editing it is a verifier commit that also carries the new pin (`cargo xtask evidence-tests write`), and the oracle map `docs/formal/oracle-map.md` it regenerates is a specification commit. Any other inline test is a regression test and yours to change. [Test Taxonomy](docs/formal/verification-strategy.md#test-taxonomy) has the table.
 - **Declare oracle changes.** A commit that touches the specification carries `Trust-Boundary: specification` in its message body; one that touches the verifier carries `Trust-Boundary: verifier`; one that adds an escape hatch (an ignored test, a skipped mutant, an allowed panic lint, an `assume` or `admit`) carries `Trust-Boundary: escape-hatch`. Such a commit touches no implementation crate. `cargo xtask check-trust-boundary` fails otherwise, in CI. The declaration is a request for review, not a pass.
 - **Your tests are regression tests.** A test you wrote for code you wrote is evidence that the code does what the code does. It counts as evidence for a property only when its oracle comes from outside the code: an invariant in `docs/formal/`, an exhaustive truth table, an independently written reference, a metamorphic relation, or a proof obligation. Say which, or say that it is a regression test.

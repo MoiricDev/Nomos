@@ -43,3 +43,4 @@ A commit that would mix two layers is two commits.
 | [21-in-tree-flake-and-vm-oracles.md](21-in-tree-flake-and-vm-oracles.md) | In-tree Rust 1.100.1 flake builder, consolidated NixOS modules, and VM oracles | Verified on stack |
 | [22-nar-worker-and-leased-cache-proxy.md](22-nar-worker-and-leased-cache-proxy.md) | In-tree NAR binary cache signing and host-local leased GCS substituter proxy | Verified on stack |
 | [23-nixos-26-11-appliance-archetypes.md](23-nixos-26-11-appliance-archetypes.md) | Reusable NixOS 26.11 appliance archetypes (`gce-hub`, `edge-gpu-cell`) and synthetic demos | Verified on stack |
+| [24-anti-gaming-and-frozen-proof.md](24-anti-gaming-and-frozen-proof.md) | Anti-gaming `xtask` verification (`check-test-hygiene`, `fuzz`, `mutants diff`, `verify-slice`), Frozen-Proof skill, and Rust/Nix MCP grounding | Verified on stack |
