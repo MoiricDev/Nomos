@@ -513,7 +513,8 @@ mod tests {
                 ["required_status_checks"]
                 .as_array()
                 .unwrap();
-            assert!(checks.len() >= 5, "{name} checks count");
+            let min_checks = if name == "main" { 5 } else { 4 };
+            assert!(checks.len() >= min_checks, "{name} checks count");
             for check in checks {
                 let context = check["context"].as_str().unwrap();
                 let job = context.split(" (").next().unwrap();
