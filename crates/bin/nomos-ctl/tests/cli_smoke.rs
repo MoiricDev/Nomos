@@ -33,14 +33,19 @@ fn run_ctl(args: &[&str]) -> Value {
 }
 
 #[test]
-fn profiles_json_prints_all_seven_profiles() {
+fn profiles_json_prints_all_approved_profiles() {
     let json = run_ctl(&["profiles", "--json"]);
     let profiles = json["profiles"].as_array().expect("profiles array");
-    assert_eq!(profiles.len(), 7);
+    assert_eq!(profiles.len(), 8);
     assert!(
         profiles
             .iter()
-            .any(|p| p["machine_type"] == "c3-highmem-8" && p["spot_uusd_per_sec"] == 50)
+            .any(|p| p["machine_type"] == "c3-highmem-8" && p["spot_uusd_per_sec"] == 52)
+    );
+    assert!(
+        profiles
+            .iter()
+            .any(|p| p["machine_type"] == "c3d-standard-16-lssd" && p["spot_uusd_per_sec"] == 56)
     );
 }
 
