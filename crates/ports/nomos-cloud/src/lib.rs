@@ -190,4 +190,46 @@ pub trait CloudSubstrate: Send + Sync {
         project_id: &'a str,
         zone: &'a str,
     ) -> Pin<Box<dyn Future<Output = CloudResult<Vec<ScopedCloudResource>>> + Send + 'a>>;
+
+    /// Issues one `POST` RPC (`addAccessConfig`) to attach a `STANDARD`-tier ephemeral IPv4
+    /// access config on `network_interface` and returns immediately without polling.
+    ///
+    /// **Cost contract:** performs at most one Compute Engine mutation RPC per call.
+    /// Time: $O(1)$. Auxiliary space: $O(1)$.
+    fn add_ipv4_access_config<'a>(
+        &'a self,
+        _project_id: &'a str,
+        _zone: &'a str,
+        _instance_name: &'a str,
+        _network_interface: &'a str,
+        _access_config_name: &'a str,
+        _request_id: [u8; 16],
+    ) -> Pin<Box<dyn Future<Output = CloudResult<CloudOperation>> + Send + 'a>> {
+        Box::pin(async {
+            Err(CloudError::Unsupported(
+                "add_ipv4_access_config not implemented".into(),
+            ))
+        })
+    }
+
+    /// Issues one `DELETE` RPC (`deleteAccessConfig`) to detach an IPv4 access config
+    /// from `network_interface` and returns immediately without polling.
+    ///
+    /// **Cost contract:** performs at most one Compute Engine mutation RPC per call.
+    /// Time: $O(1)$. Auxiliary space: $O(1)$.
+    fn delete_ipv4_access_config<'a>(
+        &'a self,
+        _project_id: &'a str,
+        _zone: &'a str,
+        _instance_name: &'a str,
+        _network_interface: &'a str,
+        _access_config_name: &'a str,
+        _request_id: [u8; 16],
+    ) -> Pin<Box<dyn Future<Output = CloudResult<CloudOperation>> + Send + 'a>> {
+        Box::pin(async {
+            Err(CloudError::Unsupported(
+                "delete_ipv4_access_config not implemented".into(),
+            ))
+        })
+    }
 }
