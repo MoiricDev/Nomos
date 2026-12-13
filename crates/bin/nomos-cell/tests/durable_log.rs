@@ -188,8 +188,8 @@ impl EventLog<Input> for RefuseAfter {
         self.1.extend(batch.iter().cloned());
         Ok(())
     }
-    fn events(&self) -> Vec<Input> {
-        self.1.clone()
+    fn events_slice(&self) -> &[Input] {
+        &self.1
     }
 }
 
