@@ -43,6 +43,8 @@ use nomos_core::resource::{
 use nomos_core::time::ClockStamp;
 use nomos_substrate::{Mutate, Observe};
 
+pub mod nix;
+
 /// The digest the mock gives an empty file and a running service's status.
 pub const EMPTY: Digest = Digest::from_bytes([0; 32]);
 

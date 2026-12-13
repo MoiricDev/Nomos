@@ -29,6 +29,7 @@
 pub mod accounts;
 pub mod boot_clock;
 pub mod host_traits;
+pub mod nix;
 pub mod packages;
 pub mod units;
 pub mod users;
