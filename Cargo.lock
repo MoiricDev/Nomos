@@ -2561,6 +2561,7 @@ dependencies = [
  "nomos-substrate",
  "nomos-substrate-linux",
  "serde_json",
+ "tokio",
 ]
 
 [[package]]
@@ -2616,6 +2617,18 @@ dependencies = [
  "stats_alloc",
  "tokio",
  "x25519-dalek",
+ "zeroize",
+]
+
+[[package]]
+name = "nomos-offload-worker"
+version = "0.2.1-alpha.1"
+dependencies = [
+ "nomos-app",
+ "nomos-cloud",
+ "nomos-cloud-gcp",
+ "nomos-core",
+ "tokio",
  "zeroize",
 ]
 

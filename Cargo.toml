@@ -27,6 +27,7 @@ members = [
     "crates/bin/nomos-cell",
     "crates/bin/nomos-ctl",
     "crates/bin/nomos-loom",
+    "crates/bin/nomos-offload-worker",
     # Development tooling, invoked as `cargo xtask` (ADR 0003).
     "crates/bin/nomos-xtask",
 ]
