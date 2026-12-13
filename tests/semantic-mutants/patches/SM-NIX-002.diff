@@ -1,0 +1,19 @@
+diff --git a/crates/core/nomos-core/src/nix/generation.rs b/crates/core/nomos-core/src/nix/generation.rs
+--- a/crates/core/nomos-core/src/nix/generation.rs
++++ b/crates/core/nomos-core/src/nix/generation.rs
+@@ -291,14 +291,7 @@ impl Machine for GenerationMachine {
+                 }
+                 _ => MachineDecision::pure(state.clone()),
+             },
+-            GenerationInput::Tick { now } => match state {
+-                GenerationState::AwaitingConfirmation { deadline, .. } => {
+-                    if let Some(reason) = expired_reason(*deadline, now) {
+-                        trigger_rollback(state, reason)
+-                    } else {
+-                        MachineDecision::pure(state.clone())
+-                    }
+-                }
++            GenerationInput::Tick { .. } => match state {
+                 _ => MachineDecision::pure(state.clone()),
+             },
+         }

@@ -1,0 +1,12 @@
+diff --git a/crates/core/nomos-core/src/id.rs b/crates/core/nomos-core/src/id.rs
+--- a/crates/core/nomos-core/src/id.rs
++++ b/crates/core/nomos-core/src/id.rs
+@@ -27,8 +27,5 @@ pub fn request_id(seed: Digest) -> [u8; 16] {
+         out[i] = src[i] ^ src[i + 16];
+         i += 1;
+     }
+-    // Setting version 5 and variant 1 bits also guarantees out != [0; 16].
+-    out[6] = (out[6] & 0x0f) | 0x50;
+-    out[8] = (out[8] & 0x3f) | 0x80;
+     out
+ }

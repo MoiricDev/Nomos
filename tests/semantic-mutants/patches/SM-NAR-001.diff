@@ -1,0 +1,13 @@
+diff --git a/crates/bin/nomos-offload-worker/src/nar.rs b/crates/bin/nomos-offload-worker/src/nar.rs
+--- a/crates/bin/nomos-offload-worker/src/nar.rs
++++ b/crates/bin/nomos-offload-worker/src/nar.rs
+@@ -74,9 +74,5 @@ fn write_nar_bytes<W: Write>(writer: &mut W, bytes: &[u8]) -> io::Result<()> {
+     let len = bytes.len() as u64;
+     writer.write_all(&len.to_le_bytes())?;
+     writer.write_all(bytes)?;
+-    let rem = bytes.len() % 8;
+-    if rem != 0 {
+-        writer.write_all(&ZERO_PAD[..8 - rem])?;
+-    }
+     Ok(())
+ }

@@ -730,3 +730,123 @@ crate = "nomos-cell"
 patch = "patches/SM-STORE-007.diff"
 test = "an_unsafe_journal_or_content_store_is_refused_before_replay"
 status = "active"
+
+[[mutant]]
+id = "SM-MACHINE-001"
+property = "N12"
+threat = "a pure state-machine transition silently drops its requested effects"
+wrong_behavior = "MachineDecision::new constructs an empty effects vector regardless of requested effects"
+crate = "nomos-core"
+patch = "patches/SM-MACHINE-001.diff"
+test = "machine::tests::deterministic_transition_produces_identical_decisions"
+status = "active"
+
+[[mutant]]
+id = "SM-CLOCK-001"
+property = "N5"
+threat = "a host reboot preserves an expired deadline when CLOCK_BOOTTIME restarts near zero"
+wrong_behavior = "ClockStamp::is_expired_at ignores boot_id_hash divergence across reboots"
+crate = "nomos-core"
+patch = "patches/SM-CLOCK-001.diff"
+test = "ipv4_bridge_expires_on_boottime_suspend_and_boot_id_reboot"
+status = "active"
+
+[[mutant]]
+id = "SM-LEASE-001"
+property = "N5"
+threat = "a lid-closed suspend freezes lease expiration when CLOCK_BOOTTIME advances past the deadline"
+wrong_behavior = "Lease::is_stale checks boot_id_hash and wall_epoch_secs without checking boottime_ns"
+crate = "nomos-core"
+patch = "patches/SM-LEASE-001.diff"
+test = "lease::tests::boottime_expiry_marks_lease_stale_across_suspend"
+status = "active"
+
+[[mutant]]
+id = "SM-OFFLOAD-001"
+property = "N9"
+threat = "new Spot jobs are admitted while an unresolved SuspectUnreaped worker may still be billing"
+wrong_behavior = "evaluate_admission fails open when suspect_unreaped_count is positive"
+crate = "nomos-core"
+patch = "patches/SM-OFFLOAD-001.diff"
+test = "suspect_unreaped_and_cap_thresholds_fail_closed"
+status = "active"
+
+[[mutant]]
+id = "SM-OFFLOAD-002"
+property = "N9"
+threat = "Spot budget reservation omits the 30-second GCE maxRunDuration termination lag"
+wrong_behavior = "reserve_secs multiplies minutes by 60 without adding TERMINATION_JITTER_SECS"
+crate = "nomos-core"
+patch = "patches/SM-OFFLOAD-002.diff"
+test = "reservation_math_applies_jitter_floor_volatility_and_overflow_safety"
+status = "active"
+
+[[mutant]]
+id = "SM-RETRY-001"
+property = "N9"
+threat = "exponential backoff grows past max_delay_ms without bound"
+wrong_behavior = "RetryPolicy::delay_ms returns uncapped exponential delay plus jitter"
+crate = "nomos-core"
+patch = "patches/SM-RETRY-001.diff"
+test = "retry::tests::exponential_growth_caps_at_max_and_stops_at_max_attempts"
+status = "active"
+
+[[mutant]]
+id = "SM-REQID-001"
+property = "N12"
+threat = "an all-zero or non-RFC-4122 requestId is emitted and rejected by Compute Engine REST v1"
+wrong_behavior = "request_id omits setting RFC 4122 version-5 and variant-1 bits"
+crate = "nomos-core"
+patch = "patches/SM-REQID-001.diff"
+test = "id::tests::request_id_is_never_all_zeros_and_sets_rfc4122_bits"
+status = "active"
+
+[[mutant]]
+id = "SM-MESH-001"
+property = "N12"
+threat = "a revoked mesh node remains in compiled WireGuard peer sets"
+wrong_behavior = "compile_peer_set includes remote nodes whose revoked flag is true"
+crate = "nomos-core"
+patch = "patches/SM-MESH-001.diff"
+test = "peer_set_symmetry_and_revocation_exclusion"
+status = "active"
+
+[[mutant]]
+id = "SM-NIX-001"
+property = "N12"
+threat = "forbidden characters e, o, t, or u are accepted in Nixbase32 store path hashes"
+wrong_behavior = "is_nixbase32_byte accepts every lowercase ASCII letter a..=z"
+crate = "nomos-core"
+patch = "patches/SM-NIX-001.diff"
+test = "nixbase32_alphabet_and_store_path_validation"
+status = "active"
+
+[[mutant]]
+id = "SM-NIX-002"
+property = "N5"
+threat = "an unconfirmed NixOS generation fails to roll back when its deadman window expires"
+wrong_behavior = "GenerationMachine ignores deadline expiration on Tick while AwaitingConfirmation"
+crate = "nomos-core"
+patch = "patches/SM-NIX-002.diff"
+test = "generation_machine_deadman_rolls_back_on_suspend_and_reboot"
+status = "active"
+
+[[mutant]]
+id = "SM-SQLITE-001"
+property = "N7"
+threat = "power loss rolls back a committed Spot VM lease transaction in WAL mode"
+wrong_behavior = "SqliteStore configures PRAGMA synchronous = NORMAL instead of FULL"
+crate = "nomos-store-sqlite"
+patch = "patches/SM-SQLITE-001.diff"
+test = "pragmas_permissions_and_strict_schema_enforced"
+status = "active"
+
+[[mutant]]
+id = "SM-NAR-001"
+property = "N12"
+threat = "NAR serialization omits 8-byte zero padding and diverges from canonical nix-archive-1 framing"
+wrong_behavior = "write_nar_bytes writes length and payload without 8-byte alignment padding"
+crate = "nomos-offload-worker"
+patch = "patches/SM-NAR-001.diff"
+test = "nar_serialization_matches_live_nix_store_dump_and_nix_hash"
+status = "active"

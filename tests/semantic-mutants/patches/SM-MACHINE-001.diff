@@ -1,0 +1,17 @@
+diff --git a/crates/core/nomos-core/src/machine.rs b/crates/core/nomos-core/src/machine.rs
+--- a/crates/core/nomos-core/src/machine.rs
++++ b/crates/core/nomos-core/src/machine.rs
+@@ -18,8 +18,11 @@ pub struct MachineDecision<S, E> {
+ 
+ impl<S, E> MachineDecision<S, E> {
+     /// Constructs a decision from the next `state` and requested `effects`.
+-    pub fn new(state: S, effects: Vec<E>) -> Self {
+-        Self { state, effects }
++    pub fn new(state: S, _effects: Vec<E>) -> Self {
++        Self {
++            state,
++            effects: Vec::new(),
++        }
+     }
+ 
+     /// Constructs a decision that updates `state` with no requested effects.

@@ -1,0 +1,13 @@
+diff --git a/crates/core/nomos-core/src/offload/budget.rs b/crates/core/nomos-core/src/offload/budget.rs
+--- a/crates/core/nomos-core/src/offload/budget.rs
++++ b/crates/core/nomos-core/src/offload/budget.rs
+@@ -127,9 +127,6 @@ pub fn evaluate_admission(
+     worst_case_uusd: u64,
+     day_of_month: u32,
+ ) -> BudgetDecision {
+-    if snap.suspect_unreaped_count > 0 {
+-        return BudgetDecision::Reject(BudgetRejectReason::SuspectUnreaped);
+-    }
+ 
+     let today_total = snap
+         .today_spent_uusd

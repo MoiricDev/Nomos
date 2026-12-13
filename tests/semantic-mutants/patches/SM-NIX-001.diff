@@ -1,0 +1,17 @@
+diff --git a/crates/core/nomos-core/src/nix/store_path.rs b/crates/core/nomos-core/src/nix/store_path.rs
+--- a/crates/core/nomos-core/src/nix/store_path.rs
++++ b/crates/core/nomos-core/src/nix/store_path.rs
+@@ -61,12 +61,5 @@ impl fmt::Display for StorePathError {
+ /// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+ #[must_use]
+ pub const fn is_nixbase32_byte(byte: u8) -> bool {
+-    matches!(
+-        byte,
+-        b'0'..=b'9'
+-            | b'a'..=b'd'
+-            | b'f'..=b'n'
+-            | b'p'..=b's'
+-            | b'v'..=b'z'
+-    )
++    matches!(byte, b'0'..=b'9' | b'a'..=b'z')
+ }

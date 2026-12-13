@@ -1,0 +1,12 @@
+diff --git a/crates/core/nomos-core/src/lease.rs b/crates/core/nomos-core/src/lease.rs
+--- a/crates/core/nomos-core/src/lease.rs
++++ b/crates/core/nomos-core/src/lease.rs
+@@ -31,6 +31,7 @@ impl Lease {
+     /// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+     #[must_use]
+     pub fn is_stale(&self, now: ClockStamp) -> bool {
+-        self.expires.is_expired_at(now)
++        now.boot_id_hash != self.expires.boot_id_hash
++            || now.wall_epoch_secs >= self.expires.wall_epoch_secs
+     }
+ }

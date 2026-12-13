@@ -1,0 +1,14 @@
+diff --git a/crates/core/nomos-core/src/offload/budget.rs b/crates/core/nomos-core/src/offload/budget.rs
+--- a/crates/core/nomos-core/src/offload/budget.rs
++++ b/crates/core/nomos-core/src/offload/budget.rs
+@@ -23,9 +23,7 @@ pub const RATE_VOLATILITY_DEN: u64 = 100;
+ /// Computes the worst-case reservation duration in seconds, including the
+ /// 30-second termination jitter and 60-second GCE minimum billing floor.
+ pub const fn reserve_secs(mins: u32) -> u64 {
+-    let secs = (mins as u64)
+-        .saturating_mul(60)
+-        .saturating_add(TERMINATION_JITTER_SECS);
++    let secs = (mins as u64).saturating_mul(60);
+     if secs < GCE_MIN_BILL_SECS {
+         GCE_MIN_BILL_SECS
+     } else {
