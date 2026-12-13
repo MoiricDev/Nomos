@@ -23,3 +23,4 @@ A commit that would mix two layers is two commits.
 | Card | Capability | Status |
 | --- | --- | --- |
 | [00-governance-and-toolchain.md](00-governance-and-toolchain.md) | Phase 0 slice governance, templates, `develop` ruleset, and Rust 1.100.1 toolchain uplift | In progress |
+| [01-tooling-and-capabilities.md](01-tooling-and-capabilities.md) | Capability registry, xtask verifiers, Jujutsu config, and Nix modules | In progress |
