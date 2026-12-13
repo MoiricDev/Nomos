@@ -15,7 +15,11 @@
 //! is pending the persistence ablation (redb vs SQLite vs LMDB-family). The
 //! transition kernel's tests use an in-memory log with injectable faults.
 
+use nomos_core::lease::Lease;
+use nomos_core::offload::budget::BudgetSnapshot;
+use nomos_core::offload::fsm::{Event, OffloadState};
 use nomos_core::resource::Digest;
+use nomos_core::time::ClockStamp;
 
 /// The log refused an append; nothing of the batch was stored.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -80,4 +84,83 @@ pub trait Record: Sized {
 
     /// The value `bytes` encode, or `None` when they encode none.
     fn decode(bytes: &[u8]) -> Option<Self>;
+}
+
+/// Error returned by [`LeaseStore`] and [`OffloadLedger`] operations.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StoreError {
+    /// A lease or state transition conflicted with an existing active record.
+    Conflict(String),
+    /// The requested record was not found.
+    NotFound(String),
+    /// Stored data failed domain decoding or integrity checks.
+    InvalidData(String),
+    /// Backend storage or I/O failure.
+    Backend(String),
+}
+
+impl std::fmt::Display for StoreError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Conflict(msg) => write!(f, "store conflict: {msg}"),
+            Self::NotFound(msg) => write!(f, "store not found: {msg}"),
+            Self::InvalidData(msg) => write!(f, "store invalid data: {msg}"),
+            Self::Backend(msg) => write!(f, "store backend error: {msg}"),
+        }
+    }
+}
+
+impl std::error::Error for StoreError {}
+
+/// Atomic offload state transition persisted before any external cloud RPC.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OffloadTransition {
+    /// Unique offload job identifier.
+    pub job_id: String,
+    /// Billing month key (for example `"2026-12"`).
+    pub month: String,
+    /// Billing day key (for example `"2026-12-12"`).
+    pub day: String,
+    /// Target FSM state after transition.
+    pub next_state: OffloadState,
+    /// Lifecycle event that triggered the transition.
+    pub event: Event,
+    /// Optional suspend-safe lease to upsert (`Some`) or leave unchanged (`None`).
+    pub lease: Option<Lease>,
+    /// Committed spend in micro-USD for this job.
+    pub spent_micro_usd: u64,
+    /// Reserved worst-case spend in micro-USD for this job.
+    pub reserved_micro_usd: u64,
+    /// Clock stamp recorded with this transition.
+    pub recorded_at: ClockStamp,
+}
+
+/// Driven port for suspend- and reboot-safe workload/offload leases.
+pub trait LeaseStore {
+    /// Acquires `lease` if no non-stale lease with the same ID is active at `now`.
+    fn acquire(&mut self, lease: &Lease, now: ClockStamp) -> Result<(), StoreError>;
+
+    /// Releases the lease identified by `id`, returning `true` if a row was removed.
+    fn release(&mut self, id: &str) -> Result<bool, StoreError>;
+
+    /// Counts active, non-stale leases at `now` without materializing lease rows.
+    fn count_active(&self, now: ClockStamp) -> Result<usize, StoreError>;
+
+    /// Lists all active, non-stale leases at `now`.
+    fn list_active(&self, now: ClockStamp) -> Result<Vec<Lease>, StoreError>;
+}
+
+/// Driven port for durable offload budget and FSM transition persistence.
+pub trait OffloadLedger {
+    /// Applies idempotent schema migrations.
+    fn migrate(&mut self) -> Result<(), StoreError>;
+
+    /// Reads the current micro-USD [`BudgetSnapshot`] for `month` and `day`.
+    fn read_budget_snapshot(&self, month: &str, day: &str) -> Result<BudgetSnapshot, StoreError>;
+
+    /// Persists `transition` atomically before any external RPC is dispatched.
+    fn commit_transition_atomically(
+        &mut self,
+        transition: &OffloadTransition,
+    ) -> Result<(), StoreError>;
 }
