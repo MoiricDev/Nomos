@@ -15,7 +15,7 @@ use nomos_core::cipher::Secret;
 
 fn valid_topology() -> TopologySpec {
     TopologySpec {
-        project_id: "moiric".to_owned(),
+        project_id: "example-project".to_owned(),
         region: "us-central1".to_owned(),
         network_name: "nomos-net".to_owned(),
         subnet_name: "nomos-v6-subnet".to_owned(),
@@ -146,7 +146,7 @@ async fn strict_gcp_grammar_and_url_builders_reject_injection_and_ssrf() {
         &client,
         &rogue_cfg,
         &tok,
-        &format!("{rogue_lro_state}/projects/moiric/global/firewalls"),
+        &format!("{rogue_lro_state}/projects/example-project/global/firewalls"),
         "00000000-0000-5000-8000-000000000001",
         &serde_json::json!({}),
     )
@@ -194,7 +194,7 @@ async fn repeated_repair_of_same_spec_after_deletion_uses_fresh_request_id() {
 async fn spawn_rogue_lro_mock() -> String {
     use axum::{Json, Router, routing::post};
     let app = Router::new().route(
-        "/projects/moiric/global/firewalls",
+        "/projects/example-project/global/firewalls",
         post(|| async {
             Json(serde_json::json!({
                 "name": "op-rogue",

@@ -21,6 +21,7 @@ use nomos_core::offload::profiles::{
 };
 use nomos_core::offload::scope::{
     HARD_DENY_LIST, LEGACY_MANAGED_LABEL_VAL, MANAGED_LABEL_VAL, ResourceClass, classify_resource,
+    classify_resource_with_deny_list,
 };
 use proptest::prelude::*;
 
@@ -560,4 +561,27 @@ proptest! {
             ResourceClass::LegacyAuditOnly
         );
     }
+}
+
+#[test]
+fn caller_supplied_deny_list_overrides_managed_labels() {
+    let extra = ["fleet-primary-db", "offload-protected-singleton"];
+    assert_eq!(
+        classify_resource_with_deny_list(
+            "offload-protected-singleton",
+            Some(MANAGED_LABEL_VAL),
+            None,
+            &extra
+        ),
+        ResourceClass::DenyListed
+    );
+    assert_eq!(
+        classify_resource_with_deny_list(
+            "offload-worker-42",
+            Some(MANAGED_LABEL_VAL),
+            None,
+            &extra
+        ),
+        ResourceClass::ScopedManaged
+    );
 }

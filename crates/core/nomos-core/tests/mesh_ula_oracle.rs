@@ -12,7 +12,8 @@ use std::net::Ipv6Addr;
 
 use nomos_core::mesh::MeshDomainError;
 use nomos_core::mesh::address::{
-    MESH_ULA_CIDR, MESH_ULA_PREFIX, compile_addresses, derive_node_ipv6, format_ipv6,
+    MESH_ULA_CIDR, MESH_ULA_PREFIX, compile_addresses, derive_node_ipv6, derive_node_ipv6_in,
+    format_ipv6, format_ula_cidr,
 };
 use nomos_core::mesh::policy::{render_hosts_block, render_nftables_input};
 use nomos_core::mesh::topology::{
@@ -369,4 +370,55 @@ fn ipv4_bridge_expires_on_boottime_suspend_and_boot_id_reboot() {
         step_ipv4_bridge(&active, Ipv4BridgeInput::Tick { now: after_reboot }).unwrap(),
         Ipv4BridgeState::Off
     );
+}
+
+#[test]
+fn custom_ula_prefix_is_compiled_and_non_fd_prefix_rejected() {
+    let custom_prefix = [0xfd, 0x12, 0x34, 0x56, 0x78, 0x9a];
+    let nodes = vec![
+        node(
+            "hub",
+            1,
+            digest_with_byte(0x11),
+            MeshRole::Hub,
+            Some("[2001:db8::1]:51820"),
+            false,
+        ),
+        node(
+            "edge",
+            2,
+            digest_with_byte(0x22),
+            MeshRole::Edge,
+            None,
+            false,
+        ),
+    ];
+    let flows = vec![MeshFlow {
+        protocol: FlowProtocol::Udp,
+        port: 7443,
+        source_role: None,
+    }];
+    let canon = MeshCanon::with_ula_prefix(nodes.clone(), flows.clone(), custom_prefix)
+        .expect("0xfd prefix accepted");
+
+    let expected_cidr = format_ula_cidr(custom_prefix);
+    assert_eq!(expected_cidr, "fd12:3456:789a::/48");
+    assert_eq!(canon.ula_prefix(), custom_prefix);
+
+    let addrs = compile_addresses(&canon).expect("compile custom addresses");
+    assert_eq!(
+        addrs[0].ipv6,
+        derive_node_ipv6_in(custom_prefix, 2, digest_with_byte(0x22))
+    );
+
+    let edge_peers = compile_peer_set(&canon, "edge").expect("edge peers");
+    assert_eq!(edge_peers.len(), 1);
+    assert_eq!(edge_peers[0].allowed_ips, vec![expected_cidr.clone()]);
+
+    let nft = render_nftables_input(&canon, "hub");
+    assert!(nft.contains(&format!("ip6 saddr {expected_cidr} udp dport 7443 accept")));
+
+    let non_ula = [0x20, 0x01, 0x0d, 0xb8, 0x00, 0x00];
+    let err = MeshCanon::with_ula_prefix(nodes, flows, non_ula).unwrap_err();
+    assert_eq!(err, MeshDomainError::InvalidUlaPrefix(non_ula));
 }

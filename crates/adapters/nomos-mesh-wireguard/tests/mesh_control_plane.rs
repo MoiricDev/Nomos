@@ -1,6 +1,6 @@
 //! Experiment E4: 4-node deterministic hub-and-spoke mesh convergence lab.
 
-use nomos_core::mesh::address::{MESH_ULA_CIDR, derive_node_ipv6, format_ipv6};
+use nomos_core::mesh::address::{MESH_ULA_CIDR, derive_node_ipv6, format_ipv6, format_ula_cidr};
 use nomos_core::mesh::policy::WG_INTERFACE_NAME;
 use nomos_core::mesh::topology::{FlowProtocol, MeshCanon, MeshFlow, MeshNodeSpec, MeshRole};
 use nomos_core::resource::Digest;
@@ -196,4 +196,52 @@ fn mtu_below_ipv6_minimum_is_rejected_fail_closed() {
     let err = KernelWireGuardControl::new(MIN_IPV6_PMTU - 1, InMemoryNetlinkTransport::new())
         .expect_err("PMTU < 1280 must fail closed");
     assert!(matches!(err, MeshError::InvalidConfig(_)));
+}
+
+#[test]
+fn kernel_wireguard_converges_under_custom_ula_prefix() {
+    let custom_prefix = [0xfd, 0xaa, 0xbb, 0xcc, 0xdd, 0xee];
+    let nodes = vec![
+        MeshNodeSpec {
+            node_id: "hub-custom".into(),
+            site_id: 1,
+            pubkey_digest: test_digest(0x11),
+            role: MeshRole::Hub,
+            endpoint: Some("[2001:db8:99::1]:51820".into()),
+            revoked: false,
+        },
+        MeshNodeSpec {
+            node_id: "edge-custom".into(),
+            site_id: 2,
+            pubkey_digest: test_digest(0x22),
+            role: MeshRole::Edge,
+            endpoint: None,
+            revoked: false,
+        },
+    ];
+    let canon = MeshCanon::with_ula_prefix(
+        nodes,
+        vec![MeshFlow {
+            protocol: FlowProtocol::Udp,
+            port: 7443,
+            source_role: None,
+        }],
+        custom_prefix,
+    )
+    .expect("custom ULA canon");
+
+    let ctrl = KernelWireGuardControl::new(1420, InMemoryNetlinkTransport::new()).expect("control");
+    let diff = ctrl
+        .apply_peer_set(WG_INTERFACE_NAME, "edge-custom", &canon)
+        .expect("converge custom ULA prefix");
+    assert_eq!(diff.added.len(), 1);
+    assert_eq!(
+        diff.added[0].allowed_ips,
+        vec![format_ula_cidr(custom_prefix)]
+    );
+
+    ctrl.apply_nftables("edge-custom", &canon)
+        .expect("nftables custom prefix");
+    let nft = ctrl.transport().nftables_policy().expect("read nftables");
+    assert!(nft.contains("fdaa:bbcc:ddee::/48"));
 }
