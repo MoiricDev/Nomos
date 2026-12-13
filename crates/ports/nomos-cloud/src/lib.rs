@@ -1,5 +1,6 @@
 //! Cloud substrate port: config-driven topology convergence, auth posture, and Spot Batch.
 
+pub mod object_store;
 pub mod spec;
 pub mod validation;
 
@@ -9,6 +10,9 @@ use std::pin::Pin;
 
 use nomos_core::plan::Generation;
 
+pub use object_store::{
+    ObjectKey, ObjectMeta, ObjectStore, PrefixSummary, validate_bucket_name, validate_object_name,
+};
 pub use spec::{
     BatchJobHandle, CloudDriftItem, CloudDriftKind, CloudFirewallRule, CloudNodeSpec,
     CloudOperation, CloudPlan, DriftStatus, ScopedCloudResource, SpotBatchConfig, SpotWorkerSpec,
