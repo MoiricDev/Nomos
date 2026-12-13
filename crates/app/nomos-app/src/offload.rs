@@ -19,6 +19,10 @@ use nomos_core::offload::fsm::{
     ClockReading, Event, Lease as FsmLease, OffloadEffect, OffloadInput, OffloadState, State,
     step_offload,
 };
+use nomos_core::offload::nar::{
+    CacheInfoRecord, MAX_PROXY_OBJECT_BYTES, NarCompression, NarInfoRecord, NarRecordError,
+    is_valid_nar_filename, is_valid_store_hash_32,
+};
 use nomos_core::offload::profiles::{ProfileSpec, lookup_profile};
 use nomos_core::offload::scope::{
     LEGACY_MANAGED_LABEL_KEY, MANAGED_LABEL_KEY, ResourceClass, classify_resource, is_valid_job_id,
@@ -456,6 +460,258 @@ pub async fn audit_gcs_prefix_bytes<S: ObjectStore>(
     })
 }
 
+/// Errors returned by [`CacheProxyService`] or [`publish_signed_closure_entry`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CacheProxyError {
+    /// Store hash is not a valid 32-character Nixbase32 digest.
+    InvalidHash(String),
+    /// NAR filename failed relative-path or Nixbase32 validation.
+    InvalidNarPath(String),
+    /// `.narinfo` payload failed domain validation.
+    InvalidNarInfo(NarRecordError),
+    /// Object payload exceeds configured `max_bytes` or [`MAX_PROXY_OBJECT_BYTES`].
+    PayloadTooLarge {
+        /// Observed payload size in bytes.
+        size_bytes: u64,
+        /// Configured proxy ceiling in bytes.
+        max_bytes: u64,
+    },
+    /// Requested object was not found in the backing [`ObjectStore`].
+    NotFound(String),
+    /// Backing [`ObjectStore`] returned an error.
+    Cloud(CloudError),
+}
+
+impl fmt::Display for CacheProxyError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidHash(h) => write!(f, "invalid 32-char Nixbase32 store hash `{h}`"),
+            Self::InvalidNarPath(p) => write!(f, "invalid NAR object path `{p}`"),
+            Self::InvalidNarInfo(err) => write!(f, "invalid narinfo record: {err}"),
+            Self::PayloadTooLarge {
+                size_bytes,
+                max_bytes,
+            } => write!(
+                f,
+                "object payload {size_bytes} bytes exceeds max_bytes ({max_bytes})"
+            ),
+            Self::NotFound(key) => write!(f, "cache object not found: `{key}`"),
+            Self::Cloud(err) => write!(f, "object store error: {err}"),
+        }
+    }
+}
+
+impl std::error::Error for CacheProxyError {}
+
+impl From<NarRecordError> for CacheProxyError {
+    fn from(err: NarRecordError) -> Self {
+        Self::InvalidNarInfo(err)
+    }
+}
+
+impl From<CloudError> for CacheProxyError {
+    fn from(err: CloudError) -> Self {
+        Self::Cloud(err)
+    }
+}
+
+/// Bounded read-only binary-cache proxy service over [`ObjectStore`].
+#[derive(Debug, Clone)]
+pub struct CacheProxyService<S> {
+    store: S,
+    bucket: String,
+    prefix: String,
+    max_bytes: u64,
+    cache_info: CacheInfoRecord,
+}
+
+impl<S: ObjectStore> CacheProxyService<S> {
+    /// Constructs a [`CacheProxyService`] capped at [`MAX_PROXY_OBJECT_BYTES`].
+    ///
+    /// Complexity: $O(\lvert B \rvert + \lvert P \rvert)$ time in bucket/prefix length; $O(\lvert B \rvert + \lvert P \rvert)$ auxiliary space.
+    pub fn new(
+        store: S,
+        bucket: impl Into<String>,
+        prefix: impl Into<String>,
+    ) -> Result<Self, CacheProxyError> {
+        Self::with_max_bytes(store, bucket, prefix, MAX_PROXY_OBJECT_BYTES)
+    }
+
+    /// Constructs a [`CacheProxyService`] with an explicit `max_bytes` ceiling
+    /// clamped to [`MAX_PROXY_OBJECT_BYTES`].
+    ///
+    /// Complexity: $O(\lvert B \rvert + \lvert P \rvert)$ time in bucket/prefix length; $O(\lvert B \rvert + \lvert P \rvert)$ auxiliary space.
+    pub fn with_max_bytes(
+        store: S,
+        bucket: impl Into<String>,
+        prefix: impl Into<String>,
+        max_bytes: u64,
+    ) -> Result<Self, CacheProxyError> {
+        let bucket = bucket.into();
+        nomos_cloud::validate_bucket_name(&bucket)?;
+        let trimmed = prefix.into();
+        let trimmed = trimmed.trim_matches('/').to_owned();
+        if trimmed.split('/').any(|seg| seg == "..") || trimmed.contains('\\') {
+            return Err(CacheProxyError::InvalidNarPath(trimmed));
+        }
+        Ok(Self {
+            store,
+            bucket,
+            prefix: trimmed,
+            max_bytes: max_bytes.clamp(1, MAX_PROXY_OBJECT_BYTES),
+            cache_info: CacheInfoRecord::default(),
+        })
+    }
+
+    /// Returns the configured maximum object size in bytes.
+    ///
+    /// Complexity: $O(1)$ time and $O(1)$ auxiliary space.
+    #[must_use]
+    pub const fn max_bytes(&self) -> u64 {
+        self.max_bytes
+    }
+
+    fn scoped_key(&self, rel: &str) -> Result<ObjectKey, CacheProxyError> {
+        let full = if self.prefix.is_empty() {
+            rel.to_owned()
+        } else {
+            format!("{}/{}", self.prefix, rel)
+        };
+        Ok(ObjectKey::new(&self.bucket, full)?)
+    }
+
+    /// Serves the canonical `nix-cache-info` text response.
+    ///
+    /// Complexity: $O(1)$ time and $O(1)$ auxiliary space.
+    #[must_use]
+    pub fn nix_cache_info(&self) -> String {
+        self.cache_info.render()
+    }
+
+    /// Fetches and validates `<hash_32>.narinfo` via one [`ObjectStore::get_object`] RPC.
+    ///
+    /// Complexity: one `get_object` RPC plus $O(\lvert D \rvert)$ validation in response bytes $\lvert D \rvert$;
+    /// $O(\lvert D \rvert)$ auxiliary space.
+    pub async fn fetch_narinfo(&self, hash_32: &str) -> Result<String, CacheProxyError> {
+        if !is_valid_store_hash_32(hash_32) {
+            return Err(CacheProxyError::InvalidHash(hash_32.to_owned()));
+        }
+        let key = self.scoped_key(&format!("{hash_32}.narinfo"))?;
+        let bytes = fetch_bounded_object(&self.store, &key, self.max_bytes).await?;
+        let text = String::from_utf8(bytes)
+            .map_err(|_| CacheProxyError::InvalidNarInfo(NarRecordError::InvalidUrl))?;
+        let _ = NarInfoRecord::parse(&text)?;
+        Ok(text)
+    }
+
+    /// Fetches `nar/<nar_filename>` via one [`ObjectStore::get_object`] RPC, enforcing
+    /// relative-path validation and `max_bytes`.
+    ///
+    /// Complexity: one `get_object` RPC plus $O(1)$ validation beyond payload bytes $\lvert D \rvert$;
+    /// $O(\lvert D \rvert)$ auxiliary space.
+    pub async fn fetch_nar(&self, nar_filename: &str) -> Result<Vec<u8>, CacheProxyError> {
+        if !is_valid_nar_filename(nar_filename) {
+            return Err(CacheProxyError::InvalidNarPath(nar_filename.to_owned()));
+        }
+        let key = self.scoped_key(&format!("nar/{nar_filename}"))?;
+        fetch_bounded_object(&self.store, &key, self.max_bytes).await
+    }
+}
+
+async fn fetch_bounded_object<S: ObjectStore>(
+    store: &S,
+    key: &ObjectKey,
+    max_bytes: u64,
+) -> Result<Vec<u8>, CacheProxyError> {
+    let bytes = match store.get_object(key).await {
+        Ok(b) => b,
+        Err(CloudError::Http(msg)) if msg.contains("404") || msg.contains("not found") => {
+            return Err(CacheProxyError::NotFound(key.name.clone()));
+        }
+        Err(err) => return Err(CacheProxyError::Cloud(err)),
+    };
+    let size_bytes = bytes.len() as u64;
+    if size_bytes > max_bytes {
+        return Err(CacheProxyError::PayloadTooLarge {
+            size_bytes,
+            max_bytes,
+        });
+    }
+    Ok(bytes)
+}
+
+/// Atomically publishes one signed Nix binary-cache closure entry to [`ObjectStore`]
+/// in strict preemption-safe order: `nar/<file>` -> `nix-cache-info` -> `<hash>.narinfo`.
+///
+/// Complexity: three sequential [`ObjectStore::put_object`] RPCs plus $O(r \log r + n)$
+/// validation in reference count $r$ and `.narinfo` byte length $n$; $O(r + n)$ auxiliary space.
+pub async fn publish_signed_closure_entry<S: ObjectStore>(
+    store: &S,
+    bucket: &str,
+    prefix: &str,
+    nar_filename: &str,
+    nar_bytes: &[u8],
+    record: &NarInfoRecord,
+) -> Result<Vec<ObjectMeta>, CacheProxyError> {
+    if !is_valid_nar_filename(nar_filename) {
+        return Err(CacheProxyError::InvalidNarPath(nar_filename.to_owned()));
+    }
+    let nar_len = nar_bytes.len() as u64;
+    if nar_len == 0 || nar_len > MAX_PROXY_OBJECT_BYTES {
+        return Err(CacheProxyError::PayloadTooLarge {
+            size_bytes: nar_len,
+            max_bytes: MAX_PROXY_OBJECT_BYTES,
+        });
+    }
+    let mut validated = record.clone();
+    validated.validate_and_normalize()?;
+    let expected_url = format!("nar/{nar_filename}");
+    if validated.url != expected_url {
+        return Err(CacheProxyError::InvalidNarInfo(NarRecordError::InvalidUrl));
+    }
+
+    let trimmed_prefix = prefix.trim_matches('/');
+    let scoped = |rel: &str| -> Result<ObjectKey, CacheProxyError> {
+        let full = if trimmed_prefix.is_empty() {
+            rel.to_owned()
+        } else {
+            format!("{trimmed_prefix}/{rel}")
+        };
+        Ok(ObjectKey::new(bucket, full)?)
+    };
+
+    let nar_content_type = match validated.compression {
+        NarCompression::None => "application/x-nix-archive",
+        NarCompression::Zstd => "application/zstd",
+    };
+
+    // 1. NAR payload strictly first.
+    let nar_meta = store
+        .put_object(&scoped(&expected_url)?, nar_bytes, nar_content_type)
+        .await?;
+    // 2. nix-cache-info second.
+    let cache_info_body = CacheInfoRecord::default().render();
+    let cache_info_meta = store
+        .put_object(
+            &scoped("nix-cache-info")?,
+            cache_info_body.as_bytes(),
+            "text/plain",
+        )
+        .await?;
+    // 3. <32-char-storehash>.narinfo strictly last.
+    let narinfo_rel = format!("{}.narinfo", validated.store_path.hash());
+    let narinfo_body = validated.render();
+    let narinfo_meta = store
+        .put_object(
+            &scoped(&narinfo_rel)?,
+            narinfo_body.as_bytes(),
+            "text/x-nix-narinfo",
+        )
+        .await?;
+
+    Ok(vec![nar_meta, cache_info_meta, narinfo_meta])
+}
+
 #[cfg(test)]
 mod tests {
     use nomos_cloud::CloudDriftKind;
@@ -625,12 +881,14 @@ mod tests {
 
     struct MockObjectStore {
         uploaded_keys: std::sync::Mutex<Vec<String>>,
+        objects: std::sync::Mutex<std::collections::BTreeMap<String, Vec<u8>>>,
     }
 
     impl MockObjectStore {
         fn new() -> Self {
             Self {
                 uploaded_keys: std::sync::Mutex::new(Vec::new()),
+                objects: std::sync::Mutex::new(std::collections::BTreeMap::new()),
             }
         }
     }
@@ -646,6 +904,10 @@ mod tests {
         > {
             Box::pin(async move {
                 self.uploaded_keys.lock().unwrap().push(key.name.clone());
+                self.objects
+                    .lock()
+                    .unwrap()
+                    .insert(key.name.clone(), body.to_vec());
                 Ok(ObjectMeta {
                     key: key.clone(),
                     size_bytes: body.len() as u64,
@@ -657,11 +919,18 @@ mod tests {
 
         fn get_object<'a>(
             &'a self,
-            _key: &'a ObjectKey,
+            key: &'a ObjectKey,
         ) -> std::pin::Pin<
             Box<dyn std::future::Future<Output = Result<Vec<u8>, CloudError>> + Send + 'a>,
         > {
-            Box::pin(async move { Ok(Vec::new()) })
+            Box::pin(async move {
+                self.objects
+                    .lock()
+                    .unwrap()
+                    .get(&key.name)
+                    .cloned()
+                    .ok_or_else(|| CloudError::Http(format!("404 not found: {}", key.name)))
+            })
         }
 
         fn list_prefix_bytes<'a>(
@@ -773,5 +1042,118 @@ mod tests {
         assert_eq!(report.object_count, 3);
         assert_eq!(report.total_bytes, 2_000);
         assert!(!report.truncated);
+    }
+
+    #[test]
+    fn publish_signed_closure_entry_orders_nar_before_narinfo_and_proxy_serves() {
+        use nomos_core::nix::store_path::StorePathBasename;
+
+        let store = std::sync::Arc::new(MockObjectStore::new());
+        let store_path =
+            StorePathBasename::new("00000000000000000000000000000000-hello-1.0").unwrap();
+        let file_hash = "sha256:0mdqa9w1p6cmli6976v4wi0sw9r4p5prkj7lzfd1877wk11c9c73".to_owned();
+        let nar_filename = "0mdqa9w1p6cmli6976v4wi0sw9r4p5prkj7lzfd1877wk11c9c73.nar";
+        let nar_bytes = b"nix-archive-1-synthetic-payload";
+        let record = NarInfoRecord {
+            store_path: store_path.clone(),
+            url: format!("nar/{nar_filename}"),
+            compression: NarCompression::None,
+            file_hash: file_hash.clone(),
+            file_size: nar_bytes.len() as u64,
+            nar_hash: file_hash,
+            nar_size: nar_bytes.len() as u64,
+            references: vec![store_path],
+            deriver: None,
+            sigs: vec!["example-cache-1:AAAA".to_owned()],
+        };
+
+        let uploaded = poll_ready(publish_signed_closure_entry(
+            store.as_ref(),
+            "sample-offload-cache",
+            "nix",
+            nar_filename,
+            nar_bytes,
+            &record,
+        ))
+        .expect("publish");
+        assert_eq!(uploaded.len(), 3);
+        let keys = store.uploaded_keys.lock().unwrap().clone();
+        assert_eq!(
+            keys,
+            vec![
+                format!("nix/nar/{nar_filename}"),
+                "nix/nix-cache-info".to_owned(),
+                "nix/00000000000000000000000000000000.narinfo".to_owned(),
+            ]
+        );
+
+        let proxy = CacheProxyService::with_max_bytes(
+            SharedMockStore(store.clone()),
+            "sample-offload-cache",
+            "nix",
+            1024,
+        )
+        .unwrap();
+        assert!(proxy.nix_cache_info().contains("StoreDir: /nix/store"));
+        let narinfo =
+            poll_ready(proxy.fetch_narinfo("00000000000000000000000000000000")).expect("narinfo");
+        assert!(narinfo.contains("Compression: none"));
+        let fetched = poll_ready(proxy.fetch_nar(nar_filename)).expect("nar");
+        assert_eq!(fetched, nar_bytes);
+        assert!(matches!(
+            poll_ready(proxy.fetch_narinfo("bad-hash")),
+            Err(CacheProxyError::InvalidHash(_))
+        ));
+        assert!(matches!(
+            poll_ready(proxy.fetch_nar("../secret.nar")),
+            Err(CacheProxyError::InvalidNarPath(_))
+        ));
+    }
+
+    struct SharedMockStore(std::sync::Arc<MockObjectStore>);
+
+    impl ObjectStore for SharedMockStore {
+        fn put_object<'a>(
+            &'a self,
+            key: &'a ObjectKey,
+            body: &'a [u8],
+            content_type: &'a str,
+        ) -> std::pin::Pin<
+            Box<dyn std::future::Future<Output = Result<ObjectMeta, CloudError>> + Send + 'a>,
+        > {
+            self.0.put_object(key, body, content_type)
+        }
+
+        fn get_object<'a>(
+            &'a self,
+            key: &'a ObjectKey,
+        ) -> std::pin::Pin<
+            Box<dyn std::future::Future<Output = Result<Vec<u8>, CloudError>> + Send + 'a>,
+        > {
+            self.0.get_object(key)
+        }
+
+        fn list_prefix_bytes<'a>(
+            &'a self,
+            bucket: &'a str,
+            prefix: &'a str,
+            page_token: Option<&'a str>,
+        ) -> std::pin::Pin<
+            Box<
+                dyn std::future::Future<Output = Result<nomos_cloud::PrefixSummary, CloudError>>
+                    + Send
+                    + 'a,
+            >,
+        > {
+            self.0.list_prefix_bytes(bucket, prefix, page_token)
+        }
+
+        fn delete_object<'a>(
+            &'a self,
+            key: &'a ObjectKey,
+        ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), CloudError>> + Send + 'a>>
+        {
+            self.0.delete_object(key)
+        }
     }
 }
