@@ -18,9 +18,7 @@ members = [
     "crates/adapters/nomos-substrate-linux",
     "crates/adapters/nomos-substrate-mock",
     "crates/adapters/nomos-store-fs",
-    "crates/adapters/nomos-cipher-vault",
     "crates/adapters/nomos-cipher-age-vtpm",
-    "crates/adapters/nomos-mesh-headscale",
     "crates/adapters/nomos-mesh-wireguard",
     "crates/adapters/nomos-protocol-quic",
     "crates/adapters/nomos-cloud-gcp",
@@ -66,9 +64,7 @@ nomos-app = { path = "crates/app/nomos-app" }
 nomos-substrate-linux = { path = "crates/adapters/nomos-substrate-linux" }
 nomos-substrate-mock = { path = "crates/adapters/nomos-substrate-mock" }
 nomos-store-fs = { path = "crates/adapters/nomos-store-fs" }
-nomos-cipher-vault = { path = "crates/adapters/nomos-cipher-vault" }
 nomos-cipher-age-vtpm = { path = "crates/adapters/nomos-cipher-age-vtpm" }
-nomos-mesh-headscale = { path = "crates/adapters/nomos-mesh-headscale" }
 nomos-mesh-wireguard = { path = "crates/adapters/nomos-mesh-wireguard" }
 nomos-protocol-quic = { path = "crates/adapters/nomos-protocol-quic" }
 nomos-cloud-gcp = { path = "crates/adapters/nomos-cloud-gcp" }

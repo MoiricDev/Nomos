@@ -83,11 +83,7 @@ async fn pure_ipv6_gcp_patch_reconcile_cached_oauth_lro_retry_and_batch_polling(
 
     let posture = adapter.auth_posture(Generation(3)).await.unwrap();
     assert!(posture.authenticated);
-    assert!(
-        !serde_json::to_string(&posture)
-            .unwrap()
-            .contains("mock-secret-oauth-token")
-    );
+    assert!(!format!("{posture:?}").contains("mock-secret-oauth-token"));
 
     let mut spec = sample_topology();
     let applied = adapter.apply_topology(&spec, true).await.unwrap();

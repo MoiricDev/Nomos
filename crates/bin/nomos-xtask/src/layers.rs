@@ -105,6 +105,8 @@ pub(crate) enum Rule {
     AdapterNamesNoPort,
     /// Something depends on a `bin/` crate.
     DependsOnBin,
+    /// A `core/` or `ports/` crate has `serde` as a normal dependency.
+    PortDependsOnSerde,
 }
 
 impl Rule {
@@ -128,6 +130,9 @@ impl Rule {
             }
             Rule::DependsOnBin => {
                 "nothing depends on a bin crate; composition roots and tooling stay out of the production graph"
+            }
+            Rule::PortDependsOnSerde => {
+                "core and port crates carry domain types only and must not depend on serde as a normal dependency"
             }
         }
     }
@@ -394,10 +399,28 @@ pub(crate) fn check(opts: &Options) -> Result<Report, String> {
             .unwrap_or(&[])
         {
             let to_name = dep["name"].as_str().unwrap_or("");
+            let kind = kind_name(&dep["kind"]);
+            if matches!(from.layer, Layer::Core | Layer::Ports)
+                && to_name == "serde"
+                && kind == "normal"
+            {
+                violations.insert(Violation {
+                    rule: Rule::PortDependsOnSerde,
+                    graph: "declared".into(),
+                    source: from.name.clone(),
+                    source_layer: from.layer,
+                    dependency: Some(to_name.to_owned()),
+                    dependency_layer: None,
+                    kind: Some(kind.clone()),
+                    optional: dep["optional"].as_bool().unwrap_or(false),
+                    target: dep["target"].as_str().map(str::to_owned),
+                    rename: dep["rename"].as_str().map(str::to_owned),
+                    reason: Rule::PortDependsOnSerde.reason(),
+                });
+            }
             let Some(to) = by_name.get(to_name) else {
                 continue;
             };
-            let kind = kind_name(&dep["kind"]);
             // The port an adapter implements must be present in every build of the
             // adapter: a normal dependency, not optional, with no target condition.
             // An optional or target-specific declaration names the port without
@@ -602,7 +625,7 @@ mod tests {
         })
         .unwrap();
         assert!(report.violations().is_empty(), "{:#?}", report.violations());
-        assert_eq!(report.packages().len(), 22);
+        assert_eq!(report.packages().len(), 20);
         assert_eq!(report.graphs_checked().len(), 5);
     }
 
@@ -850,5 +873,32 @@ mod tests {
             );
         }
         assert_eq!(cases.len(), 16);
+    }
+
+    #[test]
+    fn port_may_not_depend_on_serde() {
+        let dir = workspace("port-serde", None);
+        let serde_dir = crate::scratch::dir("layers", "port-serde-dep");
+        std::fs::create_dir_all(serde_dir.join("src")).unwrap();
+        std::fs::write(
+            serde_dir.join("Cargo.toml"),
+            "[package]\nname = \"serde\"\nversion = \"1.0.0\"\nedition = \"2024\"\n",
+        )
+        .unwrap();
+        std::fs::write(serde_dir.join("src/lib.rs"), "").unwrap();
+        let port_manifest = dir.join("crates/ports/nomos-cipher/Cargo.toml");
+        let mut content = std::fs::read_to_string(&port_manifest).unwrap();
+        content.push_str(&format!("\nserde = {{ path = {:?} }}\n", serde_dir));
+        std::fs::write(&port_manifest, content).unwrap();
+
+        let found = check_dir(&dir);
+        assert_eq!(
+            rules(&found),
+            [Rule::PortDependsOnSerde].into_iter().collect(),
+            "{found:#?}"
+        );
+        assert!(found.iter().any(|v| v.source() == "nomos-cipher"
+            && v.dependency() == Some("serde")
+            && v.kind() == Some("normal")));
     }
 }
