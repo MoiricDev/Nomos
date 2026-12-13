@@ -1,0 +1,21 @@
+//! Pure `#![no_std]` dataplane storage assessment, `FS_IOC_FIEMAP` LBA math,
+//! GGUF v3 4 KiB alignment validation, and Cezanne SMU clock decoding (ADR 0034).
+
+pub mod gguf;
+pub mod smu;
+pub mod storage;
+
+pub use gguf::{
+    GGUF_MAGIC, GGUF_V3_VERSION, GgufAlignmentError, GgufV3Layout, MIN_DIRECT_ALIGN_BYTES,
+    validate_gguf_v3_alignment,
+};
+pub use smu::{
+    SMU_CLOCK_MAX_MHZ, SMU_CLOCK_MIN_MHZ, SmuClockError, SmuClockFrame, decode_smu_pm_clocks,
+};
+pub use storage::{
+    BTRFS_SUPER_MAGIC, DataplaneFsAssessment, DataplaneFsVariance, DataplaneStorageRole,
+    EXT4_SUPER_MAGIC, FIEMAP_EXTENT_DELALLOC, FIEMAP_EXTENT_ENCODED, FIEMAP_EXTENT_NOT_ALIGNED,
+    FIEMAP_EXTENT_SHARED, FIEMAP_EXTENT_UNKNOWN, FIEMAP_EXTENT_UNWRITTEN, FiemapError,
+    FiemapExtentInput, NamespaceLbaSpan, TMPFS_MAGIC, XFS_SB_MAGIC, assess_dataplane_fs,
+    translate_fiemap_extent,
+};

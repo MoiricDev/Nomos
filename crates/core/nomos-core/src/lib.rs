@@ -47,6 +47,7 @@ pub mod action;
 pub mod assessment;
 pub mod cipher;
 pub mod condition;
+pub mod dataplane;
 pub mod effect;
 pub mod footprint;
 pub mod governor;
