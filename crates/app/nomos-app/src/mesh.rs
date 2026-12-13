@@ -269,14 +269,8 @@ mod tests {
     use super::*;
 
     fn block_on_ready<F: Future>(fut: F) -> F::Output {
-        use std::sync::Arc;
-        use std::task::{Context, Poll, Wake, Waker};
-        struct NoopWake;
-        impl Wake for NoopWake {
-            fn wake(self: Arc<Self>) {}
-        }
-        let waker = Waker::from(Arc::new(NoopWake));
-        let mut cx = Context::from_waker(&waker);
+        use std::task::{Context, Poll, Waker};
+        let mut cx = Context::from_waker(Waker::noop());
         let mut fut = std::pin::pin!(fut);
         match fut.as_mut().poll(&mut cx) {
             Poll::Ready(val) => val,
