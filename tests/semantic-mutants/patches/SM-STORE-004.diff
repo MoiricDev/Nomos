@@ -1,12 +1,12 @@
 diff --git a/crates/app/nomos-app/src/driver.rs b/crates/app/nomos-app/src/driver.rs
 --- a/crates/app/nomos-app/src/driver.rs
 +++ b/crates/app/nomos-app/src/driver.rs
-@@ -103,7 +103,7 @@ impl<J: EventLog<Input>> JournaledCell<J
-     /// handles [`Input::Recovered`].
+@@ -149,7 +149,7 @@ impl<J: EventLog<Input>> JournaledCell<J> {
      pub fn open(journal: J) -> Self {
          let mut snapshot = KernelSnapshot::new();
--        for input in journal.events() {
-+        if let Some(input) = journal.events().pop() {
-             snapshot = step(&snapshot, input).snapshot;
-         }
-         JournaledCell { snapshot, journal }
+         let mut events = Vec::new();
+-        for input in journal.events_slice() {
++        if let Some(input) = journal.events_slice().last() {
+             let decision = step(&snapshot, input.clone());
+             events.extend(decision.events);
+             snapshot = decision.snapshot;
