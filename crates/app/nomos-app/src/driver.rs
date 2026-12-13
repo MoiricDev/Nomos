@@ -36,6 +36,42 @@ fn effect_deadline_reached<S: Mutate>(
     false
 }
 
+fn perform_effects<S: Observe + Mutate>(
+    snapshot: &KernelSnapshot,
+    effects: Vec<EffectRequest>,
+    substrate: &mut S,
+) -> Vec<Input> {
+    let mut next = Vec::new();
+    for effect in effects {
+        match effect {
+            EffectRequest::Observe(paths) => {
+                next.push(Input::Observed(substrate.observe(&paths)));
+            }
+            EffectRequest::Apply(request) => {
+                if effect_deadline_reached(snapshot, substrate, request.settle_by) {
+                    next.push(Input::Receipt(request.key.clone(), Receipt::Refused));
+                } else {
+                    for receipt in substrate.apply(&request) {
+                        next.push(Input::Receipt(request.key.clone(), receipt));
+                    }
+                }
+            }
+        }
+    }
+    next
+}
+
+fn settle_with<F>(input: Input, mut handle_one: F) -> Result<(), Full>
+where
+    F: FnMut(Input) -> Result<Vec<Input>, Full>,
+{
+    let mut queue = VecDeque::from([input]);
+    while let Some(input) = queue.pop_front() {
+        queue.extend(handle_one(input)?);
+    }
+    Ok(())
+}
+
 /// A kernel, its Event Log, and nothing else.
 #[derive(Debug)]
 pub struct Cell<L> {
@@ -71,24 +107,7 @@ impl<L: EventLog<Event>> Cell<L> {
         let decision = step(&self.snapshot, input);
         self.log.append(&decision.events)?;
         self.snapshot = decision.snapshot;
-        let mut next = Vec::new();
-        for effect in decision.effects {
-            match effect {
-                EffectRequest::Observe(paths) => {
-                    next.push(Input::Observed(substrate.observe(&paths)));
-                }
-                EffectRequest::Apply(request) => {
-                    if effect_deadline_reached(&self.snapshot, substrate, request.settle_by) {
-                        next.push(Input::Receipt(request.key.clone(), Receipt::Refused));
-                    } else {
-                        for receipt in substrate.apply(&request) {
-                            next.push(Input::Receipt(request.key.clone(), receipt));
-                        }
-                    }
-                }
-            }
-        }
-        Ok(next)
+        Ok(perform_effects(&self.snapshot, decision.effects, substrate))
     }
 
     /// Handles `input` and everything it leads to, in order, until nothing
@@ -98,11 +117,7 @@ impl<L: EventLog<Event>> Cell<L> {
         input: Input,
         substrate: &mut S,
     ) -> Result<(), Full> {
-        let mut queue = VecDeque::from([input]);
-        while let Some(input) = queue.pop_front() {
-            queue.extend(self.handle(input, substrate)?);
-        }
-        Ok(())
+        settle_with(input, |next| self.handle(next, substrate))
     }
 }
 
@@ -164,24 +179,7 @@ impl<J: EventLog<Input>> JournaledCell<J> {
         let decision = step(&self.snapshot, input.clone());
         self.journal.append(&[input])?;
         self.snapshot = decision.snapshot;
-        let mut next = Vec::new();
-        for effect in decision.effects {
-            match effect {
-                EffectRequest::Observe(keys) => {
-                    next.push(Input::Observed(substrate.observe(&keys)));
-                }
-                EffectRequest::Apply(request) => {
-                    if effect_deadline_reached(&self.snapshot, substrate, request.settle_by) {
-                        next.push(Input::Receipt(request.key.clone(), Receipt::Refused));
-                    } else {
-                        for receipt in substrate.apply(&request) {
-                            next.push(Input::Receipt(request.key.clone(), receipt));
-                        }
-                    }
-                }
-            }
-        }
-        Ok(next)
+        Ok(perform_effects(&self.snapshot, decision.effects, substrate))
     }
 
     /// Handles `input` and everything it leads to, in order, until nothing
@@ -191,10 +189,6 @@ impl<J: EventLog<Input>> JournaledCell<J> {
         input: Input,
         substrate: &mut S,
     ) -> Result<(), Full> {
-        let mut queue = VecDeque::from([input]);
-        while let Some(input) = queue.pop_front() {
-            queue.extend(self.handle(input, substrate)?);
-        }
-        Ok(())
+        settle_with(input, |next| self.handle(next, substrate))
     }
 }
