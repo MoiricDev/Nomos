@@ -25,5 +25,6 @@ pub mod fleet;
 pub mod journal;
 pub mod kernel;
 pub mod mesh;
+pub mod nix;
 pub mod offload;
 pub mod trace;
