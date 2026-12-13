@@ -266,12 +266,14 @@ impl Frontier {
 
 /// The frontier of `graph` given the progress of its Actions. An Action
 /// absent from `progress` is Pending; anchors have their outcome on entry.
+///
+/// Time: $O(|V|\log|V| + |E|)$. Auxiliary space: $O(|V|)$.
 pub fn frontier(graph: &Graph, progress: &BTreeMap<ResourceKey, Progress>) -> Frontier {
-    let mut states: BTreeMap<&ResourceKey, SourceState> = BTreeMap::new();
+    let mut states = alloc::vec![SourceState::Open; graph.vertex_count()];
     let mut resolutions = BTreeMap::new();
     let mut ready = Vec::new();
     // Topological order: every source is classified before its dependents.
-    for resource in graph.order() {
+    for (idx, resource) in graph.ordered_vertices() {
         let Some(vertex) = graph.vertex(resource) else {
             continue;
         };
@@ -282,31 +284,79 @@ pub fn frontier(graph: &Graph, progress: &BTreeMap<ResourceKey, Progress>) -> Fr
         };
         let state = match effective {
             Progress::Pending => {
-                let source = |edge_source: &ResourceKey| {
-                    states
-                        .get(edge_source)
-                        .copied()
-                        .unwrap_or(SourceState::Open)
+                let mut req_blocked = false;
+                let mut req_waiting = false;
+                let mut after_waiting = false;
+                let mut has_on_change = false;
+                let mut chg_not_met = false;
+                let mut chg_non_terminal = false;
+                let mut chg_changed = false;
+
+                for (src_idx, kind) in graph.incoming_indexed(idx) {
+                    let src_state = states.get(src_idx).copied().unwrap_or(SourceState::Open);
+                    match kind {
+                        EdgeKind::Requires => match resolve_requires(src_state) {
+                            EdgeState::Blocked => req_blocked = true,
+                            EdgeState::Waiting => req_waiting = true,
+                            EdgeState::Satisfied => {}
+                        },
+                        EdgeKind::After => match resolve_after(src_state) {
+                            AfterState::Waiting => after_waiting = true,
+                            AfterState::Satisfied => {}
+                        },
+                        EdgeKind::OnChange => {
+                            has_on_change = true;
+                            if src_state.is_not_met() {
+                                chg_not_met = true;
+                            } else if !src_state.is_terminal() {
+                                chg_non_terminal = true;
+                            } else if src_state.is_changed() {
+                                chg_changed = true;
+                            }
+                        }
+                    }
+                }
+
+                let requires_summary: &[EdgeState] = if req_blocked {
+                    &[EdgeState::Blocked]
+                } else if req_waiting {
+                    &[EdgeState::Waiting]
+                } else {
+                    &[]
                 };
-                let requires: Vec<EdgeState> = graph
-                    .edges_into(resource)
-                    .filter(|e| e.kind() == EdgeKind::Requires)
-                    .map(|e| resolve_requires(source(e.source())))
-                    .collect();
-                let after: Vec<AfterState> = graph
-                    .edges_into(resource)
-                    .filter(|e| e.kind() == EdgeKind::After)
-                    .map(|e| resolve_after(source(e.source())))
-                    .collect();
-                let group_sources: Vec<SourceState> = graph
-                    .edges_into(resource)
-                    .filter(|e| e.kind() == EdgeKind::OnChange)
-                    .map(|e| source(e.source()))
-                    .collect();
+                let after_summary: &[AfterState] = if after_waiting {
+                    &[AfterState::Waiting]
+                } else {
+                    &[]
+                };
+                let mut group_buf = [SourceState::Skipped; 3];
+                let mut group_len = 0usize;
+                if has_on_change {
+                    if chg_not_met && let Some(slot) = group_buf.get_mut(group_len) {
+                        *slot = SourceState::Blocked;
+                        group_len += 1;
+                    }
+                    if chg_non_terminal && let Some(slot) = group_buf.get_mut(group_len) {
+                        *slot = SourceState::Open;
+                        group_len += 1;
+                    }
+                    if chg_changed && let Some(slot) = group_buf.get_mut(group_len) {
+                        *slot = SourceState::Done(Outcome::Succeeded { changed: true });
+                        group_len += 1;
+                    }
+                    if group_len == 0
+                        && let Some(slot) = group_buf.get_mut(group_len)
+                    {
+                        *slot = SourceState::Done(Outcome::Succeeded { changed: false });
+                        group_len += 1;
+                    }
+                }
+                let group_state = resolve_group(group_buf.get(..group_len).unwrap_or(&[]));
+
                 let resolution = resolve_vertex(
-                    &requires,
-                    &after,
-                    resolve_group(&group_sources),
+                    requires_summary,
+                    after_summary,
+                    group_state,
                     vertex.has_own_reason(),
                 );
                 resolutions.insert(resource.clone(), resolution);
@@ -323,7 +373,9 @@ pub fn frontier(graph: &Graph, progress: &BTreeMap<ResourceKey, Progress>) -> Fr
             Progress::Running => SourceState::Open,
             Progress::Done(outcome) => SourceState::Done(outcome),
         };
-        states.insert(resource, state);
+        if let Some(slot) = states.get_mut(idx) {
+            *slot = state;
+        }
     }
     Frontier { resolutions, ready }
 }
