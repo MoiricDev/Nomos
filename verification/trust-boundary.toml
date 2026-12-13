@@ -46,6 +46,7 @@ paths = [
     "crates/app/",
     "crates/adapters/",
     "crates/bin/nomos-cell/",
+    "crates/bin/nomos-ctl/",
     "crates/bin/nomos-loom/",
 ]
 
