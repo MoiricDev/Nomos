@@ -1,11 +1,12 @@
 diff --git a/crates/app/nomos-app/src/driver.rs b/crates/app/nomos-app/src/driver.rs
 --- a/crates/app/nomos-app/src/driver.rs
 +++ b/crates/app/nomos-app/src/driver.rs
-@@ -177,8 +177,9 @@ impl<J: EventLog<Input>> JournaledCell<J> {
+@@ -191,10 +191,11 @@ impl<J: EventLog<Input>> JournaledCell<J> {
          substrate: &mut S,
      ) -> Result<Vec<Input>, Full> {
          let decision = step(&self.snapshot, input.clone());
 -        self.journal.append(&[input])?;
+         self.events.extend(decision.events);
          self.snapshot = decision.snapshot;
 -        Ok(perform_effects(&self.snapshot, decision.effects, substrate))
 +        let next = perform_effects(&self.snapshot, decision.effects, substrate);
@@ -13,3 +14,4 @@ diff --git a/crates/app/nomos-app/src/driver.rs b/crates/app/nomos-app/src/drive
 +        Ok(next)
      }
  
+     /// Handles `input` and everything it leads to, in order, until nothing
