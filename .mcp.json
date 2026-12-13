@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "nomos-rust-nix": {
+      "command": "cargo",
+      "args": ["xtask", "mcp"]
+    }
+  }
+}

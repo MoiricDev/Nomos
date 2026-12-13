@@ -90,3 +90,23 @@ what = "every action in the workflows is pinned to a full commit SHA"
 [checks.debian-minimal]
 command = "cargo xtask debian-minimal"
 what = "the Cell's package, installed alone on a Debian base image, brings everything the Cell runs and converges the demonstration Canon; with --control omit-systemd, the package without its dependency on systemd cannot boot the host"
+
+[checks.capabilities-check]
+command = "cargo xtask capabilities check"
+what = "every active capability in docs/architecture/capabilities.toml exists in its owning crate, obeys layer rules, is not redefined elsewhere, and names at least one active SM-* semantic mutant (ADR 0022, ADR 0033)"
+
+[checks.check-test-hygiene]
+command = "cargo xtask check-test-hygiene"
+what = "every workspace member and top-level Nix/skill path is classified in verification/trust-boundary.toml, and evidence-bearing tests neither discard kernel decisions nor rely on vacuous assertions (ADR 0033)"
+
+[checks.fuzz]
+command = "cargo xtask fuzz"
+what = "in-tree hostile-byte and state-machine fuzz targets pass seed replay and deterministic mutations with every declared cover milestone reached and linear stats_alloc ceilings respected (ADR 0033)"
+
+[checks.mutants-diff]
+command = "cargo xtask mutants diff --base <ref>"
+what = "every evaluated boundary and logic mutant on changed implementation lines since <ref> is caught or classified in verification/equivalent-mutants.toml (ADR 0033)"
+
+[checks.verify-slice]
+command = "cargo xtask verify-slice --base <ref>"
+what = "unified slice gate running check-trust-boundary, capabilities check, check-evidence-tests, check-test-hygiene, fuzz, and mutants diff against <ref> (ADR 0033)"

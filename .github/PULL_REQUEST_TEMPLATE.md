@@ -51,6 +51,19 @@ obligation. Name the test. If a test was written alongside the code it tests,
 say it is a regression test.
 -->
 
+## Anti-Gaming and Frozen Proof
+
+<!--
+ADR 0033 and .agents/skills/frozen-proof/SKILL.md. State:
+1. Whether verifier commits froze black-box tests, SM-* anchors, and fuzz cover
+   milestones ahead of implementation commits (or write "exempt: <reason>" for
+   docs-only / non-behavioral changes).
+2. Active SM-* anchors added or exercised for touched capabilities.
+3. Fuzz targets, cover milestones reached, and diff-mutant disposition
+   (caught / unviable / excused in verification/equivalent-mutants.toml).
+Never cite a coverage percentage or mutation-score percentage (ADR 0015 §8).
+-->
+
 ## Complexity
 
 <!--
@@ -87,9 +100,14 @@ Argument:
 - [ ] `cargo test --workspace --locked`
 - [ ] `cargo xtask check-layers`
 - [ ] `cargo xtask check-core-purity`
+- [ ] `cargo xtask capabilities check`
+- [ ] `cargo xtask check-evidence-tests`
+- [ ] `cargo xtask check-test-hygiene`
 - [ ] `cargo xtask check-trust-boundary --base <base>`
+- [ ] `cargo xtask fuzz`
 - [ ] `cargo xtask receipts validate`
 - [ ] `cargo xtask mutants semantic`
+- [ ] `cargo xtask mutants diff --base <base>`
 
 Receipts written:
 

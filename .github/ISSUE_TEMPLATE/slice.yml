@@ -42,8 +42,8 @@ body:
   - type: textarea
     id: oracle
     attributes:
-      label: Oracle
-      description: The invariant, truth table, metamorphic relation, semantic mutant, or proof obligation that will judge the slice, and where it lives.
+      label: Oracle and Frozen Proof
+      description: The invariant, truth table, metamorphic relation, active SM-* semantic mutant anchor, and fuzz cover milestones frozen in Room 1 (Trust-Boundary: verifier) before implementation (ADR 0033).
     validations:
       required: true
   - type: textarea
