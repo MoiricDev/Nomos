@@ -206,11 +206,11 @@ mod tests {
         State(state): State<MockState>,
         Query(query): Query<BTreeMap<String, String>>,
     ) -> Json<Value> {
-        state
-            .calls
-            .lock()
-            .expect("lock")
-            .push(("deleteAccessConfig".to_owned(), query, Value::Null));
+        state.calls.lock().expect("lock").push((
+            "deleteAccessConfig".to_owned(),
+            query,
+            Value::Null,
+        ));
         Json(json!({
             "name": "op-del-1",
             "status": "DONE",
@@ -299,7 +299,10 @@ mod tests {
         let calls = state.calls.lock().expect("lock");
         assert_eq!(calls.len(), 2);
         assert_eq!(calls[0].0, "addAccessConfig");
-        assert_eq!(calls[0].1.get("networkInterface").map(String::as_str), Some("nic0"));
+        assert_eq!(
+            calls[0].1.get("networkInterface").map(String::as_str),
+            Some("nic0")
+        );
         assert!(calls[0].1.contains_key("requestId"));
         assert_eq!(calls[0].2["networkTier"], "STANDARD");
         assert_eq!(calls[0].2["type"], "ONE_TO_ONE_NAT");
@@ -310,7 +313,10 @@ mod tests {
             calls[1].1.get("accessConfig").map(String::as_str),
             Some("nomos-ipv4-bridge")
         );
-        assert_eq!(calls[1].1.get("networkInterface").map(String::as_str), Some("nic0"));
+        assert_eq!(
+            calls[1].1.get("networkInterface").map(String::as_str),
+            Some("nic0")
+        );
         assert!(calls[1].1.contains_key("requestId"));
     }
 }
