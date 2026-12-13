@@ -108,13 +108,14 @@ impl<E> Replayed<E> {
     }
 }
 
-impl<E: Clone> EventLog<E> for Replayed<E> {
+impl<E> EventLog<E> for Replayed<E> {
     fn append(&mut self, _: &[E]) -> Result<(), Full> {
         Err(Full)
     }
 
-    fn events(&self) -> Vec<E> {
-        self.0.clone()
+    /// Time: $O(1)$; auxiliary heap space: $O(1)$.
+    fn events_slice(&self) -> &[E] {
+        &self.0
     }
 }
 
@@ -342,8 +343,9 @@ impl<E: Record + Clone> EventLog<E> for FileLog<E> {
         }
     }
 
-    fn events(&self) -> Vec<E> {
-        self.values.clone()
+    /// Time: $O(1)$; auxiliary heap space: $O(1)$.
+    fn events_slice(&self) -> &[E] {
+        &self.values
     }
 }
 
