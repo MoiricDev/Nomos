@@ -2,57 +2,162 @@ name: ci
 
 on:
   push:
+    branches:
+      - main
+    tags:
+      - "v*"
   pull_request:
+    branches:
+      - main
+      - develop
   # The mutation job only. It is exploratory and never on the required path.
   schedule:
     - cron: "17 3 * * 1"
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Every action is pinned to a full commit SHA, with its tag in a comment:
 # a tag moves, and the release job runs with `contents: write`.
 # `cargo xtask check-workflow-pins` fails on any that is not, and Dependabot
 # (.github/dependabot.yml) proposes the updates.
 jobs:
-  check:
+  # Fast path classifier so rapid `develop` PRs skip unrelated Debian matrix
+  # and Rust rebuilds while `main`, `v*` tags, and Linux/packaging PRs run the
+  # full release-admission suite unconditionally (fail-closed on any diff error).
+  changes:
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    outputs:
+      rust: ${{ steps.classify.outputs.rust }}
+      packaging: ${{ steps.classify.outputs.packaging }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-10-01
+        with:
+          fetch-depth: 0
+      - id: classify
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.base_ref }}" = "main" ]; then
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+            echo "packaging=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base="origin/${{ github.base_ref }}"
+          if ! git rev-parse --verify "${base}^{commit}" >/dev/null 2>&1; then
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+            echo "packaging=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files="$(git diff --name-only "${base}...HEAD")"
+          rust=false
+          packaging=false
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            case "$f" in
+              crates/adapters/nomos-substrate-linux/*|crates/bin/nomos-cell/*|crates/bin/nomos-loom/*|crates/bin/nomos-xtask/src/package.rs|crates/bin/nomos-xtask/src/debian.rs|Cargo.toml|Cargo.lock|rust-toolchain.toml|.github/workflows/*)
+                rust=true
+                packaging=true
+                ;;
+              crates/*|tests/*|kit/*|verification/*|*.rs)
+                rust=true
+                ;;
+            esac
+          done <<< "$files"
+          echo "rust=${rust}" >> "$GITHUB_OUTPUT"
+          echo "packaging=${packaging}" >> "$GITHUB_OUTPUT"
+
+  check:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    needs: changes
+    runs-on: ubuntu-latest
+    steps:
+      - if: needs.changes.outputs.rust != 'true'
+        run: |
+          echo "Docs-only develop PR: Rust build/test skipped (docs-lint, trust-boundary, research-frozen still run)."
+      - if: needs.changes.outputs.rust == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: needs.changes.outputs.rust == 'true'
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-10-01
         with:
           toolchain: 1.100.1 # keep in sync with rust-toolchain.toml
           components: rustfmt, clippy
           # The semantic mutants of the systemd adapter run their named test
           # in a Debian container, built as a static binary.
           targets: x86_64-unknown-linux-musl
-      - run: cargo fmt --all --check
+      # Read-only cache restore for PRs; saved only on push to main (pre-sudo)
+      # so 0-approval develop PRs cannot poison main's build cache.
+      - if: needs.changes.outputs.rust == 'true'
+        id: cargo-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: nomos-cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: |
+            nomos-cargo-${{ runner.os }}-
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo fmt --all --check
       # --locked: a changed resolution fails instead of silently rewriting Cargo.lock.
       # The cargo xtask alias passes --locked too (.cargo/config.toml).
-      - run: cargo check --workspace --locked
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo check --workspace --locked
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
       # Integrity gate: every accepted research snapshot through the same
       # verify_snapshot the tests call (manifest, coverage, strict NDJSON,
       # schema, references, negative controls). Failures print a stable code.
-      - run: cargo xtask research verify-all docs/research
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo xtask research verify-all docs/research
       # Architecture gate: the dependency rule of ADR 0000 over declared and
       # resolved graphs. Violations print rule, packages, layers, and kind.
-      - run: cargo xtask check-layers
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo xtask check-layers
       # Purity gate: crates/core/PURITY.toml over the core crates (ADR 0016).
       # No build script, no dependency outside the allowlist, no_std, panic
       # lints denied. Violations print a stable code, crate, and dependency.
-      - run: cargo xtask check-core-purity
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo xtask check-core-purity
+      # Capability registry gate (ADR 0022): active single-owner capabilities.
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo xtask capabilities check
       # The authoring kit's build runs no procedural macro and no build
       # script (canon-ir.md, Provenance).
-      - run: cargo xtask check-canon-build
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo xtask check-canon-build
       # Every action is pinned to a full commit SHA.
-      - run: cargo xtask check-workflow-pins
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo xtask check-workflow-pins
       # The tests that judge the code are protected: an integration test by
       # its path, an inline one the corpus names by its pin, and the oracle
       # map is the one they generate (verification-strategy.md, Test Taxonomy).
-      - run: cargo xtask check-evidence-tests
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo xtask check-evidence-tests
       # Every receipt names a registered check and claims passed only with
       # evidence of a run.
-      - run: cargo xtask receipts validate
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo xtask receipts validate
+      # Pre-compile test binaries as non-root so sudo never writes root-owned
+      # files into target/, then save cache strictly on push to main.
+      - if: needs.changes.outputs.rust == 'true'
+        run: cargo test --workspace --locked --no-run
+      - if: needs.changes.outputs.rust == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cargo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: nomos-cargo-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
       # The tests and the semantic mutants run as root, last, because the
       # Linux adapter's suites set owners and groups, which only root may.
       # As another user a Linux mutant's named test would fail for want of
@@ -61,17 +166,23 @@ jobs:
       # about 150 seconds; it runs there once instead of twice. Locally,
       # `cargo test --workspace` still runs it.
       - run: sudo env "PATH=$PATH" "HOME=$HOME" "RUSTUP_HOME=${RUSTUP_HOME:-$HOME/.rustup}" "CARGO_HOME=${CARGO_HOME:-$HOME/.cargo}" cargo test --workspace --locked -- --skip the_repository_corpus_parses_and_has_no_active_mutant_that_is_not_caught
+        if: needs.changes.outputs.rust == 'true'
       # Every active semantic mutant is caught by its named test; a mutant
       # of behavior only a real host has runs its test on Debian 12, in a
       # container, through the same harness as the debian job.
-      - run: sudo env "PATH=$PATH" "HOME=$HOME" "RUSTUP_HOME=${RUSTUP_HOME:-$HOME/.rustup}" "CARGO_HOME=${CARGO_HOME:-$HOME/.cargo}" cargo xtask mutants semantic
+      - if: needs.changes.outputs.rust == 'true'
+        run: sudo env "PATH=$PATH" "HOME=$HOME" "RUSTUP_HOME=${RUSTUP_HOME:-$HOME/.rustup}" "CARGO_HOME=${CARGO_HOME:-$HOME/.cargo}" cargo xtask mutants semantic
 
-  # The package is built once, here, and its digest is computed at once. The
-  # Debian suites install these exact bytes, and a release publishes them
-  # (verification-strategy.md, Release Admission): no job rebuilds it.
+  # The package is built once, here, with zero cache and CARGO_INCREMENTAL=0,
+  # and its digest is computed at once. The Debian suites install these exact
+  # bytes, and a release publishes them (verification-strategy.md, Release
+  # Admission): no job rebuilds it.
   package:
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    if: (github.event_name == 'push' || github.event_name == 'pull_request') && needs.changes.outputs.packaging == 'true'
+    needs: changes
     runs-on: ubuntu-latest
+    env:
+      CARGO_INCREMENTAL: "0"
     outputs:
       sha256: ${{ steps.digest.outputs.sha256 }}
       loom_sha256: ${{ steps.digest.outputs.loom_sha256 }}
@@ -154,6 +265,30 @@ jobs:
           name: debian-minimal-${{ matrix.release }}
           path: debian-minimal-${{ matrix.release }}.json
           if-no-files-found: error
+
+  # Single non-matrix required check for develop: succeeds when packaging jobs
+  # pass OR were legitimately skipped for non-packaging develop PRs; fails
+  # closed if any packaging/Debian job failed, was cancelled, or skipped when
+  # changes.outputs.packaging == 'true'.
+  packaging-gate:
+    if: always() && (github.event_name == 'push' || github.event_name == 'pull_request')
+    needs: [changes, package, debian, debian-minimal]
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set -euo pipefail
+          need="${{ needs.changes.outputs.packaging }}"
+          p="${{ needs.package.result }}"
+          d="${{ needs.debian.result }}"
+          dm="${{ needs.debian-minimal.result }}"
+          echo "packaging=${need} package=${p} debian=${d} debian-minimal=${dm}"
+          if [ "$need" = "true" ]; then
+            test "$p" = "success" && test "$d" = "success" && test "$dm" = "success"
+          else
+            test "$p" != "failure" && test "$p" != "cancelled"
+            test "$d" != "failure" && test "$d" != "cancelled"
+            test "$dm" != "failure" && test "$dm" != "cancelled"
+          fi
 
   # Every commit since the merge base declares the oracle it changes
   # (ADR 0015): a `Trust-Boundary:` line for specification or verifier
