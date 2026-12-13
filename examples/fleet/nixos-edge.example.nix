@@ -13,9 +13,20 @@
     cellPackage = pkgs.nomos-cell;
     enableSystemSwitch = false;
     enableDriverLabSpecialisation = true;
+    enableInferenceDataplane = true;
     trustedPublicKeys = [
       "nomos-cache-1:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD="
     ];
+  };
+
+  services.nomos.inferenceDataplane = {
+    hugepages2MiB = 0;
+    nvmeSchedulerNone = true;
+    nvmeReadAheadKb = 0;
+    exposeNgCharGroup = "inference";
+    enableRealtimePriority = true;
+    dataplaneMountPath = "/var/lib/nomos/dataplane";
+    expectedFilesystemType = "ext4";
   };
 
   services.nomos.mesh = {

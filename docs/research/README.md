@@ -6,6 +6,7 @@ Dated research snapshots, the evaluation of each against the repository, and the
 | --- | --- | --- |
 | [2026-09-28-typed-core](2026-09-28-typed-core/README.md) | Typed core: algebraic Canon model, evidence and assessment, Warp gates, effect recovery, fencing, Event Log boundaries, verification discipline | Imported and evaluated. Decisions D1 and D2 recorded as ADRs 0004 to 0006. [Grounding plan](2026-09-28-typed-core/grounding-plan.md): `01-foundation-gates` to `04-warp-kernel` landed; six result records under `results/` |
 | [2026-09-28-generator-verifier](2026-09-28-generator-verifier/README.md) | Digest: generator-verifier asymmetry, specification gaming, generated-test oracles, mutation, metamorphic and differential testing, receipts | Written from primary sources during `02-verification-foundation`; exploratory, fed [ADR 0015](../adr/0015-generator-verifier-development-model.md) |
+| [2026-12-13-zero-copy-inference-dataplane](2026-12-13-zero-copy-inference-dataplane/README.md) | Zero-copy inference dataplane: storage boundary invariants, fabric clock floor, dual-registered memory arenas, cold 4 KiB model streaming, and decode-step launch roofline | Grounding plan landed with [ADR 0034](../adr/0034-inference-dataplane-and-storage-boundaries.md) and [Slice 25](../plans/slices/25-inference-dataplane-and-research.md); hardware results pending under `results/` |
 
 ## Layout
 
