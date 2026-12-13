@@ -5,7 +5,10 @@ use std::io::{Read as _, Write as _};
 use std::os::fd::AsFd as _;
 use std::path::Path;
 
+use nomos_canon::sha256::Sha256;
 use nomos_core::observation::Instant;
+use nomos_core::resource::Digest;
+use nomos_core::time::ClockStamp;
 use rustix::fs::{AtFlags, Mode, OFlags};
 use rustix::time::{ClockId, clock_gettime};
 
@@ -19,11 +22,11 @@ const REBOOT_MIN_ADVANCE_NS: u64 = 1_000_000_000;
 pub struct BootEpochRecord {
     /// Kernel boot UUID read from `/proc/sys/kernel/random/boot_id`.
     pub boot_id: String,
-    /// Last raw `CLOCK_MONOTONIC` nanosecond reading observed under `boot_id`.
+    /// Last raw `CLOCK_BOOTTIME` nanosecond reading observed under `boot_id`.
     pub last_mono_ns: u64,
     /// Last `CLOCK_REALTIME` nanosecond reading observed alongside `last_mono_ns`.
     pub last_wall_ns: u64,
-    /// Monotonic offset added to raw `CLOCK_MONOTONIC` on this boot.
+    /// Monotonic offset added to raw `CLOCK_BOOTTIME` on this boot.
     pub offset_ns: u64,
 }
 
@@ -150,6 +153,27 @@ pub fn instant_with_offset(offset_ns: u64) -> Instant {
     Instant(crate::now().0.saturating_add(offset_ns))
 }
 
+/// Returns the SHA-256 digest of the host's current boot identifier.
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+pub fn boot_id_hash() -> Digest {
+    let mut hash = Sha256::new();
+    hash.update(current_boot_id().as_bytes());
+    Digest::from_bytes(hash.finish())
+}
+
+/// Samples a [`ClockStamp`] from the current boot ID, `CLOCK_BOOTTIME` plus
+/// `offset_ns`, and `CLOCK_REALTIME` epoch seconds.
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+pub fn current_clock_stamp(offset_ns: u64) -> ClockStamp {
+    ClockStamp {
+        boot_id_hash: boot_id_hash(),
+        boottime_ns: instant_with_offset(offset_ns).0,
+        wall_epoch_secs: current_wall_ns() / 1_000_000_000,
+    }
+}
+
 fn current_boot_id() -> String {
     if let Ok(mut f) = File::open(BOOT_ID_PATH) {
         let mut s = String::new();
@@ -221,4 +245,64 @@ fn write_record_atomically(state_dir: &Path, record: &BootEpochRecord) -> Result
     })?;
     let _ = rustix::fs::fsync(dir_fd.as_fd());
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn boot_clock_uses_clock_boottime_and_handles_suspend_elapsed_ns() {
+        let before = clock_gettime(ClockId::Boottime);
+        let before_ns = u64::try_from(before.tv_sec)
+            .unwrap_or(0)
+            .saturating_mul(1_000_000_000)
+            .saturating_add(u64::try_from(before.tv_nsec).unwrap_or(0));
+
+        let sampled = crate::now();
+        let after = clock_gettime(ClockId::Boottime);
+        let after_ns = u64::try_from(after.tv_sec)
+            .unwrap_or(0)
+            .saturating_mul(1_000_000_000)
+            .saturating_add(u64::try_from(after.tv_nsec).unwrap_or(0));
+
+        assert!(sampled.0 >= before_ns);
+        assert!(sampled.0 <= after_ns);
+
+        // Simulate lid-closed suspend advancing CLOCK_BOOTTIME by 60s under the same boot_id.
+        let stamp_before = current_clock_stamp(0);
+        let stamp_after_suspend = ClockStamp {
+            boot_id_hash: stamp_before.boot_id_hash,
+            boottime_ns: stamp_before.boottime_ns.saturating_add(60_000_000_000),
+            wall_epoch_secs: stamp_before.wall_epoch_secs.saturating_add(60),
+        };
+        assert!(!stamp_after_suspend.is_rebooted_since(stamp_before));
+        assert_eq!(
+            stamp_after_suspend.elapsed_boottime_ns(stamp_before),
+            Some(60_000_000_000)
+        );
+
+        let deadline = ClockStamp {
+            boot_id_hash: stamp_before.boot_id_hash,
+            boottime_ns: stamp_before.boottime_ns.saturating_add(30_000_000_000),
+            wall_epoch_secs: stamp_before.wall_epoch_secs.saturating_add(30),
+        };
+        assert!(deadline.is_expired_at(stamp_after_suspend));
+
+        let same_boot = BootEpochRecord {
+            boot_id: "11111111-1111-1111-1111-111111111111".to_owned(),
+            last_mono_ns: 100_000_000_000,
+            last_wall_ns: 1_700_000_000_000_000_000,
+            offset_ns: 0,
+        };
+        let resumed = advance_for_state(
+            "11111111-1111-1111-1111-111111111111",
+            160_000_000_000,
+            1_700_000_060_000_000_000,
+            Some(&same_boot),
+            100_000_000_000,
+        );
+        assert_eq!(resumed.offset_ns, 0);
+        assert_eq!(resumed.last_mono_ns, 160_000_000_000);
+    }
 }
