@@ -6,8 +6,17 @@ Private fleets reference `Nomos` as a Nix flake input (`inputs.nomos.url = "gith
 ## Reference Files
 
 - [hosts.example.toml](hosts.example.toml): Three-node synthetic hub-and-spoke topology (`hub-01`, `edge-node-01`, `gpu-01`) using RFC 3849 documentation IPv6 (`[2001:db8:100::1]:51820`), RFC 4193 ULA `fd4e:6f6d:6f73::/48`, zero-value placeholder public keys, and `cipher://example-vault/...` URIs.
-- [nixos-hub.example.nix](nixos-hub.example.nix): NixOS configuration template for a headless `nomos-loom` and `wg-nomos` mesh hub using `nomos.nixosModules.default`.
-- [nixos-edge.example.nix](nixos-edge.example.nix): NixOS edge-node template wiring `nomos-cell`, `services.nomos.mesh`, and the `[::1]:7441` binary-cache substituter URL.
+- [nixos-hub.example.nix](nixos-hub.example.nix): NixOS 26.11 configuration template consuming `nomos.nixosModules.archetype-gce-hub` (`system.etc.overlay`, `services.userborn`, daemonless Nix, bounded `journald`, `wg-nomos`-scoped OpenSSH, and `nomos-loom`).
+- [nixos-edge.example.nix](nixos-edge.example.nix): NixOS 26.11 edge-node template consuming `nomos.nixosModules.archetype-edge-gpu-cell` (`services.userborn`, `nomos-cell`, the `[::1]:7441` binary-cache proxy, and the optional `gpu-driver-lab` `SystemGeneration` specialisation).
+
+## Evaluating the Synthetic NixOS Configurations
+
+Evaluate the exported synthetic `demo-hub` and `demo-edge` configurations locally without private infrastructure data:
+
+```sh
+nix eval path:.#nixosConfigurations.demo-hub.config.system.build.toplevel.drvPath
+nix eval path:.#nixosConfigurations.demo-edge.config.system.build.toplevel.drvPath
+```
 
 ## Exercising `nomos-ctl` Locally
 

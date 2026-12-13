@@ -32,6 +32,14 @@ A commit that would mix two layers is two commits.
 | [07-single-rpc-cloud-v2.md](07-single-rpc-cloud-v2.md) | Pure `RetryPolicy`, non-zero `request_id`, and single-RPC IPv6 GCP Spot REST | Verified on stack |
 | [08-offload-core-and-e1.md](08-offload-core-and-e1.md) | Pure `#![no_std]` offload domain, micro-USD budget gate, and Experiment E1 oracle | Verified on stack |
 | [10-offload-app-and-ctl.md](10-offload-app-and-ctl.md) | Driven `nomos-app::offload` reconcile loop and `nomos-ctl` operator CLI | Verified on stack |
+| Slice 11 | Offline staging manifest, IPv6 GCS `ObjectStore`, and `nomos-offload-worker` | Verified on stack |
+| [12-profile-ablation-e2.md](12-profile-ablation-e2.md) | Empirical cloud validation and `c3d-standard-16-lssd` profile ablation | Verified on stack |
 | [13-hybrid-vault.md](13-hybrid-vault.md) | `CipherBlobStore` port and `0700`/`0600` BLAKE3-verified `LocalAgeVault` | Verified on stack |
 | [15-mesh-core-ula.md](15-mesh-core-ula.md) | Pure `#![no_std]` mesh domain on `fd4e:6f6d:6f73::/48` and leased IPv4 bridge | Verified on stack |
 | [16-mesh-netlink-adapter.md](16-mesh-netlink-adapter.md) | `MeshControlPlane` port, deterministic peer-diff adapter, and Experiment E4 4-node lab | Verified on stack |
+| Slice 17 | `nomos-ctl` mesh lifecycle commands, `nomos-mesh` module, and legacy WireGuard engine removal | Verified on stack |
+| Slice 19 | Architecture, README, and operator guide alignment with Wave 5 crates and NixOS modules | Verified on stack |
+| [20-nix-generation-core-and-substrate.md](20-nix-generation-core-and-substrate.md) | Pure Nix store path, `narinfo`, `GenerationMachine`, `GenerationControl` port, and adapters | Verified on stack |
+| [21-in-tree-flake-and-vm-oracles.md](21-in-tree-flake-and-vm-oracles.md) | In-tree Rust 1.100.1 flake builder, consolidated NixOS modules, and VM oracles | Verified on stack |
+| [22-nar-worker-and-leased-cache-proxy.md](22-nar-worker-and-leased-cache-proxy.md) | In-tree NAR binary cache signing and host-local leased GCS substituter proxy | Verified on stack |
+| [23-nixos-26-11-appliance-archetypes.md](23-nixos-26-11-appliance-archetypes.md) | Reusable NixOS 26.11 appliance archetypes (`gce-hub`, `edge-gpu-cell`) and synthetic demos | Verified on stack |

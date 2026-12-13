@@ -20,6 +20,8 @@
         nomos-cell = import ./nix/modules/nomos-cell.nix;
         nomos-loom = import ./nix/modules/nomos-loom.nix;
         binary-cache = import ./nix/modules/binary-cache.nix;
+        archetype-gce-hub = import ./nix/archetypes/gce-hub.nix;
+        archetype-edge-gpu-cell = import ./nix/archetypes/edge-gpu-cell.nix;
 
         default = {
           imports = [
@@ -30,6 +32,70 @@
             nomos-cell
             nomos-loom
             binary-cache
+          ];
+        };
+      };
+
+      nixosConfigurations = {
+        demo-hub = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          modules = [
+            self.nixosModules.archetype-gce-hub
+            {
+              networking.hostName = "demo-hub";
+              fileSystems."/" = {
+                device = "/dev/disk/by-label/nixos";
+                fsType = "ext4";
+              };
+              boot.loader.grub.enable = false;
+
+              services.nomos.archetypes.gceHub = {
+                enable = true;
+                loomPackage = nomosPackages.nomos-loom;
+                nodeName = "demo-hub";
+              };
+
+              services.nomos.mesh.peers = [
+                {
+                  publicKey = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=";
+                  allowedIPs = [ "fd4e:6f6d:6f73:1::2/128" ];
+                }
+              ];
+
+              services.nomos.loom.behindTlsProxy = true;
+            }
+          ];
+        };
+
+        demo-edge = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          modules = [
+            self.nixosModules.archetype-edge-gpu-cell
+            {
+              networking.hostName = "demo-edge";
+              fileSystems."/" = {
+                device = "/dev/disk/by-label/nixos";
+                fsType = "ext4";
+              };
+              boot.loader.grub.enable = false;
+
+              services.nomos.archetypes.edgeGpuCell = {
+                enable = true;
+                cellPackage = nomosPackages.nomos-cell;
+                enableDriverLabSpecialisation = true;
+              };
+
+              services.nomos.mesh = {
+                deadmanRollback.probePeerIpv6 = "fd4e:6f6d:6f73::1";
+                peers = [
+                  {
+                    publicKey = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+                    allowedIPs = [ "fd4e:6f6d:6f73::/48" ];
+                    endpoint = "[2001:db8:100::1]:51820";
+                  }
+                ];
+              };
+            }
           ];
         };
       };
