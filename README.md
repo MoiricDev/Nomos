@@ -1,57 +1,42 @@
 # Nomos
 
-*νόμος: law, custom, established order.*
+Every machine in a fleet drifts. Someone edits a config by hand, a package updates, a service stops, or a permission changes. Most tools respond by running scripts over SSH and treating exit code zero as proof of state.
 
-Every machine in a fleet drifts. Someone edits a config by hand. A package updates. A service stops and nobody notices. A permission changes. Most tools respond by firing scripts at machines and trusting that exit code zero means what it seems to mean.
+Nomos separates desired state from execution. You author the **Canon** in typed Rust and compile it once into an inert artifact. On each host, Nomos observes reality through native Linux interfaces, measures the **Variance** against the Canon, derives a deterministic **Plan** under safety constraints, applies the changes, and observes again to verify the postcondition. Every transition is written to an append-only Event Log.
 
-Nomos asks a different question. You describe how your machines **should** be. That description is the **Canon**. Nomos then keeps asking: *how are they actually?*
+## Components
 
-It observes each host and measures the **Variance** between reality and the Canon. It works out a deterministic set of required changes that is valid under explicit safety constraints, applies them, and looks again to confirm that reality moved. Every step is written down as immutable history.
+- **Cell (`nomos-cell`).** Node-resident reconciler that observes, plans, applies, and verifies locally, continuing to run when disconnected from the fleet.
+- **Loom (`nomos-loom`).** Headless coordinator that accepts Canon artifacts, tracks Cells, manages credential leases, and coordinates fleet rollouts.
+- **Control CLI (`nomos-ctl`).** Operator CLI for driving offload workflows, querying state, and inspecting leases.
+- **Warp (`nomos-warp`).** Pure dependency-graph planner that turns Variances and Obligations into a deterministic directed acyclic graph (DAG) of Actions.
+- **Substrate (`nomos-substrate`).** Operating-system boundary speaking native Linux interfaces (D-Bus, netlink, `systemd`) rather than scraped shell output.
 
-What does "done" mean here? The intended postcondition was observed on the machine. An exit code is a rumor.
+`trace` evaluates the Canon against current Observations and reports planned Actions without mutating the host. `enforce` executes the Plan and verifies the result; running `enforce` on a converged host performs no Actions.
 
-> Observe reality, compare it with Canon, derive a deterministic, valid set of required changes, apply those changes under explicit safety constraints, verify reality again, and preserve what happened as immutable history.
+## Scope
 
-## The Cast
-
-- **Cell** lives on each machine. It observes, reconciles, and verifies, and it keeps working when cut off from everything else.
-- **Loom** coordinates the fleet. It decides which machines a change applies to, plans the rollout, and never takes down more than you allowed.
-- **Warp** turns desired changes into a dependency graph of Actions, so things happen in the right order and never collide.
-- **Substrate** is where Nomos meets the operating system. It speaks native Linux interfaces, not scraped shell output.
-
-**Trace** shows what would change without touching anything. **Enforce** makes it so. Run Enforce twice and the second run does nothing, because there is nothing left to do. That is the point.
-
-## What Nomos Is Not
-
-Nomos is not a container orchestrator, a secrets manager, a telemetry platform, or a way to broadcast shell commands. It solves one problem, and solves it properly:
-
-*Reliably describe, inspect, change, and verify Linux host state, locally and across a fleet.*
-
-That problem is hard enough without trying to colonize computing.
+Nomos is not a container orchestrator, a general-purpose secrets manager, or a telemetry platform. It exists to describe, inspect, change, and verify Linux host state, locally and across a fleet.
 
 Nomos is part of **Moiric**. FabricO11y observes systems, Nomos controls them, and Metron bounds what computation may do.
 
 ## Status
 
-Alpha. `0.1.0-alpha.2` is the released masterless Cell (`nomos-cell`): one Debian host, a Canon compiled from Rust, and a timer that converges the host toward it and records what it did on Debian 12 and 13, described in the [release notes](docs/releases/v0.1.0-alpha.2.md).
+Nomos is under active development on `develop`; tagged releases and their verification scope are recorded in [docs/releases/](docs/releases/). The workspace includes:
 
-The `v0.2.0-alpha.1` development line extends the workspace toward coordinated fleets with headless adapters, resource governance, and NixOS modules:
+- **Masterless Cell (`nomos-cell`):** Static Debian `amd64` binary with `systemd` service and timer units that converges local host state from compiled Canon artifacts.
+- **Pure `#![no_std]` Domain (`nomos-core`, `nomos-canon`, `nomos-warp`):** Allocation-bounded kernel state machine, deterministic Canonical Intermediate Representation (IR), `CLOCK_BOOTTIME` stamps, Resource Governor, and offload budget gate.
+- **Headless Coordinator (`nomos-loom`) and CLI (`nomos-ctl`):** Pure-IPv6 HTTP and QUIC daemon backed by an SQLite Write-Ahead Log (WAL) store (`nomos-store-sqlite`, `synchronous=FULL`) for leases, offload records, and telemetry.
+- **Offload, Mesh, and Secrets Adapters:** Pure-IPv6 Google Cloud Platform (GCP) Spot offload (`nomos-cloud-gcp`), kernel WireGuard Unique Local Address (ULA) mesh over netlink (`nomos-mesh-wireguard`), and local `age` plus Virtual Trusted Platform Module (vTPM) 2.0 secrets (`nomos-cipher-age-vtpm`).
+- **NixOS Modules (`nix/modules/`):** Flake-exported `services.nomos` modules (`base-ipv6`, `wireguard-wg0`, `secrets`, `deadman-rollback`) with RFC 3849 and RFC 4193 IPv6 defaults.
 
-- **Age and vTPM 2.0 secrets (`nomos-cipher-age-vtpm`):** Data-driven `SecretPolicy` and `NodeTarget` synchronization, `systemd-creds` Virtual Trusted Platform Module (vTPM) 2.0 verification, and metadata-only `SecretsPosture`.
-- **WireGuard mesh and pinned QUIC (`nomos-mesh-wireguard`, `nomos-protocol-quic`):** Pure-IPv6 zero-allocation tunnel data plane and SHA-256 fingerprint-pinned QUIC Remote Procedure Call (RPC) and datagram transport.
-- **Google Cloud substrate and pure governor (`nomos-cloud-gcp`, `nomos-core::governor`):** Pure-IPv6 Google Cloud Platform (GCP) Compute Engine and Spot Batch adapter paired with a `#![no_std]` Pressure Stall Information (PSI) and control group resource governor (`ServiceGovernor`).
-- **Headless coordinator (`nomos-loom`):** Pure-IPv6 HTTP and QUIC daemon (`compile`, `trace`, `enforce`, `serve`) with an SQLite Write-Ahead Log (WAL) credential lease broker, `/v1/governor` and `/v1/telemetry` endpoints, optional `--web-assets-dir` serving, and `nomos-loom_*_amd64.deb` packaging.
-- **Reusable NixOS modules (`nix/modules/`):** Flake-exported `services.nomos` modules (`base-ipv6`, `wireguard-wg0`, `secrets`, and `deadman-rollback`) using RFC 3849 and RFC 4193 IPv6 addressing defaults.
-
-## Learn More
-
-Everything technical lives in [`docs/`](docs/):
+## Documentation
 
 - [Operator guide](docs/operator-guide.md): install the Cell or headless Loom, configure NixOS modules, author a Canon, and run it
 - [Project specification](docs/PROJECT-SPEC.md): the model, semantics, and safety invariants
-- [Architecture](docs/architecture/): how the system and the code are organized
-- [Formal](docs/formal/): the algorithms, and the invariants Nomos must never break
-- [Decision records](docs/adr/): why it is organized that way
+- [Architecture](docs/architecture/): system topology, hexagon layers, and runtime execution
+- [Formal](docs/formal/): algorithms, complexity bounds, and safety invariants
+- [Decision records](docs/adr/): architectural decision records (ADRs)
 
 ## Contributing
 

@@ -1,6 +1,6 @@
 # Operator Guide
 
-This guide takes a Debian host from nothing to converged with the Nomos Cell `0.1.0-alpha.2`: install it, author a Canon, trace it, enforce it, read the events, and uninstall. Every Cell claim below is checked by a test, named beside it; the release notes say what this alpha does and does not establish. For fleet coordination on the `v0.2.0-alpha.1` development line, see [Headless Loom Coordinator](#headless-loom-coordinator) and [Reusable NixOS Modules](#reusable-nixos-modules).
+The Nomos Cell (`nomos-cell`) converges a Debian 12 or 13 (`amd64`) host toward a compiled Canon using `systemd` as PID 1. Every Cell claim below names the test that checks it; release-specific verification scope lives in [docs/releases/](releases/). Fleet coordination uses the [Headless Loom Coordinator](#headless-loom-coordinator) and [Reusable NixOS Modules](#reusable-nixos-modules).
 
 The Cell runs on Debian 12 and 13, amd64, with systemd as the init system. It needs root, as the tools it drives do.
 
@@ -11,7 +11,7 @@ The package declares what it needs, `systemd`, `dbus`, `passwd`, and `apt`, so i
 Download the package from the release and install it:
 
 ```sh
-sudo apt-get install ./nomos-cell_0.1.0-alpha.2_amd64.deb
+sudo apt-get install ./nomos-cell_<version>_amd64.deb
 ```
 
 The package holds one static binary and two systemd units. `package_install`, on Debian 12 and 13, checks each of these:
@@ -94,7 +94,7 @@ or directly, with a bundle to import first:
 sudo nomos-cell enforce --canon /etc/nomos/canon.cbor --bundle /etc/nomos/bundle
 ```
 
-It plans Actions for every Variance, applies them in the order the relations require, observes again, and ends with one outcome:
+It plans Actions for every Variance and applies them in relation order. After applying changes, it observes again and exits with one outcome:
 
 | Outcome | Status | Meaning |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ prints every Event of every run, numbered, from the journal: each Plan accepted,
 
 ## Headless Loom Coordinator
 
-On the `v0.2.0-alpha.1` development line, `nomos-loom` provides a headless pure-IPv6 coordinator binary packaged as `nomos-loom_<version>_amd64.deb` alongside `nomos-cell`. It embeds the SQLite Write-Ahead Log (WAL) credential lease broker, the Pressure Stall Information (PSI) and control group (`cgroup`) resource governor, HTTP and Server-Sent Events (SSE) endpoints, a SHA-256 Ed25519 fingerprint-pinned QUIC Remote Procedure Call (RPC) listener, and optional static web asset serving.
+`nomos-loom` is a headless pure-IPv6 coordinator binary packaged as `nomos-loom_<version>_amd64.deb` alongside `nomos-cell`. It embeds an SQLite Write-Ahead Log (WAL) credential lease broker and a Pressure Stall Information (PSI) and control group (`cgroup`) resource governor. The daemon exposes HTTP and Server-Sent Events (SSE) endpoints, a SHA-256 Ed25519 fingerprint-pinned QUIC Remote Procedure Call (RPC) listener, and optional static web asset serving.
 
 Install the Debian package built by `cargo xtask package` (or download both packages from a tagged release after checking `SHA256SUMS`):
 
