@@ -24,7 +24,7 @@ in
     probePeerIpv6 = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
-      example = "fd00:db8::1";
+      example = "fd4e:6f6d:6f73::1";
       description = "Optional peer IPv6 address verified via ICMPv6 ping alongside healthUrl.";
     };
   };
@@ -61,7 +61,29 @@ in
             umask 077
             : > ${attemptGuardPath}
             rm -f ${sentinelPath}
-            exec /run/current-system/sw/bin/nixos-rebuild switch --rollback
+
+            local current_sys prev_sys best_gen link gen target
+            current_sys=$(readlink -f /run/current-system || true)
+            prev_sys=""
+            best_gen=0
+            for link in /nix/var/nix/profiles/system-*-link; do
+              [ -e "$link" ] || continue
+              gen="''${link##*/system-}"
+              gen="''${gen%-link}"
+              case "$gen" in
+                ""|*[!0-9]*) continue ;;
+              esac
+              target=$(readlink -f "$link" || continue)
+              if [ "$target" != "$current_sys" ] && [ "$gen" -gt "$best_gen" ] && [ -x "$target/bin/switch-to-configuration" ]; then
+                best_gen="$gen"
+                prev_sys="$target"
+              fi
+            done
+            if [ -z "$prev_sys" ]; then
+              echo "nomos deadman probe failed ($reason); no previous system generation found" >&2
+              exit 1
+            fi
+            exec "$prev_sys/bin/switch-to-configuration" switch
           }
 
           if ! ${pkgs.curl}/bin/curl -fsS --max-time 5 ${lib.escapeShellArg cfg.healthUrl} >/dev/null; then

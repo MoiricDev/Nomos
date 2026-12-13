@@ -56,7 +56,7 @@ in
 
     addresses = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ "fd4e:6f6d:6f73:1::1/64" ];
+      default = [ "fd4e:6f6d:6f73::1/48" ];
       description = "Local ULA IPv6 addresses assigned to wg-nomos.";
     };
 
