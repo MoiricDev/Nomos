@@ -3,8 +3,8 @@
 | ADR | Title | Status |
 | --- | --- | --- |
 | [0000](0000-foundations.md) | Foundations, hexagonal layout, and pinned toolchain | Accepted |
-| [0001](0001-headscale-mesh-adapter.md) | Headscale as the preliminary Mesh adapter | Accepted |
-| [0002](0002-vault-cipher-adapter.md) | HashiCorp Vault as the preliminary Cipher adapter | Accepted |
+| [0001](0001-headscale-mesh-adapter.md) | Headscale as the preliminary Mesh adapter | Superseded by [0019](0019-wireguard-mesh-and-quic-protocol.md) and [0024](0024-serde-free-ports-and-stub-removal.md) |
+| [0002](0002-vault-cipher-adapter.md) | HashiCorp Vault as the preliminary Cipher adapter | Amended by [0018](0018-age-vtpm-cipher-adapter.md) and [0024](0024-serde-free-ports-and-stub-removal.md) |
 | [0003](0003-xtask-tooling-crate.md) | Development tooling lives in the `nomos-xtask` crate | Accepted |
 | [0004](0004-rust-typed-canon.md) | Canon is authored in Rust and shipped as an inert Canonical IR | Accepted |
 | [0005](0005-assessment-vocabulary.md) | Condition, Observation, Assessment, Indeterminate, Obligation, and Settled | Accepted |
@@ -25,6 +25,8 @@
 | [0020](0020-reusable-nixos-modules.md) | Reusable parameterized NixOS modules | Accepted |
 | [0021](0021-cloud-substrate-port-and-gcp-adapter.md) | Cloud substrate port, GCP adapter, predictive governor, and headless Loom | Accepted |
 | [0022](0022-hexagon-slices-and-complexity-evidence.md) | Hexagon slices, a capability registry, and complexity evidence | Accepted |
+| 0023 | Reserved for Slice 04 | Reserved |
+| [0024](0024-serde-free-ports-and-stub-removal.md) | Serde-free ports, typed cloud drift, and stub adapter removal | Accepted |
 
 A new ADR takes the next number and uses the same layout: Status, Date, Context, Decision, Consequences.
 
