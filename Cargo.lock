@@ -2647,6 +2647,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "nomos-store-sqlite"
+version = "0.2.1-alpha.1"
+dependencies = [
+ "nomos-core",
+ "nomos-store",
+ "rusqlite",
+]
+
+[[package]]
 name = "nomos-substrate"
 version = "0.2.1-alpha.1"
 dependencies = [
