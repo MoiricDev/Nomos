@@ -123,7 +123,9 @@
               cargo-mutants
               jujutsu
               markdownlint-cli2
+              nixd
               pkg-config
+              rust-analyzer
               sccache
               sqlite
               systemd
