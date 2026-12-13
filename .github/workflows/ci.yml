@@ -18,9 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # master, 2026-10-01
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-10-01
         with:
-          toolchain: 1.100.0 # keep in sync with rust-toolchain.toml
+          toolchain: 1.100.1 # keep in sync with rust-toolchain.toml
           components: rustfmt, clippy
           # The semantic mutants of the systemd adapter run their named test
           # in a Debian container, built as a static binary.
@@ -77,9 +77,9 @@ jobs:
       loom_sha256: ${{ steps.digest.outputs.loom_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # master, 2026-10-01
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-10-01
         with:
-          toolchain: 1.100.0 # keep in sync with rust-toolchain.toml
+          toolchain: 1.100.1 # keep in sync with rust-toolchain.toml
           targets: x86_64-unknown-linux-musl
       # The packages, with SHA256SUMS beside them, and the Cell upgrade
       # fixture, which is validated and never published.
@@ -88,7 +88,7 @@ jobs:
         run: |
           echo "sha256=$(sha256sum dist/nomos-cell_*_amd64.deb | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "loom_sha256=$(sha256sum dist/nomos-loom_*_amd64.deb | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
           path: dist
@@ -108,18 +108,18 @@ jobs:
         release: ["12", "13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # master, 2026-10-01
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-10-01
         with:
-          toolchain: 1.100.0 # keep in sync with rust-toolchain.toml
+          toolchain: 1.100.1 # keep in sync with rust-toolchain.toml
           targets: x86_64-unknown-linux-musl
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: package
           path: dist
       # The harness refuses a package whose digest is not the one the build
       # job reported, and records the digest it installed.
       - run: cargo xtask debian --release ${{ matrix.release }} --package dist --expect-sha256 "${{ needs.package.outputs.sha256 }}" --out debian-${{ matrix.release }}.json
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: debian-${{ matrix.release }}
           path: debian-${{ matrix.release }}.json
@@ -139,17 +139,17 @@ jobs:
         release: ["12", "13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # master, 2026-10-01
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-10-01
         with:
-          toolchain: 1.100.0 # keep in sync with rust-toolchain.toml
+          toolchain: 1.100.1 # keep in sync with rust-toolchain.toml
           targets: x86_64-unknown-linux-musl
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: package
           path: dist
       - run: cargo xtask debian-minimal --release ${{ matrix.release }} --package dist --expect-sha256 "${{ needs.package.outputs.sha256 }}" --out debian-minimal-${{ matrix.release }}.json
       - run: cargo xtask debian-minimal --release ${{ matrix.release }} --package dist --control omit-systemd
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: debian-minimal-${{ matrix.release }}
           path: debian-minimal-${{ matrix.release }}.json
@@ -166,12 +166,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # master, 2026-10-01
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-10-01
         with:
-          toolchain: 1.100.0 # keep in sync with rust-toolchain.toml
+          toolchain: 1.100.1 # keep in sync with rust-toolchain.toml
       - name: Oracle changes are declared
         env:
-          DEFAULT_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.ref_name == github.event.repository.default_branch && github.event.before || format('origin/{0}', github.event.repository.default_branch)) }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          REF_NAME: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             # A release is checked against the previous release, never
@@ -180,8 +184,21 @@ jobs:
             base="$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_SHA}^")"
             cargo xtask check-release-base --base "$base"
             release=--release
+          elif [ "$EVENT_NAME" = pull_request ]; then
+            base="origin/$BASE_REF"
+            release=
+          elif [ "$REF_NAME" = "$DEFAULT_BRANCH" ] || [ "$REF_NAME" = develop ]; then
+            if [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+              base="$BEFORE_SHA"
+            else
+              base="origin/$DEFAULT_BRANCH"
+            fi
+            release=
+          elif git show-ref --verify --quiet refs/remotes/origin/develop; then
+            base="origin/develop"
+            release=
           else
-            base="$DEFAULT_BASE"
+            base="origin/$DEFAULT_BRANCH"
             release=
           fi
           cargo xtask check-trust-boundary --base "$base" $release
@@ -189,11 +206,13 @@ jobs:
   # Accepted research snapshots never change; a revision is a new dated snapshot.
   # Checksums cannot catch a file and its manifest rewritten together, so this
   # runs on every event and compares against an accepted revision:
-  #   pull request                -> the base branch
-  #   push to the default branch  -> the previous head, github.event.before
-  #   push to any other branch    -> the default branch
-  #   push of a release tag       -> the previous release tag, which
-  #                                  check-release-base must accept
+  #   pull request                     -> the base branch
+  #   push to default branch / develop -> github.event.before (or default branch
+  #                                       on initial branch creation)
+  #   push to any other branch         -> origin/develop if present, else the
+  #                                       default branch
+  #   push of a release tag            -> the previous release tag, which
+  #                                       check-release-base must accept
   # A base that cannot be resolved, such as a head rewritten by a force push,
   # fails the job. The freeze never passes a tree it could not compare.
   research-frozen:
@@ -203,18 +222,32 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # master, 2026-10-01
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-10-01
         with:
-          toolchain: 1.100.0 # keep in sync with rust-toolchain.toml
+          toolchain: 1.100.1 # keep in sync with rust-toolchain.toml
       - name: Accepted research snapshots are unchanged
         env:
-          DEFAULT_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.ref_name == github.event.repository.default_branch && github.event.before || format('origin/{0}', github.event.repository.default_branch)) }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          REF_NAME: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             base="$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_SHA}^")"
             cargo xtask check-release-base --base "$base"
+          elif [ "$EVENT_NAME" = pull_request ]; then
+            base="origin/$BASE_REF"
+          elif [ "$REF_NAME" = "$DEFAULT_BRANCH" ] || [ "$REF_NAME" = develop ]; then
+            if [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+              base="$BEFORE_SHA"
+            else
+              base="origin/$DEFAULT_BRANCH"
+            fi
+          elif git show-ref --verify --quiet refs/remotes/origin/develop; then
+            base="origin/develop"
           else
-            base="$DEFAULT_BASE"
+            base="origin/$DEFAULT_BRANCH"
           fi
           cargo xtask research frozen --base "$base"
 
@@ -253,17 +286,17 @@ jobs:
           else
             echo "args=--shard ${{ matrix.shard }}/4" >> "$GITHUB_OUTPUT"
           fi
-      - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # master, 2026-10-01
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-10-01
         if: steps.scope.outputs.skip != 'true'
         with:
-          toolchain: 1.100.0 # keep in sync with rust-toolchain.toml
+          toolchain: 1.100.1 # keep in sync with rust-toolchain.toml
       - name: Install cargo-mutants
         if: steps.scope.outputs.skip != 'true'
         run: cargo install cargo-mutants --version 27.1.0 --locked
       - name: Mutate
         if: steps.scope.outputs.skip != 'true'
         run: cargo mutants --workspace --no-shuffle -j 2 ${{ steps.scope.outputs.args }} --output target/mutants
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && steps.scope.outputs.skip != 'true'
         with:
           name: mutants-out-${{ matrix.shard }}
@@ -344,14 +377,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # master, 2026-10-01
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-10-01
         with:
-          toolchain: 1.100.0 # keep in sync with rust-toolchain.toml
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+          toolchain: 1.100.1 # keep in sync with rust-toolchain.toml
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: package
           path: dist
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: debian-*
           path: records
@@ -387,7 +420,7 @@ jobs:
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: release/*.deb
-      - uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           prerelease: true
           body_path: release/NOTES.md
