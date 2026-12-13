@@ -10,8 +10,9 @@ use std::pin::Pin;
 use nomos_core::plan::Generation;
 
 pub use spec::{
-    BatchJobHandle, CloudDriftItem, CloudDriftKind, CloudFirewallRule, CloudNodeSpec, CloudPlan,
-    DriftStatus, SpotBatchConfig, TopologySpec,
+    BatchJobHandle, CloudDriftItem, CloudDriftKind, CloudFirewallRule, CloudNodeSpec,
+    CloudOperation, CloudPlan, DriftStatus, ScopedCloudResource, SpotBatchConfig, SpotWorkerSpec,
+    TopologySpec,
 };
 pub use validation::{
     validate_firewall_rule, validate_gcp_path_or_uri, validate_gcp_project_id,
@@ -142,4 +143,47 @@ pub trait CloudSubstrate: Send + Sync {
         region: &'a str,
         job_id: &'a str,
     ) -> Pin<Box<dyn Future<Output = CloudResult<()>> + Send + 'a>>;
+
+    /// Issues one `POST` RPC to create a pure-IPv6 Spot VM instance and returns immediately
+    /// without polling or sleeping.
+    ///
+    /// **Cost contract:** performs at most one Compute Engine mutation RPC per call.
+    /// Time: $O(\lvert T \rvert + \lvert L \rvert)$ for tags and labels. Auxiliary space: $O(\lvert T \rvert + \lvert L \rvert)$.
+    fn create_spot_instance<'a>(
+        &'a self,
+        spec: &'a SpotWorkerSpec,
+        request_id: [u8; 16],
+    ) -> Pin<Box<dyn Future<Output = CloudResult<CloudOperation>> + Send + 'a>>;
+
+    /// Issues one `DELETE` RPC to delete a Spot VM instance and returns immediately
+    /// without polling or sleeping.
+    ///
+    /// **Cost contract:** performs at most one Compute Engine mutation RPC per call.
+    /// Time: $O(1)$. Auxiliary space: $O(1)$.
+    fn delete_spot_instance<'a>(
+        &'a self,
+        project_id: &'a str,
+        zone: &'a str,
+        instance_name: &'a str,
+        request_id: [u8; 16],
+    ) -> Pin<Box<dyn Future<Output = CloudResult<CloudOperation>> + Send + 'a>>;
+
+    /// Issues one `GET` RPC to inspect a long-running operation once without sleeping or looping.
+    ///
+    /// **Cost contract:** performs at most one Compute Engine GET RPC per call.
+    /// Time: $O(1)$. Auxiliary space: $O(1)$.
+    fn poll_operation_once<'a>(
+        &'a self,
+        operation_link: &'a str,
+    ) -> Pin<Box<dyn Future<Output = CloudResult<CloudOperation>> + Send + 'a>>;
+
+    /// Issues one `GET` RPC to list instances in `project_id` and `zone` for audit and cleanup.
+    ///
+    /// **Cost contract:** performs at most one Compute Engine list RPC per call.
+    /// Time: $O(\lvert R \rvert)$ in the number of returned resources. Auxiliary space: $O(\lvert R \rvert)$.
+    fn list_scoped_resources<'a>(
+        &'a self,
+        project_id: &'a str,
+        zone: &'a str,
+    ) -> Pin<Box<dyn Future<Output = CloudResult<Vec<ScopedCloudResource>>> + Send + 'a>>;
 }
