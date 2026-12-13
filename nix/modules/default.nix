@@ -7,5 +7,6 @@
     ./nomos-cell.nix
     ./nomos-loom.nix
     ./binary-cache.nix
+    ./inference-dataplane.nix
   ];
 }

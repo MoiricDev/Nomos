@@ -20,6 +20,7 @@
         nomos-cell = import ./nix/modules/nomos-cell.nix;
         nomos-loom = import ./nix/modules/nomos-loom.nix;
         binary-cache = import ./nix/modules/binary-cache.nix;
+        inference-dataplane = import ./nix/modules/inference-dataplane.nix;
         archetype-gce-hub = import ./nix/archetypes/gce-hub.nix;
         archetype-edge-gpu-cell = import ./nix/archetypes/edge-gpu-cell.nix;
 
@@ -32,6 +33,7 @@
             nomos-cell
             nomos-loom
             binary-cache
+            inference-dataplane
           ];
         };
       };
@@ -83,6 +85,7 @@
                 enable = true;
                 cellPackage = nomosPackages.nomos-cell;
                 enableDriverLabSpecialisation = true;
+                enableInferenceDataplane = true;
               };
 
               services.nomos.mesh = {

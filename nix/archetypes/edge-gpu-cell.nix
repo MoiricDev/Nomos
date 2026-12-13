@@ -52,6 +52,12 @@ in
       default = false;
       description = "Generate a selectable gpu-driver-lab SystemGeneration specialisation profile.";
     };
+
+    enableInferenceDataplane = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Enable the zero-copy inference dataplane host module (ADR 0034).";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -81,6 +87,10 @@ in
       substituters = lib.mkDefault [ "http://[::1]:7441" ];
       trustedPublicKeys = lib.mkDefault cfg.trustedPublicKeys;
       netrcFile = lib.mkDefault null;
+    };
+
+    services.nomos.inferenceDataplane = lib.mkIf cfg.enableInferenceDataplane {
+      enable = lib.mkDefault true;
     };
 
     specialisation = lib.mkIf cfg.enableDriverLabSpecialisation {
