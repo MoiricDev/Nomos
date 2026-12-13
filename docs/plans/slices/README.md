@@ -22,5 +22,16 @@ A commit that would mix two layers is two commits.
 
 | Card | Capability | Status |
 | --- | --- | --- |
-| [00-governance-and-toolchain.md](00-governance-and-toolchain.md) | Phase 0 slice governance, templates, `develop` ruleset, and Rust 1.100.1 toolchain uplift | In progress |
-| [01-tooling-and-capabilities.md](01-tooling-and-capabilities.md) | Capability registry, xtask verifiers, Jujutsu config, and Nix modules | In progress |
+| [00-governance-and-toolchain.md](00-governance-and-toolchain.md) | Phase 0 slice governance, templates, `develop` ruleset, and Rust 1.100.1 toolchain uplift | Verified on stack |
+| [01-tooling-and-capabilities.md](01-tooling-and-capabilities.md) | Capability registry, xtask verifiers, Jujutsu config, and Nix modules | Verified on stack |
+| [02-machine-and-driver.md](02-machine-and-driver.md) | Pure `Machine` kernel and unified app effect driver | Verified on stack |
+| [03-clock-stamp-boottime.md](03-clock-stamp-boottime.md) | Suspend-safe `ClockStamp` and Linux `CLOCK_BOOTTIME` | Verified on stack |
+| [04-lease-and-sqlite-store.md](04-lease-and-sqlite-store.md) | Suspend-safe `Lease`, `nomos-store-sqlite` (`FULL`, `BEGIN IMMEDIATE`), and Loom hardening | Verified on stack |
+| [05-warp-and-snapshot-perf.md](05-warp-and-snapshot-perf.md) | Indexed $O(\lvert V \rvert\log\lvert V \rvert + \lvert E \rvert)$ Warp graph and deterministic scaling proof | Verified on stack |
+| [06-serde-free-ports-and-stub-prune.md](06-serde-free-ports-and-stub-prune.md) | `serde`-free domain ports, `ControlHandler` in port, and stub adapter removal | Verified on stack |
+| [07-single-rpc-cloud-v2.md](07-single-rpc-cloud-v2.md) | Pure `RetryPolicy`, non-zero `request_id`, and single-RPC IPv6 GCP Spot REST | Verified on stack |
+| [08-offload-core-and-e1.md](08-offload-core-and-e1.md) | Pure `#![no_std]` offload domain, micro-USD budget gate, and Experiment E1 oracle | Verified on stack |
+| [10-offload-app-and-ctl.md](10-offload-app-and-ctl.md) | Driven `nomos-app::offload` reconcile loop and `nomos-ctl` operator CLI | Verified on stack |
+| [13-hybrid-vault.md](13-hybrid-vault.md) | `CipherBlobStore` port and `0700`/`0600` BLAKE3-verified `LocalAgeVault` | Verified on stack |
+| [15-mesh-core-ula.md](15-mesh-core-ula.md) | Pure `#![no_std]` mesh domain on `fd4e:6f6d:6f73::/48` and leased IPv4 bridge | Verified on stack |
+| [16-mesh-netlink-adapter.md](16-mesh-netlink-adapter.md) | `MeshControlPlane` port, deterministic peer-diff adapter, and Experiment E4 4-node lab | Verified on stack |
