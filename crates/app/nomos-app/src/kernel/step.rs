@@ -9,6 +9,7 @@
 //! closing a finished round.
 
 use alloc::collections::{BTreeMap, BTreeSet};
+use alloc::sync::Arc;
 use alloc::vec::Vec;
 
 use nomos_core::action::{Signal, Stage, advance, holds_reservation, signals_for, verify};
@@ -71,7 +72,7 @@ impl Draft {
     }
 
     fn run(&self) -> Option<&Run> {
-        self.snapshot.run.as_ref()
+        self.snapshot.run.as_deref()
     }
 
     fn round(&self) -> Option<&Round> {
@@ -423,7 +424,7 @@ fn decide(draft: &mut Draft, fresh: &[Observation]) {
                 .map(|(c, r)| (c.key().clone(), *r))
                 .collect(),
         ))
-    } else if run.history.contains(&fingerprint) {
+    } else if run.history.iter().any(|h| h.as_ref() == &fingerprint) {
         Some(RunOutcome::NonConvergent(Nonconvergence::Oscillation))
     } else {
         None
@@ -526,7 +527,7 @@ fn plan_round(run: &Run, report: &Report, owed: &BTreeSet<ResourceKey>) -> Optio
     let graph = Graph::compile(vertices, canon.edges().to_vec()).ok()?;
     Some(Round {
         iteration: run.iteration,
-        graph,
+        graph: Arc::new(graph),
         actions,
         indeterminate: report
             .indeterminate()
