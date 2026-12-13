@@ -21,3 +21,4 @@ nomos-store-sqlite.workspace = true
 nomos-substrate.workspace = true
 nomos-substrate-linux.workspace = true
 serde_json.workspace = true
+tokio.workspace = true
