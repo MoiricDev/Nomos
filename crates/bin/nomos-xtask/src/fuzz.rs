@@ -23,8 +23,8 @@ use nomos_core::dataplane::{
     BTRFS_SUPER_MAGIC, DataplaneFsAssessment, DataplaneStorageRole, EXT4_SUPER_MAGIC,
     FIEMAP_EXTENT_DELALLOC, FIEMAP_EXTENT_UNWRITTEN, FiemapError, FiemapExtentInput, GGUF_MAGIC,
     GGUF_V3_VERSION, GgufAlignmentError, GgufV3Layout, SMU_CLOCK_MAX_MHZ, SMU_CLOCK_MIN_MHZ,
-    XFS_SB_MAGIC, assess_dataplane_fs, decode_smu_pm_clocks, translate_fiemap_extent,
-    validate_gguf_v3_alignment,
+    SmuClockError, XFS_SB_MAGIC, assess_dataplane_fs, decode_smu_pm_clocks,
+    translate_fiemap_extent, validate_gguf_v3_alignment,
 };
 use nomos_core::machine::Machine;
 use nomos_core::mesh::address::derive_node_ipv6_in;
