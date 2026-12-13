@@ -17,6 +17,7 @@ pub struct MockGcpState {
     pub subnets: Arc<Mutex<BTreeMap<String, Value>>>,
     pub firewalls: Arc<Mutex<BTreeMap<String, Value>>>,
     pub instances: Arc<Mutex<BTreeMap<String, Value>>>,
+    pub created_instance_bodies: Arc<Mutex<BTreeMap<String, Value>>>,
     pub jobs: Arc<Mutex<BTreeMap<String, Value>>>,
     pub request_ids: Arc<Mutex<Vec<String>>>,
     pub token_fetches: Arc<AtomicUsize>,
@@ -161,9 +162,16 @@ async fn create_instance(
     let name = body["name"].as_str().unwrap_or("vm").to_owned();
     let tags = body["tags"]["items"].clone();
     assert!(tags.is_array(), "CreateInstanceBody must include tags");
+    st.created_instance_bodies
+        .lock()
+        .unwrap()
+        .insert(name.clone(), body.clone());
     st.instances.lock().unwrap().insert(
-        name,
+        name.clone(),
         json!({
+            "name": name,
+            "status": "RUNNING",
+            "labels": body.get("labels").cloned().unwrap_or_else(|| json!({})),
             "machineType": format!("zones/{zone}/machineTypes/e2-standard-2"),
             "tags": { "items": tags, "fingerprint": "fp-1" }
         }),
@@ -172,6 +180,28 @@ async fn create_instance(
         "name": "op-vm",
         "selfLink": format!("projects/{proj}/zones/{zone}/operations/op-vm"),
         "status": "RUNNING"
+    }))
+}
+
+async fn list_instances(State(st): State<MockGcpState>) -> Json<Value> {
+    let items: Vec<Value> = st.instances.lock().unwrap().values().cloned().collect();
+    Json(json!({ "items": items }))
+}
+
+async fn delete_instance(
+    State(st): State<MockGcpState>,
+    Path((proj, zone, name)): Path<(String, String, String)>,
+    Query(q): Query<ReqIdQuery>,
+) -> Json<Value> {
+    st.request_ids
+        .lock()
+        .unwrap()
+        .push(q.request_id.expect("requestId required on DELETE instance"));
+    st.instances.lock().unwrap().remove(&name);
+    Json(json!({
+        "name": "op-vm-delete",
+        "selfLink": format!("projects/{proj}/zones/{zone}/operations/op-vm-delete"),
+        "status": "DONE"
     }))
 }
 
@@ -289,11 +319,11 @@ pub async fn spawn_mock_server(state: MockGcpState) -> SocketAddr {
         )
         .route(
             "/compute/v1/projects/{proj}/zones/{zone}/instances",
-            post(create_instance),
+            post(create_instance).get(list_instances),
         )
         .route(
             "/compute/v1/projects/{proj}/zones/{zone}/instances/{name}",
-            get(get_instance),
+            get(get_instance).delete(delete_instance),
         )
         .route(
             "/compute/v1/projects/{proj}/zones/{zone}/instances/{name}/setTags",
