@@ -8,6 +8,7 @@ flowchart TB
         cell["nomos-cell"]
         loom["nomos-loom"]
         ctl["nomos-ctl"]
+        worker["nomos-offload-worker"]
         xtask["nomos-xtask<br/>tooling, no workspace edges"]
     end
     subgraph app["app/ · use cases"]
@@ -37,7 +38,7 @@ flowchart TB
         agcp["nomos-cloud-gcp"]
     end
 
-    cell & loom & ctl --> napp
+    cell & loom & ctl & worker --> napp
     napp --> core
     napp --> ports
     ports --> ncore
@@ -51,6 +52,7 @@ flowchart TB
     cell --> alinux & astorfs
     loom --> astorfs & aage & awg & aquic & agcp
     ctl --> alinux & astorsq & agcp
+    worker --> agcp
 ```
 
 Solid arrows are Cargo dependencies. Dotted arrows mean "implements". Every arrow points toward the domain.
@@ -63,7 +65,7 @@ Solid arrows are Cargo dependencies. Dotted arrows mean "implements". Every arro
 | Driven ports | `crates/ports/` | `nomos-substrate`, `nomos-store`, `nomos-cipher`, `nomos-mesh`, `nomos-protocol`, `nomos-cloud` |
 | Application | `crates/app/` | `nomos-app` |
 | Driven adapters | `crates/adapters/` | `nomos-substrate-linux`, `nomos-substrate-mock`, `nomos-store-fs`, `nomos-store-sqlite`, `nomos-cipher-age-vtpm`, `nomos-mesh-wireguard`, `nomos-protocol-quic`, `nomos-cloud-gcp` |
-| Driving adapters and composition roots | `crates/bin/` | `nomos-cell`, `nomos-loom`, `nomos-ctl`, and the tooling crate `nomos-xtask` ([ADR 0003](../adr/0003-xtask-tooling-crate.md)) |
+| Driving adapters and composition roots | `crates/bin/` | `nomos-cell`, `nomos-loom`, `nomos-ctl`, `nomos-offload-worker`, and the tooling crate `nomos-xtask` ([ADR 0003](../adr/0003-xtask-tooling-crate.md)) |
 
 ## Dependency Rule
 
@@ -88,7 +90,7 @@ Layers own semantics, not only code ([ADR 0006](../adr/0006-kernel-contract.md))
 | Core | Conditions, evidence interpretation, Assessments, Obligations, transition rules | Filesystem access, clock reads, network access |
 | Canon | Construction, validation, normalization, Canonical IR encoding and decoding | Host mutation, undeclared host inspection |
 | Warp | Graph validation, activation, readiness, conflict-aware selection | Starting tasks, calling the operating system |
-| Application | Running use cases, recording intent, invoking ports, feeding results back | Linux- or Vault-specific detail |
+| Application | Running use cases, recording intent, invoking ports, feeding results back | Linux- or cloud-provider-specific detail |
 | Ports | Typed requests, Observations, effect receipts, durability contracts | Transport or OS-library types leaking through |
 | Adapters | Obtaining evidence and performing concrete operations | A second implementation of assessment or planning |
 
