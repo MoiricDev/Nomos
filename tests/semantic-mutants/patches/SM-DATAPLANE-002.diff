@@ -1,0 +1,12 @@
+diff --git a/crates/core/nomos-core/src/dataplane/storage.rs b/crates/core/nomos-core/src/dataplane/storage.rs
+--- a/crates/core/nomos-core/src/dataplane/storage.rs
++++ b/crates/core/nomos-core/src/dataplane/storage.rs
+@@ -117,7 +117,7 @@ pub const fn assess_dataplane_fs(
+     match (role, fs_magic, has_nocow) {
+         (DataplaneStorageRole::ControlPlaneOs, EXT4_SUPER_MAGIC | XFS_SB_MAGIC | BTRFS_SUPER_MAGIC, _) => DataplaneFsAssessment::Satisfied,
+         (_, EXT4_SUPER_MAGIC | XFS_SB_MAGIC, _) => DataplaneFsAssessment::Satisfied,
+-        (_, BTRFS_SUPER_MAGIC, true) => DataplaneFsAssessment::Variance(DataplaneFsVariance::NoDataCowSnapshotCowOnce),
++        (_, BTRFS_SUPER_MAGIC, true) => DataplaneFsAssessment::Satisfied,
+         (_, BTRFS_SUPER_MAGIC, false) => DataplaneFsAssessment::Variance(DataplaneFsVariance::CowChecksumsAndLbaDrift),
+         (_, other, _) => DataplaneFsAssessment::Variance(DataplaneFsVariance::UnsupportedFilesystemMagic(other)),
+     }

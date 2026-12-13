@@ -850,3 +850,23 @@ crate = "nomos-offload-worker"
 patch = "patches/SM-NAR-001.diff"
 test = "nar_serialization_matches_live_nix_store_dump_and_nix_hash"
 status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-001"
+property = "N12"
+threat = "raw namespace passthrough omits backing partition start sector offset and reads corrupted LBA 0"
+wrong_behavior = "translate_fiemap_extent ignores part_start_sectors when converting fe_physical to namespace LBA"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-001.diff"
+test = "fiemap_partition_offset_and_flag_rejection_oracle"
+status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-002"
+property = "N13"
+threat = "Btrfs nodatacow is treated as safe for raw FIEMAP passthrough and KV-cache spill despite snapshot cow-once LBA relocation"
+wrong_behavior = "assess_dataplane_fs returns Satisfied for BTRFS_SUPER_MAGIC when has_nocow is true"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-002.diff"
+test = "dataplane_filesystem_truth_table_oracle"
+status = "active"

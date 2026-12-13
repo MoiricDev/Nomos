@@ -1,0 +1,12 @@
+diff --git a/crates/core/nomos-core/src/dataplane/storage.rs b/crates/core/nomos-core/src/dataplane/storage.rs
+--- a/crates/core/nomos-core/src/dataplane/storage.rs
++++ b/crates/core/nomos-core/src/dataplane/storage.rs
+@@ -162,7 +162,7 @@ pub fn translate_fiemap_extent(
+         return Err(FiemapError::UnalignedDirectIo);
+     }
+     let rel_sectors = extent.fe_physical / sector_bytes;
+-    let start_lba = part_start_sectors
++    let start_lba = 0_u64
+         .checked_add(rel_sectors)
+         .ok_or(FiemapError::Overflow)?;
+     let sector_count = extent.length / sector_bytes;
