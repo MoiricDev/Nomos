@@ -1,5 +1,6 @@
 //! Google Cloud Platform adapter implementing [`nomos_cloud::CloudSubstrate`] ([ADR 0021](../../../docs/adr/0021-cloud-substrate-port-and-gcp-adapter.md)).
 
+pub mod access_config;
 pub mod auth;
 pub mod batch;
 pub mod gcs;
@@ -167,6 +168,58 @@ impl CloudSubstrate for GcpCloudAdapter {
             let token = self.auth.bearer_token(&self.client).await?;
             rest::list_scoped_resources(&self.client, &self.endpoints, &token, project_id, zone)
                 .await
+        })
+    }
+
+    fn add_ipv4_access_config<'a>(
+        &'a self,
+        project_id: &'a str,
+        zone: &'a str,
+        instance_name: &'a str,
+        network_interface: &'a str,
+        access_config_name: &'a str,
+        request_id: [u8; 16],
+    ) -> Pin<Box<dyn Future<Output = CloudResult<CloudOperation>> + Send + 'a>> {
+        Box::pin(async move {
+            let token = self.auth.bearer_token(&self.client).await?;
+            access_config::add_ipv4_access_config(
+                &self.client,
+                &self.endpoints,
+                &token,
+                project_id,
+                zone,
+                instance_name,
+                network_interface,
+                access_config_name,
+                request_id,
+            )
+            .await
+        })
+    }
+
+    fn delete_ipv4_access_config<'a>(
+        &'a self,
+        project_id: &'a str,
+        zone: &'a str,
+        instance_name: &'a str,
+        network_interface: &'a str,
+        access_config_name: &'a str,
+        request_id: [u8; 16],
+    ) -> Pin<Box<dyn Future<Output = CloudResult<CloudOperation>> + Send + 'a>> {
+        Box::pin(async move {
+            let token = self.auth.bearer_token(&self.client).await?;
+            access_config::delete_ipv4_access_config(
+                &self.client,
+                &self.endpoints,
+                &token,
+                project_id,
+                zone,
+                instance_name,
+                network_interface,
+                access_config_name,
+                request_id,
+            )
+            .await
         })
     }
 }
