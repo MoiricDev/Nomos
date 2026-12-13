@@ -55,6 +55,7 @@ pub mod observation;
 pub mod offload;
 pub mod plan;
 pub mod resource;
+pub mod time;
 pub mod traits;
 
 #[cfg(kani)]
