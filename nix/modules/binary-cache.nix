@@ -10,8 +10,8 @@ in
     substituters = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
-      example = [ "gs://example-nomos-cache" ];
-      description = "Binary cache substituter URLs (such as gs://<bucket>) added to nix.settings.substituters.";
+      example = [ "http://[::1]:7441" ];
+      description = "Binary cache substituter URLs (such as http://[::1]:7441) added to nix.settings.substituters.";
     };
 
     trustedPublicKeys = lib.mkOption {

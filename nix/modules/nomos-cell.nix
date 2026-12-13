@@ -54,6 +54,12 @@ in
       default = "15min";
       description = "Interval between periodic nomos-cell convergence runs.";
     };
+
+    mode = lib.mkOption {
+      type = lib.types.enum [ "unprivileged" "system-switch" ];
+      default = "unprivileged";
+      description = "Execution mode: unprivileged uses DynamicUser and ProtectSystem=strict; system-switch permits system generation activation.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -66,14 +72,16 @@ in
       };
       serviceConfig = {
         Type = "oneshot";
-        DynamicUser = true;
         StateDirectory = cfg.stateDirectory;
         StateDirectoryMode = "0700";
         ExecStart = lib.escapeShellArgs execArgs;
         ReadOnlyPaths = [ canonArg ] ++ lib.optional (cfg.bundlePath != null) (toString cfg.bundlePath);
         UMask = "0077";
-        NoNewPrivileges = true;
         PrivateTmp = true;
+        SystemCallArchitectures = "native";
+      } // lib.optionalAttrs (cfg.mode == "unprivileged") {
+        DynamicUser = true;
+        NoNewPrivileges = true;
         ProtectSystem = "strict";
         ProtectHome = true;
         ProtectKernelTunables = true;
@@ -86,7 +94,6 @@ in
         RestrictRealtime = true;
         RestrictSUIDSGID = true;
         RestrictNamespaces = true;
-        SystemCallArchitectures = "native";
         CapabilityBoundingSet = "";
         AmbientCapabilities = "";
       };
