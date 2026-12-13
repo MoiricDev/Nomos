@@ -1,5 +1,5 @@
 {
-  description = "Nomos reusable pure-IPv6 NixOS modules for WireGuard mesh, vTPM secrets, and deadman rollback";
+  description = "Nomos reusable pure-IPv6 NixOS modules for Cell, Loom, WireGuard mesh, vTPM secrets, deadman rollback, and binary cache";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -11,6 +11,9 @@
       wireguard-wg0 = import ./nix/modules/wireguard-wg0.nix;
       secrets = import ./nix/modules/secrets.nix;
       deadman-rollback = import ./nix/modules/deadman-rollback.nix;
+      nomos-cell = import ./nix/modules/nomos-cell.nix;
+      nomos-loom = import ./nix/modules/nomos-loom.nix;
+      binary-cache = import ./nix/modules/binary-cache.nix;
 
       default = {
         imports = [
@@ -18,6 +21,9 @@
           wireguard-wg0
           secrets
           deadman-rollback
+          nomos-cell
+          nomos-loom
+          binary-cache
         ];
       };
     };
@@ -29,9 +35,15 @@
       {
         default = pkgs.mkShell {
           packages = with pkgs; [
+            age
+            cargo-mutants
+            jujutsu
+            markdownlint-cli2
             pkg-config
+            sccache
             sqlite
             systemd
+            vale
             wireguard-tools
           ];
         };
