@@ -38,7 +38,7 @@ use std::process::Command;
 use serde::{Deserialize, Serialize};
 
 /// The policy file, relative to the repository root.
-pub(crate) const POLICY_PATH: &str = "verification/trust-boundary.toml";
+pub const POLICY_PATH: &str = "verification/trust-boundary.toml";
 
 /// The message line that declares a trust-boundary change.
 const TRAILER: &str = "Trust-Boundary:";
@@ -111,7 +111,7 @@ impl Class {
 
 /// One failing commit and the reason.
 #[derive(Serialize, Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) struct TrustViolation {
+pub struct TrustViolation {
     code: TrustCode,
     commit: String,
     subject: String,
@@ -215,7 +215,7 @@ impl PathSet {
 /// A segment of the pattern that is `*` stands for any one segment of the
 /// path, so that `crates/*/*/tests/` is the `tests` directory of every crate
 /// two levels down, whatever its layer and name.
-pub(crate) fn matches_path(pattern: &str, path: &str) -> bool {
+pub fn matches_path(pattern: &str, path: &str) -> bool {
     if !pattern.contains('*') {
         return if pattern.ends_with('/') {
             path.starts_with(pattern)
@@ -429,7 +429,7 @@ fn commits(root: &Path, base: &str) -> Result<Vec<Commit>, String> {
 
 /// The check's report.
 #[derive(Serialize)]
-pub(crate) struct Report {
+pub struct Report {
     base: String,
     commits_checked: usize,
     violations: Vec<TrustViolation>,
@@ -437,12 +437,12 @@ pub(crate) struct Report {
 
 impl Report {
     /// The failing commits, sorted and de-duplicated.
-    pub(crate) fn violations(&self) -> &[TrustViolation] {
+    pub fn violations(&self) -> &[TrustViolation] {
         &self.violations
     }
 
     /// How many commits were classified.
-    pub(crate) fn commits_checked(&self) -> usize {
+    pub fn commits_checked(&self) -> usize {
         self.commits_checked
     }
 }
@@ -452,7 +452,7 @@ impl Report {
 /// With `release`, a pattern that the policy dates with `since` is applied to
 /// a commit only when that commit descends from the `since` commit; any other
 /// check applies every pattern to every commit.
-pub(crate) fn check(root: &Path, base: &str, release: bool) -> Result<Report, String> {
+pub fn check(root: &Path, base: &str, release: bool) -> Result<Report, String> {
     let policy_path = root.join(POLICY_PATH);
     let text = std::fs::read_to_string(&policy_path)
         .map_err(|e| format!("{}: {e}", policy_path.display()))?;

@@ -127,7 +127,7 @@ mod scratch;
 mod semantic;
 mod snapshot;
 mod strict_json;
-mod trust;
+use nomos_xtask::{capabilities, change_template, jj_setup, trust};
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -147,6 +147,10 @@ const USAGE: &str = "usage:
   cargo xtask check-evidence-tests
   cargo xtask evidence-tests      write
   cargo xtask check-workflow-pins [--dir <workflows-dir>]
+  cargo xtask capabilities check
+  cargo xtask check-change-template --file <path>
+  cargo xtask jj-setup
+  cargo xtask stack check         --base <ref>
   cargo xtask receipts validate   [--dir <receipts-dir>]
   cargo xtask receipts record     <check-id> --out <file.ndjson> [--unchecked <text>] [--properties a,b] -- <command...>
   cargo xtask mutants semantic    [--corpus <corpus.toml>]
@@ -172,6 +176,10 @@ fn main() -> ExitCode {
         ["check-evidence-tests"] => check_evidence_tests(),
         ["evidence-tests", "write"] => evidence_tests_write(),
         ["check-workflow-pins", rest @ ..] => check_workflow_pins(rest),
+        ["capabilities", "check"] => capabilities_check(),
+        ["check-change-template", rest @ ..] => check_change_template(rest),
+        ["jj-setup"] => jj_setup_cmd(),
+        ["stack", "check", rest @ ..] => stack_check(rest),
         ["receipts", "validate", rest @ ..] => receipts_validate(rest),
         ["receipts", "record", check_id, rest @ ..] => receipts_record(check_id, rest),
         ["mutants", "semantic", rest @ ..] => mutants_semantic(rest),
@@ -644,6 +652,79 @@ fn check_workflow_pins(rest: &[&str]) -> Result<(), String> {
         Ok(())
     } else {
         Err(format!("{} unpinned action(s)", found.len()))
+    }
+}
+
+fn capabilities_check() -> Result<(), String> {
+    let root = std::env::current_dir().map_err(|e| e.to_string())?;
+    let report = capabilities::check(&root)?;
+    let rendered = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())? + "\n";
+    print!("{rendered}");
+    for v in &report.violations {
+        eprintln!("{v}");
+    }
+    if report.violations.is_empty() {
+        println!("{} capability registration(s) verified", report.checked);
+        Ok(())
+    } else {
+        Err(format!(
+            "{} capability violation(s); see {}",
+            report.violations.len(),
+            capabilities::REGISTRY_PATH
+        ))
+    }
+}
+
+fn check_change_template(rest: &[&str]) -> Result<(), String> {
+    let file =
+        option(rest, "--file")?.ok_or_else(|| format!("--file <path> is required\n{USAGE}"))?;
+    let violations = change_template::check_file(Path::new(file))?;
+    for v in &violations {
+        eprintln!("{v}");
+    }
+    if violations.is_empty() {
+        println!("{file}: template valid");
+        Ok(())
+    } else {
+        Err(format!(
+            "{} template violation(s) in {file}",
+            violations.len()
+        ))
+    }
+}
+
+fn jj_setup_cmd() -> Result<(), String> {
+    let root = std::env::current_dir().map_err(|e| e.to_string())?;
+    jj_setup::install_jj_config(&root)?;
+    println!(
+        "installed {} into .jj/repo/config.toml",
+        jj_setup::NOMOS_JJ_CONFIG
+    );
+    Ok(())
+}
+
+fn stack_check(rest: &[&str]) -> Result<(), String> {
+    let base =
+        option(rest, "--base")?.ok_or_else(|| format!("--base <ref> is required\n{USAGE}"))?;
+    let root = std::env::current_dir().map_err(|e| e.to_string())?;
+    let report = jj_setup::stack_check(&root, base)?;
+    let rendered = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())? + "\n";
+    print!("{rendered}");
+    for violation in report.violations() {
+        eprintln!("UNDECLARED {violation}");
+    }
+    if report.violations().is_empty() {
+        println!(
+            "{} commit(s) since the merge base with {base} declare their trust-boundary changes",
+            report.commits_checked()
+        );
+        Ok(())
+    } else {
+        Err(format!(
+            "{} trust-boundary violation(s); see {}",
+            report.violations().len(),
+            trust::POLICY_PATH
+        ))
     }
 }
 
