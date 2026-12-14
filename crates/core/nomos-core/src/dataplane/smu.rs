@@ -34,7 +34,9 @@ impl fmt::Display for SmuClockError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::TruncatedFrame => f.write_str("SMU pm_table frame is truncated"),
-            Self::InvalidClockReading => f.write_str("SMU clock reading is non-finite or out of range"),
+            Self::InvalidClockReading => {
+                f.write_str("SMU clock reading is non-finite or out of range")
+            }
         }
     }
 }
@@ -43,7 +45,9 @@ fn read_mhz_f32(frame: &[u8], byte_offset: usize) -> Result<u32, SmuClockError> 
     let end = byte_offset
         .checked_add(4)
         .ok_or(SmuClockError::TruncatedFrame)?;
-    let slice = frame.get(byte_offset..end).ok_or(SmuClockError::TruncatedFrame)?;
+    let slice = frame
+        .get(byte_offset..end)
+        .ok_or(SmuClockError::TruncatedFrame)?;
     let bytes: [u8; 4] = [slice[0], slice[1], slice[2], slice[3]];
     let val = f32::from_le_bytes(bytes);
     if !val.is_finite() || val < SMU_CLOCK_MIN_MHZ as f32 || val > SMU_CLOCK_MAX_MHZ as f32 {
