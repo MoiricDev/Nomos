@@ -28,8 +28,10 @@ Each row is a test the [semantic-mutant corpus](../../tests/semantic-mutants/REA
 | `assessment::tests::a_failed_observation_is_indeterminate` | N13 | SM-ASSESS-001 | `crates/core/nomos-core/src/assessment.rs` | its pin |
 | `assessment::tests::a_matching_observation_is_satisfied_whatever_its_age` | N3 | SM-ASSESS-003 | `crates/core/nomos-core/src/assessment.rs` | its pin |
 | `assessment::tests::indeterminate_assessments_do_not_reach_the_plan` | N13 | SM-ASSESS-002 | `crates/core/nomos-core/src/assessment.rs` | its pin |
+| `dataplane_filesystem_truth_table_oracle` | N13 | SM-DATAPLANE-002 | `crates/core/nomos-core/tests/dataplane_oracle.rs` | its path |
 | `enforce_is_refused_while_another_process_holds_the_state` | N7 | SM-CELL-005 | `crates/bin/nomos-cell/tests/state_ownership.rs` | its path |
 | `every_reader_does_what_the_matrix_says` | N12 | SM-CANON-002, SM-CANON-008 | `crates/core/nomos-canon/tests/compatibility.rs` | its path |
+| `fiemap_partition_offset_and_flag_rejection_oracle` | N12 | SM-DATAPLANE-001 | `crates/core/nomos-core/tests/dataplane_oracle.rs` | its path |
 | `frontier::tests::a_changed_source_beside_a_failed_one_does_not_activate` | N10 | SM-WARP-005 | `crates/core/nomos-warp/src/frontier.rs` | its pin |
 | `frontier::tests::a_failed_after_edge_does_not_block` | N4 | SM-WARP-002 | `crates/core/nomos-warp/src/frontier.rs` | its pin |
 | `frontier::tests::a_failed_requirement_blocks_the_dependent` | N4 | SM-WARP-001 | `crates/core/nomos-warp/src/frontier.rs` | its pin |
