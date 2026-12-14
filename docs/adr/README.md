@@ -37,6 +37,7 @@
 | [0032](0032-nixos-26-11-appliance-archetypes.md) | Reusable NixOS 26.11 appliance archetypes and external fleet separation | Accepted |
 | [0033](0033-anti-gaming-verification-and-frozen-proof.md) | Anti-gaming verification flow and the two-room frozen-proof protocol | Accepted |
 | [0034](0034-inference-dataplane-and-storage-boundaries.md) | Inference dataplane, storage boundaries, and pure alignment validators | Accepted |
+| [0035](0035-moe-expert-tiering-and-crossover.md) | Three-tier Mixture-of-Experts placement and split-compute crossover | Accepted |
 
 A new ADR takes the next number and uses the same layout: Status, Date, Context, Decision, Consequences.
 
