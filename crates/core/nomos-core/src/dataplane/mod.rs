@@ -11,10 +11,14 @@ pub use gguf::{
     validate_gguf_v3_alignment,
 };
 pub use moe::{
-    ColdSkipDecision, CrossoverInput, ExpertExecutionMode, ExpertId, ExpertPinCandidate,
-    ExpertSlabCache, ExpertTier, GATE_WEIGHT_BPS_SCALE, LookaheadConfig, LookaheadPrefetchPlan,
-    MIN_HARDWARE_PARCEL_BYTES, MoePlanError, MoeTierBudgetInput, MoeTierPlan, PinManifestBudget,
-    PinManifestPlan, SlabAccessDecision, evaluate_cold_expert_skip, plan_lookahead_prefetch,
+    ColdSkipDecision, ColdSkipPlan, ColdSkipPolicy, CrossoverInput, DEFAULT_IO_UTILIZATION_CAP_BPS,
+    ExpertExecutionMode, ExpertId, ExpertPinCandidate, ExpertSlabCache, ExpertTier,
+    GATE_WEIGHT_BPS_SCALE, KnapsackAssignment, KnapsackBudget, KnapsackExpertCandidate,
+    KnapsackPlan, LookaheadAdmissionDecision, LookaheadAdmissionInput, LookaheadConfig,
+    LookaheadPrefetchPlan, MIN_HARDWARE_PARCEL_BYTES, MoePlanError, MoeTierBudgetInput,
+    MoeTierPlan, PinManifestBudget, PinManifestPlan, ResidencyPrecisionTier, RoutedExpert,
+    SlabAccessDecision, admit_lookahead_prefetch, apply_cold_skip_policy,
+    evaluate_cold_expert_skip, plan_lookahead_prefetch, plan_mixed_precision_knapsack,
     plan_moe_tier_budget, plan_variable_pin_manifest, select_expert_execution_mode,
 };
 pub use smu::{
