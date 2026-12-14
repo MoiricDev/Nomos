@@ -11,9 +11,11 @@ pub use gguf::{
     validate_gguf_v3_alignment,
 };
 pub use moe::{
-    CrossoverInput, ExpertExecutionMode, ExpertSlabCache, ExpertTier, MIN_HARDWARE_PARCEL_BYTES,
-    MoePlanError, MoeTierBudgetInput, MoeTierPlan, SlabAccessDecision, plan_moe_tier_budget,
-    select_expert_execution_mode,
+    ColdSkipDecision, CrossoverInput, ExpertExecutionMode, ExpertId, ExpertPinCandidate,
+    ExpertSlabCache, ExpertTier, GATE_WEIGHT_BPS_SCALE, LookaheadConfig, LookaheadPrefetchPlan,
+    MIN_HARDWARE_PARCEL_BYTES, MoePlanError, MoeTierBudgetInput, MoeTierPlan, PinManifestBudget,
+    PinManifestPlan, SlabAccessDecision, evaluate_cold_expert_skip, plan_lookahead_prefetch,
+    plan_moe_tier_budget, plan_variable_pin_manifest, select_expert_execution_mode,
 };
 pub use smu::{
     SMU_CLOCK_MAX_MHZ, SMU_CLOCK_MIN_MHZ, SmuClockError, SmuClockFrame, decode_smu_pm_clocks,
