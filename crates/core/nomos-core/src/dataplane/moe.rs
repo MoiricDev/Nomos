@@ -12,6 +12,14 @@ pub const GATE_WEIGHT_BPS_SCALE: u16 = 10_000;
 /// Default NVMe I/O bandwidth utilization ceiling for look-ahead admission (`7_000` bps = `0.70`).
 pub const DEFAULT_IO_UTILIZATION_CAP_BPS: u16 = 7_000;
 
+/// Fixed-point scale for milli-misses per token (`1_000` = `1.000` miss/token).
+pub const MILLI_SCALE: u64 = 1_000;
+
+/// Upper bound on DP choice-table cells (`N * (capacity_units + 1)`) in
+/// [`plan_mixed_precision_knapsack`] (`64 MiB` of `u8` cells) to prevent
+/// caller-sized allocator aborts (ADR 0037).
+pub const MAX_KNAPSACK_CELLS: usize = 64 * 1024 * 1024;
+
 /// Minimum contiguous parcel size (`256 KiB`) required to avoid small-transfer
 /// fabric sleep penalties and match typical NVMe `MDTS` hardware units.
 pub const MIN_HARDWARE_PARCEL_BYTES: u64 = 262_144;
@@ -135,8 +143,13 @@ pub enum MoePlanError {
     LayerOutOfRange,
     /// Normalized gate weight or `tau_bps` exceeded `GATE_WEIGHT_BPS_SCALE` (`10_000`).
     GateWeightOutOfRange,
-    /// Mixed-precision knapsack option had zero size units or `full_units < compact_units`.
+    /// Mixed-precision knapsack option list was empty, included `Cold`, had zero size units,
+    /// or violated strictly increasing tier / non-decreasing size order.
     InvalidKnapsackOption,
+    /// No all-resident knapsack assignment fits within `capacity_units` when `allow_cold` is `false`.
+    KnapsackInfeasible,
+    /// DP table size `N * (capacity_units + 1)` exceeded `MAX_KNAPSACK_CELLS`.
+    KnapsackTooLarge,
     /// `max_io_utilization_bps` was zero or exceeded `GATE_WEIGHT_BPS_SCALE` (`10_000`).
     InvalidIoUtilizationCap,
     /// `observed_recall_bps` or `min_recall_bps` exceeded `GATE_WEIGHT_BPS_SCALE` (`10_000`).
@@ -554,10 +567,12 @@ pub fn evaluate_cold_expert_skip(
 pub enum ResidencyPrecisionTier {
     /// Expert remains cold in host RAM or NVMe (zero VRAM units, zero gain).
     Cold,
-    /// Expert is resident in VRAM at compact low-bit precision.
-    VramCompact,
-    /// Expert is resident in VRAM at higher precision.
-    VramFull,
+    /// Expert is resident in VRAM at the lowest compact precision tier.
+    VramLow,
+    /// Expert is resident in VRAM at the medium precision tier.
+    VramMid,
+    /// Expert is resident in VRAM at the highest precision tier.
+    VramHigh,
 }
 
 /// Quantized VRAM capacity budget for [`plan_mixed_precision_knapsack`] (ADR 0037).
@@ -565,25 +580,37 @@ pub enum ResidencyPrecisionTier {
 pub struct KnapsackBudget {
     /// Total quantized VRAM capacity in units of `unit_bytes`.
     pub capacity_units: u32,
-    /// Byte size of one quantized capacity unit (non-zero multiple of `4096` bytes).
+    /// Byte size of one quantized capacity unit (non-zero multiple of `4096` bytes;
+    /// intended default `65_536` bytes for multi-gigabyte VRAM budgets).
     pub unit_bytes: u64,
+    /// Whether `ResidencyPrecisionTier::Cold` (zero VRAM units) is permitted.
+    /// When `false`, every expert must receive a resident tier or planning fails
+    /// with [`MoePlanError::KnapsackInfeasible`].
+    pub allow_cold: bool,
 }
 
-/// Candidate expert with `Q0.16` routing weight and micro-nat tier sensitivity gains (ADR 0037).
+/// A single resident precision option for an expert in [`plan_mixed_precision_knapsack`] (ADR 0037).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct KnapsackTierOption {
+    /// Target resident precision tier (`VramLow`, `VramMid`, or `VramHigh`).
+    pub tier: ResidencyPrecisionTier,
+    /// Quantized VRAM units required (`>= 1`).
+    pub size_units: u32,
+    /// Per-activation sensitivity gain in micro-nats (`10^-6` nats).
+    pub gain_micro_nats: u64,
+}
+
+/// Candidate expert with `Q0.16` routing weight and up to three resident precision options (ADR 0037).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct KnapsackExpertCandidate {
     /// Expert identifier `(layer, expert)`.
     pub id: ExpertId,
-    /// Unsigned `Q0.16` routing weight (`0..=65_535`).
+    /// Unsigned `Q0.16` routing weight (`0..=65_535`). Callers whose `gain_micro_nats`
+    /// already integrate routing frequency pass `u16::MAX` (`65_535`).
     pub routing_weight_q16: u16,
-    /// Quantized VRAM units required for `VramCompact` (`>= 1`).
-    pub compact_units: u32,
-    /// Sensitivity gain in micro-nats (`10^-6` nats) for `VramCompact`.
-    pub compact_gain_micro_nats: u64,
-    /// Quantized VRAM units required for `VramFull` (`>= compact_units`).
-    pub full_units: u32,
-    /// Sensitivity gain in micro-nats (`10^-6` nats) for `VramFull`.
-    pub full_gain_micro_nats: u64,
+    /// Up to three strictly ordered resident precision options (`VramLow` < `VramMid` < `VramHigh`)
+    /// with `size_units >= 1` and non-decreasing sizes.
+    pub resident_options: [Option<KnapsackTierOption>; 3],
 }
 
 /// Single expert tier assignment emitted by [`plan_mixed_precision_knapsack`].
@@ -648,8 +675,9 @@ pub struct ColdSkipPlan {
 /// Pure fixed-point inputs for I/O-budgeted look-ahead prefetch admission (ADR 0037).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LookaheadAdmissionInput {
-    /// Expected cold expert misses per token requiring NVMe page-in.
-    pub expected_misses_per_token: u32,
+    /// Expected cold expert misses per token in fixed-point milli-misses
+    /// (`1_000` = `1.000` miss/token; e.g. `3_700` = `3.700` misses/token).
+    pub expected_misses_milli_per_token: u64,
     /// `4096`-byte aligned expert parcel size in bytes.
     pub parcel_bytes_4k: u64,
     /// Target decode throughput in tokens per second (`>= 1`).
@@ -690,16 +718,20 @@ pub enum LookaheadAdmissionDecision {
     },
 }
 
-/// Solves the exact three-tier mixed-precision residency knapsack in integer
-/// `Q0.16` routing weights and micro-nat sensitivity gains (ADR 0037).
+/// Solves the exact mixed-precision residency knapsack in integer `Q0.16`
+/// routing weights and micro-nat sensitivity gains (ADR 0037).
 ///
 /// Candidates are canonically ordered by ascending `(layer, expert)` before
-/// dynamic programming so outputs are invariant to input order. Equal-score
-/// ties deterministically prefer smaller `(layer, expert)`, lower
-/// [`ResidencyPrecisionTier`], and minimum total `used_units`.
+/// dynamic programming so outputs are invariant to input order. At each DP
+/// state `(item i, exact capacity c)`, tiers are evaluated in ascending
+/// [`ResidencyPrecisionTier`] order (`Cold` when `allow_cold` is `true`, then
+/// `VramLow`, `VramMid`, `VramHigh`) and updated only on strict score
+/// improvement (`cand > best`). Across final capacities `0..=capacity_units`,
+/// strict score improvement selects the minimum total `used_units`.
 ///
 /// Complexity: $O(N \cdot C + N \log N)$ time, $O(N \cdot C)$ auxiliary space
-/// for $N$ expert candidates and $C$ quantized capacity units.
+/// (bounded by [`MAX_KNAPSACK_CELLS`]) for $N$ expert candidates and $C$
+/// quantized capacity units.
 pub fn plan_mixed_precision_knapsack(
     budget: &KnapsackBudget,
     candidates: &[KnapsackExpertCandidate],
@@ -710,7 +742,23 @@ pub fn plan_mixed_precision_knapsack(
 
     let mut seen = BTreeSet::new();
     for candidate in candidates {
-        if candidate.compact_units == 0 || candidate.full_units < candidate.compact_units {
+        let mut count = 0_usize;
+        let mut prev_tier: Option<ResidencyPrecisionTier> = None;
+        let mut prev_units = 0_u32;
+        for opt in candidate.resident_options.into_iter().flatten() {
+            if opt.tier == ResidencyPrecisionTier::Cold || opt.size_units == 0 {
+                return Err(MoePlanError::InvalidKnapsackOption);
+            }
+            if let Some(pt) = prev_tier
+                && (opt.tier <= pt || opt.size_units < prev_units)
+            {
+                return Err(MoePlanError::InvalidKnapsackOption);
+            }
+            prev_tier = Some(opt.tier);
+            prev_units = opt.size_units;
+            count += 1;
+        }
+        if count == 0 {
             return Err(MoePlanError::InvalidKnapsackOption);
         }
         if !seen.insert(candidate.id) {
@@ -727,67 +775,73 @@ pub fn plan_mixed_precision_knapsack(
         });
     }
 
-    let mut sorted = candidates.to_vec();
-    sorted.sort_unstable_by_key(|a| a.id);
-
     let cap = budget.capacity_units as usize;
     let stride = cap.checked_add(1).ok_or(MoePlanError::ArithmeticOverflow)?;
-    let n = sorted.len();
+    let n = candidates.len();
     let total_cells = n
         .checked_mul(stride)
         .ok_or(MoePlanError::ArithmeticOverflow)?;
+    if total_cells > MAX_KNAPSACK_CELLS {
+        return Err(MoePlanError::KnapsackTooLarge);
+    }
 
-    let mut dp_prev = vec![0_u128; stride];
-    let mut dp_curr = vec![0_u128; stride];
+    let mut sorted = candidates.to_vec();
+    sorted.sort_unstable_by_key(|a| a.id);
+
+    let mut dp_prev: Vec<Option<u128>> = vec![None; stride];
+    dp_prev[0] = Some(0);
+    let mut dp_curr: Vec<Option<u128>> = vec![None; stride];
     let mut choices = vec![0_u8; total_cells];
 
     for (idx, candidate) in sorted.iter().enumerate() {
-        let compact_units = candidate.compact_units as usize;
-        let full_units = candidate.full_units as usize;
-        let compact_score = u128::from(candidate.routing_weight_q16)
-            * u128::from(candidate.compact_gain_micro_nats);
-        let full_score =
-            u128::from(candidate.routing_weight_q16) * u128::from(candidate.full_gain_micro_nats);
+        dp_curr.fill(None);
         let row_offset = idx * stride;
 
-        for cap_idx in 0..=cap {
-            let mut best = dp_prev[cap_idx];
-            let mut best_tier = 0_u8;
-
-            if cap_idx >= compact_units {
-                let cand = dp_prev[cap_idx - compact_units]
-                    .checked_add(compact_score)
-                    .ok_or(MoePlanError::ArithmeticOverflow)?;
-                if cand > best {
-                    best = cand;
-                    best_tier = 1;
+        if budget.allow_cold {
+            for cap_idx in 0..=cap {
+                if let Some(prev) = dp_prev[cap_idx] {
+                    dp_curr[cap_idx] = Some(prev);
+                    choices[row_offset + cap_idx] = 0;
                 }
             }
+        }
 
-            if cap_idx >= full_units {
-                let cand = dp_prev[cap_idx - full_units]
-                    .checked_add(full_score)
-                    .ok_or(MoePlanError::ArithmeticOverflow)?;
-                if cand > best {
-                    best = cand;
-                    best_tier = 2;
+        for (slot_idx, opt_slot) in candidate.resident_options.iter().enumerate() {
+            let Some(opt) = opt_slot else {
+                continue;
+            };
+            let opt_units = opt.size_units as usize;
+            let opt_score =
+                u128::from(candidate.routing_weight_q16) * u128::from(opt.gain_micro_nats);
+            if opt_units > cap {
+                continue;
+            }
+            for cap_idx in opt_units..=cap {
+                if let Some(prev) = dp_prev[cap_idx - opt_units] {
+                    let cand = prev
+                        .checked_add(opt_score)
+                        .ok_or(MoePlanError::ArithmeticOverflow)?;
+                    if dp_curr[cap_idx].is_none_or(|best| cand > best) {
+                        dp_curr[cap_idx] = Some(cand);
+                        choices[row_offset + cap_idx] = (slot_idx as u8) + 1;
+                    }
                 }
             }
-
-            dp_curr[cap_idx] = best;
-            choices[row_offset + cap_idx] = best_tier;
         }
         core::mem::swap(&mut dp_prev, &mut dp_curr);
     }
 
-    let mut best_cap = 0_usize;
-    let mut best_score = 0_u128;
-    for (cap_idx, &score) in dp_prev.iter().enumerate() {
-        if score > best_score {
-            best_score = score;
-            best_cap = cap_idx;
+    let mut best_choice: Option<(usize, u128)> = None;
+    for (cap_idx, &score_opt) in dp_prev.iter().enumerate() {
+        if let Some(score) = score_opt
+            && best_choice.is_none_or(|(_, best_score)| score > best_score)
+        {
+            best_choice = Some((cap_idx, score));
         }
     }
+    let Some((best_cap, best_score)) = best_choice else {
+        return Err(MoePlanError::KnapsackInfeasible);
+    };
 
     let mut assignments = Vec::with_capacity(n);
     let mut rem = best_cap;
@@ -795,28 +849,14 @@ pub fn plan_mixed_precision_knapsack(
     for idx in (0..n).rev() {
         let candidate = sorted[idx];
         let tier_code = choices[idx * stride + rem];
-        let (tier, size_units, weighted_score) = match tier_code {
-            1 => {
-                rem -= candidate.compact_units as usize;
-                let score = u128::from(candidate.routing_weight_q16)
-                    * u128::from(candidate.compact_gain_micro_nats);
-                (
-                    ResidencyPrecisionTier::VramCompact,
-                    candidate.compact_units,
-                    score,
-                )
-            }
-            2 => {
-                rem -= candidate.full_units as usize;
-                let score = u128::from(candidate.routing_weight_q16)
-                    * u128::from(candidate.full_gain_micro_nats);
-                (
-                    ResidencyPrecisionTier::VramFull,
-                    candidate.full_units,
-                    score,
-                )
-            }
-            _ => (ResidencyPrecisionTier::Cold, 0, 0),
+        let (tier, size_units, weighted_score) = if tier_code == 0 {
+            (ResidencyPrecisionTier::Cold, 0, 0)
+        } else if let Some(opt) = candidate.resident_options[(tier_code - 1) as usize] {
+            rem -= opt.size_units as usize;
+            let score = u128::from(candidate.routing_weight_q16) * u128::from(opt.gain_micro_nats);
+            (opt.tier, opt.size_units, score)
+        } else {
+            (ResidencyPrecisionTier::Cold, 0, 0)
         };
         used_units = used_units
             .checked_add(size_units)
@@ -845,8 +885,12 @@ pub fn plan_mixed_precision_knapsack(
 /// Applies a [`ColdSkipPolicy`] (`Drop`, `Renormalize`, or `RankSubstitute`)
 /// across a token's routed experts, reusing [`evaluate_cold_expert_skip`] (ADR 0037).
 ///
-/// Complexity: $O((K + S) \log(K + S))$ time, $O(K + S)$ auxiliary space for
-/// $K$ routed experts and $S$ resident substitutes.
+/// Under `RankSubstitute`, only unused substitutes from the same layer
+/// (`sub_id.layer == skipped.layer`) that are not already in `routed` (neither
+/// active nor skipped cold) are eligible.
+///
+/// Complexity: $O((K + S) \log(K + S) + K \cdot S)$ time, $O(K)$ auxiliary space
+/// for $K$ routed experts and $S$ resident substitutes.
 pub fn apply_cold_skip_policy(
     policy: ColdSkipPolicy,
     routed: &[RoutedExpert],
@@ -857,10 +901,10 @@ pub fn apply_cold_skip_policy(
         return Err(MoePlanError::GateWeightOutOfRange);
     }
 
-    let mut seen = BTreeSet::new();
+    let mut used_ids = BTreeSet::new();
     let mut decisions = Vec::with_capacity(routed.len());
     for entry in routed {
-        if !seen.insert(entry.id) {
+        if !used_ids.insert(entry.id) {
             return Err(MoePlanError::DuplicateExpertEntry);
         }
         let decision = evaluate_cold_expert_skip(entry.tier, entry.gate_weight_bps, tau_bps)?;
@@ -869,24 +913,21 @@ pub fn apply_cold_skip_policy(
 
     let mut active = Vec::with_capacity(routed.len());
     let mut skipped = Vec::new();
-    let mut used_ids = BTreeSet::new();
-
-    for (entry, &decision) in routed.iter().zip(decisions.iter()) {
-        if decision == ColdSkipDecision::Execute {
-            used_ids.insert(entry.id);
-        }
-    }
 
     match policy {
         ColdSkipPolicy::RankSubstitute => {
-            let mut sub_iter = resident_substitutes.iter().copied();
             let mut substituted_count = 0_usize;
             for (entry, &decision) in routed.iter().zip(decisions.iter()) {
                 match decision {
                     ColdSkipDecision::Execute => active.push(*entry),
                     ColdSkipDecision::SkipCold => {
                         skipped.push(entry.id);
-                        if let Some(sub_id) = sub_iter.by_ref().find(|id| used_ids.insert(*id)) {
+                        if let Some(sub_id) = resident_substitutes
+                            .iter()
+                            .copied()
+                            .find(|id| id.layer == entry.id.layer && !used_ids.contains(id))
+                        {
+                            used_ids.insert(sub_id);
                             active.push(RoutedExpert {
                                 id: sub_id,
                                 tier: ExpertTier::VramResident,
@@ -950,8 +991,8 @@ fn renormalize_bps_largest_remainder(active: &mut [RoutedExpert], sum: u32) {
 /// Evaluates whether look-ahead prefetching satisfies both the fixed-point NVMe
 /// I/O bandwidth utilization ceiling and the predictor recall gate (ADR 0037).
 ///
-/// Checks `expected_misses_per_token * parcel_bytes_4k * tok_per_sec * 10_000
-/// <= nvme_bw_bytes_per_sec * max_io_utilization_bps` in exact `u128`
+/// Checks `expected_misses_milli_per_token * parcel_bytes_4k * tok_per_sec * 10_000
+/// <= nvme_bw_bytes_per_sec * max_io_utilization_bps * 1_000` in exact `u128`
 /// arithmetic before evaluating `observed_recall_bps >= min_recall_bps`.
 ///
 /// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
@@ -973,15 +1014,18 @@ pub fn admit_lookahead_prefetch(
         return Err(MoePlanError::InvalidRecallGate);
     }
 
-    let required_bw_bytes_per_sec = u128::from(input.expected_misses_per_token)
+    let raw_milli_bw = u128::from(input.expected_misses_milli_per_token)
         .checked_mul(u128::from(input.parcel_bytes_4k))
         .and_then(|v| v.checked_mul(u128::from(input.tok_per_sec)))
         .ok_or(MoePlanError::ArithmeticOverflow)?;
-    let lhs = required_bw_bytes_per_sec
+    let lhs = raw_milli_bw
         .checked_mul(u128::from(GATE_WEIGHT_BPS_SCALE))
         .ok_or(MoePlanError::ArithmeticOverflow)?;
-    let rhs = u128::from(input.nvme_bw_bytes_per_sec) * u128::from(input.max_io_utilization_bps);
-    let allowed_bw_bytes_per_sec = rhs / u128::from(GATE_WEIGHT_BPS_SCALE);
+    let allowed_scaled =
+        u128::from(input.nvme_bw_bytes_per_sec) * u128::from(input.max_io_utilization_bps);
+    let rhs = allowed_scaled * u128::from(MILLI_SCALE);
+    let required_bw_bytes_per_sec = raw_milli_bw.div_ceil(u128::from(MILLI_SCALE));
+    let allowed_bw_bytes_per_sec = allowed_scaled / u128::from(GATE_WEIGHT_BPS_SCALE);
 
     if lhs > rhs {
         return Ok(LookaheadAdmissionDecision::DenyIoBudgetExceeded {
