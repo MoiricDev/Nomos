@@ -1,6 +1,6 @@
 # Grounding Plan: Zero-Copy Inference Dataplane
 
-- **Status.** Executed, 2026-12-13. Pure domain validators (`nomos-core::dataplane`), `nix/modules/inference-dataplane.nix`, and hardware experiments `E0` through `E3` have landed with empirical records under `results/`; the `7.4-rc7` Last-Level Cache (LLC) scheduler delta remains queued.
+- **Status.** Executed, 2026-12-13. Pure domain validators (`nomos-core::dataplane`), `nix/modules/inference-dataplane.nix`, and hardware experiments `E0` through `E3` have landed with empirical records under `results/`.
 - **Goal.** Measure the actual hardware floor for host-to-device Peripheral Component Interconnect Express (PCIe) transfer, dual-registered Direct Memory Access (DMA) buffers, cold Non-Volatile Memory Express (NVMe) to Video Random Access Memory (VRAM) model streaming, and per-token kernel submission on a constrained laptop-class accelerator node before committing any runtime adapter architecture.
 - **Not the goal.** Adding `unsafe` Foreign Function Interface (FFI) bindings, vendor driver calls, or private fleet hostnames into public `Nomos`, or claiming speedups without hardware receipts.
 
@@ -63,7 +63,3 @@ The same discipline applies to memory registration, I/O submission, and Graphics
 - **Negative control.** Steady-state decode loops must record zero `GlobalAlloc` calls, and `G4b` provides the explicit synchronization-drain contrast against `G4`.
 - **Measurements.** Step latency median, p95, p99, and max in microseconds; host CPU microseconds per step; scheduling policy comparison (`SCHED_OTHER` versus `SCHED_FIFO`); `global_allocs`; and `G5` toolchain viability status.
 - **Decision rule.** Quantify both the launch-wrapper floor (`G3 - G1`, `G1 - G2`) and the pipeline-drain penalty (`G4b - G4`) in microseconds per token so downstream runtime optimization targets the larger measured bottleneck first.
-
-## Deferred Follow-Up
-
-- **Last-Level Cache (LLC) scheduler delta on Linux `7.4-rc7`.** Any comparison between Linux `7.4-rc6` and `7.4-rc7` LLC scheduling behavior stays explicitly unchecked in this grounding wave until `7.4-rc7` enters the pinned NixOS kernel channel and receives its own receipt.

@@ -76,5 +76,5 @@ Enforce the split between operating system control-plane storage and zero-copy i
 
 ## Unchecked
 
-- Linux `7.4-rc7` Last-Level Cache (LLC) scheduler behavior relative to the `7.4.0-rc6` baseline measured in `results/e0` through `results/e3` remains unchecked until `7.4-rc7` enters the pinned NixOS testing channel.
+- Concurrent CPU build load and concurrent NVMe KV-cache random-write contention during cold `S3` streaming were not exercised in `results/e2`.
 - Full `nix build` of synthetic `nixosConfigurations.demo-edge` is not executed in this slice; `nix flake check --no-build path:.` and derivation evaluation verify module evaluation and assertion behavior, while hardware validation ran via the isolated private-estate configuration.
