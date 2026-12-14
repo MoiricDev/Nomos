@@ -1,6 +1,6 @@
 # Slice 25: Inference Dataplane Boundaries and Research Grounding
 
-- **Status.** In progress
+- **Status.** Verified on stack
 - **Bookmark.** `stack/v0.3.0-alpha.1/25-inference-dataplane-and-research`
 - **Issue.** none
 
@@ -76,5 +76,5 @@ Enforce the split between operating system control-plane storage and zero-copy i
 
 ## Unchecked
 
-- Empirical hardware measurements (`E0` through `E3`) remain unchecked until the external private-estate experimental harness executes on target accelerator hardware and writes result records under `docs/research/2026-12-13-zero-copy-inference-dataplane/results/`.
-- Full `nix build` of `nixosConfigurations.demo-edge` is not executed in this slice; `nix flake check --no-build path:.` and derivation evaluation verify module evaluation and assertion behavior.
+- Linux `7.4-rc7` Last-Level Cache (LLC) scheduler behavior relative to the `7.4.0-rc6` baseline measured in `results/e0` through `results/e3` remains unchecked until `7.4-rc7` enters the pinned NixOS testing channel.
+- Full `nix build` of synthetic `nixosConfigurations.demo-edge` is not executed in this slice; `nix flake check --no-build path:.` and derivation evaluation verify module evaluation and assertion behavior, while hardware validation ran via the isolated private-estate configuration.
