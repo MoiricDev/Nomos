@@ -81,6 +81,9 @@ forbid_redefinition = [
     "pub fn plan_variable_pin_manifest",
     "pub fn plan_lookahead_prefetch",
     "pub fn evaluate_cold_expert_skip",
+    "pub fn plan_mixed_precision_knapsack",
+    "pub fn apply_cold_skip_policy",
+    "pub fn admit_lookahead_prefetch",
 ]
 semantic_mutants = [
     "SM-DATAPLANE-001",
@@ -89,4 +92,7 @@ semantic_mutants = [
     "SM-DATAPLANE-004",
     "SM-DATAPLANE-005",
     "SM-DATAPLANE-006",
+    "SM-DATAPLANE-007",
+    "SM-DATAPLANE-008",
+    "SM-DATAPLANE-009",
 ]
