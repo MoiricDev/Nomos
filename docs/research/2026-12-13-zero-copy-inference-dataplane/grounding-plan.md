@@ -1,6 +1,6 @@
 # Grounding Plan: Zero-Copy Inference Dataplane
 
-- **Status.** Planned, 2026-12-13. Pure domain validators (`nomos-core::dataplane`) and `nix/modules/inference-dataplane.nix` are in place; hardware experiments `E0` through `E3` are designed and awaiting execution receipts.
+- **Status.** Executed, 2026-12-13. Pure domain validators (`nomos-core::dataplane`), `nix/modules/inference-dataplane.nix`, and hardware experiments `E0` through `E3` have landed with empirical records under `results/`; the `7.4-rc7` Last-Level Cache (LLC) scheduler delta remains queued.
 - **Goal.** Measure the actual hardware floor for host-to-device Peripheral Component Interconnect Express (PCIe) transfer, dual-registered Direct Memory Access (DMA) buffers, cold Non-Volatile Memory Express (NVMe) to Video Random Access Memory (VRAM) model streaming, and per-token kernel submission on a constrained laptop-class accelerator node before committing any runtime adapter architecture.
 - **Not the goal.** Adding `unsafe` Foreign Function Interface (FFI) bindings, vendor driver calls, or private fleet hostnames into public `Nomos`, or claiming speedups without hardware receipts.
 
