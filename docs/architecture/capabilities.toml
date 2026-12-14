@@ -75,4 +75,4 @@ layer = "core"
 status = "active"
 consumers = []
 forbid_redefinition = ["pub fn assess_dataplane_fs", "pub fn translate_fiemap_extent", "pub fn validate_gguf_v3_alignment"]
-semantic_mutants = ["SM-DATAPLANE-001", "SM-DATAPLANE-002"]
+semantic_mutants = ["SM-DATAPLANE-001", "SM-DATAPLANE-002", "SM-DATAPLANE-003", "SM-DATAPLANE-004"]
