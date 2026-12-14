@@ -2,12 +2,18 @@
 //! GGUF v3 4 KiB alignment validation, and Cezanne SMU clock decoding (ADR 0034).
 
 pub mod gguf;
+pub mod moe;
 pub mod smu;
 pub mod storage;
 
 pub use gguf::{
     GGUF_MAGIC, GGUF_V3_VERSION, GgufAlignmentError, GgufV3Layout, MIN_DIRECT_ALIGN_BYTES,
     validate_gguf_v3_alignment,
+};
+pub use moe::{
+    CrossoverInput, ExpertExecutionMode, ExpertSlabCache, ExpertTier, MIN_HARDWARE_PARCEL_BYTES,
+    MoePlanError, MoeTierBudgetInput, MoeTierPlan, SlabAccessDecision, plan_moe_tier_budget,
+    select_expert_execution_mode,
 };
 pub use smu::{
     SMU_CLOCK_MAX_MHZ, SMU_CLOCK_MIN_MHZ, SmuClockError, SmuClockFrame, decode_smu_pm_clocks,
