@@ -493,15 +493,17 @@ fn moe_expert_slab_cache_clock_eviction_oracle() {
             byte_len_4k: 8192,
         })
     );
+    // Hitting slot 1 (key 30) while newly inserted slot 0 (key 40) is unreferenced
+    // must evict slot 0 (key 40), distinguishing referenced=false vs referenced=true on insert.
     assert_eq!(
-        cache.access(40, 28672, 8192),
-        Ok(SlabAccessDecision::Hit { slot_index: 0 })
+        cache.access(30, 20480, 8192),
+        Ok(SlabAccessDecision::Hit { slot_index: 1 })
     );
     assert_eq!(
         cache.access(50, 36864, 8192),
         Ok(SlabAccessDecision::PageInFixed {
-            slot_index: 1,
-            evicted_key: Some(30),
+            slot_index: 0,
+            evicted_key: Some(40),
             file_offset_4k: 36864,
             byte_len_4k: 8192,
         })
