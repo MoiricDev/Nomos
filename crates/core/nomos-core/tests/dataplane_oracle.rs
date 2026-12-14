@@ -1388,6 +1388,24 @@ fn moe_mixed_precision_knapsack_oracle() {
             },
             &[KnapsackExpertCandidate {
                 resident_options: [
+                    opt(ResidencyPrecisionTier::VramLow, 1, 10),
+                    opt(ResidencyPrecisionTier::VramLow, 2, 20),
+                    None,
+                ],
+                ..pair[0]
+            }],
+        ),
+        Err(MoePlanError::InvalidKnapsackOption)
+    );
+    assert_eq!(
+        plan_mixed_precision_knapsack(
+            &KnapsackBudget {
+                capacity_units: 4,
+                unit_bytes: UNIT_BYTES,
+                allow_cold: true,
+            },
+            &[KnapsackExpertCandidate {
+                resident_options: [
                     opt(ResidencyPrecisionTier::VramLow, 3, 50),
                     opt(ResidencyPrecisionTier::VramMid, 2, 60),
                     None,
