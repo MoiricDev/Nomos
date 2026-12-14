@@ -144,6 +144,14 @@ fn fiemap_partition_offset_and_flag_rejection_oracle() {
         Err(FiemapError::InvalidSectorSize)
     );
     assert_eq!(
+        translate_fiemap_extent(part_start, 500, extent),
+        Err(FiemapError::InvalidSectorSize)
+    );
+    assert_eq!(
+        translate_fiemap_extent(part_start, 8192, extent),
+        Err(FiemapError::InvalidSectorSize)
+    );
+    assert_eq!(
         translate_fiemap_extent(u64::MAX - 10, 512, extent),
         Err(FiemapError::Overflow)
     );
