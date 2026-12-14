@@ -910,3 +910,33 @@ crate = "nomos-core"
 patch = "patches/SM-DATAPLANE-006.diff"
 test = "moe_cold_expert_gate_weight_skip_oracle"
 status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-007"
+property = "N12"
+threat = "mixed-precision residency knapsack ignores Q0.16 routing weights and pins low-frequency experts over weighted-optimal ones"
+wrong_behavior = "plan_mixed_precision_knapsack scores tiers by raw micro-nats without multiplying by routing_weight_q16"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-007.diff"
+test = "moe_mixed_precision_knapsack_oracle"
+status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-008"
+property = "N12"
+threat = "cold-skip Renormalize policy leaves surviving gate weights unnormalized below 10_000 bps after skipping cold experts"
+wrong_behavior = "apply_cold_skip_policy returns unrenormalized gate weights under ColdSkipPolicy::Renormalize"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-008.diff"
+test = "moe_cold_skip_policy_variants_oracle"
+status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-009"
+property = "N12"
+threat = "look-ahead prefetch admission ignores the NVMe utilization cap and admits workloads that saturate storage bandwidth"
+wrong_behavior = "admit_lookahead_prefetch compares required bandwidth against 100% of nvme_bw_bytes_per_sec instead of max_io_utilization_bps"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-009.diff"
+test = "moe_lookahead_io_admission_oracle"
+status = "active"
