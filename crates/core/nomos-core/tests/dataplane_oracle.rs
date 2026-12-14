@@ -1074,6 +1074,22 @@ fn moe_mixed_precision_knapsack_oracle() {
         ResidencyPrecisionTier::VramFull
     );
 
+    // Exact-fit VramFull boundary: capacity_units == full_units (3) must admit VramFull.
+    let exact_full = plan_mixed_precision_knapsack(
+        &KnapsackBudget {
+            capacity_units: 3,
+            unit_bytes: UNIT_BYTES,
+        },
+        &pair[..1],
+    )
+    .expect("exact-fit VramFull at C == full_units");
+    assert_eq!(exact_full.used_units, 3);
+    assert_eq!(exact_full.total_weighted_score, 700_000);
+    assert_eq!(
+        exact_full.assignments[0].tier,
+        ResidencyPrecisionTier::VramFull
+    );
+
     // Q0.16 routing-weight scaling (SM-DATAPLANE-007):
     // (0, 0) has higher raw sensitivity (500) but low weight (100 -> 50_000).
     // (0, 1) has lower raw sensitivity (200) but high weight (1_000 -> 200_000).
