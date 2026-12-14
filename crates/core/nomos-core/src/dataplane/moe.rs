@@ -2,8 +2,12 @@
 //! CPU-versus-PCIe roofline crossover selector, and deterministic fixed-slab
 //! NVMe pager state machine (ADR 0035).
 
+use alloc::collections::BTreeSet;
 use alloc::vec;
 use alloc::vec::Vec;
+
+/// Fixed-point scale for normalized router gate weights (`10_000` bps = `1.0000`).
+pub const GATE_WEIGHT_BPS_SCALE: u16 = 10_000;
 
 /// Minimum contiguous parcel size (`256 KiB`) required to avoid small-transfer
 /// fabric sleep penalties and match typical NVMe `MDTS` hardware units.
@@ -118,6 +122,16 @@ pub enum MoePlanError {
     ZeroBatchOrBandwidth,
     /// Slab cache capacity was zero.
     ZeroCacheCapacity,
+    /// `min_headroom_bytes` exceeded `safety_headroom_bytes`.
+    InvalidHeadroomBounds,
+    /// Duplicate `(layer, expert)` entry appeared in pin-manifest candidates.
+    DuplicateExpertEntry,
+    /// Look-ahead distance, candidate width, or total MoE layer count was zero.
+    InvalidLookaheadConfig,
+    /// `current_layer` was greater than or equal to `total_moe_layers`.
+    LayerOutOfRange,
+    /// Normalized gate weight or `tau_bps` exceeded `GATE_WEIGHT_BPS_SCALE` (`10_000`).
+    GateWeightOutOfRange,
 }
 
 /// Deterministically partitions MoE expert parcels across VRAM, pinned host RAM,
@@ -281,6 +295,246 @@ impl ExpertSlabCache {
                         byte_len_4k,
                     });
                 }
+            }
+        }
+    }
+}
+
+/// Compact identifier for a single MoE expert `(layer, expert)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct ExpertId {
+    /// MoE layer index.
+    pub layer: u16,
+    /// Expert index within `layer`.
+    pub expert: u16,
+}
+
+/// Candidate expert entry for variable-size VRAM pin-manifest planning.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ExpertPinCandidate {
+    /// MoE layer index.
+    pub layer: u16,
+    /// Expert index within `layer`.
+    pub expert: u16,
+    /// `4096`-byte aligned expert parcel size in bytes.
+    pub byte_len_4k: u64,
+    /// Calibration routing frequency count (higher ranks earlier for VRAM pinning).
+    pub frequency: u64,
+}
+
+/// VRAM budget and automatic safety headroom bounds for [`plan_variable_pin_manifest`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PinManifestBudget {
+    /// Total usable GPU VRAM in bytes.
+    pub usable_vram_bytes: u64,
+    /// Bytes reserved in VRAM for shared backbone, routers, and KV cache.
+    pub shared_backbone_and_kv_bytes: u64,
+    /// Target safety headroom reserved in VRAM (bytes).
+    pub safety_headroom_bytes: u64,
+    /// Minimum required safety headroom in bytes (`<= safety_headroom_bytes`).
+    pub min_headroom_bytes: u64,
+}
+
+/// Deterministic variable-size VRAM pin manifest emitted by [`plan_variable_pin_manifest`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PinManifestPlan {
+    /// Experts selected for VRAM pinning in descending frequency, ascending `(layer, expert)` order.
+    pub pinned: Vec<ExpertPinCandidate>,
+    /// Number of candidate experts left cold in host RAM or NVMe tiers.
+    pub cold_experts: usize,
+    /// Total VRAM bytes consumed by `pinned` experts.
+    pub pinned_bytes: u64,
+    /// Total VRAM bytes reserved (`shared_backbone_and_kv_bytes + pinned_bytes + effective_headroom_bytes`).
+    pub vram_reserved_bytes: u64,
+    /// Effective safety headroom bytes applied after any automatic shrink.
+    pub effective_headroom_bytes: u64,
+    /// True when `safety_headroom_bytes` was automatically shrunk to `min_headroom_bytes`.
+    pub headroom_shrunk: bool,
+}
+
+/// Configuration for router look-ahead prefetching ([`plan_lookahead_prefetch`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LookaheadConfig {
+    /// Look-ahead distance in MoE layers (`>= 1`).
+    pub distance: u16,
+    /// Maximum number of ranked router candidates to consider (`>= 1`).
+    pub candidate_width: usize,
+    /// Total number of MoE layers in the model (`>= 1`).
+    pub total_moe_layers: u16,
+}
+
+/// Deterministic prefetch plan emitted by [`plan_lookahead_prefetch`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LookaheadPrefetchPlan {
+    /// Target future MoE layer (`current_layer + distance`), or `None` when past the final layer.
+    pub target_layer: Option<u16>,
+    /// Ordered, deduplicated cold expert IDs to prefetch for `target_layer`.
+    pub to_prefetch: Vec<ExpertId>,
+}
+
+/// Execution decision emitted by [`evaluate_cold_expert_skip`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ColdSkipDecision {
+    /// Execute the routed expert.
+    Execute,
+    /// Skip the cold expert because its normalized gate weight is strictly below `tau_bps`.
+    SkipCold,
+}
+
+/// Deterministically plans a variable-size VRAM pin manifest by frequency ranking
+/// with automatic safety-headroom shrinking (ADR 0036).
+///
+/// Complexity: $O(N \log N)$ time, $O(N)$ auxiliary space for $N$ candidates.
+pub fn plan_variable_pin_manifest(
+    budget: &PinManifestBudget,
+    candidates: &[ExpertPinCandidate],
+) -> Result<PinManifestPlan, MoePlanError> {
+    if budget.min_headroom_bytes > budget.safety_headroom_bytes {
+        return Err(MoePlanError::InvalidHeadroomBounds);
+    }
+    if budget.shared_backbone_and_kv_bytes > budget.usable_vram_bytes {
+        return Err(MoePlanError::BackboneExceedsVram);
+    }
+    let available = budget.usable_vram_bytes - budget.shared_backbone_and_kv_bytes;
+    if available < budget.min_headroom_bytes {
+        return Err(MoePlanError::BackboneExceedsVram);
+    }
+
+    let (effective_headroom_bytes, headroom_shrunk) = if available < budget.safety_headroom_bytes {
+        (budget.min_headroom_bytes, true)
+    } else {
+        (budget.safety_headroom_bytes, false)
+    };
+    let expert_budget = available - effective_headroom_bytes;
+
+    let mut seen = BTreeSet::new();
+    for candidate in candidates {
+        if candidate.byte_len_4k == 0 || (candidate.byte_len_4k & 4095) != 0 {
+            return Err(MoePlanError::ZeroOrUnalignedExpertParcel);
+        }
+        if !seen.insert((candidate.layer, candidate.expert)) {
+            return Err(MoePlanError::DuplicateExpertEntry);
+        }
+    }
+
+    let mut ranked = candidates.to_vec();
+    ranked.sort_unstable_by(|a, b| {
+        b.frequency
+            .cmp(&a.frequency)
+            .then_with(|| a.layer.cmp(&b.layer))
+            .then_with(|| a.expert.cmp(&b.expert))
+    });
+
+    let mut pinned = Vec::new();
+    let mut pinned_bytes = 0_u64;
+    let mut cold_experts = 0_usize;
+    for candidate in ranked {
+        let next = pinned_bytes
+            .checked_add(candidate.byte_len_4k)
+            .ok_or(MoePlanError::ArithmeticOverflow)?;
+        if next <= expert_budget {
+            pinned_bytes = next;
+            pinned.push(candidate);
+        } else {
+            cold_experts += 1;
+        }
+    }
+
+    let vram_reserved_bytes = budget
+        .shared_backbone_and_kv_bytes
+        .checked_add(pinned_bytes)
+        .and_then(|v| v.checked_add(effective_headroom_bytes))
+        .ok_or(MoePlanError::ArithmeticOverflow)?;
+
+    Ok(PinManifestPlan {
+        pinned,
+        cold_experts,
+        pinned_bytes,
+        vram_reserved_bytes,
+        effective_headroom_bytes,
+        headroom_shrunk,
+    })
+}
+
+/// Schedules deterministic look-ahead expert prefetches at distance `d >= 1`
+/// and width `w >= 1`, deduplicating against VRAM-pinned and resident slots (ADR 0036).
+///
+/// Complexity: $O((P + R + W) \log(P + R + W))$ time, $O(P + R + W)$ auxiliary space,
+/// where $P$ = `vram_pinned.len()`, $R$ = `resident_slots.len()`, and
+/// $W = \min(\text{predicted\_experts.len()}, \text{candidate\_width})$.
+pub fn plan_lookahead_prefetch(
+    config: &LookaheadConfig,
+    current_layer: u16,
+    predicted_experts: &[u16],
+    vram_pinned: &[ExpertId],
+    resident_slots: &[ExpertId],
+) -> Result<LookaheadPrefetchPlan, MoePlanError> {
+    if config.distance == 0 || config.candidate_width == 0 || config.total_moe_layers == 0 {
+        return Err(MoePlanError::InvalidLookaheadConfig);
+    }
+    if current_layer >= config.total_moe_layers {
+        return Err(MoePlanError::LayerOutOfRange);
+    }
+    let Some(target_layer) = current_layer
+        .checked_add(config.distance)
+        .filter(|&t| t < config.total_moe_layers)
+    else {
+        return Ok(LookaheadPrefetchPlan {
+            target_layer: None,
+            to_prefetch: Vec::new(),
+        });
+    };
+
+    let mut excluded = BTreeSet::new();
+    for id in vram_pinned {
+        if id.layer == target_layer {
+            excluded.insert(id.expert);
+        }
+    }
+    for id in resident_slots {
+        if id.layer == target_layer {
+            excluded.insert(id.expert);
+        }
+    }
+
+    let mut to_prefetch = Vec::new();
+    for &expert in predicted_experts.iter().take(config.candidate_width) {
+        if excluded.insert(expert) {
+            to_prefetch.push(ExpertId {
+                layer: target_layer,
+                expert,
+            });
+        }
+    }
+
+    Ok(LookaheadPrefetchPlan {
+        target_layer: Some(target_layer),
+        to_prefetch,
+    })
+}
+
+/// Evaluates whether a routed expert executes or is skipped under a fixed-point
+/// basis-point gate-weight threshold (`tau_bps` in `0..=10_000`) (ADR 0036).
+///
+/// VRAM-resident experts always execute. Cold experts (`HostPinnedArena` or
+/// `NvmePaged`) are skipped if and only if `normalized_gate_weight_bps < tau_bps`.
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+pub fn evaluate_cold_expert_skip(
+    tier: ExpertTier,
+    normalized_gate_weight_bps: u16,
+    tau_bps: u16,
+) -> Result<ColdSkipDecision, MoePlanError> {
+    if normalized_gate_weight_bps > GATE_WEIGHT_BPS_SCALE || tau_bps > GATE_WEIGHT_BPS_SCALE {
+        return Err(MoePlanError::GateWeightOutOfRange);
+    }
+    match tier {
+        ExpertTier::VramResident => Ok(ColdSkipDecision::Execute),
+        ExpertTier::HostPinnedArena | ExpertTier::NvmePaged => {
+            if normalized_gate_weight_bps < tau_bps {
+                Ok(ColdSkipDecision::SkipCold)
+            } else {
+                Ok(ColdSkipDecision::Execute)
             }
         }
     }
