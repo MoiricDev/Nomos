@@ -74,5 +74,19 @@ owner = "nomos-core::dataplane"
 layer = "core"
 status = "active"
 consumers = []
-forbid_redefinition = ["pub fn assess_dataplane_fs", "pub fn translate_fiemap_extent", "pub fn validate_gguf_v3_alignment"]
-semantic_mutants = ["SM-DATAPLANE-001", "SM-DATAPLANE-002", "SM-DATAPLANE-003", "SM-DATAPLANE-004"]
+forbid_redefinition = [
+    "pub fn assess_dataplane_fs",
+    "pub fn translate_fiemap_extent",
+    "pub fn validate_gguf_v3_alignment",
+    "pub fn plan_variable_pin_manifest",
+    "pub fn plan_lookahead_prefetch",
+    "pub fn evaluate_cold_expert_skip",
+]
+semantic_mutants = [
+    "SM-DATAPLANE-001",
+    "SM-DATAPLANE-002",
+    "SM-DATAPLANE-003",
+    "SM-DATAPLANE-004",
+    "SM-DATAPLANE-005",
+    "SM-DATAPLANE-006",
+]
