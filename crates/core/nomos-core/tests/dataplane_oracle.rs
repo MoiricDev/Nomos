@@ -7,8 +7,8 @@ use nomos_core::dataplane::{
     FIEMAP_EXTENT_SHARED, FIEMAP_EXTENT_UNKNOWN, FIEMAP_EXTENT_UNWRITTEN, FiemapError,
     FiemapExtentInput, GGUF_MAGIC, GGUF_V3_VERSION, GgufAlignmentError, GgufV3Layout,
     NamespaceLbaSpan, SMU_CLOCK_MAX_MHZ, SMU_CLOCK_MIN_MHZ, SmuClockError, SmuClockFrame,
-    TMPFS_MAGIC, XFS_SB_MAGIC, assess_dataplane_fs, decode_smu_pm_clocks,
-    translate_fiemap_extent, validate_gguf_v3_alignment,
+    TMPFS_MAGIC, XFS_SB_MAGIC, assess_dataplane_fs, decode_smu_pm_clocks, translate_fiemap_extent,
+    validate_gguf_v3_alignment,
 };
 
 #[test]
@@ -140,19 +140,11 @@ fn fiemap_partition_offset_and_flag_rejection_oracle() {
         Err(FiemapError::UnalignedDirectIo)
     );
     assert_eq!(
-        translate_fiemap_extent(
-            part_start,
-            0,
-            extent
-        ),
+        translate_fiemap_extent(part_start, 0, extent),
         Err(FiemapError::InvalidSectorSize)
     );
     assert_eq!(
-        translate_fiemap_extent(
-            u64::MAX - 10,
-            512,
-            extent
-        ),
+        translate_fiemap_extent(u64::MAX - 10, 512, extent),
         Err(FiemapError::Overflow)
     );
 }
