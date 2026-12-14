@@ -2,7 +2,7 @@
 
 ## Scope
 
-Extend `nomos-core::dataplane::moe` with three pure `#![no_std]` integer-only Mixture-of-Experts (MoE) policy primitives specified in [ADR 0037](../../adr/0037-moe-mixed-precision-knapsack-and-io-budget.md): exact three-tier mixed-precision residency knapsack planning (`u16` `Q0.16` routing weights and `u64` micro-nat sensitivity gains), cold-skip policy variants (`Drop`, `Renormalize`, `RankSubstitute`), and fixed-point I/O-budgeted look-ahead prefetch admission with recall gating.
+Extend `nomos-core::dataplane::moe` with three pure `#![no_std]` integer-only Mixture-of-Experts (MoE) policy primitives specified in [ADR 0037](../../adr/0037-moe-mixed-precision-knapsack-and-io-budget.md): exact mixed-precision residency knapsack planning over up to three resident precision tiers (`VramLow`, `VramMid`, `VramHigh`) plus optional `Cold` offload (`allow_cold`) with bounded `MAX_KNAPSACK_CELLS` allocation, cold-skip policy variants (`Drop`, `Renormalize`, `RankSubstitute` with same-layer non-routed-cold enforcement), and fixed-point milli-miss I/O-budgeted look-ahead prefetch admission with recall gating.
 
 ## Layers
 
@@ -24,8 +24,8 @@ Extend `nomos-core::dataplane::moe` with three pure `#![no_std]` integer-only Mi
 
 | Function | Time Bound | Auxiliary Space | Named Variables |
 | --- | --- | --- | --- |
-| `plan_mixed_precision_knapsack` | $O(N \cdot C + N \log N)$ | $O(N \cdot C)$ | $N$ = expert candidate count, $C$ = quantized VRAM capacity units |
-| `apply_cold_skip_policy` | $O((K + S) \log(K + S))$ | $O(K + S)$ | $K$ = routed expert count, $S$ = resident substitute count |
+| `plan_mixed_precision_knapsack` | $O(N \cdot C + N \log N)$ | $O(N \cdot C)$ | $N$ = expert candidate count, $C$ = quantized VRAM capacity units ($N \cdot (C + 1) \le \text{MAX\_KNAPSACK\_CELLS}$) |
+| `apply_cold_skip_policy` | $O((K + S) \log(K + S) + K \cdot S)$ | $O(K)$ | $K$ = routed expert count, $S$ = resident substitute count |
 | `admit_lookahead_prefetch` | $O(1)$ | $O(1)$ | — |
 
 ## Verification Oracles
@@ -33,4 +33,4 @@ Extend `nomos-core::dataplane::moe` with three pure `#![no_std]` integer-only Mi
 - `SM-DATAPLANE-007`: preserving `Q0.16` routing-weight scaling in `plan_mixed_precision_knapsack`.
 - `SM-DATAPLANE-008`: preserving exact `10_000`-bps gate-weight renormalization under `ColdSkipPolicy::Renormalize`.
 - `SM-DATAPLANE-009`: enforcing the `max_io_utilization_bps` NVMe bandwidth ceiling in `admit_lookahead_prefetch`.
-- Black-box integration tests in `crates/core/nomos-core/tests/dataplane_oracle.rs`.
+- Black-box integration tests and an independent brute-force knapsack enumerator oracle in `crates/core/nomos-core/tests/dataplane_oracle.rs`.
