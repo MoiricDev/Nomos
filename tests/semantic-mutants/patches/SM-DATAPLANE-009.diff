@@ -1,11 +1,13 @@
 --- a/crates/core/nomos-core/src/dataplane/moe.rs
 +++ b/crates/core/nomos-core/src/dataplane/moe.rs
-@@ -980,7 +980,7 @@
-     let lhs = required_bw_bytes_per_sec
+@@ -1021,8 +1021,8 @@
+     let lhs = raw_milli_bw
          .checked_mul(u128::from(GATE_WEIGHT_BPS_SCALE))
          .ok_or(MoePlanError::ArithmeticOverflow)?;
--    let rhs = u128::from(input.nvme_bw_bytes_per_sec) * u128::from(input.max_io_utilization_bps);
-+    let rhs = u128::from(input.nvme_bw_bytes_per_sec) * u128::from(GATE_WEIGHT_BPS_SCALE);
-     let allowed_bw_bytes_per_sec = rhs / u128::from(GATE_WEIGHT_BPS_SCALE);
- 
-     if lhs > rhs {
+-    let allowed_scaled =
+-        u128::from(input.nvme_bw_bytes_per_sec) * u128::from(input.max_io_utilization_bps);
++    let allowed_scaled =
++        u128::from(input.nvme_bw_bytes_per_sec) * u128::from(GATE_WEIGHT_BPS_SCALE);
+     let rhs = allowed_scaled * u128::from(MILLI_SCALE);
+     let required_bw_bytes_per_sec = raw_milli_bw.div_ceil(u128::from(MILLI_SCALE));
+     let allowed_bw_bytes_per_sec = allowed_scaled / u128::from(GATE_WEIGHT_BPS_SCALE);
