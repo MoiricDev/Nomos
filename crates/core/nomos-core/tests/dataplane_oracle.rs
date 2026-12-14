@@ -970,16 +970,24 @@ fn moe_cold_expert_gate_weight_skip_oracle() {
 fn moe_mixed_precision_knapsack_oracle() {
     use nomos_core::dataplane::{
         ExpertId, KnapsackAssignment, KnapsackBudget, KnapsackExpertCandidate, KnapsackPlan,
-        MoePlanError, ResidencyPrecisionTier, plan_mixed_precision_knapsack,
+        KnapsackTierOption, MAX_KNAPSACK_CELLS, MoePlanError, ResidencyPrecisionTier,
+        plan_mixed_precision_knapsack,
     };
 
-    const UNIT_BYTES: u64 = 262_144; // 64 * 4096
+    const UNIT_BYTES: u64 = 65_536; // 64 KiB (16 * 4096)
 
-    // Exact DP beats greedy single-expert upgrade:
-    // capacity = 4 units.
-    // (0, 0): weight 10_000, compact=(2u, 60 -> 600_000), full=(4u, 90 -> 900_000)
-    // (0, 1): weight 10_000, compact=(2u, 55 -> 550_000), full=(3u, 70 -> 700_000)
-    // Optimal at C=4 is both VramCompact (4u, 1_150_000), beating (0, 0)=VramFull (4u, 900_000).
+    let opt = |tier, size_units, gain_micro_nats| {
+        Some(KnapsackTierOption {
+            tier,
+            size_units,
+            gain_micro_nats,
+        })
+    };
+
+    // Three resident tiers {VramLow, VramMid, VramHigh} with allow_cold = false (all-VRAM mode).
+    // (0, 0): Low=(1u, 30), Mid=(2u, 60), High=(4u, 90), weight=10_000 -> 300k / 600k / 900k.
+    // (0, 1): Low=(1u, 25), Mid=(2u, 55), High=(3u, 70), weight=10_000 -> 250k / 550k / 700k.
+    // At C=4 with allow_cold=false: optimal is both VramMid (4u, 1_150_000).
     let pair = [
         KnapsackExpertCandidate {
             id: ExpertId {
@@ -987,10 +995,11 @@ fn moe_mixed_precision_knapsack_oracle() {
                 expert: 1,
             },
             routing_weight_q16: 10_000,
-            compact_units: 2,
-            compact_gain_micro_nats: 55,
-            full_units: 3,
-            full_gain_micro_nats: 70,
+            resident_options: [
+                opt(ResidencyPrecisionTier::VramLow, 1, 25),
+                opt(ResidencyPrecisionTier::VramMid, 2, 55),
+                opt(ResidencyPrecisionTier::VramHigh, 3, 70),
+            ],
         },
         KnapsackExpertCandidate {
             id: ExpertId {
@@ -998,20 +1007,23 @@ fn moe_mixed_precision_knapsack_oracle() {
                 expert: 0,
             },
             routing_weight_q16: 10_000,
-            compact_units: 2,
-            compact_gain_micro_nats: 60,
-            full_units: 4,
-            full_gain_micro_nats: 90,
+            resident_options: [
+                opt(ResidencyPrecisionTier::VramLow, 1, 30),
+                opt(ResidencyPrecisionTier::VramMid, 2, 60),
+                opt(ResidencyPrecisionTier::VramHigh, 4, 90),
+            ],
         },
     ];
+
     let plan_c4 = plan_mixed_precision_knapsack(
         &KnapsackBudget {
             capacity_units: 4,
             unit_bytes: UNIT_BYTES,
+            allow_cold: false,
         },
         &pair,
     )
-    .expect("exact DP at C=4");
+    .expect("all-VRAM 3-tier DP at C=4");
     assert_eq!(
         plan_c4,
         KnapsackPlan {
@@ -1021,7 +1033,7 @@ fn moe_mixed_precision_knapsack_oracle() {
                         layer: 0,
                         expert: 0,
                     },
-                    tier: ResidencyPrecisionTier::VramCompact,
+                    tier: ResidencyPrecisionTier::VramMid,
                     size_units: 2,
                     weighted_score: 600_000,
                 },
@@ -1030,7 +1042,7 @@ fn moe_mixed_precision_knapsack_oracle() {
                         layer: 0,
                         expert: 1,
                     },
-                    tier: ResidencyPrecisionTier::VramCompact,
+                    tier: ResidencyPrecisionTier::VramMid,
                     size_units: 2,
                     weighted_score: 550_000,
                 },
@@ -1047,17 +1059,19 @@ fn moe_mixed_precision_knapsack_oracle() {
         &KnapsackBudget {
             capacity_units: 4,
             unit_bytes: UNIT_BYTES,
+            allow_cold: false,
         },
         &pair_rev,
     )
     .expect("permutation-invariant DP");
     assert_eq!(plan_c4, plan_c4_rev);
 
-    // At C=5, (0, 0)=VramCompact (2u, 600_000) + (0, 1)=VramFull (3u, 700_000) = 1_300_000.
+    // At C=5 with allow_cold=false: (0,0)=VramMid (2u, 600k) + (0,1)=VramHigh (3u, 700k) = 1_300_000.
     let plan_c5 = plan_mixed_precision_knapsack(
         &KnapsackBudget {
             capacity_units: 5,
             unit_bytes: UNIT_BYTES,
+            allow_cold: false,
         },
         &pair,
     )
@@ -1065,39 +1079,65 @@ fn moe_mixed_precision_knapsack_oracle() {
     assert_eq!(plan_c5.used_units, 5);
     assert_eq!(plan_c5.used_bytes, 5 * UNIT_BYTES);
     assert_eq!(plan_c5.total_weighted_score, 1_300_000);
-    assert_eq!(
-        plan_c5.assignments[0].tier,
-        ResidencyPrecisionTier::VramCompact
-    );
+    assert_eq!(plan_c5.assignments[0].tier, ResidencyPrecisionTier::VramMid);
     assert_eq!(
         plan_c5.assignments[1].tier,
-        ResidencyPrecisionTier::VramFull
+        ResidencyPrecisionTier::VramHigh
     );
 
-    // Exact-fit VramFull boundary: capacity_units == full_units (3) must admit VramFull.
-    let exact_full = plan_mixed_precision_knapsack(
+    // Exact-fit VramHigh boundary: capacity_units == full_units (3) must admit VramHigh.
+    let exact_high = plan_mixed_precision_knapsack(
         &KnapsackBudget {
             capacity_units: 3,
             unit_bytes: UNIT_BYTES,
+            allow_cold: false,
         },
         &pair[..1],
     )
-    .expect("exact-fit VramFull at C == full_units");
-    assert_eq!(exact_full.used_units, 3);
-    assert_eq!(exact_full.total_weighted_score, 700_000);
+    .expect("exact-fit VramHigh at C == 3");
+    assert_eq!(exact_high.used_units, 3);
+    assert_eq!(exact_high.total_weighted_score, 700_000);
     assert_eq!(
-        exact_full.assignments[0].tier,
-        ResidencyPrecisionTier::VramFull
+        exact_high.assignments[0].tier,
+        ResidencyPrecisionTier::VramHigh
     );
+
+    // All-VRAM infeasibility: 2 experts with min_units=1 each cannot fit in C=1 when allow_cold=false.
+    assert_eq!(
+        plan_mixed_precision_knapsack(
+            &KnapsackBudget {
+                capacity_units: 1,
+                unit_bytes: UNIT_BYTES,
+                allow_cold: false,
+            },
+            &pair,
+        ),
+        Err(MoePlanError::KnapsackInfeasible)
+    );
+    // Exact all-VRAM feasibility boundary: C=2 puts both in VramLow (1u + 1u = 2u).
+    let all_low = plan_mixed_precision_knapsack(
+        &KnapsackBudget {
+            capacity_units: 2,
+            unit_bytes: UNIT_BYTES,
+            allow_cold: false,
+        },
+        &pair,
+    )
+    .expect("exact all-VRAM feasibility at C=2");
+    assert_eq!(all_low.used_units, 2);
+    assert_eq!(all_low.total_weighted_score, 550_000);
+    assert_eq!(all_low.assignments[0].tier, ResidencyPrecisionTier::VramLow);
+    assert_eq!(all_low.assignments[1].tier, ResidencyPrecisionTier::VramLow);
 
     // Q0.16 routing-weight scaling (SM-DATAPLANE-007):
     // (0, 0) has higher raw sensitivity (500) but low weight (100 -> 50_000).
     // (0, 1) has lower raw sensitivity (200) but high weight (1_000 -> 200_000).
-    // At C=1, (0, 1) must win.
+    // At C=1 with allow_cold=true, (0, 1) must win.
     let weighted = plan_mixed_precision_knapsack(
         &KnapsackBudget {
             capacity_units: 1,
             unit_bytes: UNIT_BYTES,
+            allow_cold: true,
         },
         &[
             KnapsackExpertCandidate {
@@ -1106,10 +1146,11 @@ fn moe_mixed_precision_knapsack_oracle() {
                     expert: 0,
                 },
                 routing_weight_q16: 100,
-                compact_units: 1,
-                compact_gain_micro_nats: 500,
-                full_units: 2,
-                full_gain_micro_nats: 900,
+                resident_options: [
+                    opt(ResidencyPrecisionTier::VramLow, 1, 500),
+                    opt(ResidencyPrecisionTier::VramHigh, 2, 900),
+                    None,
+                ],
             },
             KnapsackExpertCandidate {
                 id: ExpertId {
@@ -1117,10 +1158,11 @@ fn moe_mixed_precision_knapsack_oracle() {
                     expert: 1,
                 },
                 routing_weight_q16: 1_000,
-                compact_units: 1,
-                compact_gain_micro_nats: 200,
-                full_units: 2,
-                full_gain_micro_nats: 300,
+                resident_options: [
+                    opt(ResidencyPrecisionTier::VramLow, 1, 200),
+                    opt(ResidencyPrecisionTier::VramHigh, 2, 300),
+                    None,
+                ],
             },
         ],
     )
@@ -1130,15 +1172,16 @@ fn moe_mixed_precision_knapsack_oracle() {
     assert_eq!(weighted.assignments[0].tier, ResidencyPrecisionTier::Cold);
     assert_eq!(
         weighted.assignments[1].tier,
-        ResidencyPrecisionTier::VramCompact
+        ResidencyPrecisionTier::VramLow
     );
 
-    // Deterministic tie-breaking: smaller (layer, expert) wins equal score,
-    // lower tier wins equal score for same expert, and unused capacity is not wasted.
+    // Deterministic tie-breaking: lower tier wins equal-score ties on same item,
+    // earlier item stays resident when later item ties, and unused capacity is not wasted.
     let tied = plan_mixed_precision_knapsack(
         &KnapsackBudget {
             capacity_units: 3,
             unit_bytes: UNIT_BYTES,
+            allow_cold: true,
         },
         &[
             KnapsackExpertCandidate {
@@ -1147,10 +1190,11 @@ fn moe_mixed_precision_knapsack_oracle() {
                     expert: 0,
                 },
                 routing_weight_q16: 1_000,
-                compact_units: 2,
-                compact_gain_micro_nats: 50,
-                full_units: 3,
-                full_gain_micro_nats: 50,
+                resident_options: [
+                    opt(ResidencyPrecisionTier::VramLow, 2, 50),
+                    opt(ResidencyPrecisionTier::VramHigh, 3, 50),
+                    None,
+                ],
             },
             KnapsackExpertCandidate {
                 id: ExpertId {
@@ -1158,10 +1202,11 @@ fn moe_mixed_precision_knapsack_oracle() {
                     expert: 2,
                 },
                 routing_weight_q16: 1_000,
-                compact_units: 2,
-                compact_gain_micro_nats: 50,
-                full_units: 3,
-                full_gain_micro_nats: 50,
+                resident_options: [
+                    opt(ResidencyPrecisionTier::VramLow, 2, 50),
+                    opt(ResidencyPrecisionTier::VramHigh, 3, 50),
+                    None,
+                ],
             },
             KnapsackExpertCandidate {
                 id: ExpertId {
@@ -1169,10 +1214,11 @@ fn moe_mixed_precision_knapsack_oracle() {
                     expert: 0,
                 },
                 routing_weight_q16: 0,
-                compact_units: 1,
-                compact_gain_micro_nats: 999,
-                full_units: 2,
-                full_gain_micro_nats: 999,
+                resident_options: [
+                    opt(ResidencyPrecisionTier::VramLow, 1, 999),
+                    opt(ResidencyPrecisionTier::VramHigh, 2, 999),
+                    None,
+                ],
             },
         ],
     )
@@ -1180,17 +1226,15 @@ fn moe_mixed_precision_knapsack_oracle() {
     assert_eq!(tied.used_units, 2);
     assert_eq!(tied.total_weighted_score, 50_000);
     assert_eq!(tied.assignments[0].tier, ResidencyPrecisionTier::Cold);
-    assert_eq!(
-        tied.assignments[1].tier,
-        ResidencyPrecisionTier::VramCompact
-    );
+    assert_eq!(tied.assignments[1].tier, ResidencyPrecisionTier::VramLow);
     assert_eq!(tied.assignments[2].tier, ResidencyPrecisionTier::Cold);
 
-    // Empty candidates and zero capacity succeed cleanly.
+    // Empty candidates and zero capacity.
     let empty = plan_mixed_precision_knapsack(
         &KnapsackBudget {
             capacity_units: 4,
             unit_bytes: UNIT_BYTES,
+            allow_cold: false,
         },
         &[],
     )
@@ -1200,23 +1244,54 @@ fn moe_mixed_precision_knapsack_oracle() {
     assert_eq!(empty.used_bytes, 0);
     assert_eq!(empty.total_weighted_score, 0);
 
-    let zero_cap = plan_mixed_precision_knapsack(
+    let zero_cap_cold = plan_mixed_precision_knapsack(
         &KnapsackBudget {
             capacity_units: 0,
             unit_bytes: UNIT_BYTES,
+            allow_cold: true,
         },
         &pair[..1],
     )
-    .expect("zero capacity");
-    assert_eq!(zero_cap.used_units, 0);
-    assert_eq!(zero_cap.assignments[0].tier, ResidencyPrecisionTier::Cold);
+    .expect("zero capacity with allow_cold=true");
+    assert_eq!(zero_cap_cold.used_units, 0);
+    assert_eq!(
+        zero_cap_cold.assignments[0].tier,
+        ResidencyPrecisionTier::Cold
+    );
+    assert_eq!(
+        plan_mixed_precision_knapsack(
+            &KnapsackBudget {
+                capacity_units: 0,
+                unit_bytes: UNIT_BYTES,
+                allow_cold: false,
+            },
+            &pair[..1],
+        ),
+        Err(MoePlanError::KnapsackInfeasible)
+    );
 
-    // Negative controls.
+    // Allocation safety bound: MAX_KNAPSACK_CELLS guard rejects oversized DP tables without OOM.
+    assert_eq!(MAX_KNAPSACK_CELLS, 64 * 1024 * 1024);
+    assert_eq!(
+        plan_mixed_precision_knapsack(
+            &KnapsackBudget {
+                capacity_units: (MAX_KNAPSACK_CELLS as u32),
+                unit_bytes: UNIT_BYTES,
+                allow_cold: true,
+            },
+            &pair[..1],
+        ),
+        Err(MoePlanError::KnapsackTooLarge)
+    );
+
+    // Negative controls: unaligned unit_bytes, duplicate ExpertId, empty options, Cold option,
+    // zero size_units, misordered tiers, decreasing size_units.
     assert_eq!(
         plan_mixed_precision_knapsack(
             &KnapsackBudget {
                 capacity_units: 4,
                 unit_bytes: 0,
+                allow_cold: true,
             },
             &pair,
         ),
@@ -1227,6 +1302,7 @@ fn moe_mixed_precision_knapsack_oracle() {
             &KnapsackBudget {
                 capacity_units: 4,
                 unit_bytes: 4097,
+                allow_cold: true,
             },
             &pair,
         ),
@@ -1237,6 +1313,7 @@ fn moe_mixed_precision_knapsack_oracle() {
             &KnapsackBudget {
                 capacity_units: 4,
                 unit_bytes: UNIT_BYTES,
+                allow_cold: true,
             },
             &[pair[0], pair[0]],
         ),
@@ -1247,9 +1324,10 @@ fn moe_mixed_precision_knapsack_oracle() {
             &KnapsackBudget {
                 capacity_units: 4,
                 unit_bytes: UNIT_BYTES,
+                allow_cold: true,
             },
             &[KnapsackExpertCandidate {
-                compact_units: 0,
+                resident_options: [None, None, None],
                 ..pair[0]
             }],
         ),
@@ -1260,15 +1338,196 @@ fn moe_mixed_precision_knapsack_oracle() {
             &KnapsackBudget {
                 capacity_units: 4,
                 unit_bytes: UNIT_BYTES,
+                allow_cold: true,
             },
             &[KnapsackExpertCandidate {
-                compact_units: 3,
-                full_units: 2,
+                resident_options: [opt(ResidencyPrecisionTier::Cold, 1, 10), None, None],
                 ..pair[0]
             }],
         ),
         Err(MoePlanError::InvalidKnapsackOption)
     );
+    assert_eq!(
+        plan_mixed_precision_knapsack(
+            &KnapsackBudget {
+                capacity_units: 4,
+                unit_bytes: UNIT_BYTES,
+                allow_cold: true,
+            },
+            &[KnapsackExpertCandidate {
+                resident_options: [opt(ResidencyPrecisionTier::VramLow, 0, 10), None, None],
+                ..pair[0]
+            }],
+        ),
+        Err(MoePlanError::InvalidKnapsackOption)
+    );
+    assert_eq!(
+        plan_mixed_precision_knapsack(
+            &KnapsackBudget {
+                capacity_units: 4,
+                unit_bytes: UNIT_BYTES,
+                allow_cold: true,
+            },
+            &[KnapsackExpertCandidate {
+                resident_options: [
+                    opt(ResidencyPrecisionTier::VramHigh, 2, 50),
+                    opt(ResidencyPrecisionTier::VramMid, 3, 60),
+                    None,
+                ],
+                ..pair[0]
+            }],
+        ),
+        Err(MoePlanError::InvalidKnapsackOption)
+    );
+    assert_eq!(
+        plan_mixed_precision_knapsack(
+            &KnapsackBudget {
+                capacity_units: 4,
+                unit_bytes: UNIT_BYTES,
+                allow_cold: true,
+            },
+            &[KnapsackExpertCandidate {
+                resident_options: [
+                    opt(ResidencyPrecisionTier::VramLow, 3, 50),
+                    opt(ResidencyPrecisionTier::VramMid, 2, 60),
+                    None,
+                ],
+                ..pair[0]
+            }],
+        ),
+        Err(MoePlanError::InvalidKnapsackOption)
+    );
+}
+
+#[test]
+fn moe_mixed_precision_knapsack_bruteforce_oracle() {
+    use nomos_core::dataplane::{
+        ExpertId, KnapsackBudget, KnapsackExpertCandidate, KnapsackTierOption, MoePlanError,
+        ResidencyPrecisionTier, plan_mixed_precision_knapsack,
+    };
+
+    const UNIT_BYTES: u64 = 65_536;
+
+    // Deterministic xorshift64 PRNG for reproducible independent brute-force verification.
+    let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
+    let mut next_u64 = || {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        state
+    };
+
+    for instance in 0..12_u32 {
+        let n = (3 + (instance % 5)) as usize; // 3..=7 experts
+        let allow_cold = (instance % 2) == 0;
+        let mut candidates = Vec::with_capacity(n);
+        for i in 0..n {
+            let low_u = 1 + (next_u64() % 3) as u32;
+            let mid_u = low_u + (next_u64() % 3) as u32;
+            let high_u = mid_u + (next_u64() % 3) as u32;
+            let low_g = (next_u64() % 40) * 10;
+            let mid_g = low_g + (next_u64() % 40) * 10;
+            let high_g = mid_g + (next_u64() % 40) * 10;
+            let weight = if instance % 3 == 0 {
+                u16::MAX
+            } else {
+                (next_u64() % 4) as u16 * 5_000
+            };
+            candidates.push(KnapsackExpertCandidate {
+                id: ExpertId {
+                    layer: (i / 3) as u16,
+                    expert: (i % 3) as u16,
+                },
+                routing_weight_q16: weight,
+                resident_options: [
+                    Some(KnapsackTierOption {
+                        tier: ResidencyPrecisionTier::VramLow,
+                        size_units: low_u,
+                        gain_micro_nats: low_g,
+                    }),
+                    Some(KnapsackTierOption {
+                        tier: ResidencyPrecisionTier::VramMid,
+                        size_units: mid_u,
+                        gain_micro_nats: mid_g,
+                    }),
+                    Some(KnapsackTierOption {
+                        tier: ResidencyPrecisionTier::VramHigh,
+                        size_units: high_u,
+                        gain_micro_nats: high_g,
+                    }),
+                ],
+            });
+        }
+
+        // Choose a tight capacity (including occasionally infeasible when allow_cold = false).
+        let capacity_units = (next_u64() % (n as u64 * 4 + 2)) as u32;
+        let budget = KnapsackBudget {
+            capacity_units,
+            unit_bytes: UNIT_BYTES,
+            allow_cold,
+        };
+
+        // Independent brute-force enumerator over all assignments.
+        let mut best_feasible: Option<(u128, u32)> = None;
+        let choices_per_item: usize = if allow_cold { 4 } else { 3 };
+        let total_combos = choices_per_item.pow(n as u32);
+        for mut mask in 0..total_combos {
+            let mut used = 0_u32;
+            let mut score = 0_u128;
+            for c in &candidates {
+                let pick = mask % choices_per_item;
+                mask /= choices_per_item;
+                let (u, g) = if allow_cold {
+                    match pick {
+                        0 => (0, 0),
+                        k => {
+                            let opt = c.resident_options[k - 1].expect("present");
+                            (opt.size_units, opt.gain_micro_nats)
+                        }
+                    }
+                } else {
+                    let opt = c.resident_options[pick].expect("present");
+                    (opt.size_units, opt.gain_micro_nats)
+                };
+                used += u;
+                score += u128::from(c.routing_weight_q16) * u128::from(g);
+            }
+            if used <= capacity_units {
+                best_feasible = match best_feasible {
+                    None => Some((score, used)),
+                    Some((bs, bu)) if score > bs || (score == bs && used < bu) => {
+                        Some((score, used))
+                    }
+                    other => other,
+                };
+            }
+        }
+
+        let got = plan_mixed_precision_knapsack(&budget, &candidates);
+        match best_feasible {
+            None => assert_eq!(got, Err(MoePlanError::KnapsackInfeasible)),
+            Some((exp_score, exp_min_units)) => {
+                let plan = got.expect("feasible knapsack instance");
+                assert_eq!(plan.total_weighted_score, exp_score);
+                assert_eq!(plan.used_units, exp_min_units);
+                assert_eq!(plan.used_bytes, u64::from(exp_min_units) * UNIT_BYTES);
+                assert_eq!(plan.assignments.len(), n);
+                let sum_units: u32 = plan.assignments.iter().map(|a| a.size_units).sum();
+                let sum_score: u128 = plan.assignments.iter().map(|a| a.weighted_score).sum();
+                assert_eq!(sum_units, exp_min_units);
+                assert_eq!(sum_score, exp_score);
+                if !allow_cold {
+                    for a in &plan.assignments {
+                        assert_ne!(a.tier, ResidencyPrecisionTier::Cold);
+                    }
+                }
+                // Reversed input order must yield identical plan.
+                let mut rev = candidates.clone();
+                rev.reverse();
+                assert_eq!(plan_mixed_precision_knapsack(&budget, &rev), Ok(plan));
+            }
+        }
+    }
 }
 
 #[test]
@@ -1293,6 +1552,10 @@ fn moe_cold_skip_policy_variants_oracle() {
     let e3 = ExpertId {
         layer: 2,
         expert: 3,
+    };
+    let sub_wrong_layer = ExpertId {
+        layer: 9,
+        expert: 0,
     };
     let sub_a = ExpertId {
         layer: 2,
@@ -1412,12 +1675,13 @@ fn moe_cold_skip_policy_variants_oracle() {
     .expect("renormalize zero weight");
     assert_eq!(renorm_zero.active[0].gate_weight_bps, 0);
 
-    // 3. RankSubstitute: replaces skipped cold experts in rank order, skipping already-active IDs.
+    // 3. RankSubstitute: replaces skipped cold experts in rank order, skipping cross-layer IDs,
+    // already-active IDs, routed cold IDs (e1, e3), and duplicate substitute IDs.
     let substituted = apply_cold_skip_policy(
         ColdSkipPolicy::RankSubstitute,
         &routed,
         2_000,
-        &[e0, sub_a, sub_a],
+        &[sub_wrong_layer, e0, e1, e3, sub_a, sub_a],
     )
     .expect("rank substitute plan");
     assert_eq!(substituted.skipped, vec![e1, e3]);
@@ -1434,12 +1698,12 @@ fn moe_cold_skip_policy_variants_oracle() {
             routed[2],
         ]
     );
-    // When two distinct substitutes exist, both skipped cold experts are replaced in order.
+    // When two distinct same-layer substitutes exist, both skipped cold experts are replaced in order.
     let substituted_both = apply_cold_skip_policy(
         ColdSkipPolicy::RankSubstitute,
         &routed,
         2_000,
-        &[sub_a, sub_b],
+        &[sub_wrong_layer, sub_a, sub_b],
     )
     .expect("rank substitute both");
     assert_eq!(substituted_both.substituted_count, 2);
@@ -1480,42 +1744,74 @@ fn moe_cold_skip_policy_variants_oracle() {
 fn moe_lookahead_io_admission_oracle() {
     use nomos_core::dataplane::{
         DEFAULT_IO_UTILIZATION_CAP_BPS, GATE_WEIGHT_BPS_SCALE, LookaheadAdmissionDecision,
-        LookaheadAdmissionInput, MoePlanError, admit_lookahead_prefetch,
+        LookaheadAdmissionInput, MILLI_SCALE, MoePlanError, admit_lookahead_prefetch,
     };
 
     const PARCEL_1MIB: u64 = 1_048_576; // 256 * 4096
 
-    // Exact 0.70 boundary: 7 misses * 1 MiB * 100 tok/s = 734_003_200 B/s
-    // == 0.70 * 1_048_576_000 B/s. Recall 8500 == min 8500 -> Admit.
+    // Exact 0.70 boundary with fractional miss rate (3.700 misses/token = 3_700 milli-misses):
+    // 3.7 * 1_048_576 * 100 = 387_973_120 B/s == 0.70 * 554_247_314.285...
+    // Use exact integer multiple: 3.500 misses/token * 1_048_576 * 100 = 367_001_600 B/s
+    // == 0.70 * 524_288_000 B/s. Recall 8500 == min 8500 -> Admit.
     let base = LookaheadAdmissionInput {
-        expected_misses_per_token: 7,
+        expected_misses_milli_per_token: 3_500,
         parcel_bytes_4k: PARCEL_1MIB,
         tok_per_sec: 100,
-        nvme_bw_bytes_per_sec: 1_048_576_000,
+        nvme_bw_bytes_per_sec: 524_288_000,
         max_io_utilization_bps: DEFAULT_IO_UTILIZATION_CAP_BPS,
         observed_recall_bps: 8_500,
         min_recall_bps: 8_500,
     };
     assert_eq!(DEFAULT_IO_UTILIZATION_CAP_BPS, 7_000);
+    assert_eq!(MILLI_SCALE, 1_000);
     assert_eq!(
         admit_lookahead_prefetch(&base),
         Ok(LookaheadAdmissionDecision::Admit {
-            required_bw_bytes_per_sec: 734_003_200,
-            allowed_bw_bytes_per_sec: 734_003_200,
+            required_bw_bytes_per_sec: 367_001_600,
+            allowed_bw_bytes_per_sec: 367_001_600,
+        })
+    );
+
+    // Fractional boundary: 3.501 misses/token (3_501 milli-misses) MUST fail closed
+    // (flooring to 3 would falsely admit!).
+    let fractional_over = LookaheadAdmissionInput {
+        expected_misses_milli_per_token: 3_501,
+        ..base
+    };
+    assert_eq!(
+        admit_lookahead_prefetch(&fractional_over),
+        Ok(LookaheadAdmissionDecision::DenyIoBudgetExceeded {
+            required_bw_bytes_per_sec: 367_106_458,
+            allowed_bw_bytes_per_sec: 367_001_600,
+        })
+    );
+
+    // Sub-unit fractional miss rate (0.600 misses/token = 600 milli-misses):
+    // 0.6 * 1_048_576 * 100 = 62_914_560 B/s; at 100_000_000 B/s * 0.70 = 70_000_000 B/s -> Admit.
+    let sub_unit = LookaheadAdmissionInput {
+        expected_misses_milli_per_token: 600,
+        nvme_bw_bytes_per_sec: 100_000_000,
+        ..base
+    };
+    assert_eq!(
+        admit_lookahead_prefetch(&sub_unit),
+        Ok(LookaheadAdmissionDecision::Admit {
+            required_bw_bytes_per_sec: 62_914_560,
+            allowed_bw_bytes_per_sec: 70_000_000,
         })
     );
 
     // 1 byte/s less NVMe bandwidth exceeds the 0.70 ceiling while staying far below 1.00
     // (catches SM-DATAPLANE-009).
     let over_budget = LookaheadAdmissionInput {
-        nvme_bw_bytes_per_sec: 1_048_575_999,
+        nvme_bw_bytes_per_sec: 524_287_999,
         ..base
     };
     assert_eq!(
         admit_lookahead_prefetch(&over_budget),
         Ok(LookaheadAdmissionDecision::DenyIoBudgetExceeded {
-            required_bw_bytes_per_sec: 734_003_200,
-            allowed_bw_bytes_per_sec: 734_003_199,
+            required_bw_bytes_per_sec: 367_001_600,
+            allowed_bw_bytes_per_sec: 367_001_599,
         })
     );
 
@@ -1534,28 +1830,28 @@ fn moe_lookahead_io_admission_oracle() {
 
     // Precedence: when both I/O budget and recall fail, I/O budget denial takes precedence.
     let both_fail = LookaheadAdmissionInput {
-        nvme_bw_bytes_per_sec: 1_048_575_999,
+        nvme_bw_bytes_per_sec: 524_287_999,
         observed_recall_bps: 5_000,
         ..base
     };
     assert_eq!(
         admit_lookahead_prefetch(&both_fail),
         Ok(LookaheadAdmissionDecision::DenyIoBudgetExceeded {
-            required_bw_bytes_per_sec: 734_003_200,
-            allowed_bw_bytes_per_sec: 734_003_199,
+            required_bw_bytes_per_sec: 367_001_600,
+            allowed_bw_bytes_per_sec: 367_001_599,
         })
     );
 
     // Zero misses always satisfies I/O budget.
     let zero_misses = LookaheadAdmissionInput {
-        expected_misses_per_token: 0,
+        expected_misses_milli_per_token: 0,
         ..base
     };
     assert_eq!(
         admit_lookahead_prefetch(&zero_misses),
         Ok(LookaheadAdmissionDecision::Admit {
             required_bw_bytes_per_sec: 0,
-            allowed_bw_bytes_per_sec: 734_003_200,
+            allowed_bw_bytes_per_sec: 367_001_600,
         })
     );
 
@@ -1618,7 +1914,7 @@ fn moe_lookahead_io_admission_oracle() {
     );
     assert_eq!(
         admit_lookahead_prefetch(&LookaheadAdmissionInput {
-            expected_misses_per_token: u32::MAX,
+            expected_misses_milli_per_token: u64::MAX,
             parcel_bytes_4k: u64::MAX - 4095,
             tok_per_sec: u64::MAX,
             ..base
