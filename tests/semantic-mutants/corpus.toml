@@ -870,3 +870,23 @@ crate = "nomos-core"
 patch = "patches/SM-DATAPLANE-002.diff"
 test = "dataplane_filesystem_truth_table_oracle"
 status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-003"
+property = "N12"
+threat = "MoE tier planning silently accepts a shared backbone plus KV cache that overflows usable GPU VRAM"
+wrong_behavior = "plan_moe_tier_budget saturates VRAM headroom to zero instead of returning BackboneExceedsVram"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-003.diff"
+test = "moe_three_tier_budget_planner_oracle"
+status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-004"
+property = "N12"
+threat = "MoE execution crossover routes single-token decode across slow PCIe H2D instead of faster local host-RAM AVX2 compute"
+wrong_behavior = "select_expert_execution_mode inverts the lhs < rhs roofline comparison"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-004.diff"
+test = "moe_cpu_vs_pcie_crossover_oracle"
+status = "active"

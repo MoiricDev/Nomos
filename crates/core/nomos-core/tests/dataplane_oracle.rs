@@ -270,3 +270,224 @@ fn smu_pm_clock_frame_decoding_oracle() {
         Err(SmuClockError::InvalidClockReading)
     );
 }
+
+#[test]
+fn moe_three_tier_budget_planner_oracle() {
+    use nomos_core::dataplane::{
+        MIN_HARDWARE_PARCEL_BYTES, MoePlanError, MoeTierBudgetInput, plan_moe_tier_budget,
+    };
+
+    // Edge appliance with 3.70 GiB usable VRAM, 1.30 GiB backbone+KV, 2.50 GiB pinned RAM arena,
+    // 22 MoE layers x 32 experts = 704 experts of 6,193,152 B (4 KiB-aligned ~6.19 MB each).
+    let expert_parcel = 1512 * 4096;
+    let q4_plan = plan_moe_tier_budget(&MoeTierBudgetInput {
+        usable_vram_bytes: 3_974_103_040,
+        shared_backbone_and_kv_bytes: 1_395_864_320,
+        pinned_ram_arena_bytes: 2_684_354_560,
+        num_moe_layers: 22,
+        experts_per_layer: 32,
+        expert_parcel_bytes: expert_parcel,
+        min_parcel_bytes: MIN_HARDWARE_PARCEL_BYTES,
+    })
+    .expect("valid Q4 MoE tier plan");
+
+    assert_eq!(q4_plan.total_experts, 704);
+    assert_eq!(q4_plan.vram_expert_slots, 416);
+    assert_eq!(q4_plan.ram_expert_slots, 288);
+    assert_eq!(q4_plan.nvme_paged_experts, 0);
+    assert_eq!(
+        q4_plan.vram_reserved_bytes,
+        1_395_864_320 + 416 * expert_parcel
+    );
+    assert_eq!(q4_plan.ram_reserved_bytes, 288 * expert_parcel);
+    assert!(!q4_plan.parcel_below_hardware_floor);
+
+    // Oversubscribed Q8 scenario spills remaining experts to NVMe paging tier.
+    let q8_parcel = 2640 * 4096;
+    let q8_plan = plan_moe_tier_budget(&MoeTierBudgetInput {
+        usable_vram_bytes: 3_974_103_040,
+        shared_backbone_and_kv_bytes: 1_500_000_000,
+        pinned_ram_arena_bytes: 2_147_483_648,
+        num_moe_layers: 22,
+        experts_per_layer: 32,
+        expert_parcel_bytes: q8_parcel,
+        min_parcel_bytes: MIN_HARDWARE_PARCEL_BYTES,
+    })
+    .expect("valid Q8 oversubscribed MoE tier plan");
+    assert_eq!(
+        q8_plan.vram_expert_slots + q8_plan.ram_expert_slots + q8_plan.nvme_paged_experts,
+        704
+    );
+    assert!(q8_plan.nvme_paged_experts > 0);
+
+    // Small parcel below 256 KiB hardware floor is flagged.
+    let fine_plan = plan_moe_tier_budget(&MoeTierBudgetInput {
+        usable_vram_bytes: 1_000_000_000,
+        shared_backbone_and_kv_bytes: 200_000_000,
+        pinned_ram_arena_bytes: 200_000_000,
+        num_moe_layers: 4,
+        experts_per_layer: 8,
+        expert_parcel_bytes: 65_536,
+        min_parcel_bytes: MIN_HARDWARE_PARCEL_BYTES,
+    })
+    .expect("small-parcel plan");
+    assert!(fine_plan.parcel_below_hardware_floor);
+
+    // Negative controls: backbone overflow, unaligned parcel, zero counts, overflow.
+    assert_eq!(
+        plan_moe_tier_budget(&MoeTierBudgetInput {
+            usable_vram_bytes: 1_000_000,
+            shared_backbone_and_kv_bytes: 1_000_001,
+            pinned_ram_arena_bytes: 4_096_000,
+            num_moe_layers: 2,
+            experts_per_layer: 4,
+            expert_parcel_bytes: 4096,
+            min_parcel_bytes: MIN_HARDWARE_PARCEL_BYTES,
+        }),
+        Err(MoePlanError::BackboneExceedsVram)
+    );
+    assert_eq!(
+        plan_moe_tier_budget(&MoeTierBudgetInput {
+            usable_vram_bytes: 1_000_000,
+            shared_backbone_and_kv_bytes: 100_000,
+            pinned_ram_arena_bytes: 100_000,
+            num_moe_layers: 2,
+            experts_per_layer: 4,
+            expert_parcel_bytes: 5000,
+            min_parcel_bytes: MIN_HARDWARE_PARCEL_BYTES,
+        }),
+        Err(MoePlanError::ZeroOrUnalignedExpertParcel)
+    );
+    assert_eq!(
+        plan_moe_tier_budget(&MoeTierBudgetInput {
+            usable_vram_bytes: 1_000_000,
+            shared_backbone_and_kv_bytes: 100_000,
+            pinned_ram_arena_bytes: 100_000,
+            num_moe_layers: 0,
+            experts_per_layer: 4,
+            expert_parcel_bytes: 4096,
+            min_parcel_bytes: MIN_HARDWARE_PARCEL_BYTES,
+        }),
+        Err(MoePlanError::ZeroLayersOrExperts)
+    );
+    assert_eq!(
+        plan_moe_tier_budget(&MoeTierBudgetInput {
+            usable_vram_bytes: u64::MAX,
+            shared_backbone_and_kv_bytes: 0,
+            pinned_ram_arena_bytes: 0,
+            num_moe_layers: u32::MAX,
+            experts_per_layer: 2,
+            expert_parcel_bytes: 4096,
+            min_parcel_bytes: MIN_HARDWARE_PARCEL_BYTES,
+        }),
+        Err(MoePlanError::ArithmeticOverflow)
+    );
+}
+
+#[test]
+fn moe_cpu_vs_pcie_crossover_oracle() {
+    use nomos_core::dataplane::{
+        CrossoverInput, ExpertExecutionMode, MoePlanError, select_expert_execution_mode,
+    };
+
+    let base = CrossoverInput {
+        batch_tokens: 1,
+        cpu_ram_bw_mb_s: 19_000,
+        pcie_h2d_bw_mb_s: 6_680,
+        gpu_vram_bw_mb_s: 192_000,
+    };
+    assert_eq!(
+        select_expert_execution_mode(&base),
+        Ok(ExpertExecutionMode::CpuInPlaceAvx)
+    );
+    assert_eq!(
+        select_expert_execution_mode(&CrossoverInput {
+            batch_tokens: 2,
+            ..base
+        }),
+        Ok(ExpertExecutionMode::CpuInPlaceAvx)
+    );
+    assert_eq!(
+        select_expert_execution_mode(&CrossoverInput {
+            batch_tokens: 3,
+            ..base
+        }),
+        Ok(ExpertExecutionMode::GpuAsyncH2dDma)
+    );
+    assert_eq!(
+        select_expert_execution_mode(&CrossoverInput {
+            batch_tokens: 16,
+            ..base
+        }),
+        Ok(ExpertExecutionMode::GpuAsyncH2dDma)
+    );
+
+    // Zero batch or bandwidth must fail closed.
+    assert_eq!(
+        select_expert_execution_mode(&CrossoverInput {
+            batch_tokens: 0,
+            ..base
+        }),
+        Err(MoePlanError::ZeroBatchOrBandwidth)
+    );
+    assert_eq!(
+        select_expert_execution_mode(&CrossoverInput {
+            pcie_h2d_bw_mb_s: 0,
+            ..base
+        }),
+        Err(MoePlanError::ZeroBatchOrBandwidth)
+    );
+}
+
+#[test]
+fn moe_expert_slab_cache_clock_eviction_oracle() {
+    use nomos_core::dataplane::{ExpertSlabCache, MoePlanError, SlabAccessDecision};
+
+    assert_eq!(
+        ExpertSlabCache::try_new(0),
+        Err(MoePlanError::ZeroCacheCapacity)
+    );
+
+    let mut cache = ExpertSlabCache::try_new(2).expect("two-slot slab cache");
+    assert_eq!(
+        cache.access(10, 4096, 8192),
+        Ok(SlabAccessDecision::PageInFixed {
+            slot_index: 0,
+            evicted_key: None,
+            file_offset_4k: 4096,
+            byte_len_4k: 8192,
+        })
+    );
+    assert_eq!(
+        cache.access(20, 12288, 8192),
+        Ok(SlabAccessDecision::PageInFixed {
+            slot_index: 1,
+            evicted_key: None,
+            file_offset_4k: 12288,
+            byte_len_4k: 8192,
+        })
+    );
+    // Hit on key 10 marks slot 0 referenced so clock hand skips it and evicts slot 1 (key 20).
+    assert_eq!(
+        cache.access(10, 4096, 8192),
+        Ok(SlabAccessDecision::Hit { slot_index: 0 })
+    );
+    assert_eq!(
+        cache.access(30, 20480, 8192),
+        Ok(SlabAccessDecision::PageInFixed {
+            slot_index: 1,
+            evicted_key: Some(20),
+            file_offset_4k: 20480,
+            byte_len_4k: 8192,
+        })
+    );
+    // Unaligned offset or zero length fails closed.
+    assert_eq!(
+        cache.access(40, 4097, 8192),
+        Err(MoePlanError::ZeroOrUnalignedExpertParcel)
+    );
+    assert_eq!(
+        cache.access(40, 4096, 0),
+        Err(MoePlanError::ZeroOrUnalignedExpertParcel)
+    );
+}
