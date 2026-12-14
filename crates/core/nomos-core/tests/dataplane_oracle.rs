@@ -481,6 +481,31 @@ fn moe_expert_slab_cache_clock_eviction_oracle() {
             byte_len_4k: 8192,
         })
     );
+    // Clock hand wrapped to slot 0 whose reference bit was cleared on the previous sweep,
+    // so key 40 evicts slot 0 (key 10); hitting key 40 then forces key 50 to evict newly
+    // inserted unreferenced slot 1 (key 30).
+    assert_eq!(
+        cache.access(40, 28672, 8192),
+        Ok(SlabAccessDecision::PageInFixed {
+            slot_index: 0,
+            evicted_key: Some(10),
+            file_offset_4k: 28672,
+            byte_len_4k: 8192,
+        })
+    );
+    assert_eq!(
+        cache.access(40, 28672, 8192),
+        Ok(SlabAccessDecision::Hit { slot_index: 0 })
+    );
+    assert_eq!(
+        cache.access(50, 36864, 8192),
+        Ok(SlabAccessDecision::PageInFixed {
+            slot_index: 1,
+            evicted_key: Some(30),
+            file_offset_4k: 36864,
+            byte_len_4k: 8192,
+        })
+    );
     // Unaligned offset or zero length fails closed.
     assert_eq!(
         cache.access(40, 4097, 8192),
