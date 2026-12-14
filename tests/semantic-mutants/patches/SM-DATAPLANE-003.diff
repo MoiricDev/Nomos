@@ -1,6 +1,6 @@
 --- a/crates/core/nomos-core/src/dataplane/moe.rs
 +++ b/crates/core/nomos-core/src/dataplane/moe.rs
-@@ -87,9 +87,6 @@
+@@ -131,15 +131,12 @@
      if input.expert_parcel_bytes == 0 || (input.expert_parcel_bytes & 4095) != 0 {
          return Err(MoePlanError::ZeroOrUnalignedExpertParcel);
      }
@@ -10,12 +10,10 @@
      let total_experts = input
          .num_moe_layers
          .checked_mul(input.experts_per_layer)
-@@ -95,7 +92,7 @@
-         .checked_mul(input.experts_per_layer)
          .ok_or(MoePlanError::ArithmeticOverflow)?;
  
 -    let vram_headroom = input.usable_vram_bytes - input.shared_backbone_and_kv_bytes;
 +    let vram_headroom = input.usable_vram_bytes.saturating_sub(input.shared_backbone_and_kv_bytes);
-     let vram_expert_slots = (vram_headroom / input.expert_parcel_bytes)
-         .min(u64::from(total_experts)) as u32;
+     let vram_expert_slots =
+         (vram_headroom / input.expert_parcel_bytes).min(u64::from(total_experts)) as u32;
      let remaining_after_vram = total_experts - vram_expert_slots;
