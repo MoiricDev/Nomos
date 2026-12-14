@@ -2,13 +2,13 @@
 //! GGUF v3 4 KiB alignment, and Cezanne SMU clock frame decoding).
 
 use nomos_core::dataplane::{
-    BTRFS_SUPER_MAGIC, DataplaneFsAssessment, DataplaneFsVariance, DataplaneStorageRole,
-    EXT4_SUPER_MAGIC, FIEMAP_EXTENT_DELALLOC, FIEMAP_EXTENT_ENCODED, FIEMAP_EXTENT_NOT_ALIGNED,
-    FIEMAP_EXTENT_SHARED, FIEMAP_EXTENT_UNKNOWN, FIEMAP_EXTENT_UNWRITTEN, FiemapError,
-    FiemapExtentInput, GGUF_MAGIC, GGUF_V3_VERSION, GgufAlignmentError, GgufV3Layout,
-    NamespaceLbaSpan, SMU_CLOCK_MAX_MHZ, SMU_CLOCK_MIN_MHZ, SmuClockError, SmuClockFrame,
-    TMPFS_MAGIC, XFS_SB_MAGIC, assess_dataplane_fs, decode_smu_pm_clocks, translate_fiemap_extent,
-    validate_gguf_v3_alignment,
+    assess_dataplane_fs, decode_smu_pm_clocks, translate_fiemap_extent, validate_gguf_v3_alignment,
+    DataplaneFsAssessment, DataplaneFsVariance, DataplaneStorageRole, FiemapError,
+    FiemapExtentInput, GgufAlignmentError, GgufV3Layout, NamespaceLbaSpan, SmuClockError,
+    SmuClockFrame, BTRFS_SUPER_MAGIC, EXT4_SUPER_MAGIC, FIEMAP_EXTENT_DELALLOC,
+    FIEMAP_EXTENT_ENCODED, FIEMAP_EXTENT_NOT_ALIGNED, FIEMAP_EXTENT_SHARED, FIEMAP_EXTENT_UNKNOWN,
+    FIEMAP_EXTENT_UNWRITTEN, GGUF_MAGIC, GGUF_V3_VERSION, SMU_CLOCK_MAX_MHZ, SMU_CLOCK_MIN_MHZ,
+    TMPFS_MAGIC, XFS_SB_MAGIC,
 };
 
 #[test]
@@ -274,7 +274,7 @@ fn smu_pm_clock_frame_decoding_oracle() {
 #[test]
 fn moe_three_tier_budget_planner_oracle() {
     use nomos_core::dataplane::{
-        MIN_HARDWARE_PARCEL_BYTES, MoePlanError, MoeTierBudgetInput, plan_moe_tier_budget,
+        plan_moe_tier_budget, MoePlanError, MoeTierBudgetInput, MIN_HARDWARE_PARCEL_BYTES,
     };
 
     // Edge appliance with 3.70 GiB usable VRAM, 1.30 GiB backbone+KV, 2.50 GiB pinned RAM arena,
@@ -387,7 +387,7 @@ fn moe_three_tier_budget_planner_oracle() {
 #[test]
 fn moe_cpu_vs_pcie_crossover_oracle() {
     use nomos_core::dataplane::{
-        CrossoverInput, ExpertExecutionMode, MoePlanError, select_expert_execution_mode,
+        select_expert_execution_mode, CrossoverInput, ExpertExecutionMode, MoePlanError,
     };
 
     let base = CrossoverInput {
@@ -516,5 +516,452 @@ fn moe_expert_slab_cache_clock_eviction_oracle() {
     assert_eq!(
         cache.access(40, 4096, 0),
         Err(MoePlanError::ZeroOrUnalignedExpertParcel)
+    );
+}
+
+#[test]
+fn moe_variable_pin_manifest_oracle() {
+    use nomos_core::dataplane::{
+        plan_variable_pin_manifest, ExpertPinCandidate, MoePlanError, PinManifestBudget,
+    };
+
+    const Q4_EXPERT: u64 = 6_193_152; // 1512 * 4096
+    const Q6_EXPERT: u64 = 7_139_328; // 1743 * 4096
+
+    // Nominal budget: available VRAM after backbone = 20_000_000, safety headroom = 6_000_000,
+    // leaving 14_000_000 bytes for experts.
+    // Ranked order: (1, 0) [freq 500, Q6 7_139_328] -> fits (7_139_328)
+    //               (0, 2) [freq 400, Q6 7_139_328] -> 14_278_656 > 14_000_000 -> cold
+    //               (0, 1) [freq 300, Q4 6_193_152] -> 13_332_480 <= 14_000_000 -> fits!
+    //               (2, 1) [freq 300, Q4 6_193_152] -> tie-breaks after (0, 1), doesn't fit -> cold
+    //               (0, 5) [freq 300, Q4 6_193_152] -> tie-breaks after (0, 1) before (2, 1) -> cold
+    let candidates = [
+        ExpertPinCandidate {
+            layer: 2,
+            expert: 1,
+            byte_len_4k: Q4_EXPERT,
+            frequency: 300,
+        },
+        ExpertPinCandidate {
+            layer: 0,
+            expert: 2,
+            byte_len_4k: Q6_EXPERT,
+            frequency: 400,
+        },
+        ExpertPinCandidate {
+            layer: 0,
+            expert: 5,
+            byte_len_4k: Q4_EXPERT,
+            frequency: 300,
+        },
+        ExpertPinCandidate {
+            layer: 1,
+            expert: 0,
+            byte_len_4k: Q6_EXPERT,
+            frequency: 500,
+        },
+        ExpertPinCandidate {
+            layer: 0,
+            expert: 1,
+            byte_len_4k: Q4_EXPERT,
+            frequency: 300,
+        },
+    ];
+
+    let nominal = plan_variable_pin_manifest(
+        &PinManifestBudget {
+            usable_vram_bytes: 30_000_000,
+            shared_backbone_and_kv_bytes: 10_000_000,
+            safety_headroom_bytes: 6_000_000,
+            min_headroom_bytes: 2_000_000,
+        },
+        &candidates,
+    )
+    .expect("valid variable-size pin manifest");
+
+    assert!(!nominal.headroom_shrunk);
+    assert_eq!(nominal.effective_headroom_bytes, 6_000_000);
+    assert_eq!(nominal.pinned.len(), 2);
+    assert_eq!(nominal.pinned[0].layer, 1);
+    assert_eq!(nominal.pinned[0].expert, 0);
+    assert_eq!(nominal.pinned[1].layer, 0);
+    assert_eq!(nominal.pinned[1].expert, 1);
+    assert_eq!(nominal.cold_experts, 3);
+    assert_eq!(nominal.pinned_bytes, Q6_EXPERT + Q4_EXPERT);
+    assert_eq!(
+        nominal.vram_reserved_bytes,
+        10_000_000 + Q6_EXPERT + Q4_EXPERT + 6_000_000
+    );
+
+    // Exact byte-budget fit boundary: next == expert_budget must be pinned, and
+    // equal-frequency tie-breaking orders ascending by (layer, expert).
+    let exact_tie = plan_variable_pin_manifest(
+        &PinManifestBudget {
+            usable_vram_bytes: 10_000_000 + Q4_EXPERT + Q4_EXPERT + 1_000_000,
+            shared_backbone_and_kv_bytes: 10_000_000,
+            safety_headroom_bytes: 1_000_000,
+            min_headroom_bytes: 1_000_000,
+        },
+        &[
+            ExpertPinCandidate {
+                layer: 1,
+                expert: 0,
+                byte_len_4k: Q4_EXPERT,
+                frequency: 50,
+            },
+            ExpertPinCandidate {
+                layer: 0,
+                expert: 3,
+                byte_len_4k: Q4_EXPERT,
+                frequency: 50,
+            },
+            ExpertPinCandidate {
+                layer: 0,
+                expert: 1,
+                byte_len_4k: Q4_EXPERT,
+                frequency: 50,
+            },
+        ],
+    )
+    .expect("exact-fit manifest");
+    assert!(!exact_tie.headroom_shrunk);
+    assert_eq!(exact_tie.pinned.len(), 2);
+    assert_eq!(
+        (exact_tie.pinned[0].layer, exact_tie.pinned[0].expert),
+        (0, 1)
+    );
+    assert_eq!(
+        (exact_tie.pinned[1].layer, exact_tie.pinned[1].expert),
+        (0, 3)
+    );
+    assert_eq!(exact_tie.cold_experts, 1);
+    assert_eq!(exact_tie.pinned_bytes, 2 * Q4_EXPERT);
+
+    // Exact safety-headroom boundary (available == safety_headroom_bytes) does NOT shrink headroom.
+    let at_safety = plan_variable_pin_manifest(
+        &PinManifestBudget {
+            usable_vram_bytes: 16_000_000,
+            shared_backbone_and_kv_bytes: 10_000_000,
+            safety_headroom_bytes: 6_000_000,
+            min_headroom_bytes: 2_000_000,
+        },
+        &candidates[..1],
+    )
+    .expect("at-safety boundary");
+    assert!(!at_safety.headroom_shrunk);
+    assert_eq!(at_safety.effective_headroom_bytes, 6_000_000);
+    assert_eq!(at_safety.pinned.len(), 0);
+    assert_eq!(at_safety.cold_experts, 1);
+
+    // Tight VRAM below safety_headroom_bytes automatically shrinks headroom to min_headroom_bytes.
+    let shrunk = plan_variable_pin_manifest(
+        &PinManifestBudget {
+            usable_vram_bytes: 10_000_000 + Q4_EXPERT + 2_000_000,
+            shared_backbone_and_kv_bytes: 10_000_000,
+            safety_headroom_bytes: Q4_EXPERT + 2_000_001,
+            min_headroom_bytes: 2_000_000,
+        },
+        &candidates[..1],
+    )
+    .expect("shrunk-headroom manifest");
+    assert!(shrunk.headroom_shrunk);
+    assert_eq!(shrunk.effective_headroom_bytes, 2_000_000);
+    assert_eq!(shrunk.pinned.len(), 1);
+    assert_eq!(shrunk.pinned_bytes, Q4_EXPERT);
+
+    // Zero headroom boundary where available == 0 == min_headroom_bytes succeeds with 0 pinned.
+    let zero_headroom = plan_variable_pin_manifest(
+        &PinManifestBudget {
+            usable_vram_bytes: 10_000_000,
+            shared_backbone_and_kv_bytes: 10_000_000,
+            safety_headroom_bytes: 0,
+            min_headroom_bytes: 0,
+        },
+        &candidates[..1],
+    )
+    .expect("zero-headroom boundary");
+    assert!(!zero_headroom.headroom_shrunk);
+    assert_eq!(zero_headroom.pinned.len(), 0);
+    assert_eq!(zero_headroom.vram_reserved_bytes, 10_000_000);
+
+    // Negative controls: inverted headroom, backbone > VRAM, available < min_headroom,
+    // unaligned or zero parcel, and duplicate (layer, expert).
+    assert_eq!(
+        plan_variable_pin_manifest(
+            &PinManifestBudget {
+                usable_vram_bytes: 30_000_000,
+                shared_backbone_and_kv_bytes: 10_000_000,
+                safety_headroom_bytes: 1_000_000,
+                min_headroom_bytes: 1_000_001,
+            },
+            &[],
+        ),
+        Err(MoePlanError::InvalidHeadroomBounds)
+    );
+    assert_eq!(
+        plan_variable_pin_manifest(
+            &PinManifestBudget {
+                usable_vram_bytes: 10_000_000,
+                shared_backbone_and_kv_bytes: 10_000_001,
+                safety_headroom_bytes: 0,
+                min_headroom_bytes: 0,
+            },
+            &[],
+        ),
+        Err(MoePlanError::BackboneExceedsVram)
+    );
+    assert_eq!(
+        plan_variable_pin_manifest(
+            &PinManifestBudget {
+                usable_vram_bytes: 11_999_999,
+                shared_backbone_and_kv_bytes: 10_000_000,
+                safety_headroom_bytes: 4_000_000,
+                min_headroom_bytes: 2_000_000,
+            },
+            &[],
+        ),
+        Err(MoePlanError::BackboneExceedsVram)
+    );
+    assert_eq!(
+        plan_variable_pin_manifest(
+            &PinManifestBudget {
+                usable_vram_bytes: 30_000_000,
+                shared_backbone_and_kv_bytes: 10_000_000,
+                safety_headroom_bytes: 2_000_000,
+                min_headroom_bytes: 1_000_000,
+            },
+            &[ExpertPinCandidate {
+                layer: 0,
+                expert: 0,
+                byte_len_4k: 0,
+                frequency: 10,
+            }],
+        ),
+        Err(MoePlanError::ZeroOrUnalignedExpertParcel)
+    );
+    assert_eq!(
+        plan_variable_pin_manifest(
+            &PinManifestBudget {
+                usable_vram_bytes: 30_000_000,
+                shared_backbone_and_kv_bytes: 10_000_000,
+                safety_headroom_bytes: 2_000_000,
+                min_headroom_bytes: 1_000_000,
+            },
+            &[ExpertPinCandidate {
+                layer: 0,
+                expert: 0,
+                byte_len_4k: 4097,
+                frequency: 10,
+            }],
+        ),
+        Err(MoePlanError::ZeroOrUnalignedExpertParcel)
+    );
+    assert_eq!(
+        plan_variable_pin_manifest(
+            &PinManifestBudget {
+                usable_vram_bytes: 30_000_000,
+                shared_backbone_and_kv_bytes: 10_000_000,
+                safety_headroom_bytes: 2_000_000,
+                min_headroom_bytes: 1_000_000,
+            },
+            &[
+                ExpertPinCandidate {
+                    layer: 3,
+                    expert: 7,
+                    byte_len_4k: Q4_EXPERT,
+                    frequency: 10,
+                },
+                ExpertPinCandidate {
+                    layer: 3,
+                    expert: 7,
+                    byte_len_4k: Q4_EXPERT,
+                    frequency: 20,
+                },
+            ],
+        ),
+        Err(MoePlanError::DuplicateExpertEntry)
+    );
+}
+
+#[test]
+fn moe_lookahead_prefetch_scheduler_oracle() {
+    use nomos_core::dataplane::{
+        plan_lookahead_prefetch, ExpertId, LookaheadConfig, LookaheadPrefetchPlan, MoePlanError,
+    };
+
+    let cfg = LookaheadConfig {
+        distance: 2,
+        candidate_width: 5,
+        total_moe_layers: 22,
+    };
+
+    // At current_layer = 4, target_layer = 6.
+    // VRAM pinned has (6, 3) and unrelated (5, 9).
+    // Resident slots has (6, 11) and unrelated (7, 1).
+    // Predicted list has duplicates and exceeds candidate_width (5):
+    // First 5: [3, 9, 11, 9, 1]; trailing [20, 21] must be truncated.
+    let plan = plan_lookahead_prefetch(
+        &cfg,
+        4,
+        &[3, 9, 11, 9, 1, 20, 21],
+        &[
+            ExpertId {
+                layer: 6,
+                expert: 3,
+            },
+            ExpertId {
+                layer: 5,
+                expert: 9,
+            },
+        ],
+        &[
+            ExpertId {
+                layer: 6,
+                expert: 11,
+            },
+            ExpertId {
+                layer: 7,
+                expert: 1,
+            },
+        ],
+    )
+    .expect("valid lookahead prefetch plan");
+
+    assert_eq!(
+        plan,
+        LookaheadPrefetchPlan {
+            target_layer: Some(6),
+            to_prefetch: vec![
+                ExpertId {
+                    layer: 6,
+                    expert: 9,
+                },
+                ExpertId {
+                    layer: 6,
+                    expert: 1,
+                },
+            ],
+        }
+    );
+
+    // Exact last valid target layer (19 + 2 == 21 < 22) produces Some(21).
+    let last_valid =
+        plan_lookahead_prefetch(&cfg, 19, &[4], &[], &[]).expect("last valid lookahead layer");
+    assert_eq!(
+        last_valid,
+        LookaheadPrefetchPlan {
+            target_layer: Some(21),
+            to_prefetch: vec![ExpertId {
+                layer: 21,
+                expert: 4,
+            }],
+        }
+    );
+
+    // Target layer at or past total_moe_layers (20 + 2 == 22) returns None and empty prefetch.
+    let past_end = plan_lookahead_prefetch(&cfg, 20, &[4, 5], &[], &[])
+        .expect("past-end lookahead returns empty");
+    assert_eq!(
+        past_end,
+        LookaheadPrefetchPlan {
+            target_layer: None,
+            to_prefetch: vec![],
+        }
+    );
+
+    // Negative controls: zero distance, zero width, zero total layers, current_layer >= total.
+    assert_eq!(
+        plan_lookahead_prefetch(&LookaheadConfig { distance: 0, ..cfg }, 0, &[1], &[], &[],),
+        Err(MoePlanError::InvalidLookaheadConfig)
+    );
+    assert_eq!(
+        plan_lookahead_prefetch(
+            &LookaheadConfig {
+                candidate_width: 0,
+                ..cfg
+            },
+            0,
+            &[1],
+            &[],
+            &[],
+        ),
+        Err(MoePlanError::InvalidLookaheadConfig)
+    );
+    assert_eq!(
+        plan_lookahead_prefetch(
+            &LookaheadConfig {
+                total_moe_layers: 0,
+                ..cfg
+            },
+            0,
+            &[1],
+            &[],
+            &[],
+        ),
+        Err(MoePlanError::InvalidLookaheadConfig)
+    );
+    assert_eq!(
+        plan_lookahead_prefetch(&cfg, 22, &[1], &[], &[]),
+        Err(MoePlanError::LayerOutOfRange)
+    );
+}
+
+#[test]
+fn moe_cold_expert_gate_weight_skip_oracle() {
+    use nomos_core::dataplane::{
+        evaluate_cold_expert_skip, ColdSkipDecision, ExpertTier, MoePlanError,
+        GATE_WEIGHT_BPS_SCALE,
+    };
+
+    // VRAM-resident experts ALWAYS execute, even when gate weight is 0 and tau is 10_000.
+    assert_eq!(
+        evaluate_cold_expert_skip(ExpertTier::VramResident, 0, GATE_WEIGHT_BPS_SCALE),
+        Ok(ColdSkipDecision::Execute)
+    );
+    assert_eq!(
+        evaluate_cold_expert_skip(ExpertTier::VramResident, 500, 2_000),
+        Ok(ColdSkipDecision::Execute)
+    );
+
+    // Cold experts (HostPinnedArena and NvmePaged) skip strictly below tau_bps (e.g. 2_000 = 0.20).
+    for cold_tier in [ExpertTier::HostPinnedArena, ExpertTier::NvmePaged] {
+        assert_eq!(
+            evaluate_cold_expert_skip(cold_tier, 1_999, 2_000),
+            Ok(ColdSkipDecision::SkipCold)
+        );
+        assert_eq!(
+            evaluate_cold_expert_skip(cold_tier, 2_000, 2_000),
+            Ok(ColdSkipDecision::Execute)
+        );
+        assert_eq!(
+            evaluate_cold_expert_skip(cold_tier, 0, 0),
+            Ok(ColdSkipDecision::Execute)
+        );
+        assert_eq!(
+            evaluate_cold_expert_skip(cold_tier, GATE_WEIGHT_BPS_SCALE, GATE_WEIGHT_BPS_SCALE),
+            Ok(ColdSkipDecision::Execute)
+        );
+        assert_eq!(
+            evaluate_cold_expert_skip(cold_tier, 9_999, GATE_WEIGHT_BPS_SCALE),
+            Ok(ColdSkipDecision::SkipCold)
+        );
+    }
+
+    // Values above GATE_WEIGHT_BPS_SCALE (10_000) fail closed.
+    assert_eq!(
+        evaluate_cold_expert_skip(
+            ExpertTier::HostPinnedArena,
+            GATE_WEIGHT_BPS_SCALE + 1,
+            2_000
+        ),
+        Err(MoePlanError::GateWeightOutOfRange)
+    );
+    assert_eq!(
+        evaluate_cold_expert_skip(
+            ExpertTier::HostPinnedArena,
+            2_000,
+            GATE_WEIGHT_BPS_SCALE + 1
+        ),
+        Err(MoePlanError::GateWeightOutOfRange)
     );
 }

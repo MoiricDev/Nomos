@@ -1,0 +1,12 @@
+--- a/crates/core/nomos-core/src/dataplane/moe.rs
++++ b/crates/core/nomos-core/src/dataplane/moe.rs
+@@ -418,7 +418,7 @@
+     for candidate in ranked {
+         let next = pinned_bytes
+             .checked_add(candidate.byte_len_4k)
+             .ok_or(MoePlanError::ArithmeticOverflow)?;
+-        if next <= expert_budget {
++        if pinned_bytes <= expert_budget {
+             pinned_bytes = next;
+             pinned.push(candidate);
+         } else {

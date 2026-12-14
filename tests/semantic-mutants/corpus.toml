@@ -890,3 +890,23 @@ crate = "nomos-core"
 patch = "patches/SM-DATAPLANE-004.diff"
 test = "moe_cpu_vs_pcie_crossover_oracle"
 status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-005"
+property = "N12"
+threat = "variable-size MoE pin-manifest planning overcommits GPU VRAM past the effective byte budget"
+wrong_behavior = "plan_variable_pin_manifest checks pinned_bytes <= expert_budget instead of next <= expert_budget"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-005.diff"
+test = "moe_variable_pin_manifest_oracle"
+status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-006"
+property = "N12"
+threat = "cold-expert gate-weight skip policy drops VRAM-resident experts whose gate weight falls below tau_bps"
+wrong_behavior = "evaluate_cold_expert_skip applies the tau_bps skip check to ExpertTier::VramResident"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-006.diff"
+test = "moe_cold_expert_gate_weight_skip_oracle"
+status = "active"

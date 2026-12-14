@@ -1,0 +1,22 @@
+--- a/crates/core/nomos-core/src/dataplane/moe.rs
++++ b/crates/core/nomos-core/src/dataplane/moe.rs
+@@ -505,13 +505,10 @@
+     if normalized_gate_weight_bps > GATE_WEIGHT_BPS_SCALE || tau_bps > GATE_WEIGHT_BPS_SCALE {
+         return Err(MoePlanError::GateWeightOutOfRange);
+     }
+-    match tier {
+-        ExpertTier::VramResident => Ok(ColdSkipDecision::Execute),
+-        ExpertTier::HostPinnedArena | ExpertTier::NvmePaged => {
+-            if normalized_gate_weight_bps < tau_bps {
+-                Ok(ColdSkipDecision::SkipCold)
+-            } else {
+-                Ok(ColdSkipDecision::Execute)
+-            }
+-        }
++    let _ = tier;
++    if normalized_gate_weight_bps < tau_bps {
++        Ok(ColdSkipDecision::SkipCold)
++    } else {
++        Ok(ColdSkipDecision::Execute)
+     }
+ }
