@@ -1,8 +1,8 @@
 --- a/crates/core/nomos-core/src/dataplane/moe.rs
 +++ b/crates/core/nomos-core/src/dataplane/moe.rs
-@@ -137,7 +137,7 @@
-         u128::from(input.cpu_ram_bw_mb_s)
-             * (u128::from(input.gpu_vram_bw_mb_s) + u128::from(input.pcie_h2d_bw_mb_s));
+@@ -191,7 +191,7 @@
+     let rhs = u128::from(input.cpu_ram_bw_mb_s)
+         * (u128::from(input.gpu_vram_bw_mb_s) + u128::from(input.pcie_h2d_bw_mb_s));
  
 -    if lhs < rhs {
 +    if lhs >= rhs {
