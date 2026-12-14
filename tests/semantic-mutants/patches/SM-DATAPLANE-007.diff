@@ -1,13 +1,13 @@
 --- a/crates/core/nomos-core/src/dataplane/moe.rs
 +++ b/crates/core/nomos-core/src/dataplane/moe.rs
-@@ -688,10 +688,8 @@
+@@ -744,10 +744,8 @@
      for (idx, candidate) in sorted.iter().enumerate() {
          let compact_units = candidate.compact_units as usize;
          let full_units = candidate.full_units as usize;
 -        let compact_score = u128::from(candidate.routing_weight_q16)
 -            * u128::from(candidate.compact_gain_micro_nats);
--        let full_score = u128::from(candidate.routing_weight_q16)
--            * u128::from(candidate.full_gain_micro_nats);
+-        let full_score =
+-            u128::from(candidate.routing_weight_q16) * u128::from(candidate.full_gain_micro_nats);
 +        let compact_score = u128::from(candidate.compact_gain_micro_nats);
 +        let full_score = u128::from(candidate.full_gain_micro_nats);
          let row_offset = idx * stride;

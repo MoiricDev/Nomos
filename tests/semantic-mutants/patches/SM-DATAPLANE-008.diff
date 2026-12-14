@@ -1,11 +1,11 @@
 --- a/crates/core/nomos-core/src/dataplane/moe.rs
 +++ b/crates/core/nomos-core/src/dataplane/moe.rs
-@@ -780,7 +780,7 @@
-         }
-         ColdSkipPolicy::Renormalize => {
-             let sum: u32 = active.iter().map(|e| u32::from(e.gate_weight_bps)).sum();
--            if sum > 0 {
-+            if sum == u32::MAX {
-                 renormalize_bps_largest_remainder(&mut active, sum);
+@@ -912,7 +912,7 @@
              }
-             Ok(ColdSkipPlan {
+             if policy == ColdSkipPolicy::Renormalize {
+                 let sum: u32 = active.iter().map(|e| u32::from(e.gate_weight_bps)).sum();
+-                if sum > 0 {
++                if sum == u32::MAX {
+                     renormalize_bps_largest_remainder(&mut active, sum);
+                 }
+             }
