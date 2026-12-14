@@ -2,7 +2,7 @@
 
 ## Scope
 
-Extend `nomos-core::dataplane::moe` with three pure `#![no_std]` integer-only Mixture-of-Experts (MoE) policy primitives specified in [ADR 0037](../../adr/0037-moe-mixed-precision-knapsack-and-io-budget.md): exact mixed-precision residency knapsack planning over up to three resident precision tiers (`VramLow`, `VramMid`, `VramHigh`) plus optional `Cold` offload (`allow_cold`) with bounded `MAX_KNAPSACK_CELLS` allocation, cold-skip policy variants (`Drop`, `Renormalize`, `RankSubstitute` with same-layer non-routed-cold enforcement), and fixed-point milli-miss I/O-budgeted look-ahead prefetch admission with recall gating.
+Extend `nomos-core::dataplane::moe` with three pure `#![no_std]` integer-only Mixture-of-Experts (MoE) policy primitives specified in [ADR 0037](../../adr/0037-moe-mixed-precision-knapsack-and-io-budget.md). The slice adds exact mixed-precision residency knapsack planning over up to three resident tiers (`VramLow`, `VramMid`, `VramHigh`) with optional `Cold` offload and a `MAX_KNAPSACK_CELLS` cap. It also adds cold-skip policy variants (`Drop`, `Renormalize`, same-layer `RankSubstitute`) and milli-miss I/O-budgeted look-ahead admission with recall gating.
 
 ## Layers
 
