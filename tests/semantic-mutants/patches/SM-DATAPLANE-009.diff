@@ -1,6 +1,6 @@
 --- a/crates/core/nomos-core/src/dataplane/moe.rs
 +++ b/crates/core/nomos-core/src/dataplane/moe.rs
-@@ -857,7 +857,7 @@
+@@ -980,7 +980,7 @@
      let lhs = required_bw_bytes_per_sec
          .checked_mul(u128::from(GATE_WEIGHT_BPS_SCALE))
          .ok_or(MoePlanError::ArithmeticOverflow)?;
