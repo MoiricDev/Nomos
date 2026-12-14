@@ -1,6 +1,6 @@
 --- a/crates/core/nomos-core/src/dataplane/moe.rs
 +++ b/crates/core/nomos-core/src/dataplane/moe.rs
-@@ -505,13 +505,10 @@
+@@ -528,14 +528,10 @@
      if normalized_gate_weight_bps > GATE_WEIGHT_BPS_SCALE || tau_bps > GATE_WEIGHT_BPS_SCALE {
          return Err(MoePlanError::GateWeightOutOfRange);
      }

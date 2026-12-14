@@ -2,13 +2,13 @@
 //! GGUF v3 4 KiB alignment, and Cezanne SMU clock frame decoding).
 
 use nomos_core::dataplane::{
-    assess_dataplane_fs, decode_smu_pm_clocks, translate_fiemap_extent, validate_gguf_v3_alignment,
-    DataplaneFsAssessment, DataplaneFsVariance, DataplaneStorageRole, FiemapError,
-    FiemapExtentInput, GgufAlignmentError, GgufV3Layout, NamespaceLbaSpan, SmuClockError,
-    SmuClockFrame, BTRFS_SUPER_MAGIC, EXT4_SUPER_MAGIC, FIEMAP_EXTENT_DELALLOC,
-    FIEMAP_EXTENT_ENCODED, FIEMAP_EXTENT_NOT_ALIGNED, FIEMAP_EXTENT_SHARED, FIEMAP_EXTENT_UNKNOWN,
-    FIEMAP_EXTENT_UNWRITTEN, GGUF_MAGIC, GGUF_V3_VERSION, SMU_CLOCK_MAX_MHZ, SMU_CLOCK_MIN_MHZ,
-    TMPFS_MAGIC, XFS_SB_MAGIC,
+    BTRFS_SUPER_MAGIC, DataplaneFsAssessment, DataplaneFsVariance, DataplaneStorageRole,
+    EXT4_SUPER_MAGIC, FIEMAP_EXTENT_DELALLOC, FIEMAP_EXTENT_ENCODED, FIEMAP_EXTENT_NOT_ALIGNED,
+    FIEMAP_EXTENT_SHARED, FIEMAP_EXTENT_UNKNOWN, FIEMAP_EXTENT_UNWRITTEN, FiemapError,
+    FiemapExtentInput, GGUF_MAGIC, GGUF_V3_VERSION, GgufAlignmentError, GgufV3Layout,
+    NamespaceLbaSpan, SMU_CLOCK_MAX_MHZ, SMU_CLOCK_MIN_MHZ, SmuClockError, SmuClockFrame,
+    TMPFS_MAGIC, XFS_SB_MAGIC, assess_dataplane_fs, decode_smu_pm_clocks, translate_fiemap_extent,
+    validate_gguf_v3_alignment,
 };
 
 #[test]
@@ -274,7 +274,7 @@ fn smu_pm_clock_frame_decoding_oracle() {
 #[test]
 fn moe_three_tier_budget_planner_oracle() {
     use nomos_core::dataplane::{
-        plan_moe_tier_budget, MoePlanError, MoeTierBudgetInput, MIN_HARDWARE_PARCEL_BYTES,
+        MIN_HARDWARE_PARCEL_BYTES, MoePlanError, MoeTierBudgetInput, plan_moe_tier_budget,
     };
 
     // Edge appliance with 3.70 GiB usable VRAM, 1.30 GiB backbone+KV, 2.50 GiB pinned RAM arena,
@@ -387,7 +387,7 @@ fn moe_three_tier_budget_planner_oracle() {
 #[test]
 fn moe_cpu_vs_pcie_crossover_oracle() {
     use nomos_core::dataplane::{
-        select_expert_execution_mode, CrossoverInput, ExpertExecutionMode, MoePlanError,
+        CrossoverInput, ExpertExecutionMode, MoePlanError, select_expert_execution_mode,
     };
 
     let base = CrossoverInput {
@@ -522,7 +522,7 @@ fn moe_expert_slab_cache_clock_eviction_oracle() {
 #[test]
 fn moe_variable_pin_manifest_oracle() {
     use nomos_core::dataplane::{
-        plan_variable_pin_manifest, ExpertPinCandidate, MoePlanError, PinManifestBudget,
+        ExpertPinCandidate, MoePlanError, PinManifestBudget, plan_variable_pin_manifest,
     };
 
     const Q4_EXPERT: u64 = 6_193_152; // 1512 * 4096
@@ -786,7 +786,7 @@ fn moe_variable_pin_manifest_oracle() {
 #[test]
 fn moe_lookahead_prefetch_scheduler_oracle() {
     use nomos_core::dataplane::{
-        plan_lookahead_prefetch, ExpertId, LookaheadConfig, LookaheadPrefetchPlan, MoePlanError,
+        ExpertId, LookaheadConfig, LookaheadPrefetchPlan, MoePlanError, plan_lookahead_prefetch,
     };
 
     let cfg = LookaheadConfig {
@@ -909,8 +909,8 @@ fn moe_lookahead_prefetch_scheduler_oracle() {
 #[test]
 fn moe_cold_expert_gate_weight_skip_oracle() {
     use nomos_core::dataplane::{
-        evaluate_cold_expert_skip, ColdSkipDecision, ExpertTier, MoePlanError,
-        GATE_WEIGHT_BPS_SCALE,
+        ColdSkipDecision, ExpertTier, GATE_WEIGHT_BPS_SCALE, MoePlanError,
+        evaluate_cold_expert_skip,
     };
 
     // VRAM-resident experts ALWAYS execute, even when gate weight is 0 and tau is 10_000.
