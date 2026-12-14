@@ -178,7 +178,8 @@ pub fn translate_fiemap_extent(
     sector_bytes: u64,
     extent: FiemapExtentInput,
 ) -> Result<NamespaceLbaSpan, FiemapError> {
-    if sector_bytes == 0 || !sector_bytes.is_power_of_two() || sector_bytes > DIRECT_IO_ALIGN_BYTES {
+    if sector_bytes == 0 || !sector_bytes.is_power_of_two() || sector_bytes > DIRECT_IO_ALIGN_BYTES
+    {
         return Err(FiemapError::InvalidSectorSize);
     }
     if extent.length == 0 {
