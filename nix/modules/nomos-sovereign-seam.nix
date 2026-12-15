@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   cfg = config.services.nomos.sovereignSeam;
@@ -17,6 +17,15 @@ let
       "[::1]:${toString cfg.acumen.devIngress.port}"
     else
       "${cfg.acumen.devIngress.address}:${toString cfg.acumen.devIngress.port}";
+
+  spindleConfigFile = pkgs.writeText "spindle.toml" ''
+    version = 1
+    socket = ${builtins.toJSON cfg.spindle.socketPath}
+    storage = ${builtins.toJSON cfg.spindle.stateDir}
+    quota_bytes = ${toString cfg.spindle.quotaBytes}
+  '';
+
+  acumenExtraArgs = map lib.escapeShellArg cfg.acumen.extraArgs;
 in
 {
   options.services.nomos.sovereignSeam = {
@@ -26,13 +35,13 @@ in
       package = lib.mkOption {
         type = lib.types.nullOr lib.types.package;
         default = null;
-        description = "Optional package providing the nomos-spindle daemon.";
+        description = "Optional package providing the FabricO11y spindle daemon.";
       };
 
       socketPath = lib.mkOption {
         type = lib.types.str;
         default = "/run/spindle/spindle.sock";
-        description = "Absolute Unix domain socket path for nomos-spindle (must not be under /tmp or /dev/shm).";
+        description = "Absolute Unix domain socket path for spindle (must not be under /tmp or /dev/shm).";
       };
 
       stateDir = lib.mkOption {
@@ -40,26 +49,44 @@ in
         default = "/var/lib/fabrico11y";
         description = "Persistent state directory for FabricO11y Spindle telemetry.";
       };
+
+      quotaBytes = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 268435456;
+        description = "Durable custody storage quota in bytes written to spindle.toml.";
+      };
     };
 
     acumen = {
       package = lib.mkOption {
         type = lib.types.nullOr lib.types.package;
         default = null;
-        description = "Optional package providing the nomos-acumen inference runtime.";
+        description = "Optional package providing the acumen-cli sovereign inference runtime.";
       };
 
       socketPath = lib.mkOption {
         type = lib.types.str;
         default = "/run/acumen/acumen.sock";
-        description = "Absolute Unix domain socket path for nomos-acumen (must not be under /tmp or /dev/shm).";
+        description = "Absolute Unix domain socket path for acumen-cli serve-uds (must not be under /tmp or /dev/shm).";
+      };
+
+      backend = lib.mkOption {
+        type = lib.types.enum [ "8b" "24b" "fake" ];
+        default = "8b";
+        description = "Backend selected via acumen-cli --backend (8b, 24b, or fake).";
+      };
+
+      extraArgs = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Additional CLI arguments forwarded to acumen-cli (for example --q4, --gguf, or --skew).";
       };
 
       devIngress = {
         enable = lib.mkOption {
           type = lib.types.bool;
           default = false;
-          description = "Enable opt-in loopback-only HTTP development ingress for nomos-acumen.";
+          description = "Enable opt-in loopback-only HTTP development ingress (acumen-cli dev-serve).";
         };
 
         address = lib.mkOption {
@@ -71,7 +98,7 @@ in
         port = lib.mkOption {
           type = lib.types.port;
           default = 8080;
-          description = "Loopback TCP port for nomos-acumen devIngress.";
+          description = "Loopback TCP port for acumen-cli dev-serve.";
         };
       };
     };
@@ -80,7 +107,7 @@ in
       package = lib.mkOption {
         type = lib.types.nullOr lib.types.package;
         default = null;
-        description = "Optional package providing the nomos-hexcore control-plane agent.";
+        description = "Optional package providing the HexCore control-plane agent.";
       };
     };
   };
@@ -127,18 +154,19 @@ in
       wantedBy = [ "multi-user.target" ];
       after = [ "local-fs.target" ];
       serviceConfig = {
+        Type = "notify";
         Slice = "fabrico11y.slice";
         StateDirectory = "fabrico11y";
         StateDirectoryMode = "0750";
         RuntimeDirectory = "spindle";
         RuntimeDirectoryMode = "0750";
-        ExecStart = "${lib.getExe cfg.spindle.package} --socket ${lib.escapeShellArg cfg.spindle.socketPath} --state-dir ${lib.escapeShellArg cfg.spindle.stateDir}";
+        ExecStart = "${lib.getExe cfg.spindle.package} serve ${spindleConfigFile}";
         Restart = "on-failure";
       };
     };
 
     systemd.services.nomos-acumen = lib.mkIf (cfg.acumen.package != null) {
-      description = "Nomos Sovereign Acumen Inference Runtime";
+      description = "Nomos Sovereign Acumen Inference Runtime (UDS)";
       wantedBy = [ "multi-user.target" ];
       after = [ "nomos-spindle.service" ];
       environment = {
@@ -151,9 +179,43 @@ in
         LimitMEMLOCK = "infinity";
         RuntimeDirectory = "acumen";
         RuntimeDirectoryMode = "0750";
-        ExecStart =
-          "${lib.getExe cfg.acumen.package} --socket ${lib.escapeShellArg cfg.acumen.socketPath} --spindle-socket ${lib.escapeShellArg cfg.spindle.socketPath}"
-          + lib.optionalString cfg.acumen.devIngress.enable " --dev-ingress ${lib.escapeShellArg devIngressAddr}";
+        ExecStart = lib.concatStringsSep " " (
+          [
+            (lib.getExe cfg.acumen.package)
+            "serve-uds"
+            "--socket"
+            (lib.escapeShellArg cfg.acumen.socketPath)
+            "--backend"
+            cfg.acumen.backend
+          ]
+          ++ acumenExtraArgs
+        );
+        Restart = "on-failure";
+      };
+    };
+
+    systemd.services.nomos-acumen-dev = lib.mkIf (cfg.acumen.package != null && cfg.acumen.devIngress.enable) {
+      description = "Nomos Sovereign Acumen Loopback Development Ingress";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "nomos-spindle.service" ];
+      environment = {
+        ACUMEN_DEV_INGRESS = devIngressAddr;
+        ACUMEN_SOCKET = cfg.acumen.socketPath;
+        SPINDLE_SOCKET = cfg.spindle.socketPath;
+      };
+      serviceConfig = {
+        LimitMEMLOCK = "infinity";
+        ExecStart = lib.concatStringsSep " " (
+          [
+            (lib.getExe cfg.acumen.package)
+            "dev-serve"
+            "--bind"
+            (lib.escapeShellArg devIngressAddr)
+            "--backend"
+            cfg.acumen.backend
+          ]
+          ++ acumenExtraArgs
+        );
         Restart = "on-failure";
       };
     };
