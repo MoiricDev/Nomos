@@ -299,6 +299,30 @@ fn sovereign_seam_boundary_rejection_oracle() {
         assert!(!format!("{err}").is_empty());
     }
 
+    // Exact path.len() == 2 minimum absolute path boundary (kills ge-to-gt on len >= 2).
+    let min_len_endpoints = [
+        ep(
+            SovereignServiceRole::Spindle,
+            "/s",
+            None,
+            SocketProbeStatus::Reachable,
+        ),
+        ep(
+            SovereignServiceRole::Acumen,
+            "/a",
+            None,
+            SocketProbeStatus::Reachable,
+        ),
+    ];
+    assert_eq!(
+        assess_sovereign_service_seam(&min_len_endpoints),
+        SovereignSeamAssessment::Satisfied
+    );
+    assert_eq!(
+        plan_sovereign_seam_wiring(&min_len_endpoints),
+        Ok(SeamWiringPlan::empty())
+    );
+
     // Non-loopback or malformed dev_ingress_addr values must be rejected with NonLoopbackDevIngress.
     let invalid_ingress = [
         "0.0.0.0:8080",
