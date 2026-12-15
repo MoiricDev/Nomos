@@ -21,6 +21,7 @@
         nomos-loom = import ./nix/modules/nomos-loom.nix;
         binary-cache = import ./nix/modules/binary-cache.nix;
         inference-dataplane = import ./nix/modules/inference-dataplane.nix;
+        nomos-sovereign-seam = import ./nix/modules/nomos-sovereign-seam.nix;
         archetype-gce-hub = import ./nix/archetypes/gce-hub.nix;
         archetype-edge-gpu-cell = import ./nix/archetypes/edge-gpu-cell.nix;
 
@@ -34,6 +35,7 @@
             nomos-loom
             binary-cache
             inference-dataplane
+            nomos-sovereign-seam
           ];
         };
       };
