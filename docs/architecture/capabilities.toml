@@ -96,3 +96,17 @@ semantic_mutants = [
     "SM-DATAPLANE-008",
     "SM-DATAPLANE-009",
 ]
+
+[capabilities.sovereign-service-seam]
+owner = "nomos-core::dataplane::seam"
+layer = "core"
+status = "active"
+consumers = []
+forbid_redefinition = [
+    "pub fn assess_sovereign_service_seam",
+    "pub fn plan_sovereign_seam_wiring",
+]
+semantic_mutants = [
+    "SM-DATAPLANE-010",
+    "SM-DATAPLANE-011",
+]
