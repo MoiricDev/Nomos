@@ -940,3 +940,23 @@ crate = "nomos-core"
 patch = "patches/SM-DATAPLANE-009.diff"
 test = "moe_lookahead_io_admission_oracle"
 status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-010"
+property = "N4"
+threat = "a failed socket probe or missing required endpoint is treated as Absent and triggers premature provisioning, or wiring runs out of Spindle -> Acumen -> HexCore dependency order"
+wrong_behavior = "assess_sovereign_service_seam treats ProbeFailed as EndpointAbsent instead of Indeterminate"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-010.diff"
+test = "sovereign_seam_indeterminate_probe_and_dependency_order_oracle"
+status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-011"
+property = "N12"
+threat = "ephemeral /tmp or /dev/shm socket paths or non-loopback dev_ingress_addr listeners are accepted across the sovereign service seam"
+wrong_behavior = "assess_sovereign_service_seam accepts /tmp/* socket paths instead of returning EphemeralOrInvalidSocketPath"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-011.diff"
+test = "sovereign_seam_boundary_rejection_oracle"
+status = "active"
