@@ -58,6 +58,12 @@ in
       default = false;
       description = "Enable the zero-copy inference dataplane host module (ADR 0034).";
     };
+
+    enableSovereignSeam = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Enable the sovereign Spindle/Acumen/HexCore service and observability seam.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -90,6 +96,10 @@ in
     };
 
     services.nomos.inferenceDataplane = lib.mkIf cfg.enableInferenceDataplane {
+      enable = lib.mkDefault true;
+    };
+
+    services.nomos.sovereignSeam = lib.mkIf cfg.enableSovereignSeam {
       enable = lib.mkDefault true;
     };
 
