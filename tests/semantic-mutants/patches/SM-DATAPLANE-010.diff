@@ -1,0 +1,12 @@
+diff --git a/crates/core/nomos-core/src/dataplane/seam.rs b/crates/core/nomos-core/src/dataplane/seam.rs
+--- a/crates/core/nomos-core/src/dataplane/seam.rs
++++ b/crates/core/nomos-core/src/dataplane/seam.rs
+@@ -199,7 +199,7 @@ pub fn assess_sovereign_service_seam(
+         }
+         seen[idx] = true;
+         if ep.probe == SocketProbeStatus::ProbeFailed && first_indeterminate.is_none() {
+-            first_indeterminate = Some(SeamIndeterminateReason::ProbeFailed(ep.role));
++            first_absent = Some(ep.role);
+         }
+         if !is_valid_runtime_socket_path(ep.socket_path) && first_static_variance.is_none() {
+             first_static_variance = Some(SeamVarianceReason::EphemeralOrInvalidSocketPath(ep.role));
