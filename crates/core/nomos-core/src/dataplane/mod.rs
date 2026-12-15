@@ -3,6 +3,7 @@
 
 pub mod gguf;
 pub mod moe;
+pub mod seam;
 pub mod smu;
 pub mod storage;
 
@@ -21,6 +22,11 @@ pub use moe::{
     admit_lookahead_prefetch, apply_cold_skip_policy, evaluate_cold_expert_skip,
     plan_lookahead_prefetch, plan_mixed_precision_knapsack, plan_moe_tier_budget,
     plan_variable_pin_manifest, select_expert_execution_mode,
+};
+pub use seam::{
+    MAX_SEAM_ENDPOINTS, SeamActionKind, SeamEndpointObservation, SeamIndeterminateReason,
+    SeamPlanError, SeamVarianceReason, SeamWiringPlan, SocketProbeStatus, SovereignSeamAssessment,
+    SovereignServiceRole, assess_sovereign_service_seam, plan_sovereign_seam_wiring,
 };
 pub use smu::{
     SMU_CLOCK_MAX_MHZ, SMU_CLOCK_MIN_MHZ, SmuClockError, SmuClockFrame, decode_smu_pm_clocks,
