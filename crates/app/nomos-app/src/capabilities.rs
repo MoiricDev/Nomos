@@ -1,5 +1,5 @@
-//! Exhaustive 1:1 programmatic application facade for all twelve active capabilities
-//! in `docs/architecture/capabilities.toml` (ADR 0040).
+//! Exhaustive 1:1 programmatic application facade for all fifteen active capabilities
+//! in `docs/architecture/capabilities.toml` (ADR 0040, ADR 0041).
 //!
 //! Every entry point delegates directly to its single-owner implementation in
 //! `nomos-core` without redefining any domain type, state machine, or invariant.
@@ -8,6 +8,7 @@ use alloc::borrow::ToOwned;
 use alloc::string::String;
 
 use nomos_core::dataplane::{
+    ColdSlabAdmission, ColdSlabBudget, ColdSlabError, ColdSlabPlan, ColdSlabWorkload,
     DataplaneFsAssessment, DataplaneStorageRole, GgufAlignmentError, GgufV3Layout, HaldaLayerSpec,
     HaldaNodeSpec, HaldaPlacementConfig, HaldaPlacementPlan, HaldaPlanError, HaldaThreeTierBudget,
     HaldaThreeTierError, HaldaThreeTierPlan, HaldaThreeTierWorkload, SeamEndpointObservation,
@@ -16,8 +17,10 @@ use nomos_core::dataplane::{
     plan_sovereign_seam_wiring, validate_gguf_v3_alignment,
 };
 use nomos_core::governor::silicon::{
-    HardwareLockoutObservation, HardwareLockoutPreflight, HardwareLockoutReport, SiliconGovernor,
-    SiliconGovernorDecision, SiliconSample, step_silicon_governor,
+    EdgeSiliconDecision, EdgeSiliconGovernor, EdgeSiliconSample, HardwareLockoutObservation,
+    HardwareLockoutPreflight, HardwareLockoutReport, MegakernelGuardReport, MegakernelLaunchSpec,
+    MegakernelOccupancyGuard, SiliconGovernor, SiliconGovernorDecision, SiliconSample,
+    step_edge_silicon_governor, step_silicon_governor,
 };
 use nomos_core::id::{format_uuid_like, request_id};
 use nomos_core::lease::Lease;
@@ -309,4 +312,34 @@ pub fn advance_silicon_governor(
     sample: &SiliconSample,
 ) -> SiliconGovernorDecision {
     step_silicon_governor(state, sample)
+}
+
+/// Evaluates post-Von-Neumann cold-slab (`SGNTEGRM` + `SkillEngram` + `SGNTMOE`) admission
+/// with Tier 1 Top-128 hot-expert cap, `zram` isolation, and `LES`/`MTP` overlap slack (`cold-slab-admission`).
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+pub fn evaluate_cold_slab_admission(
+    budget: ColdSlabBudget,
+    workload: ColdSlabWorkload,
+) -> Result<ColdSlabPlan, ColdSlabError> {
+    ColdSlabAdmission::evaluate(budget, workload)
+}
+
+/// Evaluates persistent `SDD` megakernel occupancy deadlock and asymmetric doorbell safety (`megakernel-occupancy-guard`).
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+#[must_use]
+pub fn evaluate_megakernel_occupancy(spec: &MegakernelLaunchSpec) -> MegakernelGuardReport {
+    MegakernelOccupancyGuard::evaluate(spec)
+}
+
+/// Advances [`EdgeSiliconGovernor`] enforcing `1350 MHz` decode / `1695 MHz` prefill burst ratcheting,
+/// `amd-pstate-epp=performance` (`1600 MHz` `FCLK`), and `SCHED_FIFO` poller priority (`edge-silicon-governor`).
+///
+/// Complexity: $O(\lvert e \rvert)$ time where $\lvert e \rvert$ is the `amd-pstate-epp` string length, $O(1)$ auxiliary space.
+pub fn advance_edge_silicon_governor(
+    state: &mut EdgeSiliconGovernor,
+    sample: &EdgeSiliconSample<'_>,
+) -> EdgeSiliconDecision {
+    step_edge_silicon_governor(state, sample)
 }
