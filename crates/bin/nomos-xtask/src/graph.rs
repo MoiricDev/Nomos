@@ -21,8 +21,8 @@ use crate::error::{Code, VerificationError, Verified, expect_rejection, require}
 use crate::manifest::sha256_hex;
 use crate::strict_json;
 
-/// The semver requirement on the `jsonschema` crate. `Cargo.lock` pins the exact version.
-const JSONSCHEMA_REQUIREMENT: &str = "0.58";
+/// Version tag for the in-tree pure-Rust bounded JSON Schema validator.
+const VALIDATOR_VERSION: &str = "1.0";
 
 const CHECKS: [&str; 12] = [
     "strict_utf8_ndjson",
@@ -466,28 +466,11 @@ fn validate_schema(records: &[Value], schema_path: &Path) -> Verified<Value> {
             format!("{}: {e}", schema_path.display()),
         )
     })?;
-    jsonschema::meta::validate(&schema).map_err(|e| {
+    let validator = crate::schema::CompiledSchema::compile(&schema).map_err(|e| {
         VerificationError::new(Code::SchemaInvalid, format!("Invalid JSON Schema: {e}"))
     })?;
-    let validator = jsonschema::options()
-        .should_validate_formats(true)
-        .build(&schema)
-        .map_err(|e| {
-            VerificationError::new(Code::SchemaInvalid, format!("Invalid JSON Schema: {e}"))
-        })?;
     for (index, record) in records.iter().enumerate() {
-        let errors: Vec<String> = validator
-            .iter_errors(record)
-            .map(|e| {
-                // The Display form embeds the whole instance. Name the record and the
-                // schema location instead; the record is on the line the message gives.
-                let full = e.to_string();
-                let brief = full
-                    .rsplit_once(" is not valid ")
-                    .map_or(full.as_str(), |(_, tail)| tail);
-                format!("not valid {brief} (schema path {})", e.schema_path())
-            })
-            .collect();
+        let errors = validator.validate(record);
         require(errors.is_empty(), Code::SchemaViolation, || {
             let id = record["id"].as_str().unwrap_or("?");
             format!(
@@ -500,8 +483,8 @@ fn validate_schema(records: &[Value], schema_path: &Path) -> Verified<Value> {
     Ok(json!({
         "status": "passed",
         "records_validated": records.len(),
-        "validator": "jsonschema (Rust crate)",
-        "validator_version": JSONSCHEMA_REQUIREMENT,
+        "validator": "nomos-xtask::schema (pure Rust, O(B))",
+        "validator_version": VALIDATOR_VERSION,
         "schema_sha256": sha256_hex(&bytes),
     }))
 }

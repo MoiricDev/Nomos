@@ -94,7 +94,6 @@ axum = "0.8"
 google-cloud-auth = "1.19"
 reqwest = { version = "0.13", features = ["json"] }
 rusqlite = { version = "0.41", features = ["bundled"] }
-jsonschema = { version = "0.58", default-features = false }
 toml = "1"
 # Testing. Dev-dependencies only; exempt from the core purity policy (ADR 0016).
 proptest = { version = "1", default-features = false, features = ["std"] }
