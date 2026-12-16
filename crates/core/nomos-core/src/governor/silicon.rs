@@ -877,3 +877,218 @@ pub fn step_edge_silicon_governor(
 ) -> EdgeSiliconDecision {
     state.step(sample)
 }
+
+/// Maximum allowed bushy-tree depth for `COWS` `FP32` `TreeWY` speculation (`4`) (ADR 0042).
+pub const MAX_COWS_TREE_DEPTH: u8 = 4;
+
+/// Host CPU microarchitecture class for non-temporal load-stream selection (ADR 0042).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostCpuMicroarch {
+    /// AMD Zen 3 (`znver3`), which requires `VMOVNTDQA` to bypass L3 victim promotion.
+    AmdZen3,
+    /// Intel Core microarchitecture, which uses `PREFETCHNTA` for non-temporal streaming.
+    IntelCore,
+}
+
+/// Non-temporal streaming load instruction selected for `LSF` cache-bypass transfers (ADR 0042).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NonTemporalStreamOp {
+    /// Streaming load double-quadword (`VMOVNTDQA`), required on AMD Zen 3.
+    Vmovntdqa,
+    /// Non-temporal cache prefetch (`PREFETCHNTA`), valid on Intel Core and rejected on AMD Zen 3.
+    PrefetchNta,
+    /// Standard temporal write-back load without non-temporal cache bypass.
+    TemporalDefault,
+}
+
+/// Tree-speculation accumulation kernel selected for `COWS` verification (ADR 0042).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CowsTreeKernel {
+    /// `FP32` bushy-tree `WY` kernel (`Fp32BushyTreeWy`), required with depth `1..=4`.
+    Fp32BushyTreeWy,
+    /// Sequential chain fallback lacking bushy-tree depth guarantees.
+    SequentialFallback,
+}
+
+/// Telemetry observation evaluated by [`ManyBodyInterferenceGuard::evaluate`] (ADR 0042).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ManyBodyInterferenceObservation {
+    /// Populated physical DRAM memory channels (`1` single-channel, `>= 2` multi-channel), if observed.
+    pub dram_channels: Option<u8>,
+    /// Host CPU microarchitecture class, if observed.
+    pub cpu_microarch: Option<HostCpuMicroarch>,
+    /// Active non-temporal streaming instruction (`LSF`), if observed.
+    pub lsf_stream_op: Option<NonTemporalStreamOp>,
+    /// Whether `LSF` non-temporal cache-bypass streaming is enabled.
+    pub lsf_enabled: bool,
+    /// Whether `RCL` resident cache locking is enabled.
+    pub rcl_enabled: bool,
+    /// Whether `COWS` speculative tree accumulation is enabled.
+    pub cows_enabled: bool,
+    /// Active `COWS` tree-speculation kernel, if observed.
+    pub cows_kernel: Option<CowsTreeKernel>,
+    /// Maximum speculative tree depth for `COWS` (`1..=4`), if observed.
+    pub cows_max_tree_depth: Option<u8>,
+    /// Whether `LAR` lookahead asynchronous expert routing is enabled.
+    pub lar_enabled: bool,
+}
+
+/// Deterministic rejection reason emitted by [`ManyBodyInterferenceGuard::evaluate`] (ADR 0042).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ManyBodyRejectReason {
+    /// Required DRAM channel, CPU microarchitecture, `LSF`, or `COWS` telemetry was missing (`None`) or zero.
+    MissingOrInvalidTelemetry,
+    /// `LSF` enabled with an incompatible non-temporal stream op (for example `AmdZen3 + PrefetchNta`).
+    IncompatibleLsfStreamOp,
+    /// `COWS` enabled with non-`Fp32BushyTreeWy` kernel or `max_tree_depth` outside `1..=4`.
+    InvalidCowsTreeConfig,
+    /// Single-channel DRAM (`dram_channels == 1`) activated `LAR + RCL` without both valid `LSF` and valid `COWS`.
+    SingleChannelManyBodyCollapse,
+}
+
+/// Deterministic evaluation report emitted by [`ManyBodyInterferenceGuard::evaluate`] (ADR 0042).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ManyBodyInterferenceReport {
+    /// True only when telemetry is complete and all many-body interference invariants hold.
+    pub admitted: bool,
+    /// Nomos [`Assessment`]: `Satisfied`, `Variance`, or `Indeterminate` (N13).
+    pub assessment: Assessment,
+    /// True when `lsf_enabled` and `(cpu_microarch, lsf_stream_op)` is a valid pairing.
+    pub lsf_valid: bool,
+    /// True when `cows_enabled`, `cows_kernel == Some(Fp32BushyTreeWy)`, and depth is in `1..=4`.
+    pub cows_valid: bool,
+    /// True when `dram_channels == 1` and both `lar_enabled` and `rcl_enabled` are active.
+    pub single_channel_lar_rcl_active: bool,
+    /// First deterministic rejection reason when `admitted == false`.
+    pub reject_reason: Option<ManyBodyRejectReason>,
+}
+
+/// Pure `#![no_std]` many-body silicon interference guard for single-channel DRAM co-execution (ADR 0042).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ManyBodyInterferenceGuard;
+
+impl ManyBodyInterferenceGuard {
+    /// Evaluates single-channel DRAM `LAR + RCL` collapse safety, microarchitecture-valid `LSF`
+    /// (`AmdZen3 + Vmovntdqa` or `IntelCore + PrefetchNta`), and `COWS` (`Fp32BushyTreeWy`,
+    /// depth `1..=4`). Missing telemetry returns `Assessment::Indeterminate` (N13).
+    ///
+    /// Complexity: $O(1)$ time, $O(1)$ auxiliary stack space (zero heap allocations).
+    #[must_use]
+    pub fn evaluate(obs: &ManyBodyInterferenceObservation) -> ManyBodyInterferenceReport {
+        let (Some(dram_channels), Some(cpu_microarch)) = (obs.dram_channels, obs.cpu_microarch)
+        else {
+            return ManyBodyInterferenceReport {
+                admitted: false,
+                assessment: Assessment::Indeterminate(Reason::CollectionFailed(
+                    CollectionFailure::Unavailable,
+                )),
+                lsf_valid: false,
+                cows_valid: false,
+                single_channel_lar_rcl_active: false,
+                reject_reason: Some(ManyBodyRejectReason::MissingOrInvalidTelemetry),
+            };
+        };
+
+        if dram_channels == 0 {
+            return ManyBodyInterferenceReport {
+                admitted: false,
+                assessment: Assessment::Indeterminate(Reason::CollectionFailed(
+                    CollectionFailure::Unsupported,
+                )),
+                lsf_valid: false,
+                cows_valid: false,
+                single_channel_lar_rcl_active: false,
+                reject_reason: Some(ManyBodyRejectReason::MissingOrInvalidTelemetry),
+            };
+        }
+
+        let single_channel_lar_rcl_active =
+            dram_channels == 1 && obs.lar_enabled && obs.rcl_enabled;
+
+        if obs.lsf_enabled && obs.lsf_stream_op.is_none() {
+            return ManyBodyInterferenceReport {
+                admitted: false,
+                assessment: Assessment::Indeterminate(Reason::CollectionFailed(
+                    CollectionFailure::Unavailable,
+                )),
+                lsf_valid: false,
+                cows_valid: false,
+                single_channel_lar_rcl_active,
+                reject_reason: Some(ManyBodyRejectReason::MissingOrInvalidTelemetry),
+            };
+        }
+
+        if obs.cows_enabled && (obs.cows_kernel.is_none() || obs.cows_max_tree_depth.is_none()) {
+            return ManyBodyInterferenceReport {
+                admitted: false,
+                assessment: Assessment::Indeterminate(Reason::CollectionFailed(
+                    CollectionFailure::Unavailable,
+                )),
+                lsf_valid: false,
+                cows_valid: false,
+                single_channel_lar_rcl_active,
+                reject_reason: Some(ManyBodyRejectReason::MissingOrInvalidTelemetry),
+            };
+        }
+
+        let lsf_op_matches_arch = matches!(
+            (cpu_microarch, obs.lsf_stream_op),
+            (
+                HostCpuMicroarch::AmdZen3,
+                Some(NonTemporalStreamOp::Vmovntdqa)
+            ) | (
+                HostCpuMicroarch::IntelCore,
+                Some(NonTemporalStreamOp::PrefetchNta)
+            )
+        );
+        let lsf_valid = obs.lsf_enabled && lsf_op_matches_arch;
+
+        let cows_config_valid = obs.cows_kernel == Some(CowsTreeKernel::Fp32BushyTreeWy)
+            && obs
+                .cows_max_tree_depth
+                .is_some_and(|depth| (1..=MAX_COWS_TREE_DEPTH).contains(&depth));
+        let cows_valid = obs.cows_enabled && cows_config_valid;
+
+        if obs.lsf_enabled && !lsf_op_matches_arch {
+            return ManyBodyInterferenceReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::ValueDiffers),
+                lsf_valid,
+                cows_valid,
+                single_channel_lar_rcl_active,
+                reject_reason: Some(ManyBodyRejectReason::IncompatibleLsfStreamOp),
+            };
+        }
+
+        if obs.cows_enabled && !cows_config_valid {
+            return ManyBodyInterferenceReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::ValueDiffers),
+                lsf_valid,
+                cows_valid,
+                single_channel_lar_rcl_active,
+                reject_reason: Some(ManyBodyRejectReason::InvalidCowsTreeConfig),
+            };
+        }
+
+        if single_channel_lar_rcl_active && !(lsf_valid && cows_valid) {
+            return ManyBodyInterferenceReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::Broken),
+                lsf_valid,
+                cows_valid,
+                single_channel_lar_rcl_active,
+                reject_reason: Some(ManyBodyRejectReason::SingleChannelManyBodyCollapse),
+            };
+        }
+
+        ManyBodyInterferenceReport {
+            admitted: true,
+            assessment: Assessment::Satisfied,
+            lsf_valid,
+            cows_valid,
+            single_channel_lar_rcl_active,
+            reject_reason: None,
+        }
+    }
+}
