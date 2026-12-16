@@ -1784,6 +1784,7 @@ fn edge_silicon_governor_fabric_clock_and_sched_fifo_oracle() {
             75,
         ));
         assert!(!rep.admitted);
+        assert!(!rep.poller_sched_fifo_admitted);
         assert_eq!(
             rep.assessment,
             Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unsupported))

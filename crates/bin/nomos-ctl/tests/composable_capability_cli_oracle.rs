@@ -1036,4 +1036,104 @@ fn post_von_neumann_cold_slab_megakernel_and_edge_governor_cli_pipelines() {
         Some(br#"{"requested_phase":"decode_knee","poller_scheduling":{"policy":"sched_bogus"}}"#),
     );
     assert_eq!(bad_policy.status.code(), Some(2));
+
+    // Strict fail-closed JSON validation on all three ADR 0041 subcommands (exit 2):
+    // unknown keys, wrong-typed optional fields, u32 overflow, and non-object roots.
+    let mut cold_bad_opt = cold_ok_in.clone();
+    cold_bad_opt["workload"]["zram_weight_spill_bytes"] = json!("not-a-number");
+    assert_eq!(
+        run_ctl_raw(
+            &["halda", "admit-cold-slab", "--input", "-"],
+            Some(cold_bad_opt.to_string().as_bytes()),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    let mut cold_u32_overflow = cold_ok_in.clone();
+    cold_u32_overflow["budget"]["t1_max_hot_experts"] = json!(5_000_000_000u64);
+    assert_eq!(
+        run_ctl_raw(
+            &["halda", "admit-cold-slab", "--input", "-"],
+            Some(cold_u32_overflow.to_string().as_bytes()),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    let mut cold_unknown_key = cold_ok_in.clone();
+    cold_unknown_key["unexpected_field"] = json!(1);
+    assert_eq!(
+        run_ctl_raw(
+            &["halda", "admit-cold-slab", "--input", "-"],
+            Some(cold_unknown_key.to_string().as_bytes()),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    let mut mega_unknown_key = mega_ok_in.clone();
+    mega_unknown_key["evil"] = json!(true);
+    assert_eq!(
+        run_ctl_raw(
+            &["silicon", "guard-megakernel", "--input", "-"],
+            Some(mega_unknown_key.to_string().as_bytes()),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    let mut edge_bad_epp_type = edge_ok_in.clone();
+    edge_bad_epp_type["amd_pstate_epp"] = json!(12345);
+    assert_eq!(
+        run_ctl_raw(
+            &["silicon", "govern-edge", "--input", "-"],
+            Some(edge_bad_epp_type.to_string().as_bytes()),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    let mut edge_bad_poller_type = edge_ok_in.clone();
+    edge_bad_poller_type["poller_scheduling"] = json!("sched_fifo");
+    assert_eq!(
+        run_ctl_raw(
+            &["silicon", "govern-edge", "--input", "-"],
+            Some(edge_bad_poller_type.to_string().as_bytes()),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    let mut edge_bad_smu_type = edge_ok_in.clone();
+    edge_bad_smu_type["smu_clocks"] = json!("bad");
+    assert_eq!(
+        run_ctl_raw(
+            &["silicon", "govern-edge", "--input", "-"],
+            Some(edge_bad_smu_type.to_string().as_bytes()),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    let mut edge_unknown_key = edge_ok_in.clone();
+    edge_unknown_key["unknown_field"] = json!(true);
+    assert_eq!(
+        run_ctl_raw(
+            &["silicon", "govern-edge", "--input", "-"],
+            Some(edge_unknown_key.to_string().as_bytes()),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    assert_eq!(
+        run_ctl_raw(
+            &["silicon", "guard-megakernel", "--input", "-"],
+            Some(b"[]")
+        )
+        .status
+        .code(),
+        Some(2)
+    );
 }
