@@ -1,0 +1,13 @@
+diff --git a/crates/core/nomos-core/src/governor/silicon.rs b/crates/core/nomos-core/src/governor/silicon.rs
+--- a/crates/core/nomos-core/src/governor/silicon.rs
++++ b/crates/core/nomos-core/src/governor/silicon.rs
+@@ -162,7 +162,7 @@ impl SiliconGovernor {
+         if sample.health_signal != SiliconHealthSignal::Healthy {
+             self.fault_count = self.fault_count.saturating_add(1);
+             let next_floor = self
+                 .sm_clock_floor_mhz
+-                .saturating_add(CLOCK_FLOOR_RATCHET_STEP_MHZ)
++                .saturating_add(0)
+                 .min(self.config.max_sm_clock_mhz);
+             if next_floor > self.sm_clock_floor_mhz {
+                 self.sm_clock_floor_mhz = next_floor;

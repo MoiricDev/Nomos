@@ -92,3 +92,20 @@ fn mesh_status_reports_ula_prefix() {
     assert_eq!(json["ula_prefix"], "fd4e:6f6d:6f73::/48");
     assert_eq!(json["status"], "ready");
 }
+
+#[cfg(not(feature = "cloud-gcs"))]
+#[test]
+fn audit_gcs_bucket_fails_closed_without_cloud_gcs_feature() {
+    let db = temp_db_path("gcs-disabled");
+    let db_str = db.to_str().expect("utf8 path");
+    let out = Command::new(nomos_ctl_bin())
+        .args(["audit", "--db", db_str, "--gcs-bucket", "moiric-offload-cache"])
+        .output()
+        .expect("spawn nomos-ctl");
+    assert_eq!(out.status.code(), Some(2));
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        stderr.contains("cloud-gcs"),
+        "expected cloud-gcs feature guidance, got: {stderr}"
+    );
+}

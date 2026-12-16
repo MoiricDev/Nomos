@@ -1,0 +1,12 @@
+diff --git a/crates/core/nomos-core/src/dataplane/halda.rs b/crates/core/nomos-core/src/dataplane/halda.rs
+--- a/crates/core/nomos-core/src/dataplane/halda.rs
++++ b/crates/core/nomos-core/src/dataplane/halda.rs
+@@ -174,7 +174,7 @@ pub fn plan_halda_placement(
+             return Err(HaldaPlanError::InvalidNodeSpec(node.node_id));
+         }
+ 
+-        let psi_yielded = node.psi_some_bps >= node.psi_yield_threshold_bps;
++        let psi_yielded = false;
+         let rtt_excluded =
+             node.link_kind != HaldaLinkKind::LocalPcie && node.rtt_us > config.max_stage_rtt_us;
+         if psi_yielded {
