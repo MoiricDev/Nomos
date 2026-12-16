@@ -311,7 +311,8 @@ fn halda_dp_cost_tie_break_and_validation_boundaries_oracle() {
     assert_eq!(remote_plan.total_cost_us, 5_729);
     assert_eq!(remote_plan.active_allocations()[0].estimated_cost_us, 5_729);
 
-    // Deterministic tie-breaking by lower node_id when costs are identical.
+    // Deterministic tie-breaking by lower node_id when costs are identical,
+    // and strictly lower cost beats lower node_id when costs differ.
     let tie_hi = HaldaNodeSpec {
         node_id: 20,
         ..g15_node(2, 0)
@@ -324,6 +325,27 @@ fn halda_dp_cost_tie_break_and_validation_boundaries_oracle() {
         .expect("equal-cost nodes break ties deterministically by node_id");
     assert_eq!(tie_plan.active_allocations()[0].layer_count, 0);
     assert_eq!(tie_plan.active_allocations()[1].layer_count, 1);
+    for trailing in &tie_plan.allocations[tie_plan.node_count..] {
+        assert_eq!(trailing.node_id, 0);
+        assert_eq!(trailing.layer_count, 0);
+        assert!(!trailing.psi_yielded);
+        assert!(!trailing.rtt_excluded);
+    }
+
+    let fast_hi_id = HaldaNodeSpec {
+        node_id: 20,
+        compute_us_per_mib: 10,
+        ..g15_node(2, 0)
+    };
+    let slow_lo_id = HaldaNodeSpec {
+        node_id: 5,
+        compute_us_per_mib: 80,
+        ..g15_node(2, 0)
+    };
+    let cost_beats_id = plan_halda_placement(&[fast_hi_id, slow_lo_id], &[layer(0, 16, 0)], config)
+        .expect("strictly cheaper node must beat lower node_id");
+    assert_eq!(cost_beats_id.active_allocations()[0].layer_count, 1);
+    assert_eq!(cost_beats_id.active_allocations()[1].layer_count, 0);
 
     // Exact MAX_HALDA_NODES and MAX_HALDA_LAYERS boundary succeeds.
     let max_nodes: Vec<HaldaNodeSpec> = (0..MAX_HALDA_NODES as u16)
