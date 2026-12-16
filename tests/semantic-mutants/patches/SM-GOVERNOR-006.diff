@@ -1,0 +1,12 @@
+diff --git a/crates/core/nomos-core/src/governor/silicon.rs b/crates/core/nomos-core/src/governor/silicon.rs
+--- a/crates/core/nomos-core/src/governor/silicon.rs
++++ b/crates/core/nomos-core/src/governor/silicon.rs
+@@ -1033,7 +1033,7 @@ impl ManyBodyInterferenceGuard {
+             };
+         }
+ 
+-        if single_channel_lar_rcl_active && !(lsf_valid && cows_valid) {
++        if single_channel_lar_rcl_active && !lsf_valid && !cows_valid {
+             return ManyBodyInterferenceReport {
+                 admitted: false,
+                 assessment: Assessment::Variance(Variance::Broken),

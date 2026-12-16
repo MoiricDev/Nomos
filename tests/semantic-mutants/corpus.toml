@@ -1050,3 +1050,23 @@ crate = "nomos-core"
 patch = "patches/SM-GOVERNOR-005.diff"
 test = "edge_silicon_governor_fabric_clock_and_sched_fifo_oracle"
 status = "active"
+
+[[mutant]]
+id = "SM-GOVERNOR-006"
+property = "N12"
+threat = "ManyBodyInterferenceGuard admits LAR + RCL on single-channel DRAM when only one of LSF or COWS is valid, triggering memory-controller collapse"
+wrong_behavior = "ManyBodyInterferenceGuard::evaluate requires both LSF and COWS to be invalid before returning SingleChannelManyBodyCollapse instead of requiring both to be valid"
+crate = "nomos-core"
+patch = "patches/SM-GOVERNOR-006.diff"
+test = "many_body_silicon_interference_guard_oracle"
+status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-016"
+property = "N12"
+threat = "admit_three_pipe_experts omits the >= 256 MiB Tier 0 GPU VRAM free headroom reserve and admits placements that exhaust VRAM workspace"
+wrong_behavior = "admit_three_pipe_experts compares t0_vram_used_bytes against t0_vram_budget_bytes instead of t0_vram_budget_bytes - t0_min_vram_headroom_bytes"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-016.diff"
+test = "three_pipe_expert_placement_admission_oracle"
+status = "active"
