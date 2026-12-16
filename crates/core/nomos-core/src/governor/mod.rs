@@ -14,13 +14,16 @@ use math::{
 };
 pub use math::{budgets_for_tier, budgets_for_tier_scaled};
 pub use silicon::{
-    AMD_PSTATE_EPP_PERFORMANCE, CLOCK_FLOOR_RATCHET_STEP_MHZ, DEFAULT_POLLER_FIFO_MAX_PRIORITY,
-    DEFAULT_POLLER_FIFO_MIN_PRIORITY, EXPECTED_PHYSICAL_RAM_8GIB_BYTES, EdgeSiliconDecision,
-    EdgeSiliconGovernor, EdgeSiliconGovernorConfig, EdgeSiliconSample, G15_FABRIC_LOCK_FCLK_MHZ,
+    AMD_PSTATE_EPP_PERFORMANCE, CLOCK_FLOOR_RATCHET_STEP_MHZ, CowsTreeKernel,
+    DEFAULT_POLLER_FIFO_MAX_PRIORITY, DEFAULT_POLLER_FIFO_MIN_PRIORITY,
+    EXPECTED_PHYSICAL_RAM_8GIB_BYTES, EdgeSiliconDecision, EdgeSiliconGovernor,
+    EdgeSiliconGovernorConfig, EdgeSiliconSample, G15_FABRIC_LOCK_FCLK_MHZ,
     G15_PREFILL_BURST_SM_CLOCK_MHZ, G15_STEADY_DECODE_SM_CLOCK_MHZ, GpuComputeClass,
-    HardwareLockoutObservation, HardwareLockoutPreflight, HardwareLockoutReport,
-    MegakernelDoorbellMode, MegakernelGuardReport, MegakernelLaunchSpec, MegakernelOccupancyGuard,
-    MegakernelRejectReason, PollerSchedulingPolicy, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE,
+    HardwareLockoutObservation, HardwareLockoutPreflight, HardwareLockoutReport, HostCpuMicroarch,
+    MAX_COWS_TREE_DEPTH, ManyBodyInterferenceGuard, ManyBodyInterferenceObservation,
+    ManyBodyInterferenceReport, ManyBodyRejectReason, MegakernelDoorbellMode,
+    MegakernelGuardReport, MegakernelLaunchSpec, MegakernelOccupancyGuard, MegakernelRejectReason,
+    NonTemporalStreamOp, PollerSchedulingPolicy, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE,
     RecommendedTensorMode, SCHED_FIFO_MAX_PRIORITY, SCHED_FIFO_MIN_PRIORITY,
     SM86_MAX_ACTIVE_BLOCKS_PER_SM, SM86_MAX_PERSISTENT_BLOCKS, SM86_SM_COUNT, SiliconGovernor,
     SiliconGovernorConfig, SiliconGovernorDecision, SiliconHealthSignal, SiliconHealthStatus,

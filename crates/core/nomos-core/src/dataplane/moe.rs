@@ -5,6 +5,7 @@
 use alloc::collections::BTreeSet;
 use alloc::vec;
 use alloc::vec::Vec;
+use core::fmt;
 
 /// Fixed-point scale for normalized router gate weights (`10_000` bps = `1.0000`).
 pub const GATE_WEIGHT_BPS_SCALE: u16 = 10_000;
@@ -1043,5 +1044,290 @@ pub fn admit_lookahead_prefetch(
     Ok(LookaheadAdmissionDecision::Admit {
         required_bw_bytes_per_sec,
         allowed_bw_bytes_per_sec,
+    })
+}
+
+/// Minimum required Tier 0 GPU VRAM free headroom reserve for three-pipe co-execution (`256 MiB`) (ADR 0042).
+pub const THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES: u64 = 256 * 1_024 * 1_024;
+
+/// Mandatory `O_DIRECT` alignment granularity for Tier 2 NVMe expert slabs (`4096` bytes) (ADR 0042).
+pub const THREE_PIPE_NVME_ALIGN_BYTES: u64 = 4_096;
+
+/// Hardware memory budgets for [`admit_three_pipe_experts`] (`T0` VRAM, `T1` Host RAM, `T2` NVMe) (ADR 0042).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ThreePipeBudget {
+    /// Total usable Tier 0 GPU VRAM budget in bytes (for example `4096 MiB` on `g15-01`).
+    pub t0_vram_budget_bytes: u64,
+    /// Minimum required free Tier 0 VRAM headroom reserve in bytes (must be `>= 256 MiB`).
+    pub t0_min_vram_headroom_bytes: u64,
+    /// Total usable Tier 1 host RAM budget in bytes (for example `7270 MiB` on `g15-01`).
+    pub t1_ram_budget_bytes: u64,
+    /// Operating-system headroom reserved in Tier 1 host RAM in bytes.
+    pub t1_os_headroom_bytes: u64,
+    /// Total Tier 2 NVMe budget in bytes for cold expert slabs.
+    pub t2_nvme_budget_bytes: u64,
+}
+
+/// Proposed three-pipe (`T0 || T1 || T2`) MoE expert placement evaluated by [`admit_three_pipe_experts`] (ADR 0042).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ThreePipeExpertPlacement {
+    /// Number of MoE layers sharing this per-layer tier partition (`>= 1`).
+    pub num_moe_layers: u32,
+    /// Total experts per MoE layer (`>= 1`, for example `256`).
+    pub total_experts_per_layer: u32,
+    /// Hot experts per layer pinned in Tier 0 GPU VRAM.
+    pub t0_vram_experts: u32,
+    /// Warm experts per layer resident in Tier 1 host RAM.
+    pub t1_ram_experts: u32,
+    /// Cold experts per layer streamed from Tier 2 NVMe via `O_DIRECT`.
+    pub t2_nvme_experts: u32,
+    /// Tier 0 VRAM bytes for shared trunk/backbone weights.
+    pub t0_trunk_bytes: u64,
+    /// Tier 0 VRAM bytes for Multi-Token Prediction (MTP) head weights.
+    pub t0_mtp_bytes: u64,
+    /// Tier 0 VRAM bytes for recurrent state (for example Gated DeltaNet / SSM state).
+    pub t0_state_bytes: u64,
+    /// Tier 0 VRAM bytes for attention key-value cache.
+    pub t0_kv_bytes: u64,
+    /// Byte size per Tier 0 VRAM expert (`>= 1` when `t0_vram_experts > 0`).
+    pub t0_expert_bytes: u64,
+    /// Byte size per Tier 1 host RAM expert (`>= 1` when `t1_ram_experts > 0`).
+    pub t1_expert_bytes: u64,
+    /// Byte size per Tier 2 NVMe cold expert slab (non-zero multiple of `4096` bytes when `t2_nvme_experts > 0`).
+    pub t2_nvme_slab_bytes_per_expert: u64,
+    /// Starting byte offset of the Tier 2 NVMe slab region (must be a multiple of `4096` bytes).
+    pub t2_nvme_slab_offset_bytes: u64,
+}
+
+/// Verified three-pipe (`T0 || T1 || T2`) expert admission plan emitted by [`admit_three_pipe_experts`] (ADR 0042).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ThreePipeAdmissionPlan {
+    /// Total experts partitioned per layer (`t0 + t1 + t2 == total_experts_per_layer`).
+    pub total_experts_per_layer: u32,
+    /// Total experts across all MoE layers (`num_moe_layers * total_experts_per_layer`).
+    pub total_experts: u64,
+    /// Total Tier 0 GPU VRAM used across trunk, MTP, state, KV cache, and `T0` experts.
+    pub t0_vram_used_bytes: u64,
+    /// Remaining free Tier 0 GPU VRAM headroom (`>= t0_min_vram_headroom_bytes >= 256 MiB`).
+    pub t0_vram_free_bytes: u64,
+    /// Total Tier 1 host RAM used by `T1` experts across all layers.
+    pub t1_ram_used_bytes: u64,
+    /// Remaining Tier 1 host RAM headroom above `t1_os_headroom_bytes`.
+    pub t1_ram_free_bytes: u64,
+    /// Total `4 KiB`-aligned Tier 2 NVMe bytes required by `T2` cold expert slabs.
+    pub t2_nvme_used_bytes: u64,
+    /// Remaining Tier 2 NVMe budget bytes.
+    pub t2_nvme_free_bytes: u64,
+}
+
+/// Deterministic rejection reasons for [`admit_three_pipe_experts`] (ADR 0042).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ThreePipeAdmissionError {
+    /// Zero tier budget, `t0_min_vram_headroom_bytes < 256 MiB`, or headroom exceeded tier capacity.
+    InvalidBudget,
+    /// Zero layers, zero experts per layer, or zero per-expert byte size for a populated tier.
+    InvalidPlacement,
+    /// `t0_vram_experts + t1_ram_experts + t2_nvme_experts != total_experts_per_layer`.
+    ExpertPartitionMismatch {
+        /// Sum of `t0_vram_experts + t1_ram_experts + t2_nvme_experts`.
+        partitioned_experts: u64,
+        /// Declared `total_experts_per_layer`.
+        total_experts_per_layer: u32,
+    },
+    /// Tier 0 VRAM usage leaves strictly less than `t0_min_vram_headroom_bytes` (`>= 256 MiB`) free.
+    Tier0VramHeadroomInsufficient {
+        /// Total Tier 0 VRAM required (trunk + MTP + state + KV + `T0` experts).
+        required_bytes: u64,
+        /// Maximum usable Tier 0 VRAM after reserving `t0_min_vram_headroom_bytes`.
+        usable_budget_bytes: u64,
+    },
+    /// Tier 1 host RAM usage exceeds `t1_ram_budget_bytes - t1_os_headroom_bytes`.
+    Tier1RamExceeded {
+        /// Total Tier 1 host RAM required across all layers.
+        required_bytes: u64,
+        /// Usable Tier 1 host RAM after subtracting `t1_os_headroom_bytes`.
+        usable_budget_bytes: u64,
+    },
+    /// Tier 2 NVMe slab offset or per-expert slab size is not `4096`-byte `O_DIRECT` aligned.
+    UnalignedTier2NvmeSlab,
+    /// Tier 2 NVMe cold expert slabs exceed `t2_nvme_budget_bytes`.
+    Tier2NvmeExceeded {
+        /// Total Tier 2 NVMe bytes required across all layers.
+        required_bytes: u64,
+        /// Declared Tier 2 NVMe budget in bytes.
+        budget_bytes: u64,
+    },
+    /// Checked `u64` integer addition or multiplication overflowed.
+    ArithmeticOverflow,
+}
+
+impl fmt::Display for ThreePipeAdmissionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidBudget => f.write_str("invalid three-pipe hardware memory budget"),
+            Self::InvalidPlacement => f.write_str("invalid three-pipe MoE expert placement"),
+            Self::ExpertPartitionMismatch {
+                partitioned_experts,
+                total_experts_per_layer,
+            } => write!(
+                f,
+                "three-pipe expert partition mismatch: {partitioned_experts} != {total_experts_per_layer}"
+            ),
+            Self::Tier0VramHeadroomInsufficient {
+                required_bytes,
+                usable_budget_bytes,
+            } => write!(
+                f,
+                "Tier 0 VRAM headroom insufficient: required {required_bytes} B > usable {usable_budget_bytes} B"
+            ),
+            Self::Tier1RamExceeded {
+                required_bytes,
+                usable_budget_bytes,
+            } => write!(
+                f,
+                "Tier 1 host RAM exceeded: required {required_bytes} B > usable {usable_budget_bytes} B"
+            ),
+            Self::UnalignedTier2NvmeSlab => write!(
+                f,
+                "Tier 2 NVMe slab size and offset must be aligned to {THREE_PIPE_NVME_ALIGN_BYTES} bytes"
+            ),
+            Self::Tier2NvmeExceeded {
+                required_bytes,
+                budget_bytes,
+            } => write!(
+                f,
+                "Tier 2 NVMe budget exceeded: required {required_bytes} B > budget {budget_bytes} B"
+            ),
+            Self::ArithmeticOverflow => f.write_str("arithmetic overflow in three-pipe admission"),
+        }
+    }
+}
+
+impl ThreePipeExpertPlacement {
+    /// Evaluates three-pipe (`T0 || T1 || T2`) MoE expert admission deterministically
+    /// with zero heap allocations.
+    ///
+    /// Complexity: $O(1)$ time, $O(1)$ auxiliary stack space.
+    pub fn admit(
+        &self,
+        budget: &ThreePipeBudget,
+    ) -> Result<ThreePipeAdmissionPlan, ThreePipeAdmissionError> {
+        admit_three_pipe_experts(budget, self)
+    }
+}
+
+/// Evaluates three-pipe (`T0` VRAM, `T1` host RAM, `T2` NVMe) MoE expert admission (ADR 0042).
+///
+/// Enforces per-layer partition conservation (`t0 + t1 + t2 == total_experts_per_layer`),
+/// `>= 256 MiB` free Tier 0 VRAM headroom after trunk + MTP + state + KV + `T0` experts,
+/// Tier 1 host RAM headroom, and `4096`-byte `O_DIRECT` alignment on Tier 2 NVMe slabs.
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary stack space (zero heap allocations).
+pub fn admit_three_pipe_experts(
+    budget: &ThreePipeBudget,
+    placement: &ThreePipeExpertPlacement,
+) -> Result<ThreePipeAdmissionPlan, ThreePipeAdmissionError> {
+    if budget.t0_vram_budget_bytes == 0
+        || budget.t0_min_vram_headroom_bytes < THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES
+        || budget.t0_min_vram_headroom_bytes > budget.t0_vram_budget_bytes
+        || budget.t1_ram_budget_bytes == 0
+        || budget.t1_os_headroom_bytes > budget.t1_ram_budget_bytes
+        || budget.t2_nvme_budget_bytes == 0
+    {
+        return Err(ThreePipeAdmissionError::InvalidBudget);
+    }
+
+    if placement.num_moe_layers == 0
+        || placement.total_experts_per_layer == 0
+        || (placement.t0_vram_experts > 0 && placement.t0_expert_bytes == 0)
+        || (placement.t1_ram_experts > 0 && placement.t1_expert_bytes == 0)
+    {
+        return Err(ThreePipeAdmissionError::InvalidPlacement);
+    }
+
+    let partitioned_experts = u64::from(placement.t0_vram_experts)
+        + u64::from(placement.t1_ram_experts)
+        + u64::from(placement.t2_nvme_experts);
+    if partitioned_experts != u64::from(placement.total_experts_per_layer) {
+        return Err(ThreePipeAdmissionError::ExpertPartitionMismatch {
+            partitioned_experts,
+            total_experts_per_layer: placement.total_experts_per_layer,
+        });
+    }
+
+    let align_mask = THREE_PIPE_NVME_ALIGN_BYTES - 1;
+    if (placement.t2_nvme_slab_offset_bytes & align_mask) != 0
+        || (placement.t2_nvme_slab_bytes_per_expert & align_mask) != 0
+        || (placement.t2_nvme_experts > 0 && placement.t2_nvme_slab_bytes_per_expert == 0)
+    {
+        return Err(ThreePipeAdmissionError::UnalignedTier2NvmeSlab);
+    }
+
+    let layers = u64::from(placement.num_moe_layers);
+    let total_experts = layers
+        .checked_mul(u64::from(placement.total_experts_per_layer))
+        .ok_or(ThreePipeAdmissionError::ArithmeticOverflow)?;
+
+    let t0_experts_total = layers
+        .checked_mul(u64::from(placement.t0_vram_experts))
+        .ok_or(ThreePipeAdmissionError::ArithmeticOverflow)?;
+    let t0_experts_bytes = t0_experts_total
+        .checked_mul(placement.t0_expert_bytes)
+        .ok_or(ThreePipeAdmissionError::ArithmeticOverflow)?;
+    let t0_vram_used_bytes = placement
+        .t0_trunk_bytes
+        .checked_add(placement.t0_mtp_bytes)
+        .and_then(|v| v.checked_add(placement.t0_state_bytes))
+        .and_then(|v| v.checked_add(placement.t0_kv_bytes))
+        .and_then(|v| v.checked_add(t0_experts_bytes))
+        .ok_or(ThreePipeAdmissionError::ArithmeticOverflow)?;
+
+    let t0_usable_budget = budget.t0_vram_budget_bytes - budget.t0_min_vram_headroom_bytes;
+    if t0_vram_used_bytes > t0_usable_budget {
+        return Err(ThreePipeAdmissionError::Tier0VramHeadroomInsufficient {
+            required_bytes: t0_vram_used_bytes,
+            usable_budget_bytes: t0_usable_budget,
+        });
+    }
+    let t0_vram_free_bytes = budget.t0_vram_budget_bytes - t0_vram_used_bytes;
+
+    let t1_experts_total = layers
+        .checked_mul(u64::from(placement.t1_ram_experts))
+        .ok_or(ThreePipeAdmissionError::ArithmeticOverflow)?;
+    let t1_ram_used_bytes = t1_experts_total
+        .checked_mul(placement.t1_expert_bytes)
+        .ok_or(ThreePipeAdmissionError::ArithmeticOverflow)?;
+    let t1_usable_budget = budget.t1_ram_budget_bytes - budget.t1_os_headroom_bytes;
+    if t1_ram_used_bytes > t1_usable_budget {
+        return Err(ThreePipeAdmissionError::Tier1RamExceeded {
+            required_bytes: t1_ram_used_bytes,
+            usable_budget_bytes: t1_usable_budget,
+        });
+    }
+    let t1_ram_free_bytes = t1_usable_budget - t1_ram_used_bytes;
+
+    let t2_experts_total = layers
+        .checked_mul(u64::from(placement.t2_nvme_experts))
+        .ok_or(ThreePipeAdmissionError::ArithmeticOverflow)?;
+    let t2_nvme_used_bytes = t2_experts_total
+        .checked_mul(placement.t2_nvme_slab_bytes_per_expert)
+        .ok_or(ThreePipeAdmissionError::ArithmeticOverflow)?;
+    if t2_nvme_used_bytes > budget.t2_nvme_budget_bytes {
+        return Err(ThreePipeAdmissionError::Tier2NvmeExceeded {
+            required_bytes: t2_nvme_used_bytes,
+            budget_bytes: budget.t2_nvme_budget_bytes,
+        });
+    }
+    let t2_nvme_free_bytes = budget.t2_nvme_budget_bytes - t2_nvme_used_bytes;
+
+    Ok(ThreePipeAdmissionPlan {
+        total_experts_per_layer: placement.total_experts_per_layer,
+        total_experts,
+        t0_vram_used_bytes,
+        t0_vram_free_bytes,
+        t1_ram_used_bytes,
+        t1_ram_free_bytes,
+        t2_nvme_used_bytes,
+        t2_nvme_free_bytes,
     })
 }

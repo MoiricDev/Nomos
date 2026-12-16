@@ -29,7 +29,9 @@ pub use moe::{
     LookaheadConfig, LookaheadPrefetchPlan, MAX_KNAPSACK_CELLS, MILLI_SCALE,
     MIN_HARDWARE_PARCEL_BYTES, MoePlanError, MoeTierBudgetInput, MoeTierPlan, PinManifestBudget,
     PinManifestPlan, ResidencyPrecisionTier, RoutedExpert, SlabAccessDecision,
-    admit_lookahead_prefetch, apply_cold_skip_policy, evaluate_cold_expert_skip,
+    THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES, THREE_PIPE_NVME_ALIGN_BYTES, ThreePipeAdmissionError,
+    ThreePipeAdmissionPlan, ThreePipeBudget, ThreePipeExpertPlacement, admit_lookahead_prefetch,
+    admit_three_pipe_experts, apply_cold_skip_policy, evaluate_cold_expert_skip,
     plan_lookahead_prefetch, plan_mixed_precision_knapsack, plan_moe_tier_budget,
     plan_variable_pin_manifest, select_expert_execution_mode,
 };
