@@ -39,6 +39,8 @@ Each row is a test the [semantic-mutant corpus](../../tests/semantic-mutants/REA
 | `frontier::tests::an_owed_refresh_runs_when_its_group_is_disabled` | N2 | SM-WARP-006 | `crates/core/nomos-warp/src/frontier.rs` | its pin |
 | `generation_machine_deadman_rolls_back_on_suspend_and_reboot` | N5 | SM-NIX-002 | `crates/core/nomos-core/tests/nix_generation_oracle.rs` | its path |
 | `graph::tests::a_cycle_through_after_edges_is_rejected` | N4 | SM-WARP-003 | `crates/core/nomos-warp/src/graph.rs` | its pin |
+| `halda_psi_yield_daily_driver_safety_oracle` | N9 | SM-DATAPLANE-012 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
+| `halda_ram_budget_and_remote_rtt_boundary_oracle` | N12 | SM-DATAPLANE-013 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
 | `id::tests::request_id_is_never_all_zeros_and_sets_rfc4122_bits` | N12 | SM-REQID-001 | `crates/core/nomos-core/src/id.rs` | its pin |
 | `ipv4_bridge_expires_on_boottime_suspend_and_boot_id_reboot` | N5 | SM-CLOCK-001 | `crates/core/nomos-core/tests/mesh_ula_oracle.rs` | its path |
 | `kernel::tests::a_unit_refreshes_exactly_when_its_source_acts` | N2, N3 | SM-TRANSITION-009, SM-WARP-007 | `crates/app/nomos-app/src/kernel/tests.rs` | its pin |
@@ -67,6 +69,8 @@ Each row is a test the [semantic-mutant corpus](../../tests/semantic-mutants/REA
 | `retry::tests::exponential_growth_caps_at_max_and_stops_at_max_attempts` | N9 | SM-RETRY-001 | `crates/core/nomos-core/src/retry.rs` | its pin |
 | `select::tests::reserved_disruption_counts_against_the_budget` | N9 | SM-TRANSITION-007 | `crates/core/nomos-warp/src/select.rs` | its pin |
 | `semantically_different_canons_keep_distinct_identities` | N12 | SM-CANON-004 | `crates/core/nomos-canon/tests/encoding.rs` | its path |
+| `silicon_governor_ratchet_and_variance_escalation_oracle` | N12 | SM-GOVERNOR-002 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
+| `silicon_governor_smu_indeterminate_n13_oracle` | N13 | SM-GOVERNOR-001 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
 | `sovereign_seam_boundary_rejection_oracle` | N12 | SM-DATAPLANE-011 | `crates/core/nomos-core/tests/sovereign_seam_oracle.rs` | its path |
 | `sovereign_seam_indeterminate_probe_and_dependency_order_oracle` | N4 | SM-DATAPLANE-010 | `crates/core/nomos-core/tests/sovereign_seam_oracle.rs` | its path |
 | `state::tests::a_state_directory_open_to_group_or_others_is_refused` | state-trust | SM-STORE-005 | `crates/adapters/nomos-store-fs/src/state.rs` | its pin |
