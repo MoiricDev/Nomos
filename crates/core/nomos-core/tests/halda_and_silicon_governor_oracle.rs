@@ -3,18 +3,25 @@
 
 use nomos_core::assessment::{Assessment, Reason, Variance};
 use nomos_core::dataplane::{
-    G15_NVME_ODIRECT_MIB_PER_S, G15_USABLE_RAM_BYTES, G15_VRAM_BUDGET_BYTES,
-    HALDA_ENGRAM_PAGE_BYTES, HALDA_MIB_BYTES, HALDA_PSI_BPS_SCALE, HaldaLayerSpec, HaldaLinkKind,
-    HaldaNodeSpec, HaldaPlacementConfig, HaldaPlanError, HaldaThreeTierBudget, HaldaThreeTierError,
-    HaldaThreeTierWorkload, MAX_HALDA_LAYERS, MAX_HALDA_NODES, SmuClockFrame, plan_halda_placement,
-    plan_halda_three_tier,
+    ColdSlabAdmission, ColdSlabBudget, ColdSlabError, ColdSlabWorkload, G15_NVME_ODIRECT_MIB_PER_S,
+    G15_USABLE_RAM_BYTES, G15_VRAM_BUDGET_BYTES, HALDA_ENGRAM_PAGE_BYTES, HALDA_MAX_T1_HOT_EXPERTS,
+    HALDA_MIB_BYTES, HALDA_PSI_BPS_SCALE, HaldaLayerSpec, HaldaLinkKind, HaldaNodeSpec,
+    HaldaPlacementConfig, HaldaPlanError, HaldaThreeTierBudget, HaldaThreeTierError,
+    HaldaThreeTierWorkload, MAX_HALDA_LAYERS, MAX_HALDA_NODES, SmuClockFrame, admit_cold_slab,
+    plan_halda_placement, plan_halda_three_tier,
 };
 use nomos_core::governor::{
-    AMD_PSTATE_EPP_PERFORMANCE, CLOCK_FLOOR_RATCHET_STEP_MHZ, EXPECTED_PHYSICAL_RAM_8GIB_BYTES,
-    GpuComputeClass, HardwareLockoutObservation, HardwareLockoutPreflight,
-    RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode, SiliconGovernor,
-    SiliconGovernorConfig, SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample,
-    TensorPrecisionMode, step_silicon_governor,
+    AMD_PSTATE_EPP_PERFORMANCE, CLOCK_FLOOR_RATCHET_STEP_MHZ, DEFAULT_POLLER_FIFO_MAX_PRIORITY,
+    DEFAULT_POLLER_FIFO_MIN_PRIORITY, EXPECTED_PHYSICAL_RAM_8GIB_BYTES, EdgeSiliconGovernor,
+    EdgeSiliconGovernorConfig, EdgeSiliconSample, G15_FABRIC_LOCK_FCLK_MHZ,
+    G15_PREFILL_BURST_SM_CLOCK_MHZ, G15_STEADY_DECODE_SM_CLOCK_MHZ, GpuComputeClass,
+    HardwareLockoutObservation, HardwareLockoutPreflight, MegakernelDoorbellMode,
+    MegakernelLaunchSpec, MegakernelOccupancyGuard, MegakernelRejectReason, PollerSchedulingPolicy,
+    RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode, SCHED_FIFO_MAX_PRIORITY,
+    SCHED_FIFO_MIN_PRIORITY, SM86_MAX_ACTIVE_BLOCKS_PER_SM, SM86_MAX_PERSISTENT_BLOCKS,
+    SM86_SM_COUNT, SiliconGovernor, SiliconGovernorConfig, SiliconHealthSignal,
+    SiliconHealthStatus, SiliconPhase, SiliconSample, TensorPrecisionMode,
+    step_edge_silicon_governor, step_silicon_governor,
 };
 use nomos_core::observation::CollectionFailure;
 
@@ -1127,5 +1134,659 @@ fn hardware_lockout_preflight_sm86_bar1_uma_epp_oracle() {
         assert!(!rep.bios_uma_ram_stolen);
         assert_eq!(rep.stolen_bios_ram_bytes, 0);
         assert!(rep.amd_pstate_epp_performance);
+    }
+}
+
+fn g15_cold_slab_budget() -> ColdSlabBudget {
+    ColdSlabBudget {
+        three_tier: g15_three_tier_budget(),
+        t1_max_hot_experts: HALDA_MAX_T1_HOT_EXPERTS,
+        t1_zram_isolated: true,
+        les_mtp_overlap_window_us: 1_200,
+    }
+}
+
+fn g15_cold_slab_workload() -> ColdSlabWorkload {
+    ColdSlabWorkload {
+        t0_trunk_and_attention_bytes: 2_800 * HALDA_MIB_BYTES,
+        t0_mtp_head_bytes: 384 * HALDA_MIB_BYTES,
+        t0_hot_experts_bytes: 512 * HALDA_MIB_BYTES,
+        t1_hot_expert_pool_bytes: 5_120 * HALDA_MIB_BYTES,
+        t1_hot_expert_count: HALDA_MAX_T1_HOT_EXPERTS,
+        zram_weight_spill_bytes: 0,
+        t2_sgntegrm_bytes: 16_384 * HALDA_MIB_BYTES,
+        t2_skill_engram_bytes: 2_048 * HALDA_MIB_BYTES,
+        t2_sgntmoe_cold_bytes: 12_288 * HALDA_MIB_BYTES,
+        engram_vram_bytes: 0,
+        engram_ram_bytes: 0,
+        engram_step0_read_bytes: 65_536,
+        cold_expert_prefetch_bytes: 2 * HALDA_MIB_BYTES,
+    }
+}
+
+#[test]
+fn cold_slab_sgntmoe_skill_engram_admission_oracle() {
+    assert_eq!(HALDA_MAX_T1_HOT_EXPERTS, 128);
+
+    let budget = g15_cold_slab_budget();
+    let workload = g15_cold_slab_workload();
+
+    // Canonical g15-01 post-Von-Neumann cold-slab admission:
+    // Tier 0 <= 4096 MiB (3696 MiB used), Tier 1 Top-128 hot experts <= 6246 MiB usable RAM with zram isolation,
+    // Tier 2 NVMe SGNTEGRM (16 GiB) + SkillEngram (2 GiB) + SGNTMOE (12 GiB) at 0 B VRAM / 0 B RAM.
+    // Cold prefetch: ceil(2 MiB * 1_000_000 / (3359 * 1 MiB)) = 596 us; + 80 us base = 676 us < 1200 us.
+    let plan = ColdSlabAdmission::evaluate(budget, workload)
+        .expect("canonical g15-01 SGNTEGRM + SkillEngram + SGNTMOE layout must be admitted");
+    let free_fn_plan = admit_cold_slab(budget, workload).expect("free wrapper parity");
+    assert_eq!(plan, free_fn_plan);
+    assert_eq!(plan.three_tier.t0_vram_used_bytes, 3_696 * HALDA_MIB_BYTES);
+    assert_eq!(plan.three_tier.t0_vram_free_bytes, 400 * HALDA_MIB_BYTES);
+    assert_eq!(plan.three_tier.t1_ram_used_bytes, 5_120 * HALDA_MIB_BYTES);
+    assert_eq!(plan.three_tier.t1_expert_count, 128);
+    assert_eq!(plan.t2_sgntegrm_bytes, 16_384 * HALDA_MIB_BYTES);
+    assert_eq!(plan.t2_skill_engram_bytes, 2_048 * HALDA_MIB_BYTES);
+    assert_eq!(plan.t2_sgntmoe_cold_bytes, 12_288 * HALDA_MIB_BYTES);
+    assert_eq!(plan.three_tier.t2_nvme_used_bytes, 30_720 * HALDA_MIB_BYTES);
+    assert_eq!(plan.three_tier.engram_vram_bytes, 0);
+    assert_eq!(plan.three_tier.engram_ram_bytes, 0);
+    assert_eq!(plan.zram_weight_spill_bytes, 0);
+    assert_eq!(plan.cold_expert_prefetch_us, 676);
+    assert_eq!(plan.les_mtp_prefetch_slack_us, 524);
+
+    // Optional SkillEngram = 0 B is admitted when SGNTEGRM and SGNTMOE are valid.
+    let no_skill = ColdSlabWorkload {
+        t2_skill_engram_bytes: 0,
+        ..workload
+    };
+    let no_skill_plan =
+        ColdSlabAdmission::evaluate(budget, no_skill).expect("zero SkillEngram must succeed");
+    assert_eq!(no_skill_plan.t2_skill_engram_bytes, 0);
+    assert_eq!(
+        no_skill_plan.three_tier.t2_nvme_used_bytes,
+        28_672 * HALDA_MIB_BYTES
+    );
+
+    // Exact Top-128 hot-expert cap boundary: 128 succeeds above; 129 rejects with Tier1HotExpertCapExceeded.
+    let over_hot_cap = ColdSlabWorkload {
+        t1_hot_expert_count: 129,
+        ..workload
+    };
+    assert_eq!(
+        ColdSlabAdmission::evaluate(budget, over_hot_cap),
+        Err(ColdSlabError::Tier1HotExpertCapExceeded {
+            requested_experts: 129,
+            max_hot_experts: 128,
+        })
+    );
+
+    // zram isolation guard: disabling t1_zram_isolated or spilling weight bytes into zram rejects.
+    let unisolated_budget = ColdSlabBudget {
+        t1_zram_isolated: false,
+        ..budget
+    };
+    assert_eq!(
+        ColdSlabAdmission::evaluate(unisolated_budget, workload),
+        Err(ColdSlabError::ZramIsolationViolated {
+            zram_isolated: false,
+            zram_weight_spill_bytes: 0,
+        })
+    );
+    let spilled_workload = ColdSlabWorkload {
+        zram_weight_spill_bytes: HALDA_ENGRAM_PAGE_BYTES,
+        ..workload
+    };
+    assert_eq!(
+        ColdSlabAdmission::evaluate(budget, spilled_workload),
+        Err(ColdSlabError::ZramIsolationViolated {
+            zram_isolated: true,
+            zram_weight_spill_bytes: HALDA_ENGRAM_PAGE_BYTES,
+        })
+    );
+
+    // LES/MTP prefetch overlap exact boundary: 676 us inside 677 us succeeds (slack = 1 us);
+    // 676 us inside 676 us rejects with LesMtpPrefetchExceedsWindow.
+    let tight_les = ColdSlabBudget {
+        les_mtp_overlap_window_us: 677,
+        ..budget
+    };
+    let tight_plan =
+        ColdSlabAdmission::evaluate(tight_les, workload).expect("1 us LES/MTP slack must succeed");
+    assert_eq!(tight_plan.cold_expert_prefetch_us, 676);
+    assert_eq!(tight_plan.les_mtp_prefetch_slack_us, 1);
+
+    let equal_les = ColdSlabBudget {
+        les_mtp_overlap_window_us: 676,
+        ..budget
+    };
+    assert_eq!(
+        ColdSlabAdmission::evaluate(equal_les, workload),
+        Err(ColdSlabError::LesMtpPrefetchExceedsWindow {
+            prefetch_us: 676,
+            overlap_window_us: 676,
+        })
+    );
+
+    // 4096-byte O_DIRECT alignment across SGNTEGRM, SkillEngram, SGNTMOE, and cold prefetch read.
+    for unaligned in [
+        ColdSlabWorkload {
+            t2_sgntegrm_bytes: workload.t2_sgntegrm_bytes + 512,
+            ..workload
+        },
+        ColdSlabWorkload {
+            t2_skill_engram_bytes: 512,
+            ..workload
+        },
+        ColdSlabWorkload {
+            t2_sgntmoe_cold_bytes: workload.t2_sgntmoe_cold_bytes + 512,
+            ..workload
+        },
+        ColdSlabWorkload {
+            cold_expert_prefetch_bytes: 2_048,
+            ..workload
+        },
+    ] {
+        assert_eq!(
+            ColdSlabAdmission::evaluate(budget, unaligned),
+            Err(ColdSlabError::UnalignedColdSlab)
+        );
+    }
+
+    // Exact prefetch == cold slab size succeeds when within window; prefetch > cold slab rejects.
+    let exact_prefetch = ColdSlabWorkload {
+        t2_sgntmoe_cold_bytes: 2 * HALDA_MIB_BYTES,
+        cold_expert_prefetch_bytes: 2 * HALDA_MIB_BYTES,
+        ..workload
+    };
+    let exact_prefetch_plan = ColdSlabAdmission::evaluate(budget, exact_prefetch)
+        .expect("prefetch equal to cold slab size must succeed");
+    assert_eq!(
+        exact_prefetch_plan.t2_sgntmoe_cold_bytes,
+        2 * HALDA_MIB_BYTES
+    );
+
+    // Invalid budget & workload boundaries.
+    for bad_budget in [
+        ColdSlabBudget {
+            t1_max_hot_experts: 0,
+            ..budget
+        },
+        ColdSlabBudget {
+            les_mtp_overlap_window_us: 0,
+            ..budget
+        },
+    ] {
+        assert_eq!(
+            ColdSlabAdmission::evaluate(bad_budget, workload),
+            Err(ColdSlabError::InvalidColdSlabBudget)
+        );
+    }
+
+    for bad_workload in [
+        ColdSlabWorkload {
+            t2_sgntegrm_bytes: 0,
+            ..workload
+        },
+        ColdSlabWorkload {
+            t2_sgntmoe_cold_bytes: 0,
+            ..workload
+        },
+        ColdSlabWorkload {
+            cold_expert_prefetch_bytes: 0,
+            ..workload
+        },
+        ColdSlabWorkload {
+            t2_sgntmoe_cold_bytes: HALDA_ENGRAM_PAGE_BYTES,
+            cold_expert_prefetch_bytes: 2 * HALDA_ENGRAM_PAGE_BYTES,
+            ..workload
+        },
+    ] {
+        assert_eq!(
+            ColdSlabAdmission::evaluate(budget, bad_workload),
+            Err(ColdSlabError::InvalidColdSlabWorkload)
+        );
+    }
+
+    // Underlying 3-tier errors propagate cleanly (for example Tier 0 VRAM overflow and Engram leak).
+    let over_t0 = ColdSlabWorkload {
+        t0_hot_experts_bytes: 2_048 * HALDA_MIB_BYTES,
+        ..workload
+    };
+    assert_eq!(
+        ColdSlabAdmission::evaluate(budget, over_t0),
+        Err(ColdSlabError::ThreeTier(
+            HaldaThreeTierError::Tier0VramExceeded {
+                required_bytes: 5_232 * HALDA_MIB_BYTES,
+                budget_bytes: G15_VRAM_BUDGET_BYTES,
+            }
+        ))
+    );
+
+    // Arithmetic overflow when summing SGNTEGRM + SkillEngram.
+    let overflow_engram = ColdSlabWorkload {
+        t2_sgntegrm_bytes: u64::MAX - (u64::MAX % HALDA_ENGRAM_PAGE_BYTES),
+        t2_skill_engram_bytes: HALDA_ENGRAM_PAGE_BYTES,
+        ..workload
+    };
+    assert_eq!(
+        ColdSlabAdmission::evaluate(budget, overflow_engram),
+        Err(ColdSlabError::ArithmeticOverflow)
+    );
+
+    // Display coverage for every ColdSlabError variant.
+    for err in [
+        ColdSlabError::ThreeTier(HaldaThreeTierError::InvalidBudget),
+        ColdSlabError::InvalidColdSlabBudget,
+        ColdSlabError::InvalidColdSlabWorkload,
+        ColdSlabError::UnalignedColdSlab,
+        ColdSlabError::Tier1HotExpertCapExceeded {
+            requested_experts: 129,
+            max_hot_experts: 128,
+        },
+        ColdSlabError::ZramIsolationViolated {
+            zram_isolated: false,
+            zram_weight_spill_bytes: 4096,
+        },
+        ColdSlabError::LesMtpPrefetchExceedsWindow {
+            prefetch_us: 1200,
+            overlap_window_us: 1200,
+        },
+        ColdSlabError::ArithmeticOverflow,
+    ] {
+        assert!(!format!("{err}").is_empty());
+    }
+}
+
+#[test]
+fn megakernel_occupancy_deadlock_and_doorbell_guard_oracle() {
+    assert_eq!(SM86_SM_COUNT, 20);
+    assert_eq!(SM86_MAX_ACTIVE_BLOCKS_PER_SM, 16);
+    assert_eq!(SM86_MAX_PERSISTENT_BLOCKS, 320);
+
+    // Canonical sm_86 exact cap (16 * 20 = 320 blocks) with AsymmetricDoorbellOnly -> admitted.
+    let sm86_exact = MegakernelLaunchSpec {
+        gpu_class: GpuComputeClass::GeForceAmpereSm86,
+        sm_count: SM86_SM_COUNT,
+        max_active_blocks_per_sm: SM86_MAX_ACTIVE_BLOCKS_PER_SM,
+        requested_blocks: SM86_MAX_PERSISTENT_BLOCKS,
+        doorbell_mode: MegakernelDoorbellMode::AsymmetricDoorbellOnly,
+    };
+    let ok_exact = MegakernelOccupancyGuard::evaluate(&sm86_exact);
+    assert!(ok_exact.admitted);
+    assert_eq!(ok_exact.assessment, Assessment::Satisfied);
+    assert_eq!(ok_exact.max_concurrent_blocks, 320);
+    assert_eq!(ok_exact.occupancy_headroom_blocks, 0);
+    assert!(ok_exact.occupancy_safe);
+    assert!(ok_exact.doorbell_safe);
+    assert_eq!(ok_exact.reject_reason, None);
+
+    // Half occupancy leaves 160 blocks of headroom.
+    let half = MegakernelOccupancyGuard::evaluate(&MegakernelLaunchSpec {
+        requested_blocks: 160,
+        ..sm86_exact
+    });
+    assert!(half.admitted);
+    assert_eq!(half.occupancy_headroom_blocks, 160);
+    assert_eq!(half.reject_reason, None);
+
+    // One block past max_active_blocks_per_sm * sm_count (321 > 320) -> deadlock rejection.
+    let deadlock = MegakernelOccupancyGuard::evaluate(&MegakernelLaunchSpec {
+        requested_blocks: 321,
+        ..sm86_exact
+    });
+    assert!(!deadlock.admitted);
+    assert_eq!(deadlock.assessment, Assessment::Variance(Variance::Broken));
+    assert_eq!(deadlock.max_concurrent_blocks, 320);
+    assert_eq!(deadlock.occupancy_headroom_blocks, 0);
+    assert!(!deadlock.occupancy_safe);
+    assert!(deadlock.doorbell_safe);
+    assert_eq!(
+        deadlock.reject_reason,
+        Some(MegakernelRejectReason::OccupancyDeadlockRisk)
+    );
+
+    // PCIe GPU spin-polling is forbidden even when block count fits occupancy cap.
+    let spin_poll = MegakernelOccupancyGuard::evaluate(&MegakernelLaunchSpec {
+        doorbell_mode: MegakernelDoorbellMode::PcieGpuSpinPoll,
+        ..sm86_exact
+    });
+    assert!(!spin_poll.admitted);
+    assert_eq!(
+        spin_poll.assessment,
+        Assessment::Variance(Variance::ValueDiffers)
+    );
+    assert!(spin_poll.occupancy_safe);
+    assert!(!spin_poll.doorbell_safe);
+    assert_eq!(
+        spin_poll.reject_reason,
+        Some(MegakernelRejectReason::PcieSpinPollForbidden)
+    );
+
+    // Claiming > 16 blocks/SM on GeForce Ampere sm_86 is rejected against hardware cap.
+    let bad_sm86_cap = MegakernelOccupancyGuard::evaluate(&MegakernelLaunchSpec {
+        max_active_blocks_per_sm: 17,
+        requested_blocks: 320,
+        ..sm86_exact
+    });
+    assert!(!bad_sm86_cap.admitted);
+    assert_eq!(
+        bad_sm86_cap.assessment,
+        Assessment::Variance(Variance::ValueDiffers)
+    );
+    assert!(!bad_sm86_cap.occupancy_safe);
+    assert_eq!(
+        bad_sm86_cap.reject_reason,
+        Some(MegakernelRejectReason::Sm86HardwareOccupancyCapExceeded)
+    );
+
+    // Non-sm_86 GPU (for example 80 SMs * 32 blocks/SM = 2560) is allowed > 16 blocks/SM.
+    let datacenter = MegakernelOccupancyGuard::evaluate(&MegakernelLaunchSpec {
+        gpu_class: GpuComputeClass::UnthrottledOther,
+        sm_count: 80,
+        max_active_blocks_per_sm: 32,
+        requested_blocks: 2_560,
+        doorbell_mode: MegakernelDoorbellMode::AsymmetricDoorbellOnly,
+    });
+    assert!(datacenter.admitted);
+    assert_eq!(datacenter.assessment, Assessment::Satisfied);
+    assert_eq!(datacenter.max_concurrent_blocks, 2_560);
+    assert_eq!(datacenter.occupancy_headroom_blocks, 0);
+
+    // Zero geometry or u32 multiplication overflow -> Indeterminate(Unsupported) under N13.
+    for invalid in [
+        MegakernelLaunchSpec {
+            sm_count: 0,
+            ..sm86_exact
+        },
+        MegakernelLaunchSpec {
+            max_active_blocks_per_sm: 0,
+            ..sm86_exact
+        },
+        MegakernelLaunchSpec {
+            requested_blocks: 0,
+            ..sm86_exact
+        },
+        MegakernelLaunchSpec {
+            gpu_class: GpuComputeClass::UnthrottledOther,
+            sm_count: u32::MAX,
+            max_active_blocks_per_sm: 2,
+            requested_blocks: 1,
+            doorbell_mode: MegakernelDoorbellMode::AsymmetricDoorbellOnly,
+        },
+    ] {
+        let rep = MegakernelOccupancyGuard::evaluate(&invalid);
+        assert!(!rep.admitted);
+        assert_eq!(
+            rep.assessment,
+            Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unsupported))
+        );
+        assert!(!rep.occupancy_safe);
+        assert_eq!(
+            rep.reject_reason,
+            Some(MegakernelRejectReason::InvalidLaunchGeometry)
+        );
+    }
+}
+
+fn healthy_edge_sample<'a>(
+    phase: SiliconPhase,
+    observed_sm_mhz: u32,
+    fclk_mhz: u32,
+    priority: u8,
+) -> EdgeSiliconSample<'a> {
+    EdgeSiliconSample {
+        silicon: SiliconSample {
+            requested_phase: phase,
+            smu_pm_table_version: RYZEN_SMU_PM_TABLE_VERSION_CEZANNE,
+            smu_clocks: Some(valid_smu(fclk_mhz)),
+            observed_sm_clock_mhz: Some(observed_sm_mhz),
+            health_signal: SiliconHealthSignal::Healthy,
+        },
+        amd_pstate_epp: Some("performance\n"),
+        poller_scheduling: Some(PollerSchedulingPolicy::SchedFifo { priority }),
+    }
+}
+
+#[test]
+fn edge_silicon_governor_fabric_clock_and_sched_fifo_oracle() {
+    assert_eq!(G15_STEADY_DECODE_SM_CLOCK_MHZ, 1_350);
+    assert_eq!(G15_PREFILL_BURST_SM_CLOCK_MHZ, 1_695);
+    assert_eq!(G15_FABRIC_LOCK_FCLK_MHZ, 1_600);
+    assert_eq!(SCHED_FIFO_MIN_PRIORITY, 1);
+    assert_eq!(SCHED_FIFO_MAX_PRIORITY, 99);
+    assert_eq!(DEFAULT_POLLER_FIFO_MIN_PRIORITY, 50);
+    assert_eq!(DEFAULT_POLLER_FIFO_MAX_PRIORITY, 90);
+
+    let mut gov = EdgeSiliconGovernor::new(EdgeSiliconGovernorConfig::default());
+    assert_eq!(gov.sm_clock_floor_mhz(), 1_350);
+    assert_eq!(gov.health_status(), SiliconHealthStatus::Healthy);
+
+    // 1. Steady decode at 1350 MHz, 1600 MHz FCLK, amd-pstate-epp=performance, SCHED_FIFO at min/max bounds.
+    let dec_min = step_edge_silicon_governor(
+        &mut gov,
+        &healthy_edge_sample(SiliconPhase::DecodeKnee, 1_350, 1_600, 50),
+    );
+    assert!(dec_min.admitted);
+    assert_eq!(dec_min.assessment, Assessment::Satisfied);
+    assert_eq!(
+        dec_min.silicon_decision.directive.target_sm_clock_mhz,
+        1_350
+    );
+    assert_eq!(dec_min.silicon_decision.directive.target_fclk_mhz, 1_600);
+    assert!(dec_min.amd_pstate_epp_performance);
+    assert!(dec_min.fclk_locked);
+    assert!(dec_min.poller_sched_fifo_admitted);
+
+    let dec_max = gov.step(&healthy_edge_sample(
+        SiliconPhase::Prefill,
+        1_695,
+        1_600,
+        90,
+    ));
+    assert!(dec_max.admitted);
+    assert_eq!(dec_max.assessment, Assessment::Satisfied);
+    assert_eq!(
+        dec_max.silicon_decision.directive.target_sm_clock_mhz,
+        1_695
+    );
+    assert_eq!(dec_max.silicon_decision.directive.target_fclk_mhz, 1_600);
+
+    // 2. Reject non-performance amd-pstate-epp, FCLK < 1600 MHz (even in DecodeKnee),
+    //    observed SM clock < floor (1349 < 1350), SCHED_OTHER, and out-of-range SCHED_FIFO priorities.
+    let bad_epp = gov.step(&EdgeSiliconSample {
+        amd_pstate_epp: Some("balance_performance"),
+        ..healthy_edge_sample(SiliconPhase::DecodeKnee, 1_350, 1_600, 60)
+    });
+    assert!(!bad_epp.admitted);
+    assert_eq!(
+        bad_epp.assessment,
+        Assessment::Variance(Variance::ValueDiffers)
+    );
+    assert!(!bad_epp.amd_pstate_epp_performance);
+    assert!(bad_epp.fclk_locked);
+    assert!(bad_epp.poller_sched_fifo_admitted);
+
+    let bad_fclk = gov.step(&healthy_edge_sample(
+        SiliconPhase::DecodeKnee,
+        1_350,
+        1_599,
+        60,
+    ));
+    assert!(!bad_fclk.admitted);
+    assert_eq!(
+        bad_fclk.assessment,
+        Assessment::Variance(Variance::ValueDiffers)
+    );
+    assert!(bad_fclk.amd_pstate_epp_performance);
+    assert!(!bad_fclk.fclk_locked);
+    assert!(bad_fclk.poller_sched_fifo_admitted);
+
+    let low_sm = gov.step(&healthy_edge_sample(
+        SiliconPhase::DecodeKnee,
+        1_349,
+        1_600,
+        60,
+    ));
+    assert!(!low_sm.admitted);
+    assert_eq!(
+        low_sm.assessment,
+        Assessment::Variance(Variance::ValueDiffers)
+    );
+
+    let sched_other = gov.step(&EdgeSiliconSample {
+        poller_scheduling: Some(PollerSchedulingPolicy::SchedOther),
+        ..healthy_edge_sample(SiliconPhase::DecodeKnee, 1_350, 1_600, 60)
+    });
+    assert!(!sched_other.admitted);
+    assert_eq!(
+        sched_other.assessment,
+        Assessment::Variance(Variance::ValueDiffers)
+    );
+    assert!(!sched_other.poller_sched_fifo_admitted);
+
+    for bad_prio in [0u8, 49, 91, 99] {
+        let out_of_range = gov.step(&healthy_edge_sample(
+            SiliconPhase::DecodeKnee,
+            1_350,
+            1_600,
+            bad_prio,
+        ));
+        assert!(!out_of_range.admitted);
+        assert_eq!(
+            out_of_range.assessment,
+            Assessment::Variance(Variance::ValueDiffers)
+        );
+        assert!(!out_of_range.poller_sched_fifo_admitted);
+    }
+
+    // 3. Hardware health fault ratchets floor monotonically (+45 MHz: 1350 -> 1395) and raises Variance::Broken.
+    let fault = gov.step(&EdgeSiliconSample {
+        silicon: SiliconSample {
+            health_signal: SiliconHealthSignal::AbftBitFlip,
+            ..healthy_edge_sample(SiliconPhase::DecodeKnee, 1_350, 1_600, 60).silicon
+        },
+        ..healthy_edge_sample(SiliconPhase::DecodeKnee, 1_350, 1_600, 60)
+    });
+    assert!(!fault.admitted);
+    assert_eq!(fault.assessment, Assessment::Variance(Variance::Broken));
+    assert_eq!(gov.sm_clock_floor_mhz(), 1_395);
+    assert_eq!(gov.health_status(), SiliconHealthStatus::Ratcheted);
+    assert_eq!(fault.silicon_decision.directive.target_sm_clock_mhz, 1_395);
+    assert_eq!(fault.silicon_decision.ratchet_steps, 1);
+
+    // After ratcheting to 1395 MHz, steady decode at 1395 MHz is admitted again while 1350 MHz is rejected.
+    let below_ratchet = gov.step(&healthy_edge_sample(
+        SiliconPhase::DecodeKnee,
+        1_350,
+        1_600,
+        60,
+    ));
+    assert!(!below_ratchet.admitted);
+    assert_eq!(
+        below_ratchet.assessment,
+        Assessment::Variance(Variance::ValueDiffers)
+    );
+    let at_ratchet = gov.step(&healthy_edge_sample(
+        SiliconPhase::DecodeKnee,
+        1_395,
+        1_600,
+        60,
+    ));
+    assert!(at_ratchet.admitted);
+    assert_eq!(at_ratchet.assessment, Assessment::Satisfied);
+
+    // Severe fault quarantines permanently until operator reset.
+    let severe = gov.step(&EdgeSiliconSample {
+        silicon: SiliconSample {
+            health_signal: SiliconHealthSignal::NonEccPageBitRot,
+            ..healthy_edge_sample(SiliconPhase::DecodeKnee, 1_440, 1_600, 60).silicon
+        },
+        ..healthy_edge_sample(SiliconPhase::DecodeKnee, 1_440, 1_600, 60)
+    });
+    assert!(!severe.admitted);
+    assert_eq!(severe.assessment, Assessment::Variance(Variance::Broken));
+    assert_eq!(gov.health_status(), SiliconHealthStatus::Quarantined);
+    let still_quarantined = gov.step(&healthy_edge_sample(
+        SiliconPhase::DecodeKnee,
+        1_695,
+        1_600,
+        60,
+    ));
+    assert!(!still_quarantined.admitted);
+    assert_eq!(
+        still_quarantined.assessment,
+        Assessment::Variance(Variance::Broken)
+    );
+
+    // 4. N13 Indeterminate preservation on missing EPP, poller policy, SMU clocks, or bad SMU ABI / config bounds.
+    let mut fresh = EdgeSiliconGovernor::new(EdgeSiliconGovernorConfig::default());
+    for missing in [
+        EdgeSiliconSample {
+            amd_pstate_epp: None,
+            ..healthy_edge_sample(SiliconPhase::DecodeKnee, 1_350, 1_600, 60)
+        },
+        EdgeSiliconSample {
+            amd_pstate_epp: Some("  \n"),
+            ..healthy_edge_sample(SiliconPhase::DecodeKnee, 1_350, 1_600, 60)
+        },
+        EdgeSiliconSample {
+            poller_scheduling: None,
+            ..healthy_edge_sample(SiliconPhase::DecodeKnee, 1_350, 1_600, 60)
+        },
+        EdgeSiliconSample {
+            silicon: SiliconSample {
+                smu_clocks: None,
+                ..healthy_edge_sample(SiliconPhase::DecodeKnee, 1_350, 1_600, 60).silicon
+            },
+            ..healthy_edge_sample(SiliconPhase::DecodeKnee, 1_350, 1_600, 60)
+        },
+    ] {
+        let rep = fresh.step(&missing);
+        assert!(!rep.admitted);
+        assert_eq!(
+            rep.assessment,
+            Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unavailable))
+        );
+    }
+
+    let bad_abi = fresh.step(&EdgeSiliconSample {
+        silicon: SiliconSample {
+            smu_pm_table_version: 0x0040_0004,
+            ..healthy_edge_sample(SiliconPhase::DecodeKnee, 1_350, 1_600, 60).silicon
+        },
+        ..healthy_edge_sample(SiliconPhase::DecodeKnee, 1_350, 1_600, 60)
+    });
+    assert!(!bad_abi.admitted);
+    assert_eq!(
+        bad_abi.assessment,
+        Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unsupported))
+    );
+
+    for bad_cfg in [
+        EdgeSiliconGovernorConfig {
+            min_poller_fifo_priority: 0,
+            ..EdgeSiliconGovernorConfig::default()
+        },
+        EdgeSiliconGovernorConfig {
+            max_poller_fifo_priority: 100,
+            ..EdgeSiliconGovernorConfig::default()
+        },
+        EdgeSiliconGovernorConfig {
+            min_poller_fifo_priority: 80,
+            max_poller_fifo_priority: 70,
+            ..EdgeSiliconGovernorConfig::default()
+        },
+    ] {
+        let mut invalid_gov = EdgeSiliconGovernor::new(bad_cfg);
+        let rep = invalid_gov.step(&healthy_edge_sample(
+            SiliconPhase::DecodeKnee,
+            1_350,
+            1_600,
+            75,
+        ));
+        assert!(!rep.admitted);
+        assert_eq!(
+            rep.assessment,
+            Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unsupported))
+        );
     }
 }

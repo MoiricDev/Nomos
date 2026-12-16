@@ -1,27 +1,31 @@
 //! Frozen black-box oracle for the 1:1 programmatic capability facade (`nomos-app::capabilities`, ADR 0040).
 
 use nomos_app::capabilities::{
-    advance_silicon_governor, assess_lease_staleness, check_gguf_v3_alignment,
-    compare_clock_stamps, compute_retry_delay, derive_mesh_ula, derive_request_id,
-    evaluate_budget_admission, evaluate_dataplane_fs, evaluate_silicon_preflight,
+    advance_edge_silicon_governor, advance_silicon_governor, assess_lease_staleness,
+    check_gguf_v3_alignment, compare_clock_stamps, compute_retry_delay, derive_mesh_ula,
+    derive_request_id, evaluate_budget_admission, evaluate_cold_slab_admission,
+    evaluate_dataplane_fs, evaluate_megakernel_occupancy, evaluate_silicon_preflight,
     evaluate_sovereign_seam, schedule_halda_edge, schedule_halda_three_tier, step_machine,
     step_offload_machine, validate_store_path,
 };
 use nomos_core::assessment::{Assessment, Reason, Variance};
 use nomos_core::dataplane::{
-    BTRFS_SUPER_MAGIC, DataplaneFsAssessment, DataplaneFsVariance, DataplaneStorageRole,
-    EXT4_SUPER_MAGIC, G15_NVME_ODIRECT_MIB_PER_S, G15_USABLE_RAM_BYTES, G15_VRAM_BUDGET_BYTES,
-    GGUF_MAGIC, GGUF_V3_VERSION, GgufAlignmentError, GgufV3Layout, HALDA_MIB_BYTES, HaldaLayerSpec,
-    HaldaLinkKind, HaldaNodeSpec, HaldaPlacementConfig, HaldaThreeTierBudget, HaldaThreeTierError,
+    BTRFS_SUPER_MAGIC, ColdSlabBudget, ColdSlabError, ColdSlabWorkload, DataplaneFsAssessment,
+    DataplaneFsVariance, DataplaneStorageRole, EXT4_SUPER_MAGIC, G15_NVME_ODIRECT_MIB_PER_S,
+    G15_USABLE_RAM_BYTES, G15_VRAM_BUDGET_BYTES, GGUF_MAGIC, GGUF_V3_VERSION, GgufAlignmentError,
+    GgufV3Layout, HALDA_MAX_T1_HOT_EXPERTS, HALDA_MIB_BYTES, HaldaLayerSpec, HaldaLinkKind,
+    HaldaNodeSpec, HaldaPlacementConfig, HaldaThreeTierBudget, HaldaThreeTierError,
     HaldaThreeTierWorkload, SeamActionKind, SeamEndpointObservation, SeamPlanError,
     SeamVarianceReason, SmuClockFrame, SocketProbeStatus, SovereignSeamAssessment,
     SovereignServiceRole,
 };
 use nomos_core::governor::silicon::{
-    CLOCK_FLOOR_RATCHET_STEP_MHZ, EXPECTED_PHYSICAL_RAM_8GIB_BYTES, GpuComputeClass,
-    HardwareLockoutObservation, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode,
-    SiliconGovernor, SiliconGovernorConfig, SiliconHealthSignal, SiliconHealthStatus, SiliconPhase,
-    SiliconSample, TensorPrecisionMode,
+    CLOCK_FLOOR_RATCHET_STEP_MHZ, EXPECTED_PHYSICAL_RAM_8GIB_BYTES, EdgeSiliconGovernor,
+    EdgeSiliconGovernorConfig, EdgeSiliconSample, GpuComputeClass, HardwareLockoutObservation,
+    MegakernelDoorbellMode, MegakernelLaunchSpec, MegakernelRejectReason, PollerSchedulingPolicy,
+    RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode, SM86_MAX_ACTIVE_BLOCKS_PER_SM,
+    SM86_MAX_PERSISTENT_BLOCKS, SM86_SM_COUNT, SiliconGovernor, SiliconGovernorConfig,
+    SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample, TensorPrecisionMode,
 };
 use nomos_core::lease::Lease;
 use nomos_core::mesh::address::MESH_ULA_CIDR;
@@ -395,4 +399,134 @@ fn mesh_nix_dataplane_seam_halda_and_silicon_facades_enforce_domain_invariants()
         base_floor + CLOCK_FLOOR_RATCHET_STEP_MHZ
     );
     assert_eq!(fault_dec.assessment, Assessment::Variance(Variance::Broken));
+}
+
+#[test]
+fn post_von_neumann_cold_slab_megakernel_and_edge_governor_facades_enforce_invariants() {
+    // 13. cold-slab-admission
+    let budget = ColdSlabBudget {
+        three_tier: HaldaThreeTierBudget {
+            t0_vram_budget_bytes: G15_VRAM_BUDGET_BYTES,
+            t1_ram_budget_bytes: G15_USABLE_RAM_BYTES,
+            t1_os_headroom_bytes: 1_024 * HALDA_MIB_BYTES,
+            t2_nvme_budget_bytes: 64 * 1_024 * HALDA_MIB_BYTES,
+            nvme_odirect_mib_per_s: G15_NVME_ODIRECT_MIB_PER_S,
+            nvme_base_latency_us: 80,
+            layer0_1_gpu_compute_us: 800,
+        },
+        t1_max_hot_experts: HALDA_MAX_T1_HOT_EXPERTS,
+        t1_zram_isolated: true,
+        les_mtp_overlap_window_us: 1_200,
+    };
+    let workload = ColdSlabWorkload {
+        t0_trunk_and_attention_bytes: 2_800 * HALDA_MIB_BYTES,
+        t0_mtp_head_bytes: 384 * HALDA_MIB_BYTES,
+        t0_hot_experts_bytes: 512 * HALDA_MIB_BYTES,
+        t1_hot_expert_pool_bytes: 5_120 * HALDA_MIB_BYTES,
+        t1_hot_expert_count: 128,
+        zram_weight_spill_bytes: 0,
+        t2_sgntegrm_bytes: 16_384 * HALDA_MIB_BYTES,
+        t2_skill_engram_bytes: 2_048 * HALDA_MIB_BYTES,
+        t2_sgntmoe_cold_bytes: 12_288 * HALDA_MIB_BYTES,
+        engram_vram_bytes: 0,
+        engram_ram_bytes: 0,
+        engram_step0_read_bytes: 65_536,
+        cold_expert_prefetch_bytes: 2 * HALDA_MIB_BYTES,
+    };
+    let cold_ok = evaluate_cold_slab_admission(budget, workload).expect("cold slab admitted");
+    assert_eq!(cold_ok.zram_weight_spill_bytes, 0);
+    assert_eq!(cold_ok.cold_expert_prefetch_us, 676);
+    assert_eq!(cold_ok.les_mtp_prefetch_slack_us, 524);
+    assert_eq!(
+        evaluate_cold_slab_admission(
+            ColdSlabBudget {
+                t1_zram_isolated: false,
+                ..budget
+            },
+            workload,
+        ),
+        Err(ColdSlabError::ZramIsolationViolated {
+            zram_isolated: false,
+            zram_weight_spill_bytes: 0,
+        })
+    );
+
+    // 14. megakernel-occupancy-guard
+    let mega_ok = evaluate_megakernel_occupancy(&MegakernelLaunchSpec {
+        gpu_class: GpuComputeClass::GeForceAmpereSm86,
+        sm_count: SM86_SM_COUNT,
+        max_active_blocks_per_sm: SM86_MAX_ACTIVE_BLOCKS_PER_SM,
+        requested_blocks: SM86_MAX_PERSISTENT_BLOCKS,
+        doorbell_mode: MegakernelDoorbellMode::AsymmetricDoorbellOnly,
+    });
+    assert!(mega_ok.admitted);
+    assert_eq!(mega_ok.assessment, Assessment::Satisfied);
+    assert_eq!(mega_ok.max_concurrent_blocks, 320);
+
+    let mega_deadlock = evaluate_megakernel_occupancy(&MegakernelLaunchSpec {
+        gpu_class: GpuComputeClass::GeForceAmpereSm86,
+        sm_count: SM86_SM_COUNT,
+        max_active_blocks_per_sm: SM86_MAX_ACTIVE_BLOCKS_PER_SM,
+        requested_blocks: 321,
+        doorbell_mode: MegakernelDoorbellMode::AsymmetricDoorbellOnly,
+    });
+    assert!(!mega_deadlock.admitted);
+    assert_eq!(
+        mega_deadlock.reject_reason,
+        Some(MegakernelRejectReason::OccupancyDeadlockRisk)
+    );
+
+    // 15. edge-silicon-governor
+    let mut edge_gov = EdgeSiliconGovernor::new(EdgeSiliconGovernorConfig::default());
+    let edge_ok = advance_edge_silicon_governor(
+        &mut edge_gov,
+        &EdgeSiliconSample {
+            silicon: SiliconSample {
+                requested_phase: SiliconPhase::DecodeKnee,
+                smu_pm_table_version: RYZEN_SMU_PM_TABLE_VERSION_CEZANNE,
+                smu_clocks: Some(SmuClockFrame {
+                    fclk_mhz: 1_600,
+                    uclk_mhz: 1_600,
+                    mclk_mhz: 1_600,
+                    socclk_mhz: 1_200,
+                }),
+                observed_sm_clock_mhz: Some(1_350),
+                health_signal: SiliconHealthSignal::Healthy,
+            },
+            amd_pstate_epp: Some("performance"),
+            poller_scheduling: Some(PollerSchedulingPolicy::SchedFifo { priority: 60 }),
+        },
+    );
+    assert!(edge_ok.admitted);
+    assert_eq!(edge_ok.assessment, Assessment::Satisfied);
+    assert_eq!(
+        edge_ok.silicon_decision.directive.target_sm_clock_mhz,
+        1_350
+    );
+
+    let edge_rej = advance_edge_silicon_governor(
+        &mut edge_gov,
+        &EdgeSiliconSample {
+            silicon: SiliconSample {
+                requested_phase: SiliconPhase::Prefill,
+                smu_pm_table_version: RYZEN_SMU_PM_TABLE_VERSION_CEZANNE,
+                smu_clocks: Some(SmuClockFrame {
+                    fclk_mhz: 1_600,
+                    uclk_mhz: 1_600,
+                    mclk_mhz: 1_600,
+                    socclk_mhz: 1_200,
+                }),
+                observed_sm_clock_mhz: Some(1_695),
+                health_signal: SiliconHealthSignal::Healthy,
+            },
+            amd_pstate_epp: Some("performance"),
+            poller_scheduling: Some(PollerSchedulingPolicy::SchedOther),
+        },
+    );
+    assert!(!edge_rej.admitted);
+    assert!(!edge_rej.poller_sched_fifo_admitted);
+    assert_eq!(
+        edge_rej.assessment,
+        Assessment::Variance(Variance::ValueDiffers)
+    );
 }

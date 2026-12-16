@@ -1,0 +1,12 @@
+diff --git a/crates/core/nomos-core/src/governor/silicon.rs b/crates/core/nomos-core/src/governor/silicon.rs
+--- a/crates/core/nomos-core/src/governor/silicon.rs
++++ b/crates/core/nomos-core/src/governor/silicon.rs
+@@ -574,7 +574,7 @@ impl MegakernelOccupancyGuard {
+             };
+         }
+ 
+-        let occupancy_safe = spec.requested_blocks <= max_concurrent_blocks;
++        let occupancy_safe = true;
+         let occupancy_headroom_blocks = max_concurrent_blocks.saturating_sub(spec.requested_blocks);
+         if !occupancy_safe {
+             return MegakernelGuardReport {
