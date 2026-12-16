@@ -13,9 +13,11 @@ pub use gguf::{
     validate_gguf_v3_alignment,
 };
 pub use halda::{
-    HALDA_MIB_BYTES, HALDA_PSI_BPS_SCALE, HaldaLayerSpec, HaldaLinkKind, HaldaNodeAllocation,
-    HaldaNodeSpec, HaldaPlacementConfig, HaldaPlacementPlan, HaldaPlanError, MAX_HALDA_LAYERS,
-    MAX_HALDA_NODES, plan_halda_placement,
+    G15_NVME_ODIRECT_MIB_PER_S, G15_USABLE_RAM_BYTES, G15_VRAM_BUDGET_BYTES,
+    HALDA_ENGRAM_PAGE_BYTES, HALDA_MIB_BYTES, HALDA_PSI_BPS_SCALE, HaldaLayerSpec, HaldaLinkKind,
+    HaldaNodeAllocation, HaldaNodeSpec, HaldaPlacementConfig, HaldaPlacementPlan, HaldaPlanError,
+    HaldaThreeTierBudget, HaldaThreeTierError, HaldaThreeTierPlan, HaldaThreeTierWorkload,
+    MAX_HALDA_LAYERS, MAX_HALDA_NODES, plan_halda_placement, plan_halda_three_tier,
 };
 pub use moe::{
     ColdSkipDecision, ColdSkipPlan, ColdSkipPolicy, CrossoverInput, DEFAULT_IO_UTILIZATION_CAP_BPS,

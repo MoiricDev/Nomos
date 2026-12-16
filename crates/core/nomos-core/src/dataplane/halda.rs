@@ -366,3 +366,295 @@ pub fn plan_halda_placement(
         rtt_excluded_nodes,
     })
 }
+
+/// Required NVMe `O_DIRECT` page alignment for `Engram` slabs and cold expert parcels (`4096 B`).
+pub const HALDA_ENGRAM_PAGE_BYTES: u64 = 4_096;
+
+/// Measured `g15-01` RTX 3050 Ti BAR1 / VRAM ceiling (`4096 MiB`).
+pub const G15_VRAM_BUDGET_BYTES: u64 = 4_096 * HALDA_MIB_BYTES;
+
+/// Measured `g15-01` usable post-BIOS RAM ceiling (`7270 MiB` $\approx$ `7.10 GiB` after iGPU UMA theft).
+pub const G15_USABLE_RAM_BYTES: u64 = 7_270 * HALDA_MIB_BYTES;
+
+/// Measured `g15-01` sustained NVMe `O_DIRECT` read throughput (`3359 MiB/s` $\approx$ `3.28 GiB/s`).
+pub const G15_NVME_ODIRECT_MIB_PER_S: u32 = 3_359;
+
+/// Three-tier (`VRAM` + `Host RAM` + `NVMe O_DIRECT`) hardware budget envelope for edge placement.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HaldaThreeTierBudget {
+    /// Tier 0 GPU VRAM ceiling in bytes (for example `4096 MiB` on `g15-01`).
+    pub t0_vram_budget_bytes: u64,
+    /// Tier 1 usable post-BIOS host RAM ceiling in bytes (for example `7.10 GiB` on `g15-01`).
+    pub t1_ram_budget_bytes: u64,
+    /// Minimum OS/kernel headroom reserved out of `t1_ram_budget_bytes` in bytes.
+    pub t1_os_headroom_bytes: u64,
+    /// Tier 2 NVMe `O_DIRECT` capacity ceiling in bytes for `Engram` slabs and cold experts.
+    pub t2_nvme_budget_bytes: u64,
+    /// Sustained NVMe `O_DIRECT` read throughput in MiB/s (must be non-zero).
+    pub nvme_odirect_mib_per_s: u32,
+    /// Base NVMe `O_DIRECT` command dispatch latency in microseconds.
+    pub nvme_base_latency_us: u32,
+    /// Layer 0-1 GPU compute window in microseconds hiding Step-0 `Engram` prefetch (must be non-zero).
+    pub layer0_1_gpu_compute_us: u32,
+}
+
+/// Three-tier workload footprint for `Qwen4-35B-A3B-Edge` (`VRAM` trunk + `RAM` MoE pool + `NVMe` Engram).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HaldaThreeTierWorkload {
+    /// Tier 0 trunk + DeltaNet/QSA attention + KV state footprint in bytes (must be non-zero).
+    pub t0_trunk_and_attention_bytes: u64,
+    /// Tier 0 Multi-Token Prediction (MTP) head footprint in bytes.
+    pub t0_mtp_head_bytes: u64,
+    /// Tier 0 optional VRAM-resident hot expert bytes.
+    pub t0_hot_experts_bytes: u64,
+    /// Tier 1 pruned 1.58-2 bit expert pool footprint in host RAM in bytes.
+    pub t1_expert_pool_bytes: u64,
+    /// Number of experts placed in the Tier 1 host RAM pool.
+    pub t1_expert_count: u32,
+    /// Tier 2 NVMe `Engram` slab footprint in bytes (`4096`-byte aligned, non-zero).
+    pub t2_engram_slab_bytes: u64,
+    /// Tier 2 optional NVMe cold expert bytes (`4096`-byte aligned).
+    pub t2_cold_experts_bytes: u64,
+    /// Bytes of `Engram` table placed in Tier 0 VRAM (must be `0`).
+    pub engram_vram_bytes: u64,
+    /// Bytes of `Engram` table placed in Tier 1 host RAM (must be `0`).
+    pub engram_ram_bytes: u64,
+    /// `4096`-byte aligned `O_DIRECT` bytes prefetched at Step-0 before Layer 2 (`> 0`).
+    pub engram_step0_read_bytes: u64,
+}
+
+/// Verified three-tier edge placement plan emitted by [`plan_halda_three_tier`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HaldaThreeTierPlan {
+    /// Total Tier 0 VRAM bytes allocated (trunk + DeltaNet/QSA + MTP + hot experts).
+    pub t0_vram_used_bytes: u64,
+    /// Remaining Tier 0 VRAM headroom in bytes.
+    pub t0_vram_free_bytes: u64,
+    /// Total Tier 1 host RAM bytes allocated (pruned 1.58-2 bit expert pool).
+    pub t1_ram_used_bytes: u64,
+    /// Remaining Tier 1 host RAM headroom in bytes (guaranteed `>= t1_os_headroom_bytes`).
+    pub t1_ram_headroom_bytes: u64,
+    /// Number of experts placed in Tier 1 host RAM.
+    pub t1_expert_count: u32,
+    /// Total Tier 2 NVMe bytes allocated (`Engram` slab + cold experts).
+    pub t2_nvme_used_bytes: u64,
+    /// Remaining Tier 2 NVMe capacity in bytes.
+    pub t2_nvme_free_bytes: u64,
+    /// Confirmed `Engram` Tier 0 VRAM residency (always `0`).
+    pub engram_vram_bytes: u64,
+    /// Confirmed `Engram` Tier 1 host RAM residency (always `0`).
+    pub engram_ram_bytes: u64,
+    /// Deterministic Step-0 `O_DIRECT` prefetch latency in microseconds.
+    pub step0_engram_prefetch_us: u64,
+    /// Compute-hiding slack (`layer0_1_gpu_compute_us - step0_engram_prefetch_us`) in microseconds.
+    pub prefetch_slack_us: u64,
+}
+
+/// Failure reasons returned by [`plan_halda_three_tier`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HaldaThreeTierError {
+    /// Budget declared zero tier capacity, zero NVMe bandwidth, zero compute window, or headroom >= RAM.
+    InvalidBudget,
+    /// Workload declared zero trunk, zero Engram slab, zero Step-0 read, or inconsistent Tier 1 expert pool.
+    InvalidWorkload,
+    /// Tier 2 `Engram` slab, cold experts, or Step-0 read is not aligned to `4096` bytes.
+    UnalignedNvmeSlab,
+    /// `Engram` slab leaked non-zero residency into Tier 0 VRAM or Tier 1 host RAM.
+    EngramNotTier2Only {
+        /// Non-zero `Engram` bytes requested in Tier 0 VRAM.
+        vram_bytes: u64,
+        /// Non-zero `Engram` bytes requested in Tier 1 host RAM.
+        ram_bytes: u64,
+    },
+    /// Tier 0 VRAM allocation exceeded `t0_vram_budget_bytes`.
+    Tier0VramExceeded {
+        /// Total Tier 0 bytes required.
+        required_bytes: u64,
+        /// Available Tier 0 VRAM ceiling.
+        budget_bytes: u64,
+    },
+    /// Tier 1 host RAM allocation exceeded `t1_ram_budget_bytes - t1_os_headroom_bytes`.
+    Tier1RamExceeded {
+        /// Total Tier 1 bytes required.
+        required_bytes: u64,
+        /// Usable Tier 1 RAM budget after reserving OS headroom.
+        usable_budget_bytes: u64,
+    },
+    /// Tier 2 NVMe allocation exceeded `t2_nvme_budget_bytes`.
+    Tier2NvmeExceeded {
+        /// Total Tier 2 NVMe bytes required.
+        required_bytes: u64,
+        /// Available Tier 2 NVMe capacity ceiling.
+        budget_bytes: u64,
+    },
+    /// Step-0 `O_DIRECT` prefetch latency met or exceeded the Layer 0-1 GPU compute window.
+    EngramPrefetchExceedsComputeWindow {
+        /// Computed Step-0 NVMe prefetch latency in microseconds.
+        prefetch_us: u64,
+        /// Layer 0-1 GPU compute window in microseconds.
+        layer0_1_compute_us: u32,
+    },
+    /// Integer addition or conversion exceeded `u64` capacity.
+    ArithmeticOverflow,
+}
+
+impl fmt::Display for HaldaThreeTierError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidBudget => f.write_str("invalid 3-tier Halda hardware budget"),
+            Self::InvalidWorkload => f.write_str("invalid 3-tier Halda workload dimensions"),
+            Self::UnalignedNvmeSlab => {
+                write!(
+                    f,
+                    "Tier 2 NVMe slab and Step-0 read must be aligned to {HALDA_ENGRAM_PAGE_BYTES} bytes"
+                )
+            }
+            Self::EngramNotTier2Only {
+                vram_bytes,
+                ram_bytes,
+            } => write!(
+                f,
+                "Engram slab must use 0 B VRAM and 0 B RAM (got {vram_bytes} B VRAM, {ram_bytes} B RAM)"
+            ),
+            Self::Tier0VramExceeded {
+                required_bytes,
+                budget_bytes,
+            } => write!(
+                f,
+                "Tier 0 VRAM exceeded: need {required_bytes} bytes, budget is {budget_bytes}"
+            ),
+            Self::Tier1RamExceeded {
+                required_bytes,
+                usable_budget_bytes,
+            } => write!(
+                f,
+                "Tier 1 usable RAM exceeded: need {required_bytes} bytes, usable budget is {usable_budget_bytes}"
+            ),
+            Self::Tier2NvmeExceeded {
+                required_bytes,
+                budget_bytes,
+            } => write!(
+                f,
+                "Tier 2 NVMe exceeded: need {required_bytes} bytes, budget is {budget_bytes}"
+            ),
+            Self::EngramPrefetchExceedsComputeWindow {
+                prefetch_us,
+                layer0_1_compute_us,
+            } => write!(
+                f,
+                "Step-0 Engram prefetch ({prefetch_us} us) must be < Layer 0-1 GPU compute ({layer0_1_compute_us} us)"
+            ),
+            Self::ArithmeticOverflow => {
+                f.write_str("arithmetic overflow in 3-tier Halda placement planner")
+            }
+        }
+    }
+}
+
+/// Validates and computes a deterministic 3-tier (`VRAM` + `RAM` + `NVMe Engram`)
+/// edge placement plan with zero-VRAM/zero-RAM `Engram` residency and Step-0
+/// `O_DIRECT` prefetch latency strictly hidden behind Layer 0-1 GPU compute.
+///
+/// Complexity: $O(1)$ time and $O(1)$ auxiliary stack space (zero heap allocations).
+pub fn plan_halda_three_tier(
+    budget: HaldaThreeTierBudget,
+    workload: HaldaThreeTierWorkload,
+) -> Result<HaldaThreeTierPlan, HaldaThreeTierError> {
+    if budget.t0_vram_budget_bytes == 0
+        || budget.t1_ram_budget_bytes == 0
+        || budget.t1_os_headroom_bytes >= budget.t1_ram_budget_bytes
+        || budget.t2_nvme_budget_bytes == 0
+        || budget.nvme_odirect_mib_per_s == 0
+        || budget.layer0_1_gpu_compute_us == 0
+    {
+        return Err(HaldaThreeTierError::InvalidBudget);
+    }
+
+    let t1_inconsistent = (workload.t1_expert_pool_bytes > 0) != (workload.t1_expert_count > 0);
+    if workload.t0_trunk_and_attention_bytes == 0
+        || workload.t2_engram_slab_bytes == 0
+        || workload.engram_step0_read_bytes == 0
+        || t1_inconsistent
+    {
+        return Err(HaldaThreeTierError::InvalidWorkload);
+    }
+
+    if !workload
+        .t2_engram_slab_bytes
+        .is_multiple_of(HALDA_ENGRAM_PAGE_BYTES)
+        || !workload
+            .t2_cold_experts_bytes
+            .is_multiple_of(HALDA_ENGRAM_PAGE_BYTES)
+        || !workload
+            .engram_step0_read_bytes
+            .is_multiple_of(HALDA_ENGRAM_PAGE_BYTES)
+    {
+        return Err(HaldaThreeTierError::UnalignedNvmeSlab);
+    }
+
+    if workload.engram_vram_bytes != 0 || workload.engram_ram_bytes != 0 {
+        return Err(HaldaThreeTierError::EngramNotTier2Only {
+            vram_bytes: workload.engram_vram_bytes,
+            ram_bytes: workload.engram_ram_bytes,
+        });
+    }
+
+    let t0_vram_used_bytes = workload
+        .t0_trunk_and_attention_bytes
+        .checked_add(workload.t0_mtp_head_bytes)
+        .and_then(|v| v.checked_add(workload.t0_hot_experts_bytes))
+        .ok_or(HaldaThreeTierError::ArithmeticOverflow)?;
+    if t0_vram_used_bytes > budget.t0_vram_budget_bytes {
+        return Err(HaldaThreeTierError::Tier0VramExceeded {
+            required_bytes: t0_vram_used_bytes,
+            budget_bytes: budget.t0_vram_budget_bytes,
+        });
+    }
+
+    let t1_usable_budget_bytes = budget.t1_ram_budget_bytes - budget.t1_os_headroom_bytes;
+    let t1_ram_used_bytes = workload.t1_expert_pool_bytes;
+    if t1_ram_used_bytes > t1_usable_budget_bytes {
+        return Err(HaldaThreeTierError::Tier1RamExceeded {
+            required_bytes: t1_ram_used_bytes,
+            usable_budget_bytes: t1_usable_budget_bytes,
+        });
+    }
+
+    let t2_nvme_used_bytes = workload
+        .t2_engram_slab_bytes
+        .checked_add(workload.t2_cold_experts_bytes)
+        .ok_or(HaldaThreeTierError::ArithmeticOverflow)?;
+    if t2_nvme_used_bytes > budget.t2_nvme_budget_bytes {
+        return Err(HaldaThreeTierError::Tier2NvmeExceeded {
+            required_bytes: t2_nvme_used_bytes,
+            budget_bytes: budget.t2_nvme_budget_bytes,
+        });
+    }
+
+    let xfer_us = ceil_div_u128(
+        u128::from(workload.engram_step0_read_bytes) * 1_000_000,
+        u128::from(budget.nvme_odirect_mib_per_s) * u128::from(HALDA_MIB_BYTES),
+    );
+    let step0_engram_prefetch_us = u64::try_from(u128::from(budget.nvme_base_latency_us) + xfer_us)
+        .map_err(|_| HaldaThreeTierError::ArithmeticOverflow)?;
+    if step0_engram_prefetch_us >= u64::from(budget.layer0_1_gpu_compute_us) {
+        return Err(HaldaThreeTierError::EngramPrefetchExceedsComputeWindow {
+            prefetch_us: step0_engram_prefetch_us,
+            layer0_1_compute_us: budget.layer0_1_gpu_compute_us,
+        });
+    }
+
+    Ok(HaldaThreeTierPlan {
+        t0_vram_used_bytes,
+        t0_vram_free_bytes: budget.t0_vram_budget_bytes - t0_vram_used_bytes,
+        t1_ram_used_bytes,
+        t1_ram_headroom_bytes: budget.t1_ram_budget_bytes - t1_ram_used_bytes,
+        t1_expert_count: workload.t1_expert_count,
+        t2_nvme_used_bytes,
+        t2_nvme_free_bytes: budget.t2_nvme_budget_bytes - t2_nvme_used_bytes,
+        engram_vram_bytes: 0,
+        engram_ram_bytes: 0,
+        step0_engram_prefetch_us,
+        prefetch_slack_us: u64::from(budget.layer0_1_gpu_compute_us) - step0_engram_prefetch_us,
+    })
+}
