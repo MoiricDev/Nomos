@@ -1,5 +1,6 @@
 //! Binary entry point for `nomos-ctl`.
 
+use std::io::IsTerminal;
 use std::process::ExitCode;
 
 #[cfg(feature = "cloud-gcs")]
@@ -8,7 +9,7 @@ use nomos_app::offload::audit_gcs_prefix_bytes;
 use nomos_cloud::CloudAuthConfig;
 #[cfg(feature = "cloud-gcs")]
 use nomos_cloud_gcp::{GcpTokenProvider, GcsObjectStore};
-use nomos_ctl::Command;
+use nomos_ctl::{CliError, Command};
 
 #[cfg(feature = "cloud-gcs")]
 fn run_gcs_audit(
@@ -68,8 +69,12 @@ fn main() -> ExitCode {
         }
     };
 
-    let mut value = match nomos_ctl::execute(&cmd) {
-        Ok(value) => value,
+    let mut outcome = match nomos_ctl::execute_with_status(&cmd) {
+        Ok(outcome) => outcome,
+        Err(CliError::Usage(msg)) => {
+            eprintln!("usage error: {msg}");
+            return ExitCode::from(2);
+        }
         Err(err) => {
             eprintln!("{err}");
             return ExitCode::FAILURE;
@@ -81,12 +86,17 @@ fn main() -> ExitCode {
         gcs_prefix,
         ..
     } = &cmd
-        && let Err((code, msg)) = run_gcs_audit(&mut value, bucket, gcs_prefix.as_deref())
+        && let Err((code, msg)) = run_gcs_audit(&mut outcome.value, bucket, gcs_prefix.as_deref())
     {
         eprintln!("{msg}");
         return code;
     }
 
-    println!("{value}");
-    ExitCode::SUCCESS
+    let is_tty = std::io::stdout().is_terminal();
+    let rendered = nomos_ctl::io::render_output(&outcome.value, outcome.format, is_tty);
+    if let Err(err) = nomos_ctl::io::write_output(&rendered, outcome.output.as_deref()) {
+        eprintln!("{err}");
+        return ExitCode::FAILURE;
+    }
+    ExitCode::from(outcome.exit_code)
 }

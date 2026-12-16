@@ -1,6 +1,7 @@
 //! `nomos-ctl mesh` subcommand parsing and execution (`enroll`, `admit`, `revoke`,
 //! `ipv4-bridge`, `status`).
 
+use nomos_app::capabilities::derive_mesh_ula;
 use nomos_app::mesh::{MeshAppError, admit, enroll, revoke};
 use nomos_cloud::{validate_gcp_project_id, validate_gcp_resource_name};
 use nomos_core::mesh::address::{MESH_ULA_CIDR, derive_node_ipv6, format_ipv6};
@@ -16,6 +17,7 @@ use nomos_mesh_wireguard::{InMemoryNetlinkTransport, KernelWireGuardControl};
 use nomos_substrate_linux::boot_clock::current_clock_stamp;
 use serde_json::{Value, json};
 
+use crate::io::{IoOptions, parse_format, read_input_json};
 use crate::{CliError, take_flag_value};
 
 /// Parsed `nomos-ctl mesh ...` subcommands.
@@ -23,6 +25,17 @@ use crate::{CliError, take_flag_value};
 pub enum MeshCommand {
     /// Report mesh ULA prefix and kernel-WireGuard control-plane status.
     Status,
+    /// Deterministically derive a node's RFC 4193 ULA IPv6 address (ADR 0040).
+    DeriveUla {
+        /// Logical node identifier (optional when supplied via `--input`).
+        node_id: Option<String>,
+        /// 16-bit site identifier (defaults to `1`).
+        site_id: Option<u16>,
+        /// Optional 64-char hex public-key digest (derived from `node_id` when omitted).
+        pubkey_hex: Option<String>,
+        /// Shared stream I/O options (`--input`, `--output`, `--format`).
+        io: IoOptions,
+    },
     /// Enroll a node into a mesh Canon and emit its derived RFC 4193 ULA IPv6 address.
     Enroll {
         /// Canonical node identifier.
@@ -139,14 +152,79 @@ pub fn parse_mesh_args(args: &[String]) -> Result<MeshCommand, CliError> {
     match sub {
         "status" if args.len() == 1 => Ok(MeshCommand::Status),
         "status" => Err(CliError::Usage("usage: nomos-ctl mesh status".to_owned())),
+        "derive-ula" => parse_derive_ula_args(&args[1..]),
         "enroll" => parse_enroll_args(&args[1..]),
         "admit" => parse_admit_args(&args[1..]),
         "revoke" => parse_revoke_args(&args[1..]),
         "ipv4-bridge" => parse_ipv4_bridge_args(&args[1..]),
         other => Err(CliError::Usage(format!(
-            "unknown mesh subcommand `{other}` (expected enroll|admit|revoke|ipv4-bridge|status)"
+            "unknown mesh subcommand `{other}` (expected derive-ula|enroll|admit|revoke|ipv4-bridge|status)"
         ))),
     }
+}
+
+fn parse_derive_ula_args(args: &[String]) -> Result<MeshCommand, CliError> {
+    let mut node_id = None;
+    let mut site_id = None;
+    let mut pubkey_hex = None;
+    let mut io = IoOptions::default();
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--node-id" | "--node" => {
+                node_id = Some(take_flag_value(args, &mut i, "--node-id")?);
+            }
+            "--site-id" => {
+                let raw = take_flag_value(args, &mut i, "--site-id")?;
+                site_id = Some(
+                    raw.parse::<u16>()
+                        .map_err(|_| CliError::Usage(format!("invalid --site-id `{raw}`")))?,
+                );
+            }
+            "--pubkey-hex" => pubkey_hex = Some(take_flag_value(args, &mut i, "--pubkey-hex")?),
+            "--input" => io.input = Some(take_flag_value(args, &mut i, "--input")?),
+            "--output" => io.output = Some(take_flag_value(args, &mut i, "--output")?),
+            "--format" => {
+                io.format = parse_format(&take_flag_value(args, &mut i, "--format")?)?;
+            }
+            other => {
+                return Err(CliError::Usage(format!(
+                    "unknown flag `{other}` for mesh derive-ula"
+                )));
+            }
+        }
+        i += 1;
+    }
+    if node_id.is_none() && io.input.is_none() {
+        return Err(CliError::Usage(
+            "mesh derive-ula requires --node-id <id> or --input <path|->".to_owned(),
+        ));
+    }
+    Ok(MeshCommand::DeriveUla {
+        node_id,
+        site_id,
+        pubkey_hex,
+        io,
+    })
+}
+
+fn deterministic_node_digest(node_id: &str) -> Digest {
+    const SEEDS: [u64; 4] = [
+        0xcbf2_9ce4_8422_2325,
+        0xaf63_dc4c_8601_ec8c,
+        0x1000_0000_01b3_55aa,
+        0x9e37_79b9_7f4a_7c15,
+    ];
+    let mut out = [0u8; 32];
+    for (lane, seed) in SEEDS.iter().enumerate() {
+        let mut h = *seed;
+        for byte in node_id.as_bytes() {
+            h ^= u64::from(*byte);
+            h = h.wrapping_mul(0x0000_0100_0000_01b3);
+        }
+        out[lane * 8..(lane + 1) * 8].copy_from_slice(&h.to_be_bytes());
+    }
+    Digest::from_bytes(out)
 }
 
 fn parse_enroll_args(args: &[String]) -> Result<MeshCommand, CliError> {
@@ -313,6 +391,55 @@ pub fn execute_mesh(cmd: &MeshCommand) -> Result<Value, CliError> {
             "control_plane": "kernel-wireguard-ipv6",
             "status": "ready",
         })),
+        MeshCommand::DeriveUla {
+            node_id,
+            site_id,
+            pubkey_hex,
+            io,
+        } => {
+            let input_val = match &io.input {
+                Some(src) => Some(read_input_json(src)?),
+                None => None,
+            };
+            let resolved_node = node_id
+                .clone()
+                .or_else(|| {
+                    input_val
+                        .as_ref()
+                        .and_then(|v| v.get("node_id"))
+                        .and_then(Value::as_str)
+                        .map(str::to_owned)
+                })
+                .ok_or_else(|| CliError::Usage("mesh derive-ula requires `node_id`".to_owned()))?;
+            let resolved_site = site_id
+                .or_else(|| {
+                    input_val
+                        .as_ref()
+                        .and_then(|v| v.get("site_id"))
+                        .and_then(Value::as_u64)
+                        .and_then(|s| u16::try_from(s).ok())
+                })
+                .unwrap_or(1);
+            let resolved_hex = pubkey_hex.clone().or_else(|| {
+                input_val
+                    .as_ref()
+                    .and_then(|v| v.get("pubkey_hex"))
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+            });
+            let digest = match resolved_hex {
+                Some(hex) => Digest::from_hex(&hex)
+                    .map_err(|_| CliError::Usage("invalid 64-hex --pubkey-hex".to_owned()))?,
+                None => deterministic_node_digest(&resolved_node),
+            };
+            let derived = derive_mesh_ula(&resolved_node, resolved_site, digest);
+            Ok(json!({
+                "node_id": derived.node_id,
+                "site_id": derived.site_id,
+                "ula_prefix": derived.ula_prefix_cidr,
+                "ula_ipv6": derived.ipv6_text,
+            }))
+        }
         MeshCommand::Enroll {
             node_id,
             site_id,
