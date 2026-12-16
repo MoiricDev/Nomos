@@ -20,6 +20,7 @@
 
 extern crate alloc;
 
+pub mod capabilities;
 pub mod driver;
 pub mod fleet;
 pub mod journal;
