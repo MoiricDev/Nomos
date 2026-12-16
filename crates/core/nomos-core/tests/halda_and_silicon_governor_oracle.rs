@@ -3,14 +3,18 @@
 
 use nomos_core::assessment::{Assessment, Reason, Variance};
 use nomos_core::dataplane::{
-    HALDA_MIB_BYTES, HALDA_PSI_BPS_SCALE, HaldaLayerSpec, HaldaLinkKind, HaldaNodeSpec,
-    HaldaPlacementConfig, HaldaPlanError, MAX_HALDA_LAYERS, MAX_HALDA_NODES, SmuClockFrame,
-    plan_halda_placement,
+    G15_NVME_ODIRECT_MIB_PER_S, G15_USABLE_RAM_BYTES, G15_VRAM_BUDGET_BYTES,
+    HALDA_ENGRAM_PAGE_BYTES, HALDA_MIB_BYTES, HALDA_PSI_BPS_SCALE, HaldaLayerSpec, HaldaLinkKind,
+    HaldaNodeSpec, HaldaPlacementConfig, HaldaPlanError, HaldaThreeTierBudget, HaldaThreeTierError,
+    HaldaThreeTierWorkload, MAX_HALDA_LAYERS, MAX_HALDA_NODES, SmuClockFrame, plan_halda_placement,
+    plan_halda_three_tier,
 };
 use nomos_core::governor::{
-    CLOCK_FLOOR_RATCHET_STEP_MHZ, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, SiliconGovernor,
+    AMD_PSTATE_EPP_PERFORMANCE, CLOCK_FLOOR_RATCHET_STEP_MHZ, EXPECTED_PHYSICAL_RAM_8GIB_BYTES,
+    GpuComputeClass, HardwareLockoutObservation, HardwareLockoutPreflight,
+    RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode, SiliconGovernor,
     SiliconGovernorConfig, SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample,
-    step_silicon_governor,
+    TensorPrecisionMode, step_silicon_governor,
 };
 use nomos_core::observation::CollectionFailure;
 
@@ -616,4 +620,512 @@ fn silicon_governor_phase_profiles_and_fclk_oracle() {
         hybrid_sag.assessment,
         Assessment::Variance(Variance::ValueDiffers)
     );
+}
+
+fn g15_three_tier_budget() -> HaldaThreeTierBudget {
+    HaldaThreeTierBudget {
+        t0_vram_budget_bytes: G15_VRAM_BUDGET_BYTES,
+        t1_ram_budget_bytes: G15_USABLE_RAM_BYTES,
+        t1_os_headroom_bytes: 1_024 * HALDA_MIB_BYTES,
+        t2_nvme_budget_bytes: 64 * 1_024 * HALDA_MIB_BYTES,
+        nvme_odirect_mib_per_s: G15_NVME_ODIRECT_MIB_PER_S,
+        nvme_base_latency_us: 80,
+        layer0_1_gpu_compute_us: 800,
+    }
+}
+
+fn qwen4_35b_edge_workload() -> HaldaThreeTierWorkload {
+    HaldaThreeTierWorkload {
+        t0_trunk_and_attention_bytes: 3_100 * HALDA_MIB_BYTES,
+        t0_mtp_head_bytes: 420 * HALDA_MIB_BYTES,
+        t0_hot_experts_bytes: 256 * HALDA_MIB_BYTES,
+        t1_expert_pool_bytes: 5_600 * HALDA_MIB_BYTES,
+        t1_expert_count: 256,
+        t2_engram_slab_bytes: 20_992 * HALDA_MIB_BYTES,
+        t2_cold_experts_bytes: 0,
+        engram_vram_bytes: 0,
+        engram_ram_bytes: 0,
+        engram_step0_read_bytes: 16 * HALDA_ENGRAM_PAGE_BYTES,
+    }
+}
+
+#[test]
+fn halda_three_tier_qwen4_engram_placement_and_prefetch_oracle() {
+    assert_eq!(HALDA_ENGRAM_PAGE_BYTES, 4_096);
+    assert_eq!(G15_VRAM_BUDGET_BYTES, 4_096 * HALDA_MIB_BYTES);
+    assert_eq!(G15_USABLE_RAM_BYTES, 7_270 * HALDA_MIB_BYTES);
+    assert_eq!(G15_NVME_ODIRECT_MIB_PER_S, 3_359);
+
+    let budget = g15_three_tier_budget();
+    let workload = qwen4_35b_edge_workload();
+
+    // Canonical Qwen4-35B-A3B-Edge placement on g15-01:
+    // Tier 0 <= 4096 MiB (3776 MiB used), Tier 1 <= 7.10 GiB with 1 GiB OS headroom (5600 MiB used),
+    // Tier 2 NVMe 20.5 GiB Engram slab at 0 B VRAM / 0 B RAM, Step-0 prefetch 99 us < 800 us.
+    let plan = plan_halda_three_tier(budget, workload)
+        .expect("Qwen4-35B-A3B-Edge must fit g15-01 3-tier envelope");
+    assert_eq!(plan.t0_vram_used_bytes, 3_776 * HALDA_MIB_BYTES);
+    assert_eq!(plan.t0_vram_free_bytes, 320 * HALDA_MIB_BYTES);
+    assert_eq!(plan.t1_ram_used_bytes, 5_600 * HALDA_MIB_BYTES);
+    assert_eq!(plan.t1_ram_headroom_bytes, 1_670 * HALDA_MIB_BYTES);
+    assert_eq!(plan.t1_expert_count, 256);
+    assert_eq!(plan.t2_nvme_used_bytes, 20_992 * HALDA_MIB_BYTES);
+    assert_eq!(plan.t2_nvme_free_bytes, 44_544 * HALDA_MIB_BYTES);
+    assert_eq!(plan.engram_vram_bytes, 0);
+    assert_eq!(plan.engram_ram_bytes, 0);
+    // xfer = ceil(65536 * 1_000_000 / (3359 * 1_048_576)) = 19 us; total = 80 + 19 = 99 us.
+    assert_eq!(plan.step0_engram_prefetch_us, 99);
+    assert_eq!(plan.prefetch_slack_us, 701);
+
+    // Exact Tier 0 VRAM fit succeeds; +1 byte rejects with Tier0VramExceeded.
+    let mut exact_t0 = workload;
+    exact_t0.t0_hot_experts_bytes = 576 * HALDA_MIB_BYTES;
+    let exact_t0_plan =
+        plan_halda_three_tier(budget, exact_t0).expect("exact 4096 MiB Tier 0 fit must succeed");
+    assert_eq!(exact_t0_plan.t0_vram_used_bytes, G15_VRAM_BUDGET_BYTES);
+    assert_eq!(exact_t0_plan.t0_vram_free_bytes, 0);
+
+    let mut over_t0 = exact_t0;
+    over_t0.t0_hot_experts_bytes += 1;
+    assert_eq!(
+        plan_halda_three_tier(budget, over_t0),
+        Err(HaldaThreeTierError::Tier0VramExceeded {
+            required_bytes: G15_VRAM_BUDGET_BYTES + 1,
+            budget_bytes: G15_VRAM_BUDGET_BYTES,
+        })
+    );
+
+    // Exact Tier 1 usable RAM fit (7270 - 1024 = 6246 MiB) succeeds; +1 byte rejects.
+    let t1_usable = budget.t1_ram_budget_bytes - budget.t1_os_headroom_bytes;
+    let mut exact_t1 = workload;
+    exact_t1.t1_expert_pool_bytes = t1_usable;
+    let exact_t1_plan =
+        plan_halda_three_tier(budget, exact_t1).expect("exact Tier 1 usable RAM fit must succeed");
+    assert_eq!(exact_t1_plan.t1_ram_used_bytes, t1_usable);
+    assert_eq!(
+        exact_t1_plan.t1_ram_headroom_bytes,
+        budget.t1_os_headroom_bytes
+    );
+
+    let mut over_t1 = exact_t1;
+    over_t1.t1_expert_pool_bytes += 1;
+    assert_eq!(
+        plan_halda_three_tier(budget, over_t1),
+        Err(HaldaThreeTierError::Tier1RamExceeded {
+            required_bytes: t1_usable + 1,
+            usable_budget_bytes: t1_usable,
+        })
+    );
+
+    // Exact Tier 2 NVMe fit succeeds; +4096 bytes rejects with Tier2NvmeExceeded.
+    let mut exact_t2 = workload;
+    exact_t2.t2_cold_experts_bytes = budget.t2_nvme_budget_bytes - workload.t2_engram_slab_bytes;
+    let exact_t2_plan =
+        plan_halda_three_tier(budget, exact_t2).expect("exact Tier 2 NVMe fit must succeed");
+    assert_eq!(
+        exact_t2_plan.t2_nvme_used_bytes,
+        budget.t2_nvme_budget_bytes
+    );
+    assert_eq!(exact_t2_plan.t2_nvme_free_bytes, 0);
+
+    let mut over_t2 = exact_t2;
+    over_t2.t2_cold_experts_bytes += HALDA_ENGRAM_PAGE_BYTES;
+    assert_eq!(
+        plan_halda_three_tier(budget, over_t2),
+        Err(HaldaThreeTierError::Tier2NvmeExceeded {
+            required_bytes: budget.t2_nvme_budget_bytes + HALDA_ENGRAM_PAGE_BYTES,
+            budget_bytes: budget.t2_nvme_budget_bytes,
+        })
+    );
+
+    // Step-0 prefetch latency must be strictly less than Layer 0-1 GPU compute window.
+    let mut tight_window = budget;
+    tight_window.layer0_1_gpu_compute_us = 100;
+    let tight_plan = plan_halda_three_tier(tight_window, workload)
+        .expect("99 us prefetch inside 100 us window must succeed");
+    assert_eq!(tight_plan.step0_engram_prefetch_us, 99);
+    assert_eq!(tight_plan.prefetch_slack_us, 1);
+
+    let mut equal_window = budget;
+    equal_window.layer0_1_gpu_compute_us = 99;
+    assert_eq!(
+        plan_halda_three_tier(equal_window, workload),
+        Err(HaldaThreeTierError::EngramPrefetchExceedsComputeWindow {
+            prefetch_us: 99,
+            layer0_1_compute_us: 99,
+        })
+    );
+
+    let mut slow_nvme = budget;
+    slow_nvme.nvme_odirect_mib_per_s = 64;
+    // xfer = ceil(65536 * 1_000_000 / (64 * 1_048_576)) = 977 us; total = 80 + 977 = 1057 us.
+    assert_eq!(
+        plan_halda_three_tier(slow_nvme, workload),
+        Err(HaldaThreeTierError::EngramPrefetchExceedsComputeWindow {
+            prefetch_us: 1_057,
+            layer0_1_compute_us: 800,
+        })
+    );
+
+    // Engram slab must consume 0 B VRAM and 0 B RAM.
+    let mut leak_vram = workload;
+    leak_vram.engram_vram_bytes = HALDA_ENGRAM_PAGE_BYTES;
+    assert_eq!(
+        plan_halda_three_tier(budget, leak_vram),
+        Err(HaldaThreeTierError::EngramNotTier2Only {
+            vram_bytes: HALDA_ENGRAM_PAGE_BYTES,
+            ram_bytes: 0,
+        })
+    );
+
+    let mut leak_ram = workload;
+    leak_ram.engram_ram_bytes = HALDA_ENGRAM_PAGE_BYTES;
+    assert_eq!(
+        plan_halda_three_tier(budget, leak_ram),
+        Err(HaldaThreeTierError::EngramNotTier2Only {
+            vram_bytes: 0,
+            ram_bytes: HALDA_ENGRAM_PAGE_BYTES,
+        })
+    );
+
+    // 4096-byte O_DIRECT alignment enforcement on Engram slab, cold experts, and Step-0 read.
+    let mut bad_slab_align = workload;
+    bad_slab_align.t2_engram_slab_bytes += 512;
+    assert_eq!(
+        plan_halda_three_tier(budget, bad_slab_align),
+        Err(HaldaThreeTierError::UnalignedNvmeSlab)
+    );
+    let mut bad_cold_align = workload;
+    bad_cold_align.t2_cold_experts_bytes = 512;
+    assert_eq!(
+        plan_halda_three_tier(budget, bad_cold_align),
+        Err(HaldaThreeTierError::UnalignedNvmeSlab)
+    );
+    let mut bad_read_align = workload;
+    bad_read_align.engram_step0_read_bytes = 2_048;
+    assert_eq!(
+        plan_halda_three_tier(budget, bad_read_align),
+        Err(HaldaThreeTierError::UnalignedNvmeSlab)
+    );
+
+    // Budget validation boundaries.
+    for bad_budget in [
+        HaldaThreeTierBudget {
+            t0_vram_budget_bytes: 0,
+            ..budget
+        },
+        HaldaThreeTierBudget {
+            t1_ram_budget_bytes: 0,
+            ..budget
+        },
+        HaldaThreeTierBudget {
+            t1_os_headroom_bytes: budget.t1_ram_budget_bytes,
+            ..budget
+        },
+        HaldaThreeTierBudget {
+            t2_nvme_budget_bytes: 0,
+            ..budget
+        },
+        HaldaThreeTierBudget {
+            nvme_odirect_mib_per_s: 0,
+            ..budget
+        },
+        HaldaThreeTierBudget {
+            layer0_1_gpu_compute_us: 0,
+            ..budget
+        },
+    ] {
+        assert_eq!(
+            plan_halda_three_tier(bad_budget, workload),
+            Err(HaldaThreeTierError::InvalidBudget)
+        );
+    }
+
+    // Workload validation boundaries (including zero-expert consistency).
+    for bad_workload in [
+        HaldaThreeTierWorkload {
+            t0_trunk_and_attention_bytes: 0,
+            ..workload
+        },
+        HaldaThreeTierWorkload {
+            t2_engram_slab_bytes: 0,
+            ..workload
+        },
+        HaldaThreeTierWorkload {
+            engram_step0_read_bytes: 0,
+            ..workload
+        },
+        HaldaThreeTierWorkload {
+            t1_expert_count: 0,
+            ..workload
+        },
+        HaldaThreeTierWorkload {
+            t1_expert_pool_bytes: 0,
+            t1_expert_count: 1,
+            ..workload
+        },
+    ] {
+        assert_eq!(
+            plan_halda_three_tier(budget, bad_workload),
+            Err(HaldaThreeTierError::InvalidWorkload)
+        );
+    }
+
+    // Zero Tier 1 experts + zero Tier 1 bytes is valid (all experts in T0/T2).
+    let no_t1 = HaldaThreeTierWorkload {
+        t1_expert_pool_bytes: 0,
+        t1_expert_count: 0,
+        ..workload
+    };
+    let no_t1_plan =
+        plan_halda_three_tier(budget, no_t1).expect("zero Tier 1 expert pool must succeed");
+    assert_eq!(no_t1_plan.t1_ram_used_bytes, 0);
+    assert_eq!(no_t1_plan.t1_expert_count, 0);
+
+    // Arithmetic overflow checks on Tier 0 and Tier 2 sums.
+    let overflow_t0 = HaldaThreeTierWorkload {
+        t0_trunk_and_attention_bytes: u64::MAX,
+        t0_mtp_head_bytes: 1,
+        ..workload
+    };
+    assert_eq!(
+        plan_halda_three_tier(budget, overflow_t0),
+        Err(HaldaThreeTierError::ArithmeticOverflow)
+    );
+    let overflow_t2 = HaldaThreeTierWorkload {
+        t2_engram_slab_bytes: u64::MAX - (u64::MAX % HALDA_ENGRAM_PAGE_BYTES),
+        t2_cold_experts_bytes: HALDA_ENGRAM_PAGE_BYTES,
+        ..workload
+    };
+    assert_eq!(
+        plan_halda_three_tier(budget, overflow_t2),
+        Err(HaldaThreeTierError::ArithmeticOverflow)
+    );
+
+    // Display coverage for every HaldaThreeTierError variant.
+    for err in [
+        HaldaThreeTierError::InvalidBudget,
+        HaldaThreeTierError::InvalidWorkload,
+        HaldaThreeTierError::UnalignedNvmeSlab,
+        HaldaThreeTierError::EngramNotTier2Only {
+            vram_bytes: 4096,
+            ram_bytes: 0,
+        },
+        HaldaThreeTierError::Tier0VramExceeded {
+            required_bytes: 2,
+            budget_bytes: 1,
+        },
+        HaldaThreeTierError::Tier1RamExceeded {
+            required_bytes: 2,
+            usable_budget_bytes: 1,
+        },
+        HaldaThreeTierError::Tier2NvmeExceeded {
+            required_bytes: 2,
+            budget_bytes: 1,
+        },
+        HaldaThreeTierError::EngramPrefetchExceedsComputeWindow {
+            prefetch_us: 900,
+            layer0_1_compute_us: 800,
+        },
+        HaldaThreeTierError::ArithmeticOverflow,
+    ] {
+        assert!(!format!("{err}").is_empty());
+    }
+}
+
+fn g15_preflight_observation<'a>() -> HardwareLockoutObservation<'a> {
+    HardwareLockoutObservation {
+        gpu_class: GpuComputeClass::GeForceAmpereSm86,
+        requested_precision: TensorPrecisionMode::Int8AccumInt32,
+        bar1_aperture_bytes: Some(G15_VRAM_BUDGET_BYTES),
+        total_vram_bytes: Some(G15_VRAM_BUDGET_BYTES),
+        installed_physical_ram_bytes: EXPECTED_PHYSICAL_RAM_8GIB_BYTES,
+        usable_os_ram_bytes: Some(G15_USABLE_RAM_BYTES),
+        max_tolerated_bios_reserved_bytes: 256 * HALDA_MIB_BYTES,
+        amd_pstate_epp: Some("performance\n"),
+    }
+}
+
+#[test]
+fn hardware_lockout_preflight_sm86_bar1_uma_epp_oracle() {
+    assert_eq!(AMD_PSTATE_EPP_PERFORMANCE, "performance");
+    assert_eq!(
+        EXPECTED_PHYSICAL_RAM_8GIB_BYTES,
+        8 * 1_024 * HALDA_MIB_BYTES
+    );
+
+    // Canonical g15-01 profile: INT8->INT32 unthrottled, BAR1 == 4096 MiB VRAM,
+    // amd-pstate-epp == "performance", stolen BIOS UMA RAM flagged (922 MiB > 256 MiB).
+    let base = g15_preflight_observation();
+    let ok = HardwareLockoutPreflight::evaluate(&base);
+    assert!(ok.admitted_for_inference);
+    assert_eq!(ok.assessment, Assessment::Satisfied);
+    assert!(!ok.sm86_fp16_fp32_throttled);
+    assert_eq!(
+        ok.recommended_precision,
+        RecommendedTensorMode::KeepRequested
+    );
+    assert!(ok.bar1_matches_vram);
+    assert!(ok.bios_uma_ram_stolen);
+    assert_eq!(
+        ok.stolen_bios_ram_bytes,
+        EXPECTED_PHYSICAL_RAM_8GIB_BYTES - G15_USABLE_RAM_BYTES
+    );
+    assert!(ok.amd_pstate_epp_performance);
+
+    // FP16->FP16 (2x unthrottled) is also admitted on GeForce sm_86.
+    let fp16_ok = HardwareLockoutPreflight::evaluate(&HardwareLockoutObservation {
+        requested_precision: TensorPrecisionMode::Fp16AccumFp16,
+        ..base
+    });
+    assert!(fp16_ok.admitted_for_inference);
+    assert_eq!(fp16_ok.assessment, Assessment::Satisfied);
+    assert!(!fp16_ok.sm86_fp16_fp32_throttled);
+    assert_eq!(
+        fp16_ok.recommended_precision,
+        RecommendedTensorMode::KeepRequested
+    );
+
+    // GeForce Ampere sm_86 FP16->FP32 triggers 50% throttle lockout and recommends INT8->INT32 / FP16->FP16.
+    let throttled = HardwareLockoutPreflight::evaluate(&HardwareLockoutObservation {
+        requested_precision: TensorPrecisionMode::Fp16AccumFp32,
+        ..base
+    });
+    assert!(!throttled.admitted_for_inference);
+    assert_eq!(
+        throttled.assessment,
+        Assessment::Variance(Variance::ValueDiffers)
+    );
+    assert!(throttled.sm86_fp16_fp32_throttled);
+    assert_eq!(
+        throttled.recommended_precision,
+        RecommendedTensorMode::Int8AccumInt32OrFp16AccumFp16
+    );
+    assert!(throttled.bar1_matches_vram);
+    assert!(throttled.amd_pstate_epp_performance);
+
+    // Non-consumer/unthrottled GPU using FP16->FP32 is NOT flagged as sm_86 throttled.
+    let workstation = HardwareLockoutPreflight::evaluate(&HardwareLockoutObservation {
+        gpu_class: GpuComputeClass::UnthrottledOther,
+        requested_precision: TensorPrecisionMode::Fp16AccumFp32,
+        ..base
+    });
+    assert!(workstation.admitted_for_inference);
+    assert!(!workstation.sm86_fp16_fp32_throttled);
+    assert_eq!(
+        workstation.recommended_precision,
+        RecommendedTensorMode::KeepRequested
+    );
+
+    // BAR1 != total_vram denies admission (both smaller 256 MiB BAR1 and larger mismatch).
+    for bad_bar1 in [256 * HALDA_MIB_BYTES, G15_VRAM_BUDGET_BYTES + 1] {
+        let rep = HardwareLockoutPreflight::evaluate(&HardwareLockoutObservation {
+            bar1_aperture_bytes: Some(bad_bar1),
+            ..base
+        });
+        assert!(!rep.admitted_for_inference);
+        assert_eq!(rep.assessment, Assessment::Variance(Variance::ValueDiffers));
+        assert!(!rep.bar1_matches_vram);
+    }
+
+    // Stolen BIOS UMA RAM exact boundary: stolen == max_tolerated -> false; +1 -> true.
+    let at_tolerance = HardwareLockoutPreflight::evaluate(&HardwareLockoutObservation {
+        usable_os_ram_bytes: Some(EXPECTED_PHYSICAL_RAM_8GIB_BYTES - 256 * HALDA_MIB_BYTES),
+        ..base
+    });
+    assert!(at_tolerance.admitted_for_inference);
+    assert!(!at_tolerance.bios_uma_ram_stolen);
+    assert_eq!(at_tolerance.stolen_bios_ram_bytes, 256 * HALDA_MIB_BYTES);
+
+    let above_tolerance = HardwareLockoutPreflight::evaluate(&HardwareLockoutObservation {
+        usable_os_ram_bytes: Some(EXPECTED_PHYSICAL_RAM_8GIB_BYTES - 256 * HALDA_MIB_BYTES - 1),
+        ..base
+    });
+    assert!(above_tolerance.admitted_for_inference);
+    assert!(above_tolerance.bios_uma_ram_stolen);
+    assert_eq!(
+        above_tolerance.stolen_bios_ram_bytes,
+        256 * HALDA_MIB_BYTES + 1
+    );
+
+    // amd-pstate-epp != "performance" (e.g. default "balance_performance") denies admission.
+    for bad_epp in ["balance_performance", "power", "default"] {
+        let rep = HardwareLockoutPreflight::evaluate(&HardwareLockoutObservation {
+            amd_pstate_epp: Some(bad_epp),
+            ..base
+        });
+        assert!(!rep.admitted_for_inference);
+        assert_eq!(rep.assessment, Assessment::Variance(Variance::ValueDiffers));
+        assert!(!rep.amd_pstate_epp_performance);
+    }
+
+    // Missing or zero required observations -> Indeterminate(Unavailable) under N13, never Variance.
+    for missing in [
+        HardwareLockoutObservation {
+            bar1_aperture_bytes: None,
+            ..base
+        },
+        HardwareLockoutObservation {
+            bar1_aperture_bytes: Some(0),
+            ..base
+        },
+        HardwareLockoutObservation {
+            total_vram_bytes: None,
+            ..base
+        },
+        HardwareLockoutObservation {
+            total_vram_bytes: Some(0),
+            ..base
+        },
+        HardwareLockoutObservation {
+            usable_os_ram_bytes: None,
+            ..base
+        },
+        HardwareLockoutObservation {
+            usable_os_ram_bytes: Some(0),
+            ..base
+        },
+        HardwareLockoutObservation {
+            amd_pstate_epp: None,
+            ..base
+        },
+        HardwareLockoutObservation {
+            amd_pstate_epp: Some("  \n"),
+            ..base
+        },
+    ] {
+        let rep = HardwareLockoutPreflight::evaluate(&missing);
+        assert!(!rep.admitted_for_inference);
+        assert_eq!(
+            rep.assessment,
+            Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unavailable))
+        );
+        assert!(!rep.bar1_matches_vram);
+        assert!(!rep.bios_uma_ram_stolen);
+        assert_eq!(rep.stolen_bios_ram_bytes, 0);
+        assert!(!rep.amd_pstate_epp_performance);
+    }
+
+    // Impossible RAM observations (installed == 0 or usable > installed) -> Indeterminate(Unsupported).
+    for unsupported in [
+        HardwareLockoutObservation {
+            installed_physical_ram_bytes: 0,
+            ..base
+        },
+        HardwareLockoutObservation {
+            usable_os_ram_bytes: Some(EXPECTED_PHYSICAL_RAM_8GIB_BYTES + 1),
+            ..base
+        },
+    ] {
+        let rep = HardwareLockoutPreflight::evaluate(&unsupported);
+        assert!(!rep.admitted_for_inference);
+        assert_eq!(
+            rep.assessment,
+            Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unsupported))
+        );
+        assert!(rep.bar1_matches_vram);
+        assert!(!rep.bios_uma_ram_stolen);
+        assert_eq!(rep.stolen_bios_ram_bytes, 0);
+        assert!(rep.amd_pstate_epp_performance);
+    }
 }

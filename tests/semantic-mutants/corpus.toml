@@ -1000,3 +1000,23 @@ crate = "nomos-core"
 patch = "patches/SM-GOVERNOR-002.diff"
 test = "silicon_governor_ratchet_and_variance_escalation_oracle"
 status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-014"
+property = "N12"
+threat = "3-tier Halda placement admits a Qwen4 Engram NVMe slab whose Step-0 prefetch latency meets or exceeds the Layer 0-1 GPU compute window"
+wrong_behavior = "plan_halda_three_tier ignores step0_engram_prefetch_us >= layer0_1_gpu_compute_us and admits stalling NVMe slabs"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-014.diff"
+test = "halda_three_tier_qwen4_engram_placement_and_prefetch_oracle"
+status = "active"
+
+[[mutant]]
+id = "SM-GOVERNOR-003"
+property = "N12"
+threat = "HardwareLockoutPreflight admits benchmark or inference workloads when amd-pstate-epp is not locked to performance"
+wrong_behavior = "HardwareLockoutPreflight::evaluate omits amd_pstate_epp_performance from admitted_for_inference"
+crate = "nomos-core"
+patch = "patches/SM-GOVERNOR-003.diff"
+test = "hardware_lockout_preflight_sm86_bar1_uma_epp_oracle"
+status = "active"
