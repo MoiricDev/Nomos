@@ -6,4 +6,7 @@
 # identifier, a disposition (`equivalent` or `excluded`), and a non-empty reason.
 # This file is a verifier path (`Trust-Boundary: verifier`).
 
-excused = []
+[[excused]]
+id = "DM-76e808f36a60"
+disposition = "equivalent"
+reason = "const min(a, b) written as `if a <= b { a } else { b }` is mathematically identical to `if a < b { a } else { b }` when `a == b`."
