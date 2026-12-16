@@ -1582,3 +1582,376 @@ fn adr0042_many_body_interference_and_three_pipe_cli_pipelines_enforce_invariant
         Some(2)
     );
 }
+
+#[test]
+fn carbon_audit_regression_dangling_flags_canonical_uints_neg_zero_and_strict_composable_json() {
+    let mib: u64 = 1_048_576;
+    let boot_a = "11".repeat(32);
+    let zero_hex = "00".repeat(32);
+    let guard_ok = json!({
+        "dram_channels": 1,
+        "cpu_microarch": "amd_zen3",
+        "lsf_stream_op": "vmovntdqa",
+        "lsf_enabled": true,
+        "rcl_enabled": true,
+        "cows_enabled": true,
+        "cows_kernel": "fp32_bushy_tree_wy",
+        "cows_max_tree_depth": 4,
+        "lar_enabled": true
+    })
+    .to_string();
+
+    // 1. Dangling `--` and `--flag` value swallowing in take_flag_value -> exit 2 (never exit 0/1 or create `./--`).
+    for args in [
+        &["silicon", "guard-interference", "--input", "--"][..],
+        &["silicon", "guard-interference", "--input", "--unknown-flag"][..],
+        &[
+            "silicon",
+            "guard-interference",
+            "--input",
+            "-",
+            "--output",
+            "--",
+        ][..],
+        &["dataplane", "admit-three-pipe", "--input", "--"][..],
+        &["capabilities", "--input", "-", "--format", "json"][..],
+    ] {
+        let out = run_ctl_raw(args, Some(guard_ok.as_bytes()));
+        assert_eq!(
+            out.status.code(),
+            Some(2),
+            "expected exit 2 for dangling/flag value args {args:?}, got {:?}",
+            out.status.code()
+        );
+    }
+
+    // 2. Canonical CLI unsigned integers reject leading `+` and leading zeros (`00`, `005`, `010`), while accepting `0`.
+    let site_zero = run_ctl_json(
+        &[
+            "mesh",
+            "derive-ula",
+            "--node-id",
+            "g15-01",
+            "--site-id",
+            "0",
+        ],
+        None,
+        0,
+    );
+    assert_eq!(site_zero["site_id"], 0);
+
+    for bad_uint_args in [
+        &[
+            "mesh",
+            "derive-ula",
+            "--node-id",
+            "g15-01",
+            "--site-id",
+            "+5",
+        ][..],
+        &[
+            "mesh",
+            "derive-ula",
+            "--node-id",
+            "g15-01",
+            "--site-id",
+            "005",
+        ][..],
+        &[
+            "mesh",
+            "derive-ula",
+            "--node-id",
+            "g15-01",
+            "--site-id",
+            "00",
+        ][..],
+        &[
+            "burst",
+            "plan",
+            "--profile",
+            "c3d-standard-16-lssd",
+            "--mins",
+            "+10",
+            "--job-id",
+            "j1",
+            "--db",
+            "/nonexistent/db.sqlite",
+        ][..],
+        &[
+            "burst",
+            "plan",
+            "--profile",
+            "c3d-standard-16-lssd",
+            "--mins",
+            "010",
+            "--job-id",
+            "j1",
+            "--db",
+            "/nonexistent/db.sqlite",
+        ][..],
+    ] {
+        assert_eq!(
+            run_ctl_raw(bad_uint_args, None).status.code(),
+            Some(2),
+            "expected exit 2 for non-canonical uint args {bad_uint_args:?}"
+        );
+    }
+
+    // 3. `mesh derive-ula`: reject `--input` combined with `--site-id`/`--pubkey-hex` (override smuggling),
+    //    and reject unknown keys, `null`, wrong types, and `-0` in JSON input -> exit 2.
+    let ula_json_ok = run_ctl_json(
+        &["mesh", "derive-ula", "--input", "-", "--format", "json"],
+        Some(&json!({"node_id": "g15-01", "site_id": 2})),
+        0,
+    );
+    assert_eq!(ula_json_ok["node_id"], "g15-01");
+    assert_eq!(ula_json_ok["site_id"], 2);
+
+    assert_eq!(
+        run_ctl_raw(
+            &[
+                "mesh",
+                "derive-ula",
+                "--input",
+                "-",
+                "--site-id",
+                "99",
+                "--format",
+                "json",
+            ],
+            Some(br#"{"node_id":"g15-01","site_id":"evil_not_u16","smuggled_key":123}"#),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    assert_eq!(
+        run_ctl_raw(
+            &[
+                "mesh",
+                "derive-ula",
+                "--input",
+                "-",
+                "--pubkey-hex",
+                &zero_hex,
+            ],
+            Some(br#"{"node_id":"g15-01"}"#),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    for bad_ula_json in [
+        r#"{"node_id":"g15-01","site_id":-0,"pubkey_hex":null,"unknown":1}"#,
+        r#"{"node_id":"g15-01","site_id":-0}"#,
+        r#"{"node_id":"g15-01","site_id":"bad"}"#,
+        r#"{"node_id":"g15-01","pubkey_hex":null}"#,
+        r#"{"node_id":"g15-01","unknown":1}"#,
+        "[]",
+    ] {
+        assert_eq!(
+            run_ctl_raw(
+                &["mesh", "derive-ula", "--input", "-", "--format", "json"],
+                Some(bad_ula_json.as_bytes()),
+            )
+            .status
+            .code(),
+            Some(2),
+            "expected exit 2 for bad mesh derive-ula JSON {bad_ula_json}"
+        );
+    }
+
+    // 4. Negative-zero JSON (`-0`, `-0.0`, `-1e-400`) rejected globally across JSON inputs -> exit 2.
+    for neg_zero_payload in [
+        r#"{"dram_channels":-0,"cpu_microarch":"amd_zen3","lsf_stream_op":"vmovntdqa","lsf_enabled":true,"rcl_enabled":true,"cows_enabled":true,"cows_kernel":"fp32_bushy_tree_wy","cows_max_tree_depth":4,"lar_enabled":true}"#,
+        r#"{"dram_channels":1,"cpu_microarch":"amd_zen3","lsf_stream_op":"vmovntdqa","lsf_enabled":true,"rcl_enabled":true,"cows_enabled":true,"cows_kernel":"fp32_bushy_tree_wy","cows_max_tree_depth":-0.0,"lar_enabled":true}"#,
+        r#"{"dram_channels":1,"cpu_microarch":"amd_zen3","lsf_stream_op":"vmovntdqa","lsf_enabled":true,"rcl_enabled":true,"cows_enabled":true,"cows_kernel":"fp32_bushy_tree_wy","cows_max_tree_depth":-1e-400,"lar_enabled":true}"#,
+    ] {
+        assert_eq!(
+            run_ctl_raw(
+                &["silicon", "guard-interference", "--input", "-"],
+                Some(neg_zero_payload.as_bytes()),
+            )
+            .status
+            .code(),
+            Some(2)
+        );
+    }
+
+    // 5. Strict unknown-key and wrong-type/`null` rejection on all earlier composable `--input` commands -> exit 2.
+    let cases: &[(&[&str], Value)] = &[
+        (
+            &["request-id", "derive", "--input", "-"],
+            json!({"seed_hex": zero_hex, "unknown": 1}),
+        ),
+        (
+            &["nix", "parse-store-path", "--input", "-"],
+            json!({"path": "/nix/store/0123456789abcdfghijklmnpqrsvwxyz-nomos-cell", "unknown": 1}),
+        ),
+        (
+            &["machine", "step", "--input", "-"],
+            json!({
+                "state": "init",
+                "event": "budget_admitted",
+                "now": {"boot_id_hash": 1, "boottime_ns": 100, "wall_epoch_secs": 1700000000},
+                "unknown": 1
+            }),
+        ),
+        (
+            &["machine", "step", "--input", "-"],
+            json!({
+                "state": "init",
+                "event": "budget_admitted",
+                "retries": "bad",
+                "now": {"boot_id_hash": 1, "boottime_ns": 100, "wall_epoch_secs": 1700000000}
+            }),
+        ),
+        (
+            &["clock", "compare", "--input", "-"],
+            json!({
+                "earlier": {"boot_id_hash": boot_a, "boottime_ns": 10, "wall_epoch_secs": 10},
+                "now": {"boot_id_hash": boot_a, "boottime_ns": 20, "wall_epoch_secs": 20},
+                "unknown": 1
+            }),
+        ),
+        (
+            &["clock", "compare", "--input", "-"],
+            json!({
+                "earlier": {"boot_id_hash": boot_a, "boottime_ns": 10, "wall_epoch_secs": 10},
+                "now": {"boot_id_hash": boot_a, "boottime_ns": 20, "wall_epoch_secs": 20},
+                "deadline": "not-an-object"
+            }),
+        ),
+        (
+            &["lease", "check", "--input", "-"],
+            json!({
+                "lease": {
+                    "id": "l1", "owner": "w1", "generation": 1, "reserved_micro_usd": 1,
+                    "expires": {"boot_id_hash": boot_a, "boottime_ns": 20, "wall_epoch_secs": 20}
+                },
+                "now": {"boot_id_hash": boot_a, "boottime_ns": 10, "wall_epoch_secs": 10},
+                "unknown": 1
+            }),
+        ),
+        (
+            &["budget", "admit", "--input", "-"],
+            json!({
+                "snapshot": {
+                    "fixed_overhead_uusd": 0, "month_spot_spent_uusd": 0,
+                    "month_reserved_uusd": 0, "today_spent_uusd": 0,
+                    "today_reserved_uusd": 0, "suspect_unreaped_count": 0,
+                    "active_lease_count": 0
+                },
+                "worst_case_uusd": 1,
+                "day_of_month": 1,
+                "unknown": 1
+            }),
+        ),
+        (
+            &["retry", "decide", "--input", "-"],
+            json!({
+                "base_delay_ms": 100, "max_delay_ms": 500, "max_attempts": 3,
+                "jitter_pct": 0, "attempt": 0, "seed_hex": zero_hex, "unknown": 1
+            }),
+        ),
+        (
+            &["dataplane", "assess-fs", "--input", "-"],
+            json!({"fs_magic": 0xEF53u64, "has_nocow": false, "role": "direct_weight_stream", "unknown": 1}),
+        ),
+        (
+            &["dataplane", "assess-fs", "--input", "-"],
+            json!({"fs_magic": 0xEF53u64, "has_nocow": "false", "role": "direct_weight_stream"}),
+        ),
+        (
+            &["dataplane", "validate-gguf", "--input", "-"],
+            json!({"alignment": 4096, "data_offset": 4096, "tensor_offsets": [0], "unknown": 1}),
+        ),
+        (
+            &["dataplane", "validate-gguf", "--input", "-"],
+            json!({"version": "three", "alignment": 4096, "data_offset": 4096, "tensor_offsets": [0]}),
+        ),
+        (
+            &["seam", "plan", "--input", "-"],
+            json!({"endpoints": [{"role": "spindle", "socket_path": "/run/nomos/spindle.sock", "probe": "reachable"}], "unknown": 1}),
+        ),
+        (
+            &["seam", "plan", "--input", "-"],
+            json!({"endpoints": [{"role": "spindle", "socket_path": "/run/nomos/spindle.sock", "dev_ingress_addr": 123, "probe": "reachable"}]}),
+        ),
+        (
+            &["halda", "plan-three-tier", "--input", "-"],
+            json!({
+                "budget": {
+                    "t0_vram_budget_bytes": 4096 * mib, "t1_ram_budget_bytes": 7270 * mib,
+                    "t1_os_headroom_bytes": 1536 * mib, "t2_nvme_budget_bytes": 65536 * mib,
+                    "nvme_odirect_mib_per_s": 3359, "nvme_base_latency_us": 120,
+                    "layer0_1_gpu_compute_us": 2500
+                },
+                "workload": {
+                    "t0_trunk_and_attention_bytes": 2400 * mib, "t1_expert_pool_bytes": 4096 * mib,
+                    "t1_expert_count": 32, "t2_engram_slab_bytes": 4096 * mib,
+                    "engram_step0_read_bytes": 2 * mib
+                },
+                "unknown": 1
+            }),
+        ),
+        (
+            &["halda", "plan", "--input", "-"],
+            json!({
+                "max_stage_rtt_us": 1500,
+                "nodes": [],
+                "layers": [],
+                "unknown": 1
+            }),
+        ),
+        (
+            &["silicon", "preflight", "--input", "-"],
+            json!({
+                "gpu_arch": "sm_86",
+                "tensor_precision": "int8_accum_int32",
+                "bar1_bytes": 4096 * mib,
+                "vram_bytes": 4096 * mib,
+                "usable_os_ram_bytes": 7270 * mib,
+                "amd_pstate_epp": "performance",
+                "unknown": 1
+            }),
+        ),
+        (
+            &["silicon", "preflight", "--input", "-"],
+            json!({
+                "gpu_arch": "sm_86",
+                "tensor_precision": "int8_accum_int32",
+                "bar1_bytes": "bad",
+                "vram_bytes": 4096 * mib,
+                "usable_os_ram_bytes": 7270 * mib,
+                "amd_pstate_epp": "performance"
+            }),
+        ),
+        (
+            &["silicon", "govern", "--input", "-"],
+            json!({
+                "requested_phase": "hybrid_moe",
+                "observed_sm_clock_mhz": 1350,
+                "unknown": 1
+            }),
+        ),
+        (
+            &["silicon", "govern", "--input", "-"],
+            json!({
+                "requested_phase": "hybrid_moe",
+                "smu_clocks": "bad",
+                "observed_sm_clock_mhz": 1350
+            }),
+        ),
+    ];
+
+    for (args, payload) in cases {
+        let out = run_ctl_raw(args, Some(payload.to_string().as_bytes()));
+        assert_eq!(
+            out.status.code(),
+            Some(2),
+            "expected exit 2 for {args:?} with payload {payload}, got {:?}",
+            out.status.code()
+        );
+    }
+}
