@@ -1,3 +1,4 @@
+#![no_std]
 //! # nomos-store
 //!
 //! **Driven port.** Persistence contracts: append-only Event Log,
@@ -15,6 +16,12 @@
 //! is pending the persistence ablation (redb vs SQLite vs LMDB-family). The
 //! transition kernel's tests use an in-memory log with injectable faults.
 
+extern crate alloc;
+
+use alloc::string::String;
+use alloc::vec::Vec;
+use core::fmt;
+
 use nomos_core::lease::Lease;
 use nomos_core::offload::budget::BudgetSnapshot;
 use nomos_core::offload::fsm::{Event, OffloadState};
@@ -25,13 +32,13 @@ use nomos_core::time::ClockStamp;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Full;
 
-impl std::fmt::Display for Full {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for Full {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("the Event Log cannot accept an append")
     }
 }
 
-impl std::error::Error for Full {}
+impl core::error::Error for Full {}
 
 /// An append-only sequence of Events (N7). There is no update and no
 /// delete: an Event appended stays at its position.
@@ -68,8 +75,8 @@ pub enum ContentError {
     Io(String),
 }
 
-impl std::fmt::Display for ContentError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for ContentError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ContentError::Corrupt => f.write_str("stored content does not match its digest"),
             ContentError::Io(e) => write!(f, "content store: {e}"),
@@ -77,7 +84,7 @@ impl std::fmt::Display for ContentError {
     }
 }
 
-impl std::error::Error for ContentError {}
+impl core::error::Error for ContentError {}
 
 /// A store of immutable blobs addressed by their SHA-256 digest (ADR 0017
 /// §2). An entry never changes once stored.
@@ -115,8 +122,8 @@ pub enum StoreError {
     Backend(String),
 }
 
-impl std::fmt::Display for StoreError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for StoreError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Conflict(msg) => write!(f, "store conflict: {msg}"),
             Self::NotFound(msg) => write!(f, "store not found: {msg}"),
@@ -126,7 +133,7 @@ impl std::fmt::Display for StoreError {
     }
 }
 
-impl std::error::Error for StoreError {}
+impl core::error::Error for StoreError {}
 
 /// Atomic offload state transition persisted before any external cloud RPC.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -1,5 +1,11 @@
+#![no_std]
 //! Protocol port: transport-neutral Loom ↔ Cell RPC and datagram contracts.
 
+extern crate alloc;
+
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::string::String;
 use core::fmt;
 use core::future::Future;
 use core::pin::Pin;
@@ -47,7 +53,7 @@ impl fmt::Display for ProtocolError {
     }
 }
 
-impl std::error::Error for ProtocolError {}
+impl core::error::Error for ProtocolError {}
 
 /// Operation kind carried over bidirectional Loom ↔ Cell RPC streams.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

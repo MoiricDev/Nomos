@@ -1,12 +1,17 @@
+#![no_std]
 //! Cipher port: resolution, policy, and posture contracts for protected secrets.
 //!
 //! Plaintext secret material crosses this boundary strictly inside
 //! [`nomos_core::cipher::Secret`] (invariant N8). Non-secret metadata uses the
 //! types in [`policy`] and [`posture`].
 
+extern crate alloc;
+
 pub mod policy;
 pub mod posture;
 
+use alloc::string::String;
+use alloc::vec::Vec;
 use core::fmt;
 
 use nomos_core::cipher::Secret;
@@ -71,7 +76,7 @@ impl fmt::Display for CipherError {
     }
 }
 
-impl std::error::Error for CipherError {}
+impl core::error::Error for CipherError {}
 
 /// Port contract for local or external secret vault backends.
 pub trait CipherVault {

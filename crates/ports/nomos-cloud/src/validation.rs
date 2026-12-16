@@ -1,5 +1,6 @@
 //! Strict GCP identifier, CIDR, firewall, and resource path validation helpers.
 
+use alloc::format;
 use core::net::Ipv6Addr;
 
 use crate::{CloudError, CloudFirewallRule, CloudResult};

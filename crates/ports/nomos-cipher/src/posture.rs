@@ -3,6 +3,9 @@
 //! No structure in this module stores, derives, or serializes plaintext secret
 //! bytes or private cryptographic material (invariant N8).
 
+use alloc::string::String;
+use alloc::vec::Vec;
+
 /// Non-secret metadata summarizing one stored encrypted vault entry.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SecretMetadata {

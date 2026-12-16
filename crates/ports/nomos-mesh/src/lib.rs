@@ -1,5 +1,11 @@
+#![no_std]
 //! Mesh port: node identity, pure-IPv6 tunnel parameters, and peer reachability.
 
+extern crate alloc;
+
+use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
 use core::fmt;
 use nomos_core::mesh::topology::{CompiledPeer, MeshCanon};
 use nomos_core::plan::Generation;
@@ -71,7 +77,7 @@ impl fmt::Display for MeshError {
     }
 }
 
-impl std::error::Error for MeshError {}
+impl core::error::Error for MeshError {}
 
 /// Logical cryptographic node identity on the mesh.
 #[derive(Clone, Debug, PartialEq, Eq)]

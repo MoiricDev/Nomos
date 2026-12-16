@@ -1,12 +1,20 @@
+#![no_std]
 //! Cloud substrate port: config-driven topology convergence, auth posture, and Spot Batch.
+
+extern crate alloc;
 
 pub mod object_store;
 pub mod spec;
 pub mod validation;
 
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::string::String;
+use alloc::vec;
+use alloc::vec::Vec;
 use core::fmt;
-use std::future::Future;
-use std::pin::Pin;
+use core::future::Future;
+use core::pin::Pin;
 
 use nomos_core::plan::Generation;
 
@@ -59,7 +67,7 @@ impl fmt::Display for CloudError {
     }
 }
 
-impl std::error::Error for CloudError {}
+impl core::error::Error for CloudError {}
 
 /// Cloud credential acquisition mode.
 #[derive(Clone, Debug, PartialEq, Eq)]

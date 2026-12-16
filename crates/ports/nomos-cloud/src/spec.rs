@@ -1,5 +1,9 @@
 //! Config-driven cloud topology specification and Spot Batch request types.
 
+use alloc::borrow::ToOwned;
+use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
 use core::fmt;
 use nomos_canon::sha256::Sha256;
 use nomos_core::resource::Digest;

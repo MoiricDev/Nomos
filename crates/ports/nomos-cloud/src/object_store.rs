@@ -3,8 +3,12 @@
 //! Each method performs at most one object-store HTTP RPC; pagination loops and
 //! upload ordering live in `nomos-app` rather than behind an adapter method.
 
-use std::future::Future;
-use std::pin::Pin;
+use alloc::boxed::Box;
+use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
+use core::future::Future;
+use core::pin::Pin;
 
 use crate::{CloudError, CloudResult};
 
