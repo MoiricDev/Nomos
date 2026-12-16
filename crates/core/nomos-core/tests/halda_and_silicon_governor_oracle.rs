@@ -4,7 +4,7 @@
 use nomos_core::assessment::{Assessment, Reason, Variance};
 use nomos_core::dataplane::{
     HALDA_MIB_BYTES, HALDA_PSI_BPS_SCALE, HaldaLayerSpec, HaldaLinkKind, HaldaNodeSpec,
-    HaldaPlanError, HaldaPlacementConfig, MAX_HALDA_LAYERS, MAX_HALDA_NODES, SmuClockFrame,
+    HaldaPlacementConfig, HaldaPlanError, MAX_HALDA_LAYERS, MAX_HALDA_NODES, SmuClockFrame,
     plan_halda_placement,
 };
 use nomos_core::governor::{
@@ -134,9 +134,15 @@ fn halda_ram_budget_and_remote_rtt_boundary_oracle() {
     let plan = plan_halda_placement(&nodes, &layers, config)
         .expect("exact RTT == max_stage_rtt_us and exact RAM fit must succeed");
     assert_eq!(plan.rtt_excluded_nodes, 0);
-    assert_eq!(plan.active_allocations()[0].assigned_bytes, 1_024 * HALDA_MIB_BYTES);
+    assert_eq!(
+        plan.active_allocations()[0].assigned_bytes,
+        1_024 * HALDA_MIB_BYTES
+    );
     assert_eq!(plan.active_allocations()[0].layer_count, 2);
-    assert_eq!(plan.active_allocations()[1].assigned_bytes, 512 * HALDA_MIB_BYTES);
+    assert_eq!(
+        plan.active_allocations()[1].assigned_bytes,
+        512 * HALDA_MIB_BYTES
+    );
     assert_eq!(plan.active_allocations()[1].layer_count, 1);
     assert_eq!(plan.inter_node_hops, 1);
 
@@ -209,7 +215,11 @@ fn halda_dp_cost_tie_break_and_validation_boundaries_oracle() {
 
     // Duplicate node_id rejected.
     assert_eq!(
-        plan_halda_placement(&[g15_node(1, 0), g15_node(1, 0)], &[layer(0, 10, 0)], config),
+        plan_halda_placement(
+            &[g15_node(1, 0), g15_node(1, 0)],
+            &[layer(0, 10, 0)],
+            config
+        ),
         Err(HaldaPlanError::DuplicateNodeId(1))
     );
 
