@@ -658,3 +658,257 @@ pub fn plan_halda_three_tier(
         prefetch_slack_us: u64::from(budget.layer0_1_gpu_compute_us) - step0_engram_prefetch_us,
     })
 }
+
+/// Default hard cap on hot experts pinned in Tier 1 host RAM (`128` on `g15-01`).
+pub const HALDA_MAX_T1_HOT_EXPERTS: u32 = 128;
+
+/// Post-Von-Neumann cold-slab admission budget (`VRAM` + Top-128 `RAM` + `zram` isolation + `NVMe`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ColdSlabBudget {
+    /// Underlying three-tier hardware envelope (`VRAM`, post-BIOS `RAM` + headroom, `NVMe`).
+    pub three_tier: HaldaThreeTierBudget,
+    /// Hard cap on hot experts pinned in Tier 1 host RAM (default `128`).
+    pub t1_max_hot_experts: u32,
+    /// Whether Tier 1 weight/slab allocations are isolated from `zram` swap (`true` required).
+    pub t1_zram_isolated: bool,
+    /// `LES`/`MTP` lookahead compute overlap window in microseconds hiding cold `SGNTMOE` fetches (`> 0`).
+    pub les_mtp_overlap_window_us: u32,
+}
+
+/// Post-Von-Neumann cold-slab workload footprint (`SGNTEGRM` + `SkillEngram` + `SGNTMOE`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ColdSlabWorkload {
+    /// Tier 0 trunk + attention + KV state footprint in bytes (`> 0`).
+    pub t0_trunk_and_attention_bytes: u64,
+    /// Tier 0 Multi-Token Prediction (MTP) head footprint in bytes.
+    pub t0_mtp_head_bytes: u64,
+    /// Tier 0 optional VRAM-resident hot expert bytes.
+    pub t0_hot_experts_bytes: u64,
+    /// Tier 1 hot expert pool footprint in host RAM in bytes.
+    pub t1_hot_expert_pool_bytes: u64,
+    /// Number of hot experts pinned in Tier 1 host RAM (`<= t1_max_hot_experts`).
+    pub t1_hot_expert_count: u32,
+    /// Bytes of model weights or slabs placed in `zram` swap (must be `0`).
+    pub zram_weight_spill_bytes: u64,
+    /// Tier 2 NVMe base `SGNTEGRM` slab footprint in bytes (`4096`-byte aligned, `> 0`).
+    pub t2_sgntegrm_bytes: u64,
+    /// Tier 2 NVMe `SkillEngram` slab footprint in bytes (`4096`-byte aligned).
+    pub t2_skill_engram_bytes: u64,
+    /// Tier 2 NVMe `SGNTMOE` cold expert slab footprint in bytes (`4096`-byte aligned, `> 0`).
+    pub t2_sgntmoe_cold_bytes: u64,
+    /// Bytes of `SGNTEGRM` or `SkillEngram` placed in Tier 0 VRAM (must be `0`).
+    pub engram_vram_bytes: u64,
+    /// Bytes of `SGNTEGRM` or `SkillEngram` placed in Tier 1 host RAM (must be `0`).
+    pub engram_ram_bytes: u64,
+    /// `4096`-byte aligned Step-0 `O_DIRECT` prefetch bytes (`> 0`).
+    pub engram_step0_read_bytes: u64,
+    /// `4096`-byte aligned `O_DIRECT` prefetch bytes for a `SGNTMOE` cold expert burst (`> 0`, `<= t2_sgntmoe_cold_bytes`).
+    pub cold_expert_prefetch_bytes: u64,
+}
+
+/// Verified post-Von-Neumann cold-slab admission plan emitted by [`ColdSlabAdmission::evaluate`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ColdSlabPlan {
+    /// Underlying verified three-tier (`VRAM` + `RAM` + `NVMe`) placement plan.
+    pub three_tier: HaldaThreeTierPlan,
+    /// Verified Tier 2 `SGNTEGRM` bytes.
+    pub t2_sgntegrm_bytes: u64,
+    /// Verified Tier 2 `SkillEngram` bytes.
+    pub t2_skill_engram_bytes: u64,
+    /// Verified Tier 2 `SGNTMOE` cold-expert bytes.
+    pub t2_sgntmoe_cold_bytes: u64,
+    /// Confirmed `zram` weight spill residency (always `0`).
+    pub zram_weight_spill_bytes: u64,
+    /// Deterministic `SGNTMOE` cold-expert `O_DIRECT` prefetch latency in microseconds.
+    pub cold_expert_prefetch_us: u64,
+    /// `LES`/`MTP` compute-hiding slack (`les_mtp_overlap_window_us - cold_expert_prefetch_us`) in microseconds.
+    pub les_mtp_prefetch_slack_us: u64,
+}
+
+/// Failure reasons returned by [`ColdSlabAdmission::evaluate`] and [`admit_cold_slab`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ColdSlabError {
+    /// Underlying three-tier placement invariant failed.
+    ThreeTier(HaldaThreeTierError),
+    /// Cold-slab budget declared zero `t1_max_hot_experts` or zero `les_mtp_overlap_window_us`.
+    InvalidColdSlabBudget,
+    /// Cold-slab workload declared zero `SGNTEGRM`/`SGNTMOE`/prefetch bytes or prefetch > cold slab.
+    InvalidColdSlabWorkload,
+    /// `SGNTEGRM`, `SkillEngram`, `SGNTMOE`, or cold prefetch read is not aligned to `4096` bytes.
+    UnalignedColdSlab,
+    /// Tier 1 hot expert count exceeded `t1_max_hot_experts`.
+    Tier1HotExpertCapExceeded {
+        /// Requested Tier 1 hot experts.
+        requested_experts: u32,
+        /// Configured Tier 1 hot expert ceiling.
+        max_hot_experts: u32,
+    },
+    /// `zram` isolation is disabled or non-zero weight/slab bytes spilled into `zram`.
+    ZramIsolationViolated {
+        /// Whether `t1_zram_isolated` was asserted on the host budget.
+        zram_isolated: bool,
+        /// Non-zero weight or slab bytes observed in `zram`.
+        zram_weight_spill_bytes: u64,
+    },
+    /// Cold-expert `O_DIRECT` prefetch latency met or exceeded the `LES`/`MTP` overlap window.
+    LesMtpPrefetchExceedsWindow {
+        /// Computed `SGNTMOE` cold-expert prefetch latency in microseconds.
+        prefetch_us: u64,
+        /// Configured `LES`/`MTP` overlap window in microseconds.
+        overlap_window_us: u32,
+    },
+    /// Integer addition or conversion exceeded `u64` capacity.
+    ArithmeticOverflow,
+}
+
+impl fmt::Display for ColdSlabError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::ThreeTier(err) => write!(f, "three-tier Halda invariant failed: {err}"),
+            Self::InvalidColdSlabBudget => {
+                f.write_str("cold-slab budget requires non-zero hot-expert cap and LES/MTP window")
+            }
+            Self::InvalidColdSlabWorkload => f.write_str(
+                "cold-slab workload requires non-zero SGNTEGRM, SGNTMOE, and bounded cold prefetch bytes",
+            ),
+            Self::UnalignedColdSlab => write!(
+                f,
+                "Tier 2 SGNTEGRM, SkillEngram, SGNTMOE, and cold prefetch must be aligned to {HALDA_ENGRAM_PAGE_BYTES} bytes"
+            ),
+            Self::Tier1HotExpertCapExceeded {
+                requested_experts,
+                max_hot_experts,
+            } => write!(
+                f,
+                "Tier 1 hot experts ({requested_experts}) exceed cap ({max_hot_experts})"
+            ),
+            Self::ZramIsolationViolated {
+                zram_isolated,
+                zram_weight_spill_bytes,
+            } => write!(
+                f,
+                "zram isolation violated (isolated={zram_isolated}, spill={zram_weight_spill_bytes} B)"
+            ),
+            Self::LesMtpPrefetchExceedsWindow {
+                prefetch_us,
+                overlap_window_us,
+            } => write!(
+                f,
+                "cold-expert prefetch ({prefetch_us} us) must be < LES/MTP window ({overlap_window_us} us)"
+            ),
+            Self::ArithmeticOverflow => {
+                f.write_str("arithmetic overflow in cold-slab admission planner")
+            }
+        }
+    }
+}
+
+/// Pure `#![no_std]` post-Von-Neumann cold-slab (`SGNTEGRM` + `SkillEngram` + `SGNTMOE`) admission gate (ADR 0041).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ColdSlabAdmission;
+
+impl ColdSlabAdmission {
+    /// Evaluates Tier 0 VRAM, Tier 1 Top-128 hot experts with `zram` isolation,
+    /// Tier 2 NVMe `SGNTEGRM` + `SkillEngram` + `SGNTMOE` alignment and capacity,
+    /// and `LES`/`MTP` cold-expert prefetch overlap latency slack.
+    ///
+    /// Complexity: $O(1)$ time and $O(1)$ auxiliary stack space (zero heap allocations).
+    pub fn evaluate(
+        budget: ColdSlabBudget,
+        workload: ColdSlabWorkload,
+    ) -> Result<ColdSlabPlan, ColdSlabError> {
+        if budget.t1_max_hot_experts == 0 || budget.les_mtp_overlap_window_us == 0 {
+            return Err(ColdSlabError::InvalidColdSlabBudget);
+        }
+        if workload.t2_sgntegrm_bytes == 0
+            || workload.t2_sgntmoe_cold_bytes == 0
+            || workload.cold_expert_prefetch_bytes == 0
+            || workload.cold_expert_prefetch_bytes > workload.t2_sgntmoe_cold_bytes
+        {
+            return Err(ColdSlabError::InvalidColdSlabWorkload);
+        }
+        if !workload
+            .t2_sgntegrm_bytes
+            .is_multiple_of(HALDA_ENGRAM_PAGE_BYTES)
+            || !workload
+                .t2_skill_engram_bytes
+                .is_multiple_of(HALDA_ENGRAM_PAGE_BYTES)
+            || !workload
+                .t2_sgntmoe_cold_bytes
+                .is_multiple_of(HALDA_ENGRAM_PAGE_BYTES)
+            || !workload
+                .cold_expert_prefetch_bytes
+                .is_multiple_of(HALDA_ENGRAM_PAGE_BYTES)
+        {
+            return Err(ColdSlabError::UnalignedColdSlab);
+        }
+        if workload.t1_hot_expert_count > budget.t1_max_hot_experts {
+            return Err(ColdSlabError::Tier1HotExpertCapExceeded {
+                requested_experts: workload.t1_hot_expert_count,
+                max_hot_experts: budget.t1_max_hot_experts,
+            });
+        }
+        if !budget.t1_zram_isolated || workload.zram_weight_spill_bytes != 0 {
+            return Err(ColdSlabError::ZramIsolationViolated {
+                zram_isolated: budget.t1_zram_isolated,
+                zram_weight_spill_bytes: workload.zram_weight_spill_bytes,
+            });
+        }
+
+        let t2_engram_total_bytes = workload
+            .t2_sgntegrm_bytes
+            .checked_add(workload.t2_skill_engram_bytes)
+            .ok_or(ColdSlabError::ArithmeticOverflow)?;
+        let three_tier = plan_halda_three_tier(
+            budget.three_tier,
+            HaldaThreeTierWorkload {
+                t0_trunk_and_attention_bytes: workload.t0_trunk_and_attention_bytes,
+                t0_mtp_head_bytes: workload.t0_mtp_head_bytes,
+                t0_hot_experts_bytes: workload.t0_hot_experts_bytes,
+                t1_expert_pool_bytes: workload.t1_hot_expert_pool_bytes,
+                t1_expert_count: workload.t1_hot_expert_count,
+                t2_engram_slab_bytes: t2_engram_total_bytes,
+                t2_cold_experts_bytes: workload.t2_sgntmoe_cold_bytes,
+                engram_vram_bytes: workload.engram_vram_bytes,
+                engram_ram_bytes: workload.engram_ram_bytes,
+                engram_step0_read_bytes: workload.engram_step0_read_bytes,
+            },
+        )
+        .map_err(ColdSlabError::ThreeTier)?;
+
+        let cold_xfer_us = ceil_div_u128(
+            u128::from(workload.cold_expert_prefetch_bytes) * 1_000_000,
+            u128::from(budget.three_tier.nvme_odirect_mib_per_s) * u128::from(HALDA_MIB_BYTES),
+        );
+        let cold_expert_prefetch_us =
+            u64::try_from(u128::from(budget.three_tier.nvme_base_latency_us) + cold_xfer_us)
+                .map_err(|_| ColdSlabError::ArithmeticOverflow)?;
+        if cold_expert_prefetch_us >= u64::from(budget.les_mtp_overlap_window_us) {
+            return Err(ColdSlabError::LesMtpPrefetchExceedsWindow {
+                prefetch_us: cold_expert_prefetch_us,
+                overlap_window_us: budget.les_mtp_overlap_window_us,
+            });
+        }
+
+        Ok(ColdSlabPlan {
+            three_tier,
+            t2_sgntegrm_bytes: workload.t2_sgntegrm_bytes,
+            t2_skill_engram_bytes: workload.t2_skill_engram_bytes,
+            t2_sgntmoe_cold_bytes: workload.t2_sgntmoe_cold_bytes,
+            zram_weight_spill_bytes: 0,
+            cold_expert_prefetch_us,
+            les_mtp_prefetch_slack_us: u64::from(budget.les_mtp_overlap_window_us)
+                - cold_expert_prefetch_us,
+        })
+    }
+}
+
+/// Free-function wrapper delegating directly to [`ColdSlabAdmission::evaluate`].
+///
+/// Complexity: $O(1)$ time and $O(1)$ auxiliary stack space (zero heap allocations).
+pub fn admit_cold_slab(
+    budget: ColdSlabBudget,
+    workload: ColdSlabWorkload,
+) -> Result<ColdSlabPlan, ColdSlabError> {
+    ColdSlabAdmission::evaluate(budget, workload)
+}
