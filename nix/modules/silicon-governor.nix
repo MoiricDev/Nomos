@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   cfg = config.services.nomos.siliconGovernor;
@@ -6,6 +6,8 @@ let
   governorPolicyJson = builtins.toJSON {
     default_phase = cfg.defaultPhase;
     smu_pm_table_version = cfg.smuPmTableVersion;
+    amd_pstate_epp = cfg.amdPstateEpp;
+    require_performance_epp = cfg.requirePerformanceEpp;
     min_sm_clock_mhz = cfg.minSmClockMhz;
     max_sm_clock_mhz = cfg.maxSmClockMhz;
     prefill_sm_clock_mhz = cfg.prefillSmClockMhz;
@@ -20,6 +22,31 @@ let
     hybrid_moe_stapm_mw = cfg.stapmLimitsMw.hybridMoe;
     quarantine_fault_threshold = cfg.quarantineFaultThreshold;
   };
+
+  amdPstateEppUdevRule = lib.optionalString (cfg.amdPstateEpp != null) ''
+    ACTION=="add|online", SUBSYSTEM=="cpu", TEST=="cpufreq/energy_performance_preference", ATTR{cpufreq/energy_performance_preference}="${cfg.amdPstateEpp}"
+  '';
+
+  amdPstateEppGuardScript = pkgs.writeShellScript "nomos-amd-pstate-epp-guard" ''
+    set -euo pipefail
+    target="${if cfg.amdPstateEpp != null then cfg.amdPstateEpp else ""}"
+    found=0
+    for epp_path in /sys/devices/system/cpu/cpufreq/policy*/energy_performance_preference; do
+      if [ ! -e "$epp_path" ]; then
+        continue
+      fi
+      found=1
+      printf '%s\n' "$target" > "$epp_path"
+      actual="$(${pkgs.coreutils}/bin/tr -d '\r\n' < "$epp_path")"
+      if [ "$actual" != "$target" ]; then
+        echo "nomos-amd-pstate-epp-guard: $epp_path reported '$actual', expected '$target'" >&2
+        exit 1
+      fi
+    done
+    if [ "$found" -eq 0 ]; then
+      echo "nomos-amd-pstate-epp-guard: no cpufreq energy_performance_preference sysfs nodes present" >&2
+    fi
+  '';
 in
 {
   options.services.nomos.siliconGovernor = {
@@ -47,6 +74,32 @@ in
       type = lib.types.nullOr (lib.types.enum [ "performance" "schedutil" "ondemand" "powersave" ]);
       default = null;
       description = "Optional Linux cpufreq governor applied via powerManagement.cpuFreqGovernor.";
+    };
+
+    amdPstateEpp = lib.mkOption {
+      type = lib.types.nullOr (lib.types.enum [
+        "default"
+        "performance"
+        "balance_performance"
+        "balance_power"
+        "power"
+      ]);
+      default = "performance";
+      description = ''
+        AMD P-State Energy Performance Preference locked on every CPU policy via
+        udev and a boot-time systemd oneshot guard. Pinning "performance" prevents
+        Cezanne Infinity Fabric sleep from dropping PCIe H2D bandwidth from
+        6.67 GB/s to 4.45 GB/s. Set to null to disable.
+      '';
+    };
+
+    requirePerformanceEpp = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Fail NixOS evaluation unless amdPstateEpp is pinned to "performance",
+        preventing balance_performance PCIe H2D regressions on edge GPU cells.
+      '';
     };
 
     minSmClockMhz = lib.mkOption {
@@ -162,6 +215,10 @@ in
         assertion = cfg.smuPmTableVersion == "0x00400005";
         message = "services.nomos.siliconGovernor.smuPmTableVersion must match Cezanne 0x00400005 ABI (ADR 0039).";
       }
+      {
+        assertion = !cfg.requirePerformanceEpp || cfg.amdPstateEpp == "performance";
+        message = "services.nomos.siliconGovernor.amdPstateEpp must be \"performance\" when requirePerformanceEpp is enabled (prevents Cezanne PCIe H2D drop from 6.67 GB/s to 4.45 GB/s).";
+      }
     ];
 
     boot.kernelModules = lib.optional cfg.loadRyzenSmuModule "ryzen_smu";
@@ -169,6 +226,8 @@ in
     powerManagement.cpuFreqGovernor = lib.mkIf (cfg.cpuFreqGovernor != null) (
       lib.mkDefault cfg.cpuFreqGovernor
     );
+
+    services.udev.extraRules = lib.mkIf (cfg.amdPstateEpp != null) amdPstateEppUdevRule;
 
     environment.etc."nomos/silicon-governor.json".text = governorPolicyJson + "\n";
 
@@ -181,6 +240,18 @@ in
         TasksAccounting = true;
         MemoryMax = "64M";
         TasksMax = 32;
+      };
+    };
+
+    systemd.services.nomos-amd-pstate-epp-guard = lib.mkIf (cfg.amdPstateEpp != null) {
+      description = "Nomos AMD P-State EPP Fabric Guard";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "systemd-udev-settle.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        Slice = "nomos-silicon-governor.slice";
+        ExecStart = amdPstateEppGuardScript;
       };
     };
   };
