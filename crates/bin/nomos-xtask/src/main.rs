@@ -128,8 +128,8 @@ mod semantic;
 mod snapshot;
 mod strict_json;
 use nomos_xtask::{
-    capabilities, change_template, fuzz, hygiene, jj_setup, mutants_diff, tooling_mcp, trust,
-    verify_slice,
+    capabilities, change_template, fuzz, hygiene, jj_setup, mutants_diff, schema, tooling_mcp,
+    trust, verify_slice,
 };
 use stats_alloc::StatsAlloc;
 

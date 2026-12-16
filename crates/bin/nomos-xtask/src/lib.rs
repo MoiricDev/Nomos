@@ -6,6 +6,7 @@ pub mod fuzz;
 pub mod hygiene;
 pub mod jj_setup;
 pub mod mutants_diff;
+pub mod schema;
 #[cfg(test)]
 mod scratch;
 pub mod tooling_mcp;

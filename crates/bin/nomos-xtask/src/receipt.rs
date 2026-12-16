@@ -201,13 +201,7 @@ pub(crate) fn validate(paths: &Paths) -> Result<Report, String> {
     let validator = std::fs::read(&paths.schema)
         .map_err(|e| e.to_string())
         .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).map_err(|e| e.to_string()))
-        .and_then(|schema| {
-            jsonschema::meta::validate(&schema).map_err(|e| e.to_string())?;
-            jsonschema::options()
-                .should_validate_formats(true)
-                .build(&schema)
-                .map_err(|e| e.to_string())
-        });
+        .and_then(|schema| crate::schema::CompiledSchema::compile(&schema));
     let validator = match validator {
         Ok(validator) => Some(validator),
         Err(e) => {
@@ -268,10 +262,7 @@ pub(crate) fn validate(paths: &Paths) -> Result<Report, String> {
                 }
             };
             if let Some(validator) = &validator {
-                let errors: Vec<String> = validator
-                    .iter_errors(&record)
-                    .map(|e| format!("{} (schema path {})", e, e.schema_path()))
-                    .collect();
+                let errors = validator.validate(&record);
                 if !errors.is_empty() {
                     reject(ReceiptCode::ReceiptSchemaViolation, errors.join("; "));
                 }
