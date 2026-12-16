@@ -99,7 +99,13 @@ fn audit_gcs_bucket_fails_closed_without_cloud_gcs_feature() {
     let db = temp_db_path("gcs-disabled");
     let db_str = db.to_str().expect("utf8 path");
     let out = Command::new(nomos_ctl_bin())
-        .args(["audit", "--db", db_str, "--gcs-bucket", "moiric-offload-cache"])
+        .args([
+            "audit",
+            "--db",
+            db_str,
+            "--gcs-bucket",
+            "moiric-offload-cache",
+        ])
         .output()
         .expect("spawn nomos-ctl");
     assert_eq!(out.status.code(), Some(2));

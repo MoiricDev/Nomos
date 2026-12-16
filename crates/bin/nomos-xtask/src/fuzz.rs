@@ -24,7 +24,7 @@ use nomos_core::dataplane::{
     BTRFS_SUPER_MAGIC, DataplaneFsAssessment, DataplaneStorageRole, EXT4_SUPER_MAGIC,
     FIEMAP_EXTENT_DELALLOC, FIEMAP_EXTENT_UNWRITTEN, FiemapError, FiemapExtentInput, GGUF_MAGIC,
     GGUF_V3_VERSION, GgufAlignmentError, GgufV3Layout, HALDA_MIB_BYTES, HaldaLayerSpec,
-    HaldaLinkKind, HaldaNodeSpec, HaldaPlanError, HaldaPlacementConfig, SMU_CLOCK_MAX_MHZ,
+    HaldaLinkKind, HaldaNodeSpec, HaldaPlacementConfig, HaldaPlanError, SMU_CLOCK_MAX_MHZ,
     SMU_CLOCK_MIN_MHZ, SmuClockError, SmuClockFrame, XFS_SB_MAGIC, assess_dataplane_fs,
     decode_smu_pm_clocks, plan_halda_placement, translate_fiemap_extent,
     validate_gguf_v3_alignment,
@@ -34,7 +34,6 @@ use nomos_core::governor::{
     SiliconGovernorConfig, SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample,
     step_silicon_governor,
 };
-use nomos_core::observation::CollectionFailure;
 use nomos_core::machine::Machine;
 use nomos_core::mesh::address::derive_node_ipv6_in;
 use nomos_core::mesh::policy::{render_hosts_block, render_nftables_input};
@@ -48,6 +47,7 @@ use nomos_core::nix::generation::{
 };
 use nomos_core::nix::narinfo::NarInfoFingerprint;
 use nomos_core::nix::store_path::StorePathBasename;
+use nomos_core::observation::CollectionFailure;
 use nomos_core::offload::budget::{
     BudgetDecision, BudgetRejectReason, BudgetSnapshot, DAILY_CAP, HARD_CAP, SOFT_CAP,
     evaluate_admission, worst_case_reservation_uusd,
@@ -1468,7 +1468,7 @@ fn harness_silicon_governor(input: &[u8], cover: &mut CoverLedger) -> Result<(),
             Assessment::Variance(Variance::ValueDiffers) => {
                 cover.hit("variance_below_clock_or_fclk_floor")
             }
-            Assessment::Variance(Variance::Broken) | Assessment::Indeterminate(_) => {}
+            Assessment::Variance(_) | Assessment::Indeterminate(_) => {}
         }
         prev_floor = dec.directive.sm_clock_floor_mhz;
     }
