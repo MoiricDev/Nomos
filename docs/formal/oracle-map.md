@@ -28,7 +28,9 @@ Each row is a test the [semantic-mutant corpus](../../tests/semantic-mutants/REA
 | `assessment::tests::a_failed_observation_is_indeterminate` | N13 | SM-ASSESS-001 | `crates/core/nomos-core/src/assessment.rs` | its pin |
 | `assessment::tests::a_matching_observation_is_satisfied_whatever_its_age` | N3 | SM-ASSESS-003 | `crates/core/nomos-core/src/assessment.rs` | its pin |
 | `assessment::tests::indeterminate_assessments_do_not_reach_the_plan` | N13 | SM-ASSESS-002 | `crates/core/nomos-core/src/assessment.rs` | its pin |
+| `cold_slab_sgntmoe_skill_engram_admission_oracle` | N12 | SM-DATAPLANE-015 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
 | `dataplane_filesystem_truth_table_oracle` | N13 | SM-DATAPLANE-002 | `crates/core/nomos-core/tests/dataplane_oracle.rs` | its path |
+| `edge_silicon_governor_fabric_clock_and_sched_fifo_oracle` | N12 | SM-GOVERNOR-005 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
 | `enforce_is_refused_while_another_process_holds_the_state` | N7 | SM-CELL-005 | `crates/bin/nomos-cell/tests/state_ownership.rs` | its path |
 | `every_reader_does_what_the_matrix_says` | N12 | SM-CANON-002, SM-CANON-008 | `crates/core/nomos-canon/tests/compatibility.rs` | its path |
 | `fiemap_partition_offset_and_flag_rejection_oracle` | N12 | SM-DATAPLANE-001 | `crates/core/nomos-core/tests/dataplane_oracle.rs` | its path |
@@ -49,6 +51,7 @@ Each row is a test the [semantic-mutant corpus](../../tests/semantic-mutants/REA
 | `lease::tests::boottime_expiry_marks_lease_stale_across_suspend` | N5 | SM-LEASE-001 | `crates/core/nomos-core/src/lease.rs` | its pin |
 | `log::tests::a_corrupted_record_fails_the_open` | N7 | SM-STORE-002, SM-STORE-003 | `crates/adapters/nomos-store-fs/src/log.rs` | its pin |
 | `machine::tests::deterministic_transition_produces_identical_decisions` | N12 | SM-MACHINE-001 | `crates/core/nomos-core/src/machine.rs` | its pin |
+| `megakernel_occupancy_deadlock_and_doorbell_guard_oracle` | N12 | SM-GOVERNOR-004 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
 | `metadata_rows_of_the_file_and_directory_tables` | N13 | SM-FAMILY-001 | `crates/core/nomos-core/tests/families.rs` | its path |
 | `migration_preserves_meaning_and_identity` | N12 | SM-CANON-003 | `crates/core/nomos-canon/tests/compatibility.rs` | its path |
 | `moe_cold_expert_gate_weight_skip_oracle` | N12 | SM-DATAPLANE-006 | `crates/core/nomos-core/tests/dataplane_oracle.rs` | its path |

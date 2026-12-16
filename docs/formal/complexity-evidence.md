@@ -18,6 +18,7 @@ The reason is concrete. [warp.md](warp.md) states that topological ordering cost
 | $\lvert R \rvert$ | Cloud resources in one audit listing |
 | $b$ | Bytes of a payload, artifact, or encoded record |
 | $k$ | A key length, when keys are compared by content |
+| $\lvert e \rvert$ | Byte length of an `amd-pstate-epp` sysfs preference string |
 
 A change that needs another variable defines it in its declaration.
 
@@ -54,6 +55,7 @@ A hot path runs once per input, per Observation, per Action, per Event, or per p
 - The Event Log fold and any replay of a journal.
 - The offload `step` and budget admission, once they exist.
 - The mesh peer-set and address derivation, once they exist.
+- Post-Von-Neumann cold-slab admission (`ColdSlabAdmission::evaluate`: $O(1)$ time, $O(1)$ auxiliary space, zero heap allocations), persistent megakernel occupancy guard (`MegakernelOccupancyGuard::evaluate`: $O(1)$ time, $O(1)$ auxiliary space, zero heap allocations), and dynamic edge silicon governor (`EdgeSiliconGovernor::step`: $O(\lvert e \rvert)$ time, $O(1)$ auxiliary space, zero heap allocations).
 
 A change that makes a function a hot path adds it to this list, which is a `Trust-Boundary: specification` change.
 
