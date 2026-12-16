@@ -172,3 +172,51 @@ semantic_mutants = [
     "SM-GOVERNOR-002",
     "SM-GOVERNOR-003",
 ]
+
+[capabilities.cold-slab-admission]
+owner = "nomos-core::dataplane::halda::ColdSlabAdmission"
+layer = "core"
+status = "active"
+api_surface = "nomos-app::capabilities::evaluate_cold_slab_admission"
+cli_command = "nomos-ctl halda admit-cold-slab"
+consumers = ["nomos-app", "nomos-ctl"]
+forbid_redefinition = [
+    "pub struct ColdSlabAdmission",
+    "pub fn admit_cold_slab",
+    "pub struct ColdSlabPlan",
+]
+semantic_mutants = [
+    "SM-DATAPLANE-015",
+]
+
+[capabilities.megakernel-occupancy-guard]
+owner = "nomos-core::governor::silicon::MegakernelOccupancyGuard"
+layer = "core"
+status = "active"
+api_surface = "nomos-app::capabilities::evaluate_megakernel_occupancy"
+cli_command = "nomos-ctl silicon guard-megakernel"
+consumers = ["nomos-app", "nomos-ctl"]
+forbid_redefinition = [
+    "pub struct MegakernelOccupancyGuard",
+    "pub enum MegakernelDoorbellMode",
+    "pub struct MegakernelGuardReport",
+]
+semantic_mutants = [
+    "SM-GOVERNOR-004",
+]
+
+[capabilities.edge-silicon-governor]
+owner = "nomos-core::governor::silicon::EdgeSiliconGovernor"
+layer = "core"
+status = "active"
+api_surface = "nomos-app::capabilities::advance_edge_silicon_governor"
+cli_command = "nomos-ctl silicon govern-edge"
+consumers = ["nomos-app", "nomos-ctl"]
+forbid_redefinition = [
+    "pub struct EdgeSiliconGovernor",
+    "pub fn step_edge_silicon_governor",
+    "pub enum PollerSchedulingPolicy",
+]
+semantic_mutants = [
+    "SM-GOVERNOR-005",
+]

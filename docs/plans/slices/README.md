@@ -50,3 +50,4 @@ A commit that would mix two layers is two commits.
 | [28-moe-knapsack-and-skip-policy.md](28-moe-knapsack-and-skip-policy.md) | Mixed-precision MoE residency knapsack, cold-skip policy variants, and I/O-budgeted look-ahead admission (`ADR 0037`) | In progress |
 | [29-sovereign-service-and-observability-seam.md](29-sovereign-service-and-observability-seam.md) | Sovereign service and observability seam (`Spindle`, `Acumen`, and `HexCore`, `ADR 0038`) | Verified on stack |
 | [30-halda-silicon-governor-and-debloat.md](30-halda-silicon-governor-and-debloat.md) | Halda-DP edge placement, phase-aware `SiliconGovernor` FSM, `nomos-xtask` `jsonschema` removal, and `nomos-ctl` feature split (`ADR 0039`) | In progress |
+| [33-post-von-neumann-governor-and-cold-slab.md](33-post-von-neumann-governor-and-cold-slab.md) | Post-Von-Neumann `ColdSlabAdmission`, `MegakernelOccupancyGuard`, and `EdgeSiliconGovernor` (`ADR 0041`) | In progress |
