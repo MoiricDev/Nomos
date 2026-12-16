@@ -1,23 +1,26 @@
-//! Exhaustive composable capability subcommands and `nomos-ctl capabilities` manifest (ADR 0040).
+//! Exhaustive composable capability subcommands and `nomos-ctl capabilities` manifest (ADR 0040, ADR 0041).
 
 use nomos_app::capabilities::{
-    advance_silicon_governor, assess_lease_staleness, check_gguf_v3_alignment,
-    compare_clock_stamps, compute_retry_delay, derive_request_id, evaluate_budget_admission,
-    evaluate_dataplane_fs, evaluate_silicon_preflight, evaluate_sovereign_seam,
+    advance_edge_silicon_governor, advance_silicon_governor, assess_lease_staleness,
+    check_gguf_v3_alignment, compare_clock_stamps, compute_retry_delay, derive_request_id,
+    evaluate_budget_admission, evaluate_cold_slab_admission, evaluate_dataplane_fs,
+    evaluate_megakernel_occupancy, evaluate_silicon_preflight, evaluate_sovereign_seam,
     schedule_halda_edge, schedule_halda_three_tier, step_offload_machine, validate_store_path,
 };
 use nomos_core::assessment::{Assessment, Reason, Variance};
 use nomos_core::dataplane::{
-    DataplaneFsAssessment, DataplaneFsVariance, DataplaneStorageRole, G15_NVME_ODIRECT_MIB_PER_S,
-    G15_USABLE_RAM_BYTES, G15_VRAM_BUDGET_BYTES, GGUF_MAGIC, GGUF_V3_VERSION, GgufV3Layout,
-    HALDA_ENGRAM_PAGE_BYTES, HALDA_MIB_BYTES, HaldaLayerSpec, HaldaLinkKind, HaldaNodeSpec,
-    HaldaPlacementConfig, HaldaThreeTierBudget, HaldaThreeTierError, HaldaThreeTierWorkload,
-    SeamActionKind, SeamEndpointObservation, SeamIndeterminateReason, SeamPlanError,
-    SeamVarianceReason, SmuClockFrame, SocketProbeStatus, SovereignSeamAssessment,
-    SovereignServiceRole,
+    ColdSlabBudget, ColdSlabError, ColdSlabWorkload, DataplaneFsAssessment, DataplaneFsVariance,
+    DataplaneStorageRole, G15_NVME_ODIRECT_MIB_PER_S, G15_USABLE_RAM_BYTES, G15_VRAM_BUDGET_BYTES,
+    GGUF_MAGIC, GGUF_V3_VERSION, GgufV3Layout, HALDA_ENGRAM_PAGE_BYTES, HALDA_MAX_T1_HOT_EXPERTS,
+    HALDA_MIB_BYTES, HaldaLayerSpec, HaldaLinkKind, HaldaNodeSpec, HaldaPlacementConfig,
+    HaldaThreeTierBudget, HaldaThreeTierError, HaldaThreeTierWorkload, SeamActionKind,
+    SeamEndpointObservation, SeamIndeterminateReason, SeamPlanError, SeamVarianceReason,
+    SmuClockFrame, SocketProbeStatus, SovereignSeamAssessment, SovereignServiceRole,
 };
 use nomos_core::governor::silicon::{
-    EXPECTED_PHYSICAL_RAM_8GIB_BYTES, GpuComputeClass, HardwareLockoutObservation,
+    EXPECTED_PHYSICAL_RAM_8GIB_BYTES, EdgeSiliconGovernor, EdgeSiliconGovernorConfig,
+    EdgeSiliconSample, GpuComputeClass, HardwareLockoutObservation, MegakernelDoorbellMode,
+    MegakernelLaunchSpec, MegakernelRejectReason, PollerSchedulingPolicy,
     RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode, SiliconGovernor,
     SiliconGovernorConfig, SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample,
     TensorPrecisionMode,
@@ -105,6 +108,11 @@ pub enum CapabilityCommand {
         /// JSON input source (`"-"` for `stdin` or path).
         input: String,
     },
+    /// Admit post-Von-Neumann cold-expert NVMe slabs (`SGNTEGRM` + `SkillEngram` + `SGNTMOE`, ADR 0041).
+    HaldaAdmitColdSlab {
+        /// JSON input source (`"-"` for `stdin` or path).
+        input: String,
+    },
     /// Evaluate hardware lockout preflight (native or Anvil lockout probe JSON).
     SiliconPreflight {
         /// JSON input source (`"-"` for `stdin` or path).
@@ -112,6 +120,16 @@ pub enum CapabilityCommand {
     },
     /// Advance the phase-aware Silicon Governor FSM by one sample.
     SiliconGovern {
+        /// JSON input source (`"-"` for `stdin` or path).
+        input: String,
+    },
+    /// Guard a persistent `SDD` megakernel launch against occupancy deadlock and PCIe spin-poll (ADR 0041).
+    SiliconGuardMegakernel {
+        /// JSON input source (`"-"` for `stdin` or path).
+        input: String,
+    },
+    /// Advance the post-Von-Neumann `EdgeSiliconGovernor` enforcing decode/prefill clocks, FCLK, EPP, and `SCHED_FIFO` (ADR 0041).
+    SiliconGovernEdge {
         /// JSON input source (`"-"` for `stdin` or path).
         input: String,
     },
@@ -220,6 +238,11 @@ pub fn parse_capability_subcommand(
             let input = require_input(&io, "halda plan")?;
             Ok((CapabilityCommand::HaldaPlan { input }, io))
         }
+        ("halda", "admit-cold-slab") => {
+            let io = parse_io_only(rest, "halda admit-cold-slab")?;
+            let input = require_input(&io, "halda admit-cold-slab")?;
+            Ok((CapabilityCommand::HaldaAdmitColdSlab { input }, io))
+        }
         ("silicon", "preflight") => {
             let io = parse_io_only(rest, "silicon preflight")?;
             let input = require_input(&io, "silicon preflight")?;
@@ -229,6 +252,16 @@ pub fn parse_capability_subcommand(
             let io = parse_io_only(rest, "silicon govern")?;
             let input = require_input(&io, "silicon govern")?;
             Ok((CapabilityCommand::SiliconGovern { input }, io))
+        }
+        ("silicon", "guard-megakernel") => {
+            let io = parse_io_only(rest, "silicon guard-megakernel")?;
+            let input = require_input(&io, "silicon guard-megakernel")?;
+            Ok((CapabilityCommand::SiliconGuardMegakernel { input }, io))
+        }
+        ("silicon", "govern-edge") => {
+            let io = parse_io_only(rest, "silicon govern-edge")?;
+            let input = require_input(&io, "silicon govern-edge")?;
+            Ok((CapabilityCommand::SiliconGovernEdge { input }, io))
         }
         _ => Err(CliError::Usage(format!(
             "unknown subcommand `{group} {action}`"
@@ -318,6 +351,12 @@ fn req_str<'a>(obj: &'a Value, key: &str) -> Result<&'a str, CliError> {
         .ok_or_else(|| CliError::Usage(format!("missing or invalid string field `{key}`")))
 }
 
+fn req_bool(obj: &Value, key: &str) -> Result<bool, CliError> {
+    obj.get(key)
+        .and_then(Value::as_bool)
+        .ok_or_else(|| CliError::Usage(format!("missing or invalid boolean field `{key}`")))
+}
+
 fn parse_digest_field(obj: &Value, key: &str) -> Result<Digest, CliError> {
     let hex = req_str(obj, key)?;
     Digest::from_hex(hex).map_err(|_| CliError::Usage(format!("invalid 64-hex `{key}`")))
@@ -351,6 +390,22 @@ fn capabilities_manifest_json() -> Value {
                 "complexity": "O(1) time, O(1) space"
             },
             {
+                "id": "cold-slab-admission",
+                "owner": "nomos-core::dataplane::halda::ColdSlabAdmission",
+                "layer": "core",
+                "api_surface": "nomos-app::capabilities::evaluate_cold_slab_admission",
+                "cli_command": "nomos-ctl halda admit-cold-slab",
+                "complexity": "O(1) time, O(1) space"
+            },
+            {
+                "id": "edge-silicon-governor",
+                "owner": "nomos-core::governor::silicon::EdgeSiliconGovernor",
+                "layer": "core",
+                "api_surface": "nomos-app::capabilities::advance_edge_silicon_governor",
+                "cli_command": "nomos-ctl silicon govern-edge",
+                "complexity": "O(|e|) time in EPP string length, O(1) space"
+            },
+            {
                 "id": "halda-edge-placement",
                 "owner": "nomos-core::dataplane::halda",
                 "layer": "core",
@@ -381,6 +436,14 @@ fn capabilities_manifest_json() -> Value {
                 "api_surface": "nomos-app::capabilities::step_machine",
                 "cli_command": "nomos-ctl machine step",
                 "complexity": "O(1) step overhead"
+            },
+            {
+                "id": "megakernel-occupancy-guard",
+                "owner": "nomos-core::governor::silicon::MegakernelOccupancyGuard",
+                "layer": "core",
+                "api_surface": "nomos-app::capabilities::evaluate_megakernel_occupancy",
+                "cli_command": "nomos-ctl silicon guard-megakernel",
+                "complexity": "O(1) time, O(1) space"
             },
             {
                 "id": "mesh-ula",
@@ -1425,6 +1488,10 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
             let payload = read_input_json(input)?;
             execute_halda_edge(&payload)
         }
+        CapabilityCommand::HaldaAdmitColdSlab { input } => {
+            let payload = read_input_json(input)?;
+            execute_halda_admit_cold_slab(&payload)
+        }
         CapabilityCommand::SiliconPreflight { input } => {
             let payload = read_input_json(input)?;
             execute_silicon_preflight(&payload)
@@ -1433,7 +1500,299 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
             let payload = read_input_json(input)?;
             execute_silicon_govern(&payload)
         }
+        CapabilityCommand::SiliconGuardMegakernel { input } => {
+            let payload = read_input_json(input)?;
+            execute_silicon_guard_megakernel(&payload)
+        }
+        CapabilityCommand::SiliconGovernEdge { input } => {
+            let payload = read_input_json(input)?;
+            execute_silicon_govern_edge(&payload)
+        }
     }
+}
+
+fn cold_slab_error_code(err: ColdSlabError) -> &'static str {
+    match err {
+        ColdSlabError::ThreeTier(inner) => halda_three_tier_error_code(inner),
+        ColdSlabError::InvalidColdSlabBudget => "invalid_cold_slab_budget",
+        ColdSlabError::InvalidColdSlabWorkload => "invalid_cold_slab_workload",
+        ColdSlabError::UnalignedColdSlab => "unaligned_cold_slab",
+        ColdSlabError::Tier1HotExpertCapExceeded { .. } => "tier1_hot_expert_cap_exceeded",
+        ColdSlabError::ZramIsolationViolated { .. } => "zram_isolation_violated",
+        ColdSlabError::LesMtpPrefetchExceedsWindow { .. } => "les_mtp_prefetch_exceeds_window",
+        ColdSlabError::ArithmeticOverflow => "arithmetic_overflow",
+    }
+}
+
+fn execute_halda_admit_cold_slab(payload: &Value) -> Result<(Value, u8), CliError> {
+    let b = payload.get("budget").ok_or_else(|| {
+        CliError::Usage("halda admit-cold-slab requires `budget` object".to_owned())
+    })?;
+    let w = payload.get("workload").ok_or_else(|| {
+        CliError::Usage("halda admit-cold-slab requires `workload` object".to_owned())
+    })?;
+
+    let budget = ColdSlabBudget {
+        three_tier: HaldaThreeTierBudget {
+            t0_vram_budget_bytes: req_u64(b, "t0_vram_budget_bytes")?,
+            t1_ram_budget_bytes: req_u64(b, "t1_ram_budget_bytes")?,
+            t1_os_headroom_bytes: req_u64(b, "t1_os_headroom_bytes")?,
+            t2_nvme_budget_bytes: req_u64(b, "t2_nvme_budget_bytes")?,
+            nvme_odirect_mib_per_s: req_u32(b, "nvme_odirect_mib_per_s")?,
+            nvme_base_latency_us: req_u32(b, "nvme_base_latency_us")?,
+            layer0_1_gpu_compute_us: req_u32(b, "layer0_1_gpu_compute_us")?,
+        },
+        t1_max_hot_experts: b
+            .get("t1_max_hot_experts")
+            .and_then(Value::as_u64)
+            .and_then(|v| u32::try_from(v).ok())
+            .unwrap_or(HALDA_MAX_T1_HOT_EXPERTS),
+        t1_zram_isolated: req_bool(b, "t1_zram_isolated")?,
+        les_mtp_overlap_window_us: req_u32(b, "les_mtp_overlap_window_us")?,
+    };
+    let workload = ColdSlabWorkload {
+        t0_trunk_and_attention_bytes: req_u64(w, "t0_trunk_and_attention_bytes")?,
+        t0_mtp_head_bytes: w
+            .get("t0_mtp_head_bytes")
+            .and_then(Value::as_u64)
+            .unwrap_or(0),
+        t0_hot_experts_bytes: w
+            .get("t0_hot_experts_bytes")
+            .and_then(Value::as_u64)
+            .unwrap_or(0),
+        t1_hot_expert_pool_bytes: req_u64(w, "t1_hot_expert_pool_bytes")?,
+        t1_hot_expert_count: req_u32(w, "t1_hot_expert_count")?,
+        zram_weight_spill_bytes: w
+            .get("zram_weight_spill_bytes")
+            .and_then(Value::as_u64)
+            .unwrap_or(0),
+        t2_sgntegrm_bytes: req_u64(w, "t2_sgntegrm_bytes")?,
+        t2_skill_engram_bytes: w
+            .get("t2_skill_engram_bytes")
+            .and_then(Value::as_u64)
+            .unwrap_or(0),
+        t2_sgntmoe_cold_bytes: req_u64(w, "t2_sgntmoe_cold_bytes")?,
+        engram_vram_bytes: w
+            .get("engram_vram_bytes")
+            .and_then(Value::as_u64)
+            .unwrap_or(0),
+        engram_ram_bytes: w
+            .get("engram_ram_bytes")
+            .and_then(Value::as_u64)
+            .unwrap_or(0),
+        engram_step0_read_bytes: req_u64(w, "engram_step0_read_bytes")?,
+        cold_expert_prefetch_bytes: req_u64(w, "cold_expert_prefetch_bytes")?,
+    };
+
+    match evaluate_cold_slab_admission(budget, workload) {
+        Ok(plan) => Ok((
+            json!({
+                "ok": true,
+                "t0_vram_used_bytes": plan.three_tier.t0_vram_used_bytes,
+                "t0_vram_free_bytes": plan.three_tier.t0_vram_free_bytes,
+                "t1_ram_used_bytes": plan.three_tier.t1_ram_used_bytes,
+                "t1_ram_headroom_bytes": plan.three_tier.t1_ram_headroom_bytes,
+                "t1_expert_count": plan.three_tier.t1_expert_count,
+                "t2_nvme_used_bytes": plan.three_tier.t2_nvme_used_bytes,
+                "t2_nvme_free_bytes": plan.three_tier.t2_nvme_free_bytes,
+                "t2_sgntegrm_bytes": plan.t2_sgntegrm_bytes,
+                "t2_skill_engram_bytes": plan.t2_skill_engram_bytes,
+                "t2_sgntmoe_cold_bytes": plan.t2_sgntmoe_cold_bytes,
+                "zram_weight_spill_bytes": plan.zram_weight_spill_bytes,
+                "step0_engram_prefetch_us": plan.three_tier.step0_engram_prefetch_us,
+                "cold_expert_prefetch_us": plan.cold_expert_prefetch_us,
+                "les_mtp_prefetch_slack_us": plan.les_mtp_prefetch_slack_us,
+            }),
+            0,
+        )),
+        Err(err) => Ok((
+            json!({
+                "ok": false,
+                "error_code": cold_slab_error_code(err),
+                "error": err.to_string(),
+            }),
+            3,
+        )),
+    }
+}
+
+fn execute_silicon_guard_megakernel(payload: &Value) -> Result<(Value, u8), CliError> {
+    let gpu_raw = payload
+        .get("gpu_class")
+        .or_else(|| payload.get("gpu_arch"))
+        .or_else(|| payload.get("gpu"))
+        .and_then(Value::as_str)
+        .ok_or_else(|| CliError::Usage("missing `gpu_class`, `gpu_arch`, or `gpu`".to_owned()))?;
+    let gpu_class = match gpu_raw {
+        "geforce_ampere_sm86"
+        | "sm_86"
+        | "rtx3050ti"
+        | "rtx-3050-ti"
+        | "RTX 3050 Ti Laptop"
+        | "RTX 3050 Ti Laptop GPU" => GpuComputeClass::GeForceAmpereSm86,
+        "unthrottled_other" | "other" | "H100 SXM" | "A100 80GB SXM" | "B200 SXM" | "L4"
+        | "h100" | "a100" | "b200" | "g4" | "l4" | "sm_80" | "sm_89" | "sm_90" | "sm_90a"
+        | "sm_100" | "sm_100a" | "sm_120" => GpuComputeClass::UnthrottledOther,
+        other => return Err(CliError::Usage(format!("invalid gpu_class `{other}`"))),
+    };
+
+    let doorbell_mode = match req_str(payload, "doorbell_mode")? {
+        "asymmetric_doorbell_only" => MegakernelDoorbellMode::AsymmetricDoorbellOnly,
+        "pcie_gpu_spin_poll" => MegakernelDoorbellMode::PcieGpuSpinPoll,
+        other => {
+            return Err(CliError::Usage(format!("invalid doorbell_mode `{other}`")));
+        }
+    };
+
+    let report = evaluate_megakernel_occupancy(&MegakernelLaunchSpec {
+        gpu_class,
+        sm_count: req_u32(payload, "sm_count")?,
+        max_active_blocks_per_sm: req_u32(payload, "max_active_blocks_per_sm")?,
+        requested_blocks: req_u32(payload, "requested_blocks")?,
+        doorbell_mode,
+    });
+
+    let reject_reason = report.reject_reason.map(|r| match r {
+        MegakernelRejectReason::InvalidLaunchGeometry => "invalid_launch_geometry",
+        MegakernelRejectReason::Sm86HardwareOccupancyCapExceeded => {
+            "sm86_hardware_occupancy_cap_exceeded"
+        }
+        MegakernelRejectReason::OccupancyDeadlockRisk => "occupancy_deadlock_risk",
+        MegakernelRejectReason::PcieSpinPollForbidden => "pcie_spin_poll_forbidden",
+    });
+    let exit_code = if report.admitted { 0 } else { 3 };
+    Ok((
+        json!({
+            "admitted": report.admitted,
+            "assessment": assessment_label(report.assessment),
+            "max_concurrent_blocks": report.max_concurrent_blocks,
+            "occupancy_headroom_blocks": report.occupancy_headroom_blocks,
+            "occupancy_safe": report.occupancy_safe,
+            "doorbell_safe": report.doorbell_safe,
+            "reject_reason": reject_reason,
+        }),
+        exit_code,
+    ))
+}
+
+fn execute_silicon_govern_edge(payload: &Value) -> Result<(Value, u8), CliError> {
+    let requested_phase = match req_str(payload, "requested_phase")? {
+        "prefill" => SiliconPhase::Prefill,
+        "decode_knee" => SiliconPhase::DecodeKnee,
+        "hybrid_moe" => SiliconPhase::HybridMoE,
+        other => {
+            return Err(CliError::Usage(format!(
+                "invalid requested_phase `{other}`"
+            )));
+        }
+    };
+    let smu_pm_table_version = payload
+        .get("smu_pm_table_version")
+        .and_then(Value::as_u64)
+        .and_then(|v| u32::try_from(v).ok())
+        .unwrap_or(RYZEN_SMU_PM_TABLE_VERSION_CEZANNE);
+    let smu_clocks = match payload.get("smu_clocks") {
+        Some(Value::Object(_)) => {
+            let c = &payload["smu_clocks"];
+            Some(SmuClockFrame {
+                fclk_mhz: req_u32(c, "fclk_mhz")?,
+                uclk_mhz: req_u32(c, "uclk_mhz")?,
+                mclk_mhz: req_u32(c, "mclk_mhz")?,
+                socclk_mhz: req_u32(c, "socclk_mhz")?,
+            })
+        }
+        _ => None,
+    };
+    let observed_sm_clock_mhz = payload
+        .get("observed_sm_clock_mhz")
+        .and_then(Value::as_u64)
+        .and_then(|v| u32::try_from(v).ok());
+    let health_signal = match payload
+        .get("health_signal")
+        .and_then(Value::as_str)
+        .unwrap_or("healthy")
+    {
+        "healthy" => SiliconHealthSignal::Healthy,
+        "abft_bit_flip" => SiliconHealthSignal::AbftBitFlip,
+        "smid_canary_fault" => SiliconHealthSignal::SmidCanaryFault,
+        "non_ecc_page_bit_rot" => SiliconHealthSignal::NonEccPageBitRot,
+        "mercurial_core_stall" => SiliconHealthSignal::MercurialCoreStall,
+        other => return Err(CliError::Usage(format!("invalid health_signal `{other}`"))),
+    };
+    let amd_pstate_epp = payload.get("amd_pstate_epp").and_then(Value::as_str);
+    let poller_scheduling = match payload.get("poller_scheduling") {
+        Some(Value::Object(obj)) => match obj.get("policy").and_then(Value::as_str) {
+            Some("sched_other") => Some(PollerSchedulingPolicy::SchedOther),
+            Some("sched_fifo") => {
+                let raw_prio = obj.get("priority").and_then(Value::as_u64).ok_or_else(|| {
+                    CliError::Usage("sched_fifo requires integer `priority`".to_owned())
+                })?;
+                let priority = u8::try_from(raw_prio)
+                    .map_err(|_| CliError::Usage("poller priority exceeds u8".to_owned()))?;
+                Some(PollerSchedulingPolicy::SchedFifo { priority })
+            }
+            Some(other) => {
+                return Err(CliError::Usage(format!(
+                    "invalid poller_scheduling.policy `{other}`"
+                )));
+            }
+            None => {
+                return Err(CliError::Usage(
+                    "poller_scheduling requires string `policy`".to_owned(),
+                ));
+            }
+        },
+        _ => None,
+    };
+
+    let mut gov = EdgeSiliconGovernor::new(EdgeSiliconGovernorConfig::default());
+    let decision = advance_edge_silicon_governor(
+        &mut gov,
+        &EdgeSiliconSample {
+            silicon: SiliconSample {
+                requested_phase,
+                smu_pm_table_version,
+                smu_clocks,
+                observed_sm_clock_mhz,
+                health_signal,
+            },
+            amd_pstate_epp,
+            poller_scheduling,
+        },
+    );
+
+    let health_status = match decision.silicon_decision.health_status {
+        SiliconHealthStatus::Healthy => "healthy",
+        SiliconHealthStatus::Ratcheted => "ratcheted",
+        SiliconHealthStatus::Quarantined => "quarantined",
+    };
+    let phase_str = match decision.silicon_decision.directive.phase {
+        SiliconPhase::Prefill => "prefill",
+        SiliconPhase::DecodeKnee => "decode_knee",
+        SiliconPhase::HybridMoE => "hybrid_moe",
+    };
+    let exit_code = if decision.admitted { 0 } else { 3 };
+    Ok((
+        json!({
+            "admitted": decision.admitted,
+            "assessment": assessment_label(decision.assessment),
+            "health_status": health_status,
+            "amd_pstate_epp_performance": decision.amd_pstate_epp_performance,
+            "fclk_locked": decision.fclk_locked,
+            "poller_sched_fifo_admitted": decision.poller_sched_fifo_admitted,
+            "fault_count": decision.silicon_decision.fault_count,
+            "ratchet_steps": decision.silicon_decision.ratchet_steps,
+            "directive": {
+                "phase": phase_str,
+                "target_sm_clock_mhz": decision.silicon_decision.directive.target_sm_clock_mhz,
+                "target_mclk_mhz": decision.silicon_decision.directive.target_mclk_mhz,
+                "target_fclk_mhz": decision.silicon_decision.directive.target_fclk_mhz,
+                "target_stapm_mw": decision.silicon_decision.directive.target_stapm_mw,
+                "sm_clock_floor_mhz": decision.silicon_decision.directive.sm_clock_floor_mhz,
+            }
+        }),
+        exit_code,
+    ))
 }
 
 #[cfg(test)]
