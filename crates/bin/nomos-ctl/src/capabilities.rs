@@ -357,6 +357,81 @@ fn req_bool(obj: &Value, key: &str) -> Result<bool, CliError> {
         .ok_or_else(|| CliError::Usage(format!("missing or invalid boolean field `{key}`")))
 }
 
+fn expect_json_object<'a>(
+    val: &'a Value,
+    label: &str,
+) -> Result<&'a serde_json::Map<String, Value>, CliError> {
+    val.as_object()
+        .ok_or_else(|| CliError::Usage(format!("{label} must be a JSON object")))
+}
+
+fn reject_unknown_keys(
+    obj: &serde_json::Map<String, Value>,
+    allowed: &[&str],
+    label: &str,
+) -> Result<(), CliError> {
+    for key in obj.keys() {
+        if !allowed.contains(&key.as_str()) {
+            return Err(CliError::Usage(format!("unknown field `{key}` in {label}")));
+        }
+    }
+    Ok(())
+}
+
+fn opt_u64_default(obj: &Value, key: &str, default: u64) -> Result<u64, CliError> {
+    match obj.get(key) {
+        None => Ok(default),
+        Some(v) => v
+            .as_u64()
+            .ok_or_else(|| CliError::Usage(format!("invalid integer field `{key}`"))),
+    }
+}
+
+fn opt_u32_default(obj: &Value, key: &str, default: u32) -> Result<u32, CliError> {
+    match obj.get(key) {
+        None => Ok(default),
+        Some(v) => {
+            let raw = v
+                .as_u64()
+                .ok_or_else(|| CliError::Usage(format!("invalid integer field `{key}`")))?;
+            u32::try_from(raw).map_err(|_| CliError::Usage(format!("field `{key}` exceeds u32")))
+        }
+    }
+}
+
+fn opt_nullable_u32(obj: &Value, key: &str) -> Result<Option<u32>, CliError> {
+    match obj.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        Some(v) => {
+            let raw = v
+                .as_u64()
+                .ok_or_else(|| CliError::Usage(format!("invalid integer field `{key}`")))?;
+            u32::try_from(raw)
+                .map(Some)
+                .map_err(|_| CliError::Usage(format!("field `{key}` exceeds u32")))
+        }
+    }
+}
+
+fn opt_nullable_str<'a>(obj: &'a Value, key: &str) -> Result<Option<&'a str>, CliError> {
+    match obj.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        Some(v) => v
+            .as_str()
+            .map(Some)
+            .ok_or_else(|| CliError::Usage(format!("invalid string field `{key}`"))),
+    }
+}
+
+fn opt_str_default<'a>(obj: &'a Value, key: &str, default: &'a str) -> Result<&'a str, CliError> {
+    match obj.get(key) {
+        None => Ok(default),
+        Some(v) => v
+            .as_str()
+            .ok_or_else(|| CliError::Usage(format!("invalid string field `{key}`"))),
+    }
+}
+
 fn parse_digest_field(obj: &Value, key: &str) -> Result<Digest, CliError> {
     let hex = req_str(obj, key)?;
     Digest::from_hex(hex).map_err(|_| CliError::Usage(format!("invalid 64-hex `{key}`")))
@@ -1525,12 +1600,55 @@ fn cold_slab_error_code(err: ColdSlabError) -> &'static str {
 }
 
 fn execute_halda_admit_cold_slab(payload: &Value) -> Result<(Value, u8), CliError> {
+    let root = expect_json_object(payload, "halda admit-cold-slab payload")?;
+    reject_unknown_keys(
+        root,
+        &["budget", "workload"],
+        "halda admit-cold-slab payload",
+    )?;
     let b = payload.get("budget").ok_or_else(|| {
         CliError::Usage("halda admit-cold-slab requires `budget` object".to_owned())
     })?;
     let w = payload.get("workload").ok_or_else(|| {
         CliError::Usage("halda admit-cold-slab requires `workload` object".to_owned())
     })?;
+    let b_map = expect_json_object(b, "budget")?;
+    reject_unknown_keys(
+        b_map,
+        &[
+            "t0_vram_budget_bytes",
+            "t1_ram_budget_bytes",
+            "t1_os_headroom_bytes",
+            "t2_nvme_budget_bytes",
+            "nvme_odirect_mib_per_s",
+            "nvme_base_latency_us",
+            "layer0_1_gpu_compute_us",
+            "t1_max_hot_experts",
+            "t1_zram_isolated",
+            "les_mtp_overlap_window_us",
+        ],
+        "budget",
+    )?;
+    let w_map = expect_json_object(w, "workload")?;
+    reject_unknown_keys(
+        w_map,
+        &[
+            "t0_trunk_and_attention_bytes",
+            "t0_mtp_head_bytes",
+            "t0_hot_experts_bytes",
+            "t1_hot_expert_pool_bytes",
+            "t1_hot_expert_count",
+            "zram_weight_spill_bytes",
+            "t2_sgntegrm_bytes",
+            "t2_skill_engram_bytes",
+            "t2_sgntmoe_cold_bytes",
+            "engram_vram_bytes",
+            "engram_ram_bytes",
+            "engram_step0_read_bytes",
+            "cold_expert_prefetch_bytes",
+        ],
+        "workload",
+    )?;
 
     let budget = ColdSlabBudget {
         three_tier: HaldaThreeTierBudget {
@@ -1542,44 +1660,22 @@ fn execute_halda_admit_cold_slab(payload: &Value) -> Result<(Value, u8), CliErro
             nvme_base_latency_us: req_u32(b, "nvme_base_latency_us")?,
             layer0_1_gpu_compute_us: req_u32(b, "layer0_1_gpu_compute_us")?,
         },
-        t1_max_hot_experts: b
-            .get("t1_max_hot_experts")
-            .and_then(Value::as_u64)
-            .and_then(|v| u32::try_from(v).ok())
-            .unwrap_or(HALDA_MAX_T1_HOT_EXPERTS),
+        t1_max_hot_experts: opt_u32_default(b, "t1_max_hot_experts", HALDA_MAX_T1_HOT_EXPERTS)?,
         t1_zram_isolated: req_bool(b, "t1_zram_isolated")?,
         les_mtp_overlap_window_us: req_u32(b, "les_mtp_overlap_window_us")?,
     };
     let workload = ColdSlabWorkload {
         t0_trunk_and_attention_bytes: req_u64(w, "t0_trunk_and_attention_bytes")?,
-        t0_mtp_head_bytes: w
-            .get("t0_mtp_head_bytes")
-            .and_then(Value::as_u64)
-            .unwrap_or(0),
-        t0_hot_experts_bytes: w
-            .get("t0_hot_experts_bytes")
-            .and_then(Value::as_u64)
-            .unwrap_or(0),
+        t0_mtp_head_bytes: opt_u64_default(w, "t0_mtp_head_bytes", 0)?,
+        t0_hot_experts_bytes: opt_u64_default(w, "t0_hot_experts_bytes", 0)?,
         t1_hot_expert_pool_bytes: req_u64(w, "t1_hot_expert_pool_bytes")?,
         t1_hot_expert_count: req_u32(w, "t1_hot_expert_count")?,
-        zram_weight_spill_bytes: w
-            .get("zram_weight_spill_bytes")
-            .and_then(Value::as_u64)
-            .unwrap_or(0),
+        zram_weight_spill_bytes: opt_u64_default(w, "zram_weight_spill_bytes", 0)?,
         t2_sgntegrm_bytes: req_u64(w, "t2_sgntegrm_bytes")?,
-        t2_skill_engram_bytes: w
-            .get("t2_skill_engram_bytes")
-            .and_then(Value::as_u64)
-            .unwrap_or(0),
+        t2_skill_engram_bytes: opt_u64_default(w, "t2_skill_engram_bytes", 0)?,
         t2_sgntmoe_cold_bytes: req_u64(w, "t2_sgntmoe_cold_bytes")?,
-        engram_vram_bytes: w
-            .get("engram_vram_bytes")
-            .and_then(Value::as_u64)
-            .unwrap_or(0),
-        engram_ram_bytes: w
-            .get("engram_ram_bytes")
-            .and_then(Value::as_u64)
-            .unwrap_or(0),
+        engram_vram_bytes: opt_u64_default(w, "engram_vram_bytes", 0)?,
+        engram_ram_bytes: opt_u64_default(w, "engram_ram_bytes", 0)?,
         engram_step0_read_bytes: req_u64(w, "engram_step0_read_bytes")?,
         cold_expert_prefetch_bytes: req_u64(w, "cold_expert_prefetch_bytes")?,
     };
@@ -1617,6 +1713,20 @@ fn execute_halda_admit_cold_slab(payload: &Value) -> Result<(Value, u8), CliErro
 }
 
 fn execute_silicon_guard_megakernel(payload: &Value) -> Result<(Value, u8), CliError> {
+    let root = expect_json_object(payload, "silicon guard-megakernel payload")?;
+    reject_unknown_keys(
+        root,
+        &[
+            "gpu_class",
+            "gpu_arch",
+            "gpu",
+            "sm_count",
+            "max_active_blocks_per_sm",
+            "requested_blocks",
+            "doorbell_mode",
+        ],
+        "silicon guard-megakernel payload",
+    )?;
     let gpu_raw = payload
         .get("gpu_class")
         .or_else(|| payload.get("gpu_arch"))
@@ -1676,6 +1786,20 @@ fn execute_silicon_guard_megakernel(payload: &Value) -> Result<(Value, u8), CliE
 }
 
 fn execute_silicon_govern_edge(payload: &Value) -> Result<(Value, u8), CliError> {
+    let root = expect_json_object(payload, "silicon govern-edge payload")?;
+    reject_unknown_keys(
+        root,
+        &[
+            "requested_phase",
+            "smu_pm_table_version",
+            "smu_clocks",
+            "observed_sm_clock_mhz",
+            "health_signal",
+            "amd_pstate_epp",
+            "poller_scheduling",
+        ],
+        "silicon govern-edge payload",
+    )?;
     let requested_phase = match req_str(payload, "requested_phase")? {
         "prefill" => SiliconPhase::Prefill,
         "decode_knee" => SiliconPhase::DecodeKnee,
@@ -1686,13 +1810,19 @@ fn execute_silicon_govern_edge(payload: &Value) -> Result<(Value, u8), CliError>
             )));
         }
     };
-    let smu_pm_table_version = payload
-        .get("smu_pm_table_version")
-        .and_then(Value::as_u64)
-        .and_then(|v| u32::try_from(v).ok())
-        .unwrap_or(RYZEN_SMU_PM_TABLE_VERSION_CEZANNE);
+    let smu_pm_table_version = opt_u32_default(
+        payload,
+        "smu_pm_table_version",
+        RYZEN_SMU_PM_TABLE_VERSION_CEZANNE,
+    )?;
     let smu_clocks = match payload.get("smu_clocks") {
-        Some(Value::Object(_)) => {
+        None | Some(Value::Null) => None,
+        Some(Value::Object(c_map)) => {
+            reject_unknown_keys(
+                c_map,
+                &["fclk_mhz", "uclk_mhz", "mclk_mhz", "socclk_mhz"],
+                "smu_clocks",
+            )?;
             let c = &payload["smu_clocks"];
             Some(SmuClockFrame {
                 fclk_mhz: req_u32(c, "fclk_mhz")?,
@@ -1701,17 +1831,14 @@ fn execute_silicon_govern_edge(payload: &Value) -> Result<(Value, u8), CliError>
                 socclk_mhz: req_u32(c, "socclk_mhz")?,
             })
         }
-        _ => None,
+        Some(_) => {
+            return Err(CliError::Usage(
+                "invalid `smu_clocks` (expected object or null)".to_owned(),
+            ));
+        }
     };
-    let observed_sm_clock_mhz = payload
-        .get("observed_sm_clock_mhz")
-        .and_then(Value::as_u64)
-        .and_then(|v| u32::try_from(v).ok());
-    let health_signal = match payload
-        .get("health_signal")
-        .and_then(Value::as_str)
-        .unwrap_or("healthy")
-    {
+    let observed_sm_clock_mhz = opt_nullable_u32(payload, "observed_sm_clock_mhz")?;
+    let health_signal = match opt_str_default(payload, "health_signal", "healthy")? {
         "healthy" => SiliconHealthSignal::Healthy,
         "abft_bit_flip" => SiliconHealthSignal::AbftBitFlip,
         "smid_canary_fault" => SiliconHealthSignal::SmidCanaryFault,
@@ -1719,11 +1846,16 @@ fn execute_silicon_govern_edge(payload: &Value) -> Result<(Value, u8), CliError>
         "mercurial_core_stall" => SiliconHealthSignal::MercurialCoreStall,
         other => return Err(CliError::Usage(format!("invalid health_signal `{other}`"))),
     };
-    let amd_pstate_epp = payload.get("amd_pstate_epp").and_then(Value::as_str);
+    let amd_pstate_epp = opt_nullable_str(payload, "amd_pstate_epp")?;
     let poller_scheduling = match payload.get("poller_scheduling") {
+        None | Some(Value::Null) => None,
         Some(Value::Object(obj)) => match obj.get("policy").and_then(Value::as_str) {
-            Some("sched_other") => Some(PollerSchedulingPolicy::SchedOther),
+            Some("sched_other") => {
+                reject_unknown_keys(obj, &["policy"], "sched_other poller_scheduling")?;
+                Some(PollerSchedulingPolicy::SchedOther)
+            }
             Some("sched_fifo") => {
+                reject_unknown_keys(obj, &["policy", "priority"], "sched_fifo poller_scheduling")?;
                 let raw_prio = obj.get("priority").and_then(Value::as_u64).ok_or_else(|| {
                     CliError::Usage("sched_fifo requires integer `priority`".to_owned())
                 })?;
@@ -1742,7 +1874,11 @@ fn execute_silicon_govern_edge(payload: &Value) -> Result<(Value, u8), CliError>
                 ));
             }
         },
-        _ => None,
+        Some(_) => {
+            return Err(CliError::Usage(
+                "invalid `poller_scheduling` (expected object or null)".to_owned(),
+            ));
+        }
     };
 
     let mut gov = EdgeSiliconGovernor::new(EdgeSiliconGovernorConfig::default());
