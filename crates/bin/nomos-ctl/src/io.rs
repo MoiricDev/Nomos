@@ -184,11 +184,18 @@ fn check_json_value(
             Ok(())
         }
         Some(_) => {
+            let start = *pos;
             while let Some(&b) = bytes.get(*pos) {
                 match b {
                     b' ' | b'\t' | b'\r' | b'\n' | b',' | b'}' | b']' => break,
                     _ => *pos += 1,
                 }
+            }
+            let token = &raw[start..*pos];
+            if token.starts_with('-') && token.parse::<f64>().is_ok_and(|n| n == 0.0) {
+                return Err(CliError::Usage(format!(
+                    "negative zero JSON number `{token}` in `{source}`"
+                )));
             }
             Ok(())
         }

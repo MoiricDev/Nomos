@@ -191,9 +191,26 @@ pub(crate) fn take_flag_value(
     flag: &str,
 ) -> Result<String, CliError> {
     *idx += 1;
-    args.get(*idx)
-        .cloned()
-        .ok_or_else(|| CliError::Usage(format!("missing value for {flag}")))
+    let val = args
+        .get(*idx)
+        .ok_or_else(|| CliError::Usage(format!("missing value for {flag}")))?;
+    if val.starts_with("--") {
+        return Err(CliError::Usage(format!(
+            "missing value for {flag} (got `{val}`)"
+        )));
+    }
+    Ok(val.clone())
+}
+
+pub(crate) fn parse_canonical_uint<T: std::str::FromStr>(
+    raw: &str,
+    flag: &str,
+) -> Result<T, CliError> {
+    if !raw.bytes().all(|b| b.is_ascii_digit()) || (raw.len() > 1 && raw.starts_with('0')) {
+        return Err(CliError::Usage(format!("invalid {flag} `{raw}`")));
+    }
+    raw.parse::<T>()
+        .map_err(|_| CliError::Usage(format!("invalid {flag} `{raw}`")))
 }
 
 pub(crate) fn set_once<T>(slot: &mut Option<T>, value: T, flag: &str) -> Result<(), CliError> {
@@ -295,9 +312,7 @@ fn parse_burst_plan_args(args: &[String]) -> Result<Command, CliError> {
             )?,
             "--mins" => {
                 let raw = take_flag_value(args, &mut i, "--mins")?;
-                let parsed = raw
-                    .parse::<u32>()
-                    .map_err(|_| CliError::Usage(format!("invalid --mins `{raw}`")))?;
+                let parsed: u32 = parse_canonical_uint(&raw, "--mins")?;
                 set_once(&mut mins, parsed, "--mins")?;
             }
             "--job-id" => set_once(
@@ -355,9 +370,7 @@ fn parse_burst_build_closure_args(args: &[String]) -> Result<Command, CliError> 
             )?,
             "--mins" => {
                 let raw = take_flag_value(args, &mut i, "--mins")?;
-                let parsed = raw
-                    .parse::<u32>()
-                    .map_err(|_| CliError::Usage(format!("invalid --mins `{raw}`")))?;
+                let parsed: u32 = parse_canonical_uint(&raw, "--mins")?;
                 set_once(&mut mins, parsed, "--mins")?;
             }
             "--job-id" => set_once(

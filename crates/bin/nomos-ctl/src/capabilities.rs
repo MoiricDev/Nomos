@@ -195,6 +195,11 @@ pub fn parse_capabilities_args(
     args: &[String],
 ) -> Result<(CapabilityCommand, IoOptions), CliError> {
     let io = parse_io_only(args, "capabilities")?;
+    if io.input.is_some() {
+        return Err(CliError::Usage(
+            "capabilities does not accept --input".to_owned(),
+        ));
+    }
     Ok((CapabilityCommand::Capabilities, io))
 }
 
@@ -429,7 +434,7 @@ fn req_u16(obj: &Value, key: &str) -> Result<u16, CliError> {
     u16::try_from(raw).map_err(|_| CliError::Usage(format!("field `{key}` exceeds u16")))
 }
 
-fn req_str<'a>(obj: &'a Value, key: &str) -> Result<&'a str, CliError> {
+pub(crate) fn req_str<'a>(obj: &'a Value, key: &str) -> Result<&'a str, CliError> {
     obj.get(key)
         .and_then(Value::as_str)
         .ok_or_else(|| CliError::Usage(format!("missing or invalid string field `{key}`")))
@@ -441,7 +446,7 @@ fn req_bool(obj: &Value, key: &str) -> Result<bool, CliError> {
         .ok_or_else(|| CliError::Usage(format!("missing or invalid boolean field `{key}`")))
 }
 
-fn expect_json_object<'a>(
+pub(crate) fn expect_json_object<'a>(
     val: &'a Value,
     label: &str,
 ) -> Result<&'a serde_json::Map<String, Value>, CliError> {
@@ -449,7 +454,7 @@ fn expect_json_object<'a>(
         .ok_or_else(|| CliError::Usage(format!("{label} must be a JSON object")))
 }
 
-fn reject_unknown_keys(
+pub(crate) fn reject_unknown_keys(
     obj: &serde_json::Map<String, Value>,
     allowed: &[&str],
     label: &str,
@@ -471,6 +476,16 @@ fn opt_u64_default(obj: &Value, key: &str, default: u64) -> Result<u64, CliError
     }
 }
 
+fn opt_nullable_u64(obj: &Value, key: &str) -> Result<Option<u64>, CliError> {
+    match obj.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        Some(v) => v
+            .as_u64()
+            .map(Some)
+            .ok_or_else(|| CliError::Usage(format!("invalid integer field `{key}`"))),
+    }
+}
+
 fn opt_u32_default(obj: &Value, key: &str, default: u32) -> Result<u32, CliError> {
     match obj.get(key) {
         None => Ok(default),
@@ -480,6 +495,49 @@ fn opt_u32_default(obj: &Value, key: &str, default: u32) -> Result<u32, CliError
                 .ok_or_else(|| CliError::Usage(format!("invalid integer field `{key}`")))?;
             u32::try_from(raw).map_err(|_| CliError::Usage(format!("field `{key}` exceeds u32")))
         }
+    }
+}
+
+pub(crate) fn opt_u16_default(obj: &Value, key: &str, default: u16) -> Result<u16, CliError> {
+    match obj.get(key) {
+        None => Ok(default),
+        Some(v) => {
+            let raw = v
+                .as_u64()
+                .ok_or_else(|| CliError::Usage(format!("invalid integer field `{key}`")))?;
+            u16::try_from(raw).map_err(|_| CliError::Usage(format!("field `{key}` exceeds u16")))
+        }
+    }
+}
+
+fn opt_u8_default(obj: &Value, key: &str, default: u8) -> Result<u8, CliError> {
+    match obj.get(key) {
+        None => Ok(default),
+        Some(v) => {
+            let raw = v
+                .as_u64()
+                .ok_or_else(|| CliError::Usage(format!("invalid integer field `{key}`")))?;
+            u8::try_from(raw).map_err(|_| CliError::Usage(format!("field `{key}` exceeds u8")))
+        }
+    }
+}
+
+fn opt_bool_default(obj: &Value, key: &str, default: bool) -> Result<bool, CliError> {
+    match obj.get(key) {
+        None => Ok(default),
+        Some(v) => v
+            .as_bool()
+            .ok_or_else(|| CliError::Usage(format!("invalid boolean field `{key}`"))),
+    }
+}
+
+pub(crate) fn opt_str_no_null<'a>(obj: &'a Value, key: &str) -> Result<Option<&'a str>, CliError> {
+    match obj.get(key) {
+        None => Ok(None),
+        Some(v) => v
+            .as_str()
+            .map(Some)
+            .ok_or_else(|| CliError::Usage(format!("invalid string field `{key}`"))),
     }
 }
 
@@ -536,6 +594,12 @@ fn parse_digest_field(obj: &Value, key: &str) -> Result<Digest, CliError> {
 }
 
 fn parse_clock_stamp(obj: &Value) -> Result<ClockStamp, CliError> {
+    let map = expect_json_object(obj, "clock stamp")?;
+    reject_unknown_keys(
+        map,
+        &["boot_id_hash", "boottime_ns", "wall_epoch_secs"],
+        "clock stamp",
+    )?;
     Ok(ClockStamp {
         boot_id_hash: parse_digest_field(obj, "boot_id_hash")?,
         boottime_ns: req_u64(obj, "boottime_ns")?,
@@ -750,9 +814,46 @@ fn halda_three_tier_error_code(err: HaldaThreeTierError) -> &'static str {
 }
 
 fn execute_halda_three_tier(payload: &Value) -> Result<(Value, u8), CliError> {
+    let root = expect_json_object(payload, "halda plan-three-tier payload")?;
     let (budget, workload) = if let (Some(b), Some(w)) =
         (payload.get("budget"), payload.get("workload"))
     {
+        reject_unknown_keys(
+            root,
+            &["budget", "workload"],
+            "halda plan-three-tier payload",
+        )?;
+        let b_map = expect_json_object(b, "budget")?;
+        reject_unknown_keys(
+            b_map,
+            &[
+                "t0_vram_budget_bytes",
+                "t1_ram_budget_bytes",
+                "t1_os_headroom_bytes",
+                "t2_nvme_budget_bytes",
+                "nvme_odirect_mib_per_s",
+                "nvme_base_latency_us",
+                "layer0_1_gpu_compute_us",
+            ],
+            "budget",
+        )?;
+        let w_map = expect_json_object(w, "workload")?;
+        reject_unknown_keys(
+            w_map,
+            &[
+                "t0_trunk_and_attention_bytes",
+                "t0_mtp_head_bytes",
+                "t0_hot_experts_bytes",
+                "t1_expert_pool_bytes",
+                "t1_expert_count",
+                "t2_engram_slab_bytes",
+                "t2_cold_experts_bytes",
+                "engram_vram_bytes",
+                "engram_ram_bytes",
+                "engram_step0_read_bytes",
+            ],
+            "workload",
+        )?;
         let budget = HaldaThreeTierBudget {
             t0_vram_budget_bytes: req_u64(b, "t0_vram_budget_bytes")?,
             t1_ram_budget_bytes: req_u64(b, "t1_ram_budget_bytes")?,
@@ -764,104 +865,154 @@ fn execute_halda_three_tier(payload: &Value) -> Result<(Value, u8), CliError> {
         };
         let workload = HaldaThreeTierWorkload {
             t0_trunk_and_attention_bytes: req_u64(w, "t0_trunk_and_attention_bytes")?,
-            t0_mtp_head_bytes: w
-                .get("t0_mtp_head_bytes")
-                .and_then(Value::as_u64)
-                .unwrap_or(0),
-            t0_hot_experts_bytes: w
-                .get("t0_hot_experts_bytes")
-                .and_then(Value::as_u64)
-                .unwrap_or(0),
+            t0_mtp_head_bytes: opt_u64_default(w, "t0_mtp_head_bytes", 0)?,
+            t0_hot_experts_bytes: opt_u64_default(w, "t0_hot_experts_bytes", 0)?,
             t1_expert_pool_bytes: req_u64(w, "t1_expert_pool_bytes")?,
             t1_expert_count: req_u32(w, "t1_expert_count")?,
             t2_engram_slab_bytes: req_u64(w, "t2_engram_slab_bytes")?,
-            t2_cold_experts_bytes: w
-                .get("t2_cold_experts_bytes")
-                .and_then(Value::as_u64)
-                .unwrap_or(0),
-            engram_vram_bytes: w
-                .get("engram_vram_bytes")
-                .and_then(Value::as_u64)
-                .unwrap_or(0),
-            engram_ram_bytes: w
-                .get("engram_ram_bytes")
-                .and_then(Value::as_u64)
-                .unwrap_or(0),
+            t2_cold_experts_bytes: opt_u64_default(w, "t2_cold_experts_bytes", 0)?,
+            engram_vram_bytes: opt_u64_default(w, "engram_vram_bytes", 0)?,
+            engram_ram_bytes: opt_u64_default(w, "engram_ram_bytes", 0)?,
             engram_step0_read_bytes: req_u64(w, "engram_step0_read_bytes")?,
         };
         (budget, workload)
     } else if let (Some(tb), Some(tp)) = (payload.get("tier_budget"), payload.get("tier_placement"))
     {
+        reject_unknown_keys(
+            root,
+            &[
+                "ok",
+                "tier_budget",
+                "tier_placement",
+                "nvme_odirect_mib_per_s",
+                "nvme_base_latency_us",
+                "layer0_1_gpu_compute_us",
+                "engram_step0_read_bytes",
+            ],
+            "Signet tier_budget payload",
+        )?;
+        let tb_map = expect_json_object(tb, "tier_budget")?;
+        reject_unknown_keys(
+            tb_map,
+            &[
+                "t0_vram_budget_bytes",
+                "t1_host_total_avail_bytes",
+                "t1_ram_budget_bytes",
+                "t1_min_headroom_bytes",
+                "t1_os_headroom_bytes",
+                "t2_nvme_budget_bytes",
+            ],
+            "tier_budget",
+        )?;
+        let tp_map = expect_json_object(tp, "tier_placement")?;
+        reject_unknown_keys(
+            tp_map,
+            &[
+                "backbone_and_kv_t0_bytes",
+                "mtp_head_t0_bytes",
+                "hot_experts_t0_bytes",
+                "warm_experts_t1_bytes",
+                "warm_experts_t1_count",
+                "engram_t2_slab_bytes",
+                "cold_experts_t2_bytes",
+                "engram_t0_vram_bytes",
+                "engram_t1_cache_bytes",
+            ],
+            "tier_placement",
+        )?;
+        let t1_ram_budget_bytes = match (
+            tb.get("t1_host_total_avail_bytes"),
+            tb.get("t1_ram_budget_bytes"),
+        ) {
+            (Some(_), Some(_)) => {
+                return Err(CliError::Usage(
+                    "specify at most one of `t1_host_total_avail_bytes` or `t1_ram_budget_bytes`"
+                        .to_owned(),
+                ));
+            }
+            (Some(v), None) | (None, Some(v)) => v.as_u64().ok_or_else(|| {
+                CliError::Usage("invalid tier_budget.t1_host_total_avail_bytes".to_owned())
+            })?,
+            (None, None) => {
+                return Err(CliError::Usage(
+                    "missing tier_budget.t1_host_total_avail_bytes".to_owned(),
+                ));
+            }
+        };
+        let t1_os_headroom_bytes = match (
+            tb.get("t1_min_headroom_bytes"),
+            tb.get("t1_os_headroom_bytes"),
+        ) {
+            (Some(_), Some(_)) => {
+                return Err(CliError::Usage(
+                    "specify at most one of `t1_min_headroom_bytes` or `t1_os_headroom_bytes`"
+                        .to_owned(),
+                ));
+            }
+            (Some(v), None) | (None, Some(v)) => v.as_u64().ok_or_else(|| {
+                CliError::Usage("invalid tier_budget.t1_min_headroom_bytes".to_owned())
+            })?,
+            (None, None) => 0,
+        };
         let budget = HaldaThreeTierBudget {
             t0_vram_budget_bytes: req_u64(tb, "t0_vram_budget_bytes")?,
-            t1_ram_budget_bytes: tb
-                .get("t1_host_total_avail_bytes")
-                .or_else(|| tb.get("t1_ram_budget_bytes"))
-                .and_then(Value::as_u64)
-                .ok_or_else(|| {
-                    CliError::Usage("missing tier_budget.t1_host_total_avail_bytes".to_owned())
-                })?,
-            t1_os_headroom_bytes: tb
-                .get("t1_min_headroom_bytes")
-                .or_else(|| tb.get("t1_os_headroom_bytes"))
-                .and_then(Value::as_u64)
-                .unwrap_or(0),
+            t1_ram_budget_bytes,
+            t1_os_headroom_bytes,
             t2_nvme_budget_bytes: req_u64(tb, "t2_nvme_budget_bytes")?,
-            nvme_odirect_mib_per_s: payload
-                .get("nvme_odirect_mib_per_s")
-                .and_then(Value::as_u64)
-                .and_then(|v| u32::try_from(v).ok())
-                .unwrap_or(G15_NVME_ODIRECT_MIB_PER_S),
-            nvme_base_latency_us: payload
-                .get("nvme_base_latency_us")
-                .and_then(Value::as_u64)
-                .and_then(|v| u32::try_from(v).ok())
-                .unwrap_or(120),
-            layer0_1_gpu_compute_us: payload
-                .get("layer0_1_gpu_compute_us")
-                .and_then(Value::as_u64)
-                .and_then(|v| u32::try_from(v).ok())
-                .unwrap_or(2_500),
+            nvme_odirect_mib_per_s: opt_u32_default(
+                payload,
+                "nvme_odirect_mib_per_s",
+                G15_NVME_ODIRECT_MIB_PER_S,
+            )?,
+            nvme_base_latency_us: opt_u32_default(payload, "nvme_base_latency_us", 120)?,
+            layer0_1_gpu_compute_us: opt_u32_default(payload, "layer0_1_gpu_compute_us", 2_500)?,
         };
         let workload = HaldaThreeTierWorkload {
             t0_trunk_and_attention_bytes: req_u64(tp, "backbone_and_kv_t0_bytes")?,
-            t0_mtp_head_bytes: tp
-                .get("mtp_head_t0_bytes")
-                .and_then(Value::as_u64)
-                .unwrap_or(0),
-            t0_hot_experts_bytes: tp
-                .get("hot_experts_t0_bytes")
-                .and_then(Value::as_u64)
-                .unwrap_or(0),
+            t0_mtp_head_bytes: opt_u64_default(tp, "mtp_head_t0_bytes", 0)?,
+            t0_hot_experts_bytes: opt_u64_default(tp, "hot_experts_t0_bytes", 0)?,
             t1_expert_pool_bytes: req_u64(tp, "warm_experts_t1_bytes")?,
             t1_expert_count: req_u32(tp, "warm_experts_t1_count")?,
             t2_engram_slab_bytes: req_u64(tp, "engram_t2_slab_bytes")?,
-            t2_cold_experts_bytes: tp
-                .get("cold_experts_t2_bytes")
-                .and_then(Value::as_u64)
-                .unwrap_or(0),
-            engram_vram_bytes: tp
-                .get("engram_t0_vram_bytes")
-                .and_then(Value::as_u64)
-                .unwrap_or(0),
-            engram_ram_bytes: tp
-                .get("engram_t1_cache_bytes")
-                .and_then(Value::as_u64)
-                .unwrap_or(0),
-            engram_step0_read_bytes: payload
-                .get("engram_step0_read_bytes")
-                .and_then(Value::as_u64)
-                .unwrap_or(2 * HALDA_MIB_BYTES),
+            t2_cold_experts_bytes: opt_u64_default(tp, "cold_experts_t2_bytes", 0)?,
+            engram_vram_bytes: opt_u64_default(tp, "engram_t0_vram_bytes", 0)?,
+            engram_ram_bytes: opt_u64_default(tp, "engram_t1_cache_bytes", 0)?,
+            engram_step0_read_bytes: opt_u64_default(
+                payload,
+                "engram_step0_read_bytes",
+                2 * HALDA_MIB_BYTES,
+            )?,
         };
         (budget, workload)
     } else if payload.get("num_hidden_layers").is_some() && payload.get("num_experts").is_some() {
-        // Direct pipe from `signet topology emit --adapter <qwen4|lfm> --format json`.
+        reject_unknown_keys(
+            root,
+            &[
+                "ok",
+                "adapter",
+                "model_family",
+                "num_hidden_layers",
+                "num_experts",
+                "experts_per_tok",
+                "phrase_slab_layers",
+                "mtp_depth",
+                "has_engram",
+                "three_pipe_split",
+            ],
+            "signet topology emit payload",
+        )?;
+        // Direct pipe from `signet topology emit --adapter <...> --format json`.
         let num_layers = req_u64(payload, "num_hidden_layers")?;
         let num_experts = req_u32(payload, "num_experts")?;
-        let phrase_layers = payload
-            .get("phrase_slab_layers")
-            .and_then(Value::as_array)
-            .map_or(1u64, |a| a.len().max(1) as u64);
+        let phrase_layers = match payload.get("phrase_slab_layers") {
+            None => 1u64,
+            Some(Value::Array(arr)) => arr.len().max(1) as u64,
+            Some(_) => {
+                return Err(CliError::Usage(
+                    "invalid `phrase_slab_layers` (expected array)".to_owned(),
+                ));
+            }
+        };
         let budget = HaldaThreeTierBudget {
             t0_vram_budget_bytes: G15_VRAM_BUDGET_BYTES,
             t1_ram_budget_bytes: G15_USABLE_RAM_BYTES,
@@ -931,6 +1082,12 @@ fn execute_halda_three_tier(payload: &Value) -> Result<(Value, u8), CliError> {
 }
 
 fn execute_halda_edge(payload: &Value) -> Result<(Value, u8), CliError> {
+    let root = expect_json_object(payload, "halda plan payload")?;
+    reject_unknown_keys(
+        root,
+        &["max_stage_rtt_us", "nodes", "layers"],
+        "halda plan payload",
+    )?;
     let max_stage_rtt_us = req_u32(payload, "max_stage_rtt_us")?;
     let raw_nodes = payload
         .get("nodes")
@@ -943,6 +1100,21 @@ fn execute_halda_edge(payload: &Value) -> Result<(Value, u8), CliError> {
 
     let mut nodes = Vec::with_capacity(raw_nodes.len());
     for n in raw_nodes {
+        let n_map = expect_json_object(n, "node")?;
+        reject_unknown_keys(
+            n_map,
+            &[
+                "node_id",
+                "ram_budget_bytes",
+                "link_kind",
+                "rtt_us",
+                "bandwidth_mb_per_s",
+                "psi_some_bps",
+                "psi_yield_threshold_bps",
+                "compute_us_per_mib",
+            ],
+            "node",
+        )?;
         let link_kind = match req_str(n, "link_kind")? {
             "local_pcie" => HaldaLinkKind::LocalPcie,
             "lan_25gbe" => HaldaLinkKind::Lan25GbE,
@@ -963,6 +1135,12 @@ fn execute_halda_edge(payload: &Value) -> Result<(Value, u8), CliError> {
 
     let mut layers = Vec::with_capacity(raw_layers.len());
     for l in raw_layers {
+        let l_map = expect_json_object(l, "layer")?;
+        reject_unknown_keys(
+            l_map,
+            &["layer_idx", "weight_bytes", "activation_bytes"],
+            "layer",
+        )?;
         layers.push(HaldaLayerSpec {
             layer_idx: req_u16(l, "layer_idx")?,
             weight_bytes: req_u64(l, "weight_bytes")?,
@@ -1031,6 +1209,32 @@ fn req_single_gpu_selector<'a>(
 
 fn execute_silicon_preflight(payload: &Value) -> Result<(Value, u8), CliError> {
     let root = expect_json_object(payload, "silicon preflight payload")?;
+    reject_unknown_keys(
+        root,
+        &[
+            "ok",
+            "status",
+            "gpu_class",
+            "gpu_arch",
+            "gpu",
+            "requested_precision",
+            "tensor_precision",
+            "precision",
+            "mma_shape",
+            "throughput_multiplier",
+            "recommended_mma_shape",
+            "reason",
+            "bar1_aperture_bytes",
+            "bar1_bytes",
+            "total_vram_bytes",
+            "vram_bytes",
+            "installed_physical_ram_bytes",
+            "usable_os_ram_bytes",
+            "max_tolerated_bios_reserved_bytes",
+            "amd_pstate_epp",
+        ],
+        "silicon preflight payload",
+    )?;
     let gpu_raw = req_single_gpu_selector(payload, root)?;
     let gpu_class = match gpu_raw {
         "geforce_ampere_sm86"
@@ -1048,12 +1252,24 @@ fn execute_silicon_preflight(payload: &Value) -> Result<(Value, u8), CliError> {
         other => return Err(CliError::Usage(format!("invalid gpu_class `{other}`"))),
     };
 
-    let requested_precision = if let Some(explicit) = payload
-        .get("requested_precision")
-        .or_else(|| payload.get("tensor_precision"))
-        .or_else(|| payload.get("precision"))
-        .and_then(Value::as_str)
-    {
+    let explicit_precision = match (
+        opt_str_no_null(payload, "requested_precision")?,
+        opt_str_no_null(payload, "tensor_precision")?,
+        opt_str_no_null(payload, "precision")?,
+    ) {
+        (Some(p), None, None) | (None, Some(p), None) | (None, None, Some(p)) => Some(p),
+        (None, None, None) => None,
+        _ => {
+            return Err(CliError::Usage(
+                "specify at most one of `requested_precision`, `tensor_precision`, or `precision`"
+                    .to_owned(),
+            ));
+        }
+    };
+    let status_val = opt_str_no_null(payload, "status")?;
+    let mma_shape_val = opt_str_no_null(payload, "mma_shape")?;
+
+    let requested_precision = if let Some(explicit) = explicit_precision {
         match explicit {
             "fp16_accum_fp32" | "fp16-fp32" | "bf16-fp32" | "bf16_accum_fp32" => {
                 TensorPrecisionMode::Fp16AccumFp32
@@ -1066,12 +1282,9 @@ fn execute_silicon_preflight(payload: &Value) -> Result<(Value, u8), CliError> {
                 )));
             }
         }
-    } else if matches!(
-        payload.get("status").and_then(Value::as_str),
-        Some("rerouted")
-    ) {
+    } else if matches!(status_val, Some("rerouted")) {
         TensorPrecisionMode::Fp16AccumFp32
-    } else if let Some(mma_shape) = payload.get("mma_shape").and_then(Value::as_str) {
+    } else if let Some(mma_shape) = mma_shape_val {
         match mma_shape {
             "M16N8K16F32" => TensorPrecisionMode::Fp16AccumFp32,
             "M16N8K16F16" => TensorPrecisionMode::Fp16AccumFp16,
@@ -1085,24 +1298,44 @@ fn execute_silicon_preflight(payload: &Value) -> Result<(Value, u8), CliError> {
         ));
     };
 
-    let bar1_aperture_bytes = payload
-        .get("bar1_aperture_bytes")
-        .or_else(|| payload.get("bar1_bytes"))
-        .and_then(Value::as_u64);
-    let total_vram_bytes = payload
-        .get("total_vram_bytes")
-        .or_else(|| payload.get("vram_bytes"))
-        .and_then(Value::as_u64);
-    let installed_physical_ram_bytes = payload
-        .get("installed_physical_ram_bytes")
-        .and_then(Value::as_u64)
-        .unwrap_or(EXPECTED_PHYSICAL_RAM_8GIB_BYTES);
-    let usable_os_ram_bytes = payload.get("usable_os_ram_bytes").and_then(Value::as_u64);
-    let max_tolerated_bios_reserved_bytes = payload
-        .get("max_tolerated_bios_reserved_bytes")
-        .and_then(Value::as_u64)
-        .unwrap_or(512 * HALDA_MIB_BYTES);
-    let amd_pstate_epp = payload.get("amd_pstate_epp").and_then(Value::as_str);
+    let bar1_aperture_bytes = match (
+        root.contains_key("bar1_aperture_bytes"),
+        root.contains_key("bar1_bytes"),
+    ) {
+        (true, true) => {
+            return Err(CliError::Usage(
+                "specify at most one of `bar1_aperture_bytes` or `bar1_bytes`".to_owned(),
+            ));
+        }
+        (true, false) => opt_nullable_u64(payload, "bar1_aperture_bytes")?,
+        (false, true) => opt_nullable_u64(payload, "bar1_bytes")?,
+        (false, false) => None,
+    };
+    let total_vram_bytes = match (
+        root.contains_key("total_vram_bytes"),
+        root.contains_key("vram_bytes"),
+    ) {
+        (true, true) => {
+            return Err(CliError::Usage(
+                "specify at most one of `total_vram_bytes` or `vram_bytes`".to_owned(),
+            ));
+        }
+        (true, false) => opt_nullable_u64(payload, "total_vram_bytes")?,
+        (false, true) => opt_nullable_u64(payload, "vram_bytes")?,
+        (false, false) => None,
+    };
+    let installed_physical_ram_bytes = opt_u64_default(
+        payload,
+        "installed_physical_ram_bytes",
+        EXPECTED_PHYSICAL_RAM_8GIB_BYTES,
+    )?;
+    let usable_os_ram_bytes = opt_nullable_u64(payload, "usable_os_ram_bytes")?;
+    let max_tolerated_bios_reserved_bytes = opt_u64_default(
+        payload,
+        "max_tolerated_bios_reserved_bytes",
+        512 * HALDA_MIB_BYTES,
+    )?;
+    let amd_pstate_epp = opt_nullable_str(payload, "amd_pstate_epp")?;
 
     let report = evaluate_silicon_preflight(&HardwareLockoutObservation {
         gpu_class,
@@ -1138,6 +1371,18 @@ fn execute_silicon_preflight(payload: &Value) -> Result<(Value, u8), CliError> {
 }
 
 fn execute_silicon_govern(payload: &Value) -> Result<(Value, u8), CliError> {
+    let root = expect_json_object(payload, "silicon govern payload")?;
+    reject_unknown_keys(
+        root,
+        &[
+            "requested_phase",
+            "smu_pm_table_version",
+            "smu_clocks",
+            "observed_sm_clock_mhz",
+            "health_signal",
+        ],
+        "silicon govern payload",
+    )?;
     let requested_phase = match req_str(payload, "requested_phase")? {
         "prefill" => SiliconPhase::Prefill,
         "decode_knee" => SiliconPhase::DecodeKnee,
@@ -1148,13 +1393,19 @@ fn execute_silicon_govern(payload: &Value) -> Result<(Value, u8), CliError> {
             )));
         }
     };
-    let smu_pm_table_version = payload
-        .get("smu_pm_table_version")
-        .and_then(Value::as_u64)
-        .and_then(|v| u32::try_from(v).ok())
-        .unwrap_or(RYZEN_SMU_PM_TABLE_VERSION_CEZANNE);
+    let smu_pm_table_version = opt_u32_default(
+        payload,
+        "smu_pm_table_version",
+        RYZEN_SMU_PM_TABLE_VERSION_CEZANNE,
+    )?;
     let smu_clocks = match payload.get("smu_clocks") {
-        Some(Value::Object(_)) => {
+        None | Some(Value::Null) => None,
+        Some(Value::Object(c_map)) => {
+            reject_unknown_keys(
+                c_map,
+                &["fclk_mhz", "uclk_mhz", "mclk_mhz", "socclk_mhz"],
+                "smu_clocks",
+            )?;
             let c = &payload["smu_clocks"];
             Some(SmuClockFrame {
                 fclk_mhz: req_u32(c, "fclk_mhz")?,
@@ -1163,17 +1414,14 @@ fn execute_silicon_govern(payload: &Value) -> Result<(Value, u8), CliError> {
                 socclk_mhz: req_u32(c, "socclk_mhz")?,
             })
         }
-        _ => None,
+        Some(_) => {
+            return Err(CliError::Usage(
+                "invalid `smu_clocks` (expected object or null)".to_owned(),
+            ));
+        }
     };
-    let observed_sm_clock_mhz = payload
-        .get("observed_sm_clock_mhz")
-        .and_then(Value::as_u64)
-        .and_then(|v| u32::try_from(v).ok());
-    let health_signal = match payload
-        .get("health_signal")
-        .and_then(Value::as_str)
-        .unwrap_or("healthy")
-    {
+    let observed_sm_clock_mhz = opt_nullable_u32(payload, "observed_sm_clock_mhz")?;
+    let health_signal = match opt_str_default(payload, "health_signal", "healthy")? {
         "healthy" => SiliconHealthSignal::Healthy,
         "abft_bit_flip" => SiliconHealthSignal::AbftBitFlip,
         "smid_canary_fault" => SiliconHealthSignal::SmidCanaryFault,
@@ -1236,19 +1484,31 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
         CapabilityCommand::Capabilities => Ok((capabilities_manifest_json(), 0)),
         CapabilityCommand::MachineStep { input } => {
             let payload = read_input_json(input)?;
+            let root = expect_json_object(&payload, "machine step payload")?;
+            reject_unknown_keys(
+                root,
+                &[
+                    "state",
+                    "retries",
+                    "zone_index",
+                    "lease",
+                    "now",
+                    "kind",
+                    "event",
+                ],
+                "machine step payload",
+            )?;
             let state = parse_fsm_state(req_str(&payload, "state")?)?;
-            let retries = payload
-                .get("retries")
-                .and_then(Value::as_u64)
-                .and_then(|v| u8::try_from(v).ok())
-                .unwrap_or(0);
-            let zone_index = payload
-                .get("zone_index")
-                .and_then(Value::as_u64)
-                .and_then(|v| u8::try_from(v).ok())
-                .unwrap_or(0);
+            let retries = opt_u8_default(&payload, "retries", 0)?;
+            let zone_index = opt_u8_default(&payload, "zone_index", 0)?;
             let lease = match payload.get("lease") {
-                Some(Value::Object(_)) => {
+                None | Some(Value::Null) => None,
+                Some(Value::Object(l_map)) => {
+                    reject_unknown_keys(
+                        l_map,
+                        &["boot_id_hash", "expires_boottime_ns", "expires_wall_secs"],
+                        "lease",
+                    )?;
                     let l = &payload["lease"];
                     Some(FsmLease {
                         boot_id_hash: req_u64(l, "boot_id_hash")?,
@@ -1256,22 +1516,33 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
                         expires_wall_secs: req_u64(l, "expires_wall_secs")?,
                     })
                 }
-                _ => None,
+                Some(_) => {
+                    return Err(CliError::Usage(
+                        "invalid `lease` (expected object or null)".to_owned(),
+                    ));
+                }
             };
             let now_obj = payload
                 .get("now")
                 .ok_or_else(|| CliError::Usage("missing `now` clock reading".to_owned()))?;
+            let now_map = expect_json_object(now_obj, "now")?;
+            reject_unknown_keys(
+                now_map,
+                &["boot_id_hash", "boottime_ns", "wall_epoch_secs"],
+                "now",
+            )?;
             let now = ClockReading {
                 boot_id_hash: req_u64(now_obj, "boot_id_hash")?,
                 boottime_ns: req_u64(now_obj, "boottime_ns")?,
                 wall_epoch_secs: req_u64(now_obj, "wall_epoch_secs")?,
             };
-            let fsm_input = match payload.get("kind").and_then(Value::as_str) {
-                Some("zone_stockout") => OffloadInput::ZoneStockout { now },
-                _ => OffloadInput::Event {
+            let fsm_input = match opt_str_default(&payload, "kind", "event")? {
+                "zone_stockout" => OffloadInput::ZoneStockout { now },
+                "event" => OffloadInput::Event {
                     event: parse_fsm_event(req_str(&payload, "event")?)?,
                     now,
                 },
+                other => return Err(CliError::Usage(format!("invalid kind `{other}`"))),
             };
             let current = OffloadState {
                 state,
@@ -1293,6 +1564,12 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
         }
         CapabilityCommand::ClockCompare { input } => {
             let payload = read_input_json(input)?;
+            let root = expect_json_object(&payload, "clock compare payload")?;
+            reject_unknown_keys(
+                root,
+                &["earlier", "now", "deadline"],
+                "clock compare payload",
+            )?;
             let earlier = parse_clock_stamp(
                 payload
                     .get("earlier")
@@ -1304,8 +1581,13 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
                     .ok_or_else(|| CliError::Usage("missing `now` clock stamp".to_owned()))?,
             )?;
             let deadline = match payload.get("deadline") {
-                Some(Value::Object(_)) => Some(parse_clock_stamp(&payload["deadline"])?),
-                _ => None,
+                None | Some(Value::Null) => None,
+                Some(v @ Value::Object(_)) => Some(parse_clock_stamp(v)?),
+                Some(_) => {
+                    return Err(CliError::Usage(
+                        "invalid `deadline` (expected object or null)".to_owned(),
+                    ));
+                }
             };
             let cmp = compare_clock_stamps(earlier, now, deadline);
             Ok((
@@ -1319,9 +1601,17 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
         }
         CapabilityCommand::LeaseCheck { input } => {
             let payload = read_input_json(input)?;
+            let root = expect_json_object(&payload, "lease check payload")?;
+            reject_unknown_keys(root, &["lease", "now"], "lease check payload")?;
             let l = payload
                 .get("lease")
                 .ok_or_else(|| CliError::Usage("missing `lease` object".to_owned()))?;
+            let l_map = expect_json_object(l, "lease")?;
+            reject_unknown_keys(
+                l_map,
+                &["id", "owner", "generation", "expires", "reserved_micro_usd"],
+                "lease",
+            )?;
             let lease = Lease {
                 id: req_str(l, "id")?.to_owned(),
                 owner: req_str(l, "owner")?.to_owned(),
@@ -1353,9 +1643,29 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
         }
         CapabilityCommand::BudgetAdmit { input } => {
             let payload = read_input_json(input)?;
+            let root = expect_json_object(&payload, "budget admit payload")?;
+            reject_unknown_keys(
+                root,
+                &["snapshot", "worst_case_uusd", "day_of_month"],
+                "budget admit payload",
+            )?;
             let s = payload
                 .get("snapshot")
                 .ok_or_else(|| CliError::Usage("missing `snapshot` object".to_owned()))?;
+            let s_map = expect_json_object(s, "snapshot")?;
+            reject_unknown_keys(
+                s_map,
+                &[
+                    "fixed_overhead_uusd",
+                    "month_spot_spent_uusd",
+                    "month_reserved_uusd",
+                    "today_spent_uusd",
+                    "today_reserved_uusd",
+                    "suspect_unreaped_count",
+                    "active_lease_count",
+                ],
+                "snapshot",
+            )?;
             let snapshot = BudgetSnapshot {
                 fixed_overhead_uusd: req_u64(s, "fixed_overhead_uusd")?,
                 month_spot_spent_uusd: req_u64(s, "month_spot_spent_uusd")?,
@@ -1392,6 +1702,19 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
         }
         CapabilityCommand::RetryDecide { input } => {
             let payload = read_input_json(input)?;
+            let root = expect_json_object(&payload, "retry decide payload")?;
+            reject_unknown_keys(
+                root,
+                &[
+                    "base_delay_ms",
+                    "max_delay_ms",
+                    "max_attempts",
+                    "jitter_pct",
+                    "attempt",
+                    "seed_hex",
+                ],
+                "retry decide payload",
+            )?;
             let base_delay_ms = req_u64(&payload, "base_delay_ms")?;
             let max_delay_ms = req_u64(&payload, "max_delay_ms")?;
             let max_attempts = req_u32(&payload, "max_attempts")?;
@@ -1419,6 +1742,8 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
                     .map_err(|_| CliError::Usage("invalid 64-hex --seed-hex".to_owned()))?,
                 (None, Some(src)) => {
                     let payload = read_input_json(src)?;
+                    let root = expect_json_object(&payload, "request-id derive payload")?;
+                    reject_unknown_keys(root, &["seed_hex"], "request-id derive payload")?;
                     parse_digest_field(&payload, "seed_hex")?
                 }
                 (None, None) => {
@@ -1442,6 +1767,8 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
                 (Some(p), _) => p.clone(),
                 (None, Some(src)) => {
                     let payload = read_input_json(src)?;
+                    let root = expect_json_object(&payload, "nix parse-store-path payload")?;
+                    reject_unknown_keys(root, &["path"], "nix parse-store-path payload")?;
                     req_str(&payload, "path")?.to_owned()
                 }
                 (None, None) => {
@@ -1472,11 +1799,14 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
         }
         CapabilityCommand::DataplaneAssessFs { input } => {
             let payload = read_input_json(input)?;
+            let root = expect_json_object(&payload, "dataplane assess-fs payload")?;
+            reject_unknown_keys(
+                root,
+                &["fs_magic", "has_nocow", "role"],
+                "dataplane assess-fs payload",
+            )?;
             let fs_magic = req_u64(&payload, "fs_magic")?;
-            let has_nocow = payload
-                .get("has_nocow")
-                .and_then(Value::as_bool)
-                .unwrap_or(false);
+            let has_nocow = opt_bool_default(&payload, "has_nocow", false)?;
             let role = match req_str(&payload, "role")? {
                 "control_plane_os" => DataplaneStorageRole::ControlPlaneOs,
                 "direct_weight_stream" => DataplaneStorageRole::DirectWeightStream,
@@ -1525,10 +1855,19 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
         }
         CapabilityCommand::DataplaneValidateGguf { input } => {
             let payload = read_input_json(input)?;
-            let magic_str = payload
-                .get("magic")
-                .and_then(Value::as_str)
-                .unwrap_or("GGUF");
+            let root = expect_json_object(&payload, "dataplane validate-gguf payload")?;
+            reject_unknown_keys(
+                root,
+                &[
+                    "magic",
+                    "version",
+                    "alignment",
+                    "data_offset",
+                    "tensor_offsets",
+                ],
+                "dataplane validate-gguf payload",
+            )?;
+            let magic_str = opt_str_default(&payload, "magic", "GGUF")?;
             let magic_bytes = magic_str.as_bytes();
             let magic = if magic_bytes.len() == 4 {
                 [
@@ -1540,11 +1879,7 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
             } else {
                 [0u8; 4]
             };
-            let version = payload
-                .get("version")
-                .and_then(Value::as_u64)
-                .and_then(|v| u32::try_from(v).ok())
-                .unwrap_or(GGUF_V3_VERSION);
+            let version = opt_u32_default(&payload, "version", GGUF_V3_VERSION)?;
             let alignment = req_u64(&payload, "alignment")?;
             let data_offset = req_u64(&payload, "data_offset")?;
             let raw_offsets = payload
@@ -1587,6 +1922,8 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
         }
         CapabilityCommand::SeamPlan { input } => {
             let payload = read_input_json(input)?;
+            let root = expect_json_object(&payload, "seam plan payload")?;
+            reject_unknown_keys(root, &["endpoints"], "seam plan payload")?;
             let raw_eps = payload
                 .get("endpoints")
                 .and_then(Value::as_array)
@@ -1599,6 +1936,12 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
             }
             let mut owned = Vec::with_capacity(raw_eps.len());
             for ep in raw_eps {
+                let ep_map = expect_json_object(ep, "endpoint")?;
+                reject_unknown_keys(
+                    ep_map,
+                    &["role", "socket_path", "dev_ingress_addr", "probe"],
+                    "endpoint",
+                )?;
                 let role = match req_str(ep, "role")? {
                     "spindle" => SovereignServiceRole::Spindle,
                     "acumen" => SovereignServiceRole::Acumen,
@@ -1614,10 +1957,7 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
                 owned.push(OwnedEp {
                     role,
                     socket_path: req_str(ep, "socket_path")?.to_owned(),
-                    dev_ingress_addr: ep
-                        .get("dev_ingress_addr")
-                        .and_then(Value::as_str)
-                        .map(str::to_owned),
+                    dev_ingress_addr: opt_nullable_str(ep, "dev_ingress_addr")?.map(str::to_owned),
                     probe,
                 });
             }
