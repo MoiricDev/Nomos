@@ -1,8 +1,8 @@
 diff --git a/crates/core/nomos-core/src/dataplane/halda.rs b/crates/core/nomos-core/src/dataplane/halda.rs
 --- a/crates/core/nomos-core/src/dataplane/halda.rs
 +++ b/crates/core/nomos-core/src/dataplane/halda.rs
-@@ -225,7 +225,7 @@ pub fn plan_halda_placement(
-             let Some(next_ram) = allocations[j].assigned_bytes.checked_add(layer.weight_bytes)
+@@ -295,7 +295,7 @@ pub fn plan_halda_placement(
+                 .checked_add(layer.weight_bytes)
              else {
                  continue;
              };
