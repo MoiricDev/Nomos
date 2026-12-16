@@ -11,10 +11,14 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+default = []
+cloud-gcs = ["dep:nomos-cloud-gcp", "dep:tokio"]
+
 [dependencies]
 nomos-app.workspace = true
 nomos-cloud.workspace = true
-nomos-cloud-gcp.workspace = true
+nomos-cloud-gcp = { workspace = true, optional = true }
 nomos-core.workspace = true
 nomos-mesh.workspace = true
 nomos-mesh-wireguard.workspace = true
@@ -23,4 +27,4 @@ nomos-store-sqlite.workspace = true
 nomos-substrate.workspace = true
 nomos-substrate-linux.workspace = true
 serde_json.workspace = true
-tokio.workspace = true
+tokio = { workspace = true, optional = true }
