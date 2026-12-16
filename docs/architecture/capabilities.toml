@@ -220,3 +220,36 @@ forbid_redefinition = [
 semantic_mutants = [
     "SM-GOVERNOR-005",
 ]
+
+[capabilities.many-body-interference-guard]
+owner = "nomos-core::governor::silicon::ManyBodyInterferenceGuard"
+layer = "core"
+status = "active"
+api_surface = "nomos-app::capabilities::evaluate_many_body_interference"
+cli_command = "nomos-ctl silicon guard-interference"
+consumers = ["nomos-app", "nomos-ctl"]
+forbid_redefinition = [
+    "pub struct ManyBodyInterferenceGuard",
+    "pub enum HostCpuMicroarch",
+    "pub enum NonTemporalStreamOp",
+    "pub struct ManyBodyInterferenceReport",
+]
+semantic_mutants = [
+    "SM-GOVERNOR-006",
+]
+
+[capabilities.three-pipe-expert-admission]
+owner = "nomos-core::dataplane::moe::ThreePipeExpertPlacement"
+layer = "core"
+status = "active"
+api_surface = "nomos-app::capabilities::evaluate_three_pipe_expert_admission"
+cli_command = "nomos-ctl dataplane admit-three-pipe"
+consumers = ["nomos-app", "nomos-ctl"]
+forbid_redefinition = [
+    "pub struct ThreePipeExpertPlacement",
+    "pub fn admit_three_pipe_experts",
+    "pub struct ThreePipeAdmissionPlan",
+]
+semantic_mutants = [
+    "SM-DATAPLANE-016",
+]

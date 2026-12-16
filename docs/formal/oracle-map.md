@@ -51,6 +51,7 @@ Each row is a test the [semantic-mutant corpus](../../tests/semantic-mutants/REA
 | `lease::tests::boottime_expiry_marks_lease_stale_across_suspend` | N5 | SM-LEASE-001 | `crates/core/nomos-core/src/lease.rs` | its pin |
 | `log::tests::a_corrupted_record_fails_the_open` | N7 | SM-STORE-002, SM-STORE-003 | `crates/adapters/nomos-store-fs/src/log.rs` | its pin |
 | `machine::tests::deterministic_transition_produces_identical_decisions` | N12 | SM-MACHINE-001 | `crates/core/nomos-core/src/machine.rs` | its pin |
+| `many_body_silicon_interference_guard_oracle` | N12 | SM-GOVERNOR-006 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
 | `megakernel_occupancy_deadlock_and_doorbell_guard_oracle` | N12 | SM-GOVERNOR-004 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
 | `metadata_rows_of_the_file_and_directory_tables` | N13 | SM-FAMILY-001 | `crates/core/nomos-core/tests/families.rs` | its path |
 | `migration_preserves_meaning_and_identity` | N12 | SM-CANON-003 | `crates/core/nomos-canon/tests/compatibility.rs` | its path |
@@ -95,5 +96,6 @@ Each row is a test the [semantic-mutant corpus](../../tests/semantic-mutants/REA
 | `the_running_kernel_s_parameters_are_read_and_written` | N6 | SM-SUBSTRATE-016 | `crates/bin/nomos-cell/tests/debian_host.rs` | its path |
 | `the_shared_configuration_oscillates_and_the_check_rejects_it` | N2 | SM-COMPOSE-001 | `crates/bin/nomos-cell/tests/controller_composition.rs` | its path |
 | `the_unit_table_is_exhaustive` | N3 | SM-FAMILY-002 | `crates/core/nomos-core/tests/families.rs` | its path |
+| `three_pipe_expert_placement_admission_oracle` | N12 | SM-DATAPLANE-016 | `crates/core/nomos-core/tests/dataplane_oracle.rs` | its path |
 | `trace_changes_nothing_and_enforce_converges_to_a_fixed_point` | N2, N5 | SM-CELL-002, SM-CELL-004 | `crates/bin/nomos-cell/tests/cell_commands.rs` | its path |
 | `trace_plans_nothing_for_an_indeterminate_resource_and_executes_nothing` | N13 | SM-CELL-001 | `crates/bin/nomos-cell/tests/cell_commands.rs` | its path |
