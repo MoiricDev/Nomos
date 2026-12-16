@@ -1,11 +1,12 @@
-//! Exhaustive composable capability subcommands and `nomos-ctl capabilities` manifest (ADR 0040, ADR 0041).
+//! Exhaustive composable capability subcommands and `nomos-ctl capabilities` manifest (ADR 0040, ADR 0041, ADR 0042).
 
 use nomos_app::capabilities::{
     advance_edge_silicon_governor, advance_silicon_governor, assess_lease_staleness,
     check_gguf_v3_alignment, compare_clock_stamps, compute_retry_delay, derive_request_id,
     evaluate_budget_admission, evaluate_cold_slab_admission, evaluate_dataplane_fs,
-    evaluate_megakernel_occupancy, evaluate_silicon_preflight, evaluate_sovereign_seam,
-    schedule_halda_edge, schedule_halda_three_tier, step_offload_machine, validate_store_path,
+    evaluate_many_body_interference, evaluate_megakernel_occupancy, evaluate_silicon_preflight,
+    evaluate_sovereign_seam, evaluate_three_pipe_expert_admission, schedule_halda_edge,
+    schedule_halda_three_tier, step_offload_machine, validate_store_path,
 };
 use nomos_core::assessment::{Assessment, Reason, Variance};
 use nomos_core::dataplane::{
@@ -16,14 +17,17 @@ use nomos_core::dataplane::{
     HaldaThreeTierBudget, HaldaThreeTierError, HaldaThreeTierWorkload, SeamActionKind,
     SeamEndpointObservation, SeamIndeterminateReason, SeamPlanError, SeamVarianceReason,
     SmuClockFrame, SocketProbeStatus, SovereignSeamAssessment, SovereignServiceRole,
+    THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES, ThreePipeAdmissionError, ThreePipeBudget,
+    ThreePipeExpertPlacement,
 };
 use nomos_core::governor::silicon::{
-    EXPECTED_PHYSICAL_RAM_8GIB_BYTES, EdgeSiliconGovernor, EdgeSiliconGovernorConfig,
-    EdgeSiliconSample, GpuComputeClass, HardwareLockoutObservation, MegakernelDoorbellMode,
-    MegakernelLaunchSpec, MegakernelRejectReason, PollerSchedulingPolicy,
-    RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode, SiliconGovernor,
-    SiliconGovernorConfig, SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample,
-    TensorPrecisionMode,
+    CowsTreeKernel, EXPECTED_PHYSICAL_RAM_8GIB_BYTES, EdgeSiliconGovernor,
+    EdgeSiliconGovernorConfig, EdgeSiliconSample, GpuComputeClass, HardwareLockoutObservation,
+    HostCpuMicroarch, ManyBodyInterferenceObservation, ManyBodyRejectReason,
+    MegakernelDoorbellMode, MegakernelLaunchSpec, MegakernelRejectReason, NonTemporalStreamOp,
+    PollerSchedulingPolicy, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode,
+    SiliconGovernor, SiliconGovernorConfig, SiliconHealthSignal, SiliconHealthStatus, SiliconPhase,
+    SiliconSample, TensorPrecisionMode,
 };
 use nomos_core::lease::Lease;
 use nomos_core::offload::budget::{BudgetDecision, BudgetSnapshot};
@@ -93,6 +97,11 @@ pub enum CapabilityCommand {
         /// JSON input source (`"-"` for `stdin` or path).
         input: String,
     },
+    /// Admit a three-pipe (`T0` VRAM, `T1` host RAM, `T2` NVMe) MoE expert placement (ADR 0042).
+    DataplaneAdmitThreePipe {
+        /// JSON input source (`"-"` for `stdin` or path).
+        input: String,
+    },
     /// Assess the Sovereign Service & Observability Seam and emit wiring actions.
     SeamPlan {
         /// JSON input source (`"-"` for `stdin` or path).
@@ -130,6 +139,11 @@ pub enum CapabilityCommand {
     },
     /// Advance the post-Von-Neumann `EdgeSiliconGovernor` enforcing decode/prefill clocks, FCLK, EPP, and `SCHED_FIFO` (ADR 0041).
     SiliconGovernEdge {
+        /// JSON input source (`"-"` for `stdin` or path).
+        input: String,
+    },
+    /// Guard single-channel DRAM `LAR + RCL` co-execution with valid `LSF` and `COWS` (ADR 0042).
+    SiliconGuardInterference {
         /// JSON input source (`"-"` for `stdin` or path).
         input: String,
     },
@@ -235,6 +249,11 @@ pub fn parse_capability_subcommand(
             let input = require_input(&io, "dataplane validate-gguf")?;
             Ok((CapabilityCommand::DataplaneValidateGguf { input }, io))
         }
+        ("dataplane", "admit-three-pipe") => {
+            let io = parse_io_only(rest, "dataplane admit-three-pipe")?;
+            let input = require_input(&io, "dataplane admit-three-pipe")?;
+            Ok((CapabilityCommand::DataplaneAdmitThreePipe { input }, io))
+        }
         ("seam", "plan") => {
             let io = parse_io_only(rest, "seam plan")?;
             let input = require_input(&io, "seam plan")?;
@@ -274,6 +293,11 @@ pub fn parse_capability_subcommand(
             let io = parse_io_only(rest, "silicon govern-edge")?;
             let input = require_input(&io, "silicon govern-edge")?;
             Ok((CapabilityCommand::SiliconGovernEdge { input }, io))
+        }
+        ("silicon", "guard-interference") => {
+            let io = parse_io_only(rest, "silicon guard-interference")?;
+            let input = require_input(&io, "silicon guard-interference")?;
+            Ok((CapabilityCommand::SiliconGuardInterference { input }, io))
         }
         _ => Err(CliError::Usage(format!(
             "unknown subcommand `{group} {action}`"
@@ -473,6 +497,20 @@ fn opt_nullable_u32(obj: &Value, key: &str) -> Result<Option<u32>, CliError> {
     }
 }
 
+fn opt_nullable_u8(obj: &Value, key: &str) -> Result<Option<u8>, CliError> {
+    match obj.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        Some(v) => {
+            let raw = v
+                .as_u64()
+                .ok_or_else(|| CliError::Usage(format!("invalid integer field `{key}`")))?;
+            u8::try_from(raw)
+                .map(Some)
+                .map_err(|_| CliError::Usage(format!("field `{key}` exceeds u8")))
+        }
+    }
+}
+
 fn opt_nullable_str<'a>(obj: &'a Value, key: &str) -> Result<Option<&'a str>, CliError> {
     match obj.get(key) {
         None | Some(Value::Null) => Ok(None),
@@ -573,6 +611,14 @@ fn capabilities_manifest_json() -> Value {
                 "complexity": "O(1) step overhead"
             },
             {
+                "id": "many-body-interference-guard",
+                "owner": "nomos-core::governor::silicon::ManyBodyInterferenceGuard",
+                "layer": "core",
+                "api_surface": "nomos-app::capabilities::evaluate_many_body_interference",
+                "cli_command": "nomos-ctl silicon guard-interference",
+                "complexity": "O(1) time, O(1) space"
+            },
+            {
                 "id": "megakernel-occupancy-guard",
                 "owner": "nomos-core::governor::silicon::MegakernelOccupancyGuard",
                 "layer": "core",
@@ -627,6 +673,14 @@ fn capabilities_manifest_json() -> Value {
                 "api_surface": "nomos-app::capabilities::evaluate_sovereign_seam",
                 "cli_command": "nomos-ctl seam plan",
                 "complexity": "O(E) time over E<=8 endpoints, O(1) space"
+            },
+            {
+                "id": "three-pipe-expert-admission",
+                "owner": "nomos-core::dataplane::moe::ThreePipeExpertPlacement",
+                "layer": "core",
+                "api_surface": "nomos-app::capabilities::evaluate_three_pipe_expert_admission",
+                "cli_command": "nomos-ctl dataplane admit-three-pipe",
+                "complexity": "O(1) time, O(1) space"
             }
         ]
     })
@@ -1658,6 +1712,14 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
             let payload = read_input_json(input)?;
             execute_silicon_govern_edge(&payload)
         }
+        CapabilityCommand::SiliconGuardInterference { input } => {
+            let payload = read_input_json(input)?;
+            execute_silicon_guard_interference(&payload)
+        }
+        CapabilityCommand::DataplaneAdmitThreePipe { input } => {
+            let payload = read_input_json(input)?;
+            execute_dataplane_admit_three_pipe(&payload)
+        }
     }
 }
 
@@ -1999,6 +2061,197 @@ fn execute_silicon_govern_edge(payload: &Value) -> Result<(Value, u8), CliError>
         }),
         exit_code,
     ))
+}
+
+fn execute_silicon_guard_interference(payload: &Value) -> Result<(Value, u8), CliError> {
+    let root = expect_json_object(payload, "silicon guard-interference payload")?;
+    reject_unknown_keys(
+        root,
+        &[
+            "dram_channels",
+            "cpu_microarch",
+            "lsf_stream_op",
+            "lsf_enabled",
+            "rcl_enabled",
+            "cows_enabled",
+            "cows_kernel",
+            "cows_max_tree_depth",
+            "lar_enabled",
+        ],
+        "silicon guard-interference payload",
+    )?;
+    let dram_channels = opt_nullable_u8(payload, "dram_channels")?;
+    let cpu_microarch = match opt_nullable_str(payload, "cpu_microarch")? {
+        None => None,
+        Some("amd_zen3") => Some(HostCpuMicroarch::AmdZen3),
+        Some("intel_core") => Some(HostCpuMicroarch::IntelCore),
+        Some(other) => {
+            return Err(CliError::Usage(format!("invalid cpu_microarch `{other}`")));
+        }
+    };
+    let lsf_stream_op = match opt_nullable_str(payload, "lsf_stream_op")? {
+        None => None,
+        Some("vmovntdqa") => Some(NonTemporalStreamOp::Vmovntdqa),
+        Some("prefetch_nta") => Some(NonTemporalStreamOp::PrefetchNta),
+        Some("temporal_default") => Some(NonTemporalStreamOp::TemporalDefault),
+        Some(other) => {
+            return Err(CliError::Usage(format!("invalid lsf_stream_op `{other}`")));
+        }
+    };
+    let cows_kernel = match opt_nullable_str(payload, "cows_kernel")? {
+        None => None,
+        Some("fp32_bushy_tree_wy") => Some(CowsTreeKernel::Fp32BushyTreeWy),
+        Some("sequential_fallback") => Some(CowsTreeKernel::SequentialFallback),
+        Some(other) => {
+            return Err(CliError::Usage(format!("invalid cows_kernel `{other}`")));
+        }
+    };
+    let cows_max_tree_depth = opt_nullable_u8(payload, "cows_max_tree_depth")?;
+
+    let report = evaluate_many_body_interference(&ManyBodyInterferenceObservation {
+        dram_channels,
+        cpu_microarch,
+        lsf_stream_op,
+        lsf_enabled: req_bool(payload, "lsf_enabled")?,
+        rcl_enabled: req_bool(payload, "rcl_enabled")?,
+        cows_enabled: req_bool(payload, "cows_enabled")?,
+        cows_kernel,
+        cows_max_tree_depth,
+        lar_enabled: req_bool(payload, "lar_enabled")?,
+    });
+
+    let reject_reason = report.reject_reason.map(|r| match r {
+        ManyBodyRejectReason::MissingOrInvalidTelemetry => "missing_or_invalid_telemetry",
+        ManyBodyRejectReason::IncompatibleLsfStreamOp => "incompatible_lsf_stream_op",
+        ManyBodyRejectReason::InvalidCowsTreeConfig => "invalid_cows_tree_config",
+        ManyBodyRejectReason::SingleChannelManyBodyCollapse => "single_channel_many_body_collapse",
+    });
+    let exit_code = if report.admitted { 0 } else { 3 };
+    Ok((
+        json!({
+            "admitted": report.admitted,
+            "assessment": assessment_label(report.assessment),
+            "lsf_valid": report.lsf_valid,
+            "cows_valid": report.cows_valid,
+            "single_channel_lar_rcl_active": report.single_channel_lar_rcl_active,
+            "reject_reason": reject_reason,
+        }),
+        exit_code,
+    ))
+}
+
+fn three_pipe_error_code(err: ThreePipeAdmissionError) -> &'static str {
+    match err {
+        ThreePipeAdmissionError::InvalidBudget => "invalid_budget",
+        ThreePipeAdmissionError::InvalidPlacement => "invalid_placement",
+        ThreePipeAdmissionError::ExpertPartitionMismatch { .. } => "expert_partition_mismatch",
+        ThreePipeAdmissionError::Tier0VramHeadroomInsufficient { .. } => {
+            "tier0_vram_headroom_insufficient"
+        }
+        ThreePipeAdmissionError::Tier1RamExceeded { .. } => "tier1_ram_exceeded",
+        ThreePipeAdmissionError::UnalignedTier2NvmeSlab => "unaligned_tier2_nvme_slab",
+        ThreePipeAdmissionError::Tier2NvmeExceeded { .. } => "tier2_nvme_exceeded",
+        ThreePipeAdmissionError::ArithmeticOverflow => "arithmetic_overflow",
+    }
+}
+
+fn execute_dataplane_admit_three_pipe(payload: &Value) -> Result<(Value, u8), CliError> {
+    let root = expect_json_object(payload, "dataplane admit-three-pipe payload")?;
+    reject_unknown_keys(
+        root,
+        &["budget", "placement"],
+        "dataplane admit-three-pipe payload",
+    )?;
+    let b = payload.get("budget").ok_or_else(|| {
+        CliError::Usage("dataplane admit-three-pipe requires `budget` object".to_owned())
+    })?;
+    let p = payload.get("placement").ok_or_else(|| {
+        CliError::Usage("dataplane admit-three-pipe requires `placement` object".to_owned())
+    })?;
+    let b_map = expect_json_object(b, "budget")?;
+    reject_unknown_keys(
+        b_map,
+        &[
+            "t0_vram_budget_bytes",
+            "t0_min_vram_headroom_bytes",
+            "t1_ram_budget_bytes",
+            "t1_os_headroom_bytes",
+            "t2_nvme_budget_bytes",
+        ],
+        "budget",
+    )?;
+    let p_map = expect_json_object(p, "placement")?;
+    reject_unknown_keys(
+        p_map,
+        &[
+            "num_moe_layers",
+            "total_experts_per_layer",
+            "t0_vram_experts",
+            "t1_ram_experts",
+            "t2_nvme_experts",
+            "t0_trunk_bytes",
+            "t0_mtp_bytes",
+            "t0_state_bytes",
+            "t0_kv_bytes",
+            "t0_expert_bytes",
+            "t1_expert_bytes",
+            "t2_nvme_slab_bytes_per_expert",
+            "t2_nvme_slab_offset_bytes",
+        ],
+        "placement",
+    )?;
+
+    let budget = ThreePipeBudget {
+        t0_vram_budget_bytes: req_u64(b, "t0_vram_budget_bytes")?,
+        t0_min_vram_headroom_bytes: opt_u64_default(
+            b,
+            "t0_min_vram_headroom_bytes",
+            THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES,
+        )?,
+        t1_ram_budget_bytes: req_u64(b, "t1_ram_budget_bytes")?,
+        t1_os_headroom_bytes: req_u64(b, "t1_os_headroom_bytes")?,
+        t2_nvme_budget_bytes: req_u64(b, "t2_nvme_budget_bytes")?,
+    };
+    let placement = ThreePipeExpertPlacement {
+        num_moe_layers: req_u32(p, "num_moe_layers")?,
+        total_experts_per_layer: req_u32(p, "total_experts_per_layer")?,
+        t0_vram_experts: req_u32(p, "t0_vram_experts")?,
+        t1_ram_experts: req_u32(p, "t1_ram_experts")?,
+        t2_nvme_experts: req_u32(p, "t2_nvme_experts")?,
+        t0_trunk_bytes: req_u64(p, "t0_trunk_bytes")?,
+        t0_mtp_bytes: req_u64(p, "t0_mtp_bytes")?,
+        t0_state_bytes: req_u64(p, "t0_state_bytes")?,
+        t0_kv_bytes: req_u64(p, "t0_kv_bytes")?,
+        t0_expert_bytes: req_u64(p, "t0_expert_bytes")?,
+        t1_expert_bytes: req_u64(p, "t1_expert_bytes")?,
+        t2_nvme_slab_bytes_per_expert: req_u64(p, "t2_nvme_slab_bytes_per_expert")?,
+        t2_nvme_slab_offset_bytes: opt_u64_default(p, "t2_nvme_slab_offset_bytes", 0)?,
+    };
+
+    match evaluate_three_pipe_expert_admission(&budget, &placement) {
+        Ok(plan) => Ok((
+            json!({
+                "ok": true,
+                "total_experts_per_layer": plan.total_experts_per_layer,
+                "total_experts": plan.total_experts,
+                "t0_vram_used_bytes": plan.t0_vram_used_bytes,
+                "t0_vram_free_bytes": plan.t0_vram_free_bytes,
+                "t1_ram_used_bytes": plan.t1_ram_used_bytes,
+                "t1_ram_free_bytes": plan.t1_ram_free_bytes,
+                "t2_nvme_used_bytes": plan.t2_nvme_used_bytes,
+                "t2_nvme_free_bytes": plan.t2_nvme_free_bytes,
+            }),
+            0,
+        )),
+        Err(err) => Ok((
+            json!({
+                "ok": false,
+                "error_code": three_pipe_error_code(err),
+                "error": err.to_string(),
+            }),
+            3,
+        )),
+    }
 }
 
 #[cfg(test)]
