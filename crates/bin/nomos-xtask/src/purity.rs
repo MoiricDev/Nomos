@@ -278,7 +278,7 @@ fn core_crates(meta: &Value) -> Result<Vec<CoreCrate>, String> {
 
 /// Inner attributes (`#![...]`) of a Rust source, comments stripped, each as
 /// the text between the brackets with whitespace collapsed.
-fn inner_attributes(source: &str) -> Vec<String> {
+pub(crate) fn inner_attributes(source: &str) -> Vec<String> {
     let stripped: String = source
         .lines()
         .map(|line| line.split("//").next().unwrap_or(""))

@@ -107,6 +107,8 @@ pub(crate) enum Rule {
     DependsOnBin,
     /// A `core/` or `ports/` crate has `serde` as a normal dependency.
     PortDependsOnSerde,
+    /// A `ports/` crate does not declare `#![no_std]` at its crate root (ADR 0040).
+    PortMissingNoStd,
 }
 
 impl Rule {
@@ -133,6 +135,9 @@ impl Rule {
             }
             Rule::PortDependsOnSerde => {
                 "core and port crates carry domain types only and must not depend on serde as a normal dependency"
+            }
+            Rule::PortMissingNoStd => {
+                "port crates must declare unconditional #![no_std] at their crate root (ADR 0040)"
             }
         }
     }
@@ -446,6 +451,44 @@ pub(crate) fn check(opts: &Options) -> Result<Report, String> {
                     rename: dep["rename"].as_str().map(str::to_owned),
                     reason: rule.reason(),
                 });
+            }
+        }
+        if from.layer == Layer::Ports {
+            let lib_path = pkg["targets"]
+                .as_array()
+                .map(Vec::as_slice)
+                .unwrap_or(&[])
+                .iter()
+                .find(|t| {
+                    t["kind"]
+                        .as_array()
+                        .map(Vec::as_slice)
+                        .unwrap_or(&[])
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .any(|k| k == "lib" || k == "rlib")
+                })
+                .and_then(|t| t["src_path"].as_str())
+                .map(PathBuf::from);
+            if let Some(lib_path) = lib_path {
+                let source = std::fs::read_to_string(&lib_path)
+                    .map_err(|e| format!("{}: {e}", lib_path.display()))?;
+                let attrs = crate::purity::inner_attributes(&source);
+                if !attrs.iter().any(|a| a == "no_std") {
+                    violations.insert(Violation {
+                        rule: Rule::PortMissingNoStd,
+                        graph: "declared".into(),
+                        source: from.name.clone(),
+                        source_layer: from.layer,
+                        dependency: None,
+                        dependency_layer: None,
+                        kind: None,
+                        optional: false,
+                        target: None,
+                        rename: None,
+                        reason: Rule::PortMissingNoStd.reason(),
+                    });
+                }
             }
         }
         if from.layer == Layer::Adapters {
@@ -872,7 +915,18 @@ mod tests {
                 "fixture case {case} has no test"
             );
         }
-        assert_eq!(cases.len(), 16);
+        assert_eq!(cases.len(), 17);
+    }
+
+    #[test]
+    fn a_port_without_no_std_is_rejected() {
+        assert_case(
+            "port-missing-no-std",
+            &[Rule::PortMissingNoStd],
+            "nomos-cipher",
+            None,
+            None,
+        );
     }
 
     #[test]

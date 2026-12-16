@@ -1,0 +1,632 @@
+//! Frozen black-box CLI oracle for ADR 0040: `nomos-ctl capabilities` introspection
+//! and 1:1 composable Unix `stdin` (`--input -`) -> `stdout` JSON pipelines across all
+//! twelve active capabilities in `docs/architecture/capabilities.toml`.
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output, Stdio};
+
+use serde_json::{Value, json};
+
+fn nomos_ctl_bin() -> &'static str {
+    env!("CARGO_BIN_EXE_nomos-ctl")
+}
+
+fn repo_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .and_then(Path::parent)
+        .and_then(Path::parent)
+        .expect("workspace root")
+        .to_path_buf()
+}
+
+fn run_ctl_raw(args: &[&str], stdin_bytes: Option<&[u8]>) -> Output {
+    let mut cmd = Command::new(nomos_ctl_bin());
+    cmd.args(args).stdout(Stdio::piped()).stderr(Stdio::piped());
+    if stdin_bytes.is_some() {
+        cmd.stdin(Stdio::piped());
+    }
+    let mut child = cmd.spawn().expect("spawn nomos-ctl");
+    if let Some(bytes) = stdin_bytes {
+        let mut handle = child.stdin.take().expect("stdin pipe");
+        handle.write_all(bytes).expect("write stdin");
+    }
+    child.wait_with_output().expect("wait nomos-ctl")
+}
+
+fn run_ctl_json(args: &[&str], stdin_json: Option<&Value>, expected_code: i32) -> Value {
+    let payload = stdin_json.map(|v| serde_json::to_vec(v).expect("encode stdin JSON"));
+    let out = run_ctl_raw(args, payload.as_deref());
+    assert_eq!(
+        out.status.code(),
+        Some(expected_code),
+        "nomos-ctl {:?} exited with {:?} (expected {expected_code})\nstdout={}\nstderr={}",
+        args,
+        out.status.code(),
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    if expected_code == 0 || expected_code == 3 {
+        assert!(
+            out.stderr.is_empty(),
+            "nomos-ctl {:?} wrote unexpected stderr on code {expected_code}: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
+    serde_json::from_slice(&out.stdout).expect("valid JSON on stdout")
+}
+
+fn parse_registry_active_capabilities() -> BTreeMap<String, (String, String, String)> {
+    let path = repo_root().join("docs/architecture/capabilities.toml");
+    let raw = fs::read_to_string(&path).expect("read capabilities.toml");
+    let mut current: Option<String> = None;
+    let mut owner = String::new();
+    let mut status = String::new();
+    let mut api_surface = String::new();
+    let mut cli_command = String::new();
+    let mut out = BTreeMap::new();
+
+    let flush = |out: &mut BTreeMap<String, (String, String, String)>,
+                 cur: &mut Option<String>,
+                 owner: &mut String,
+                 status: &mut String,
+                 api: &mut String,
+                 cli: &mut String| {
+        if let Some(id) = cur.take()
+            && status == "active"
+        {
+            out.insert(id, (owner.clone(), api.clone(), cli.clone()));
+        }
+        owner.clear();
+        status.clear();
+        api.clear();
+        cli.clear();
+    };
+
+    for line in raw.lines() {
+        let trimmed = line.trim();
+        if let Some(rest) = trimmed
+            .strip_prefix("[capabilities.")
+            .and_then(|s| s.strip_suffix(']'))
+        {
+            flush(
+                &mut out,
+                &mut current,
+                &mut owner,
+                &mut status,
+                &mut api_surface,
+                &mut cli_command,
+            );
+            current = Some(rest.to_owned());
+        } else if let Some((k, v)) = trimmed.split_once('=') {
+            let key = k.trim();
+            let val = v.trim().trim_matches('"').to_owned();
+            match key {
+                "owner" => owner = val,
+                "status" => status = val,
+                "api_surface" => api_surface = val,
+                "cli_command" => cli_command = val,
+                _ => {}
+            }
+        }
+    }
+    flush(
+        &mut out,
+        &mut current,
+        &mut owner,
+        &mut status,
+        &mut api_surface,
+        &mut cli_command,
+    );
+    out
+}
+
+#[test]
+fn capabilities_manifest_matches_all_twelve_active_registry_entries() {
+    let expected = parse_registry_active_capabilities();
+    assert_eq!(expected.len(), 12);
+
+    let json_manifest = run_ctl_json(&["capabilities", "--format", "json"], None, 0);
+    let caps = json_manifest["capabilities"]
+        .as_array()
+        .expect("capabilities array");
+    assert_eq!(caps.len(), 12);
+
+    let mut reported = BTreeMap::new();
+    for entry in caps {
+        let id = entry["id"].as_str().expect("id").to_owned();
+        let owner = entry["owner"].as_str().expect("owner").to_owned();
+        let api_surface = entry["api_surface"]
+            .as_str()
+            .expect("api_surface")
+            .to_owned();
+        let cli_command = entry["cli_command"]
+            .as_str()
+            .expect("cli_command")
+            .to_owned();
+        let complexity = entry["complexity"].as_str().expect("complexity");
+        assert!(!complexity.is_empty());
+        reported.insert(id, (owner, api_surface, cli_command));
+    }
+    assert_eq!(reported, expected);
+
+    // Default format auto-selects JSON when piped (non-TTY).
+    let piped_default = run_ctl_json(&["capabilities"], None, 0);
+    assert_eq!(piped_default, json_manifest);
+
+    // NDJSON mode emits exactly 12 JSON lines.
+    let ndjson_out = run_ctl_raw(&["capabilities", "--format", "ndjson"], None);
+    assert_eq!(ndjson_out.status.code(), Some(0));
+    let ndjson_text = String::from_utf8(ndjson_out.stdout).expect("utf8");
+    let lines: Vec<&str> = ndjson_text.lines().collect();
+    assert_eq!(lines.len(), 12);
+    for line in lines {
+        let row: Value = serde_json::from_str(line).expect("valid ndjson row");
+        assert!(expected.contains_key(row["id"].as_str().expect("row id")));
+    }
+
+    // Text mode emits human-readable capability summaries.
+    let text_out = run_ctl_raw(&["capabilities", "--format", "text"], None);
+    assert_eq!(text_out.status.code(), Some(0));
+    let text_body = String::from_utf8(text_out.stdout).expect("utf8");
+    assert!(text_body.contains("halda-edge-placement"));
+    assert!(text_body.contains("silicon-governor"));
+}
+
+#[test]
+fn halda_plan_three_tier_accepts_native_and_signet_topology_stdin() {
+    let mib: u64 = 1_048_576;
+
+    // Native Nomos payload -> exit 0.
+    let native_ok = json!({
+        "budget": {
+            "t0_vram_budget_bytes": 4096 * mib,
+            "t1_ram_budget_bytes": 7270 * mib,
+            "t1_os_headroom_bytes": 1536 * mib,
+            "t2_nvme_budget_bytes": 65536 * mib,
+            "nvme_odirect_mib_per_s": 3359,
+            "nvme_base_latency_us": 120,
+            "layer0_1_gpu_compute_us": 2500
+        },
+        "workload": {
+            "t0_trunk_and_attention_bytes": 2400 * mib,
+            "t0_mtp_head_bytes": 256 * mib,
+            "t0_hot_experts_bytes": 512 * mib,
+            "t1_expert_pool_bytes": 4096 * mib,
+            "t1_expert_count": 32,
+            "t2_engram_slab_bytes": 4096 * mib,
+            "t2_cold_experts_bytes": 2048 * mib,
+            "engram_vram_bytes": 0,
+            "engram_ram_bytes": 0,
+            "engram_step0_read_bytes": 2 * mib
+        }
+    });
+    let plan = run_ctl_json(
+        &[
+            "halda",
+            "plan-three-tier",
+            "--input",
+            "-",
+            "--format",
+            "json",
+        ],
+        Some(&native_ok),
+        0,
+    );
+    assert_eq!(plan["ok"], true);
+    assert_eq!(plan["engram_vram_bytes"], 0);
+    assert_eq!(plan["engram_ram_bytes"], 0);
+    assert_eq!(plan["t1_expert_count"], 32);
+    assert!(plan["step0_engram_prefetch_us"].as_u64().expect("prefetch") < 2500);
+
+    // Signet topology JSON shape -> exit 0.
+    let signet_topology = json!({
+        "tier_budget": {
+            "t0_vram_budget_bytes": 4096 * mib,
+            "t1_host_total_avail_bytes": 7270 * mib,
+            "t1_min_headroom_bytes": 1536 * mib,
+            "t2_nvme_budget_bytes": 65536 * mib
+        },
+        "tier_placement": {
+            "backbone_and_kv_t0_bytes": 2400 * mib,
+            "mtp_head_t0_bytes": 256 * mib,
+            "hot_experts_t0_bytes": 512 * mib,
+            "warm_experts_t1_bytes": 4096 * mib,
+            "warm_experts_t1_count": 32,
+            "engram_t2_slab_bytes": 4096 * mib,
+            "cold_experts_t2_bytes": 2048 * mib,
+            "engram_t1_cache_bytes": 0
+        },
+        "engram_step0_read_bytes": 2 * mib,
+        "layer0_1_gpu_compute_us": 2500
+    });
+    let signet_plan = run_ctl_json(
+        &["halda", "plan-three-tier", "--input", "-"],
+        Some(&signet_topology),
+        0,
+    );
+    assert_eq!(signet_plan["ok"], true);
+    assert_eq!(
+        signet_plan["t0_vram_used_bytes"],
+        plan["t0_vram_used_bytes"]
+    );
+    assert_eq!(signet_plan["engram_ram_bytes"], 0);
+
+    // Rejection case (Engram leaks into RAM via Signet `engram_t1_cache_bytes`) -> exit 3 with JSON.
+    let mut bad_signet = signet_topology.clone();
+    bad_signet["tier_placement"]["engram_t1_cache_bytes"] = json!(4096);
+    let rejected = run_ctl_json(
+        &["halda", "plan-three-tier", "--input", "-"],
+        Some(&bad_signet),
+        3,
+    );
+    assert_eq!(rejected["ok"], false);
+    assert_eq!(rejected["error_code"], "engram_not_tier2_only");
+
+    // Multi-node Halda-DP placement via stdin.
+    let edge_req = json!({
+        "max_stage_rtt_us": 1500,
+        "nodes": [{
+            "node_id": 1,
+            "ram_budget_bytes": 4096 * mib,
+            "link_kind": "local_pcie",
+            "rtt_us": 10,
+            "bandwidth_mb_per_s": 6000,
+            "psi_some_bps": 100,
+            "psi_yield_threshold_bps": 2000,
+            "compute_us_per_mib": 50
+        }],
+        "layers": [{
+            "layer_idx": 0,
+            "weight_bytes": 256 * mib,
+            "activation_bytes": 65536
+        }]
+    });
+    let edge_res = run_ctl_json(&["halda", "plan", "--input", "-"], Some(&edge_req), 0);
+    assert_eq!(edge_res["ok"], true);
+    assert_eq!(edge_res["total_layers_placed"], 1);
+}
+
+#[test]
+fn silicon_preflight_and_govern_accept_anvil_lockout_and_step_ratchet_via_stdin() {
+    let mib: u64 = 1_048_576;
+
+    // Admitted Anvil-style lockout probe JSON -> exit 0.
+    let anvil_probe_ok = json!({
+        "gpu_arch": "sm_86",
+        "tensor_precision": "int8_accum_int32",
+        "bar1_bytes": 4096 * mib,
+        "vram_bytes": 4096 * mib,
+        "installed_physical_ram_bytes": 8192 * mib,
+        "usable_os_ram_bytes": 7270 * mib,
+        "max_tolerated_bios_reserved_bytes": 512 * mib,
+        "amd_pstate_epp": "performance"
+    });
+    let ok = run_ctl_json(
+        &["silicon", "preflight", "--input", "-"],
+        Some(&anvil_probe_ok),
+        0,
+    );
+    assert_eq!(ok["admitted_for_inference"], true);
+    assert_eq!(ok["assessment"], "satisfied");
+    assert_eq!(ok["bar1_matches_vram"], true);
+    assert_eq!(ok["bios_uma_ram_stolen"], true);
+
+    // Throttled FP16->FP32 on sm_86 -> exit 3 with structured recommendation.
+    let mut throttled = anvil_probe_ok.clone();
+    throttled["tensor_precision"] = json!("fp16_accum_fp32");
+    let rej = run_ctl_json(
+        &["silicon", "preflight", "--input", "-"],
+        Some(&throttled),
+        3,
+    );
+    assert_eq!(rej["admitted_for_inference"], false);
+    assert_eq!(rej["sm86_fp16_fp32_throttled"], true);
+    assert_eq!(
+        rej["recommended_precision"],
+        "int8_accum_int32_or_fp16_accum_fp16"
+    );
+
+    // Missing BAR1 telemetry -> Indeterminate (N13) -> exit 3.
+    let mut missing = anvil_probe_ok.clone();
+    missing["bar1_bytes"] = Value::Null;
+    let indet = run_ctl_json(&["silicon", "preflight", "--input", "-"], Some(&missing), 3);
+    assert_eq!(indet["admitted_for_inference"], false);
+    assert_eq!(indet["assessment"], "indeterminate");
+
+    // Silicon governor healthy HybridMoE -> exit 0.
+    let gov_ok_in = json!({
+        "requested_phase": "hybrid_moe",
+        "smu_pm_table_version": 0x0040_0005u32,
+        "smu_clocks": {
+            "fclk_mhz": 1600,
+            "uclk_mhz": 1600,
+            "mclk_mhz": 1600,
+            "socclk_mhz": 1200
+        },
+        "observed_sm_clock_mhz": 1350,
+        "health_signal": "healthy"
+    });
+    let gov_ok = run_ctl_json(&["silicon", "govern", "--input", "-"], Some(&gov_ok_in), 0);
+    assert_eq!(gov_ok["assessment"], "satisfied");
+    assert_eq!(gov_ok["health_status"], "healthy");
+    assert_eq!(gov_ok["directive"]["target_fclk_mhz"], 1600);
+
+    // Silicon governor ABFT fault -> +45 MHz floor ratchet and exit 3.
+    let mut gov_fault_in = gov_ok_in.clone();
+    gov_fault_in["health_signal"] = json!("abft_bit_flip");
+    let gov_fault = run_ctl_json(
+        &["silicon", "govern", "--input", "-"],
+        Some(&gov_fault_in),
+        3,
+    );
+    assert_eq!(gov_fault["assessment"], "variance:broken");
+    assert_eq!(gov_fault["health_status"], "ratcheted");
+    assert_eq!(gov_fault["directive"]["sm_clock_floor_mhz"], 945);
+    assert_eq!(gov_fault["ratchet_steps"], 1);
+}
+
+#[test]
+fn lease_clock_retry_budget_request_id_mesh_nix_dataplane_seam_and_machine_pipelines_work() {
+    let boot_a = "11".repeat(32);
+    let boot_b = "22".repeat(32);
+
+    // lease-staleness: active -> exit 0, rebooted -> exit 3.
+    let lease_active = json!({
+        "lease": {
+            "id": "lease-42",
+            "owner": "worker-1",
+            "generation": 3,
+            "reserved_micro_usd": 50000,
+            "expires": {
+                "boot_id_hash": boot_a,
+                "boottime_ns": 200000000000u64,
+                "wall_epoch_secs": 1700000200u64
+            }
+        },
+        "now": {
+            "boot_id_hash": boot_a,
+            "boottime_ns": 150000000000u64,
+            "wall_epoch_secs": 1700000150u64
+        }
+    });
+    let lease_ok = run_ctl_json(&["lease", "check", "--input", "-"], Some(&lease_active), 0);
+    assert_eq!(lease_ok["stale"], false);
+    assert_eq!(lease_ok["lease_id"], "lease-42");
+
+    let mut lease_reboot = lease_active.clone();
+    lease_reboot["now"]["boot_id_hash"] = json!(boot_b);
+    let lease_stale = run_ctl_json(&["lease", "check", "--input", "-"], Some(&lease_reboot), 3);
+    assert_eq!(lease_stale["stale"], true);
+    assert_eq!(lease_stale["rebooted"], true);
+
+    // clock-stamp: compare via stdin.
+    let clock_in = json!({
+        "earlier": {
+            "boot_id_hash": boot_a,
+            "boottime_ns": 10000000000u64,
+            "wall_epoch_secs": 1700000000u64
+        },
+        "now": {
+            "boot_id_hash": boot_a,
+            "boottime_ns": 15000000000u64,
+            "wall_epoch_secs": 1700000005u64
+        },
+        "deadline": {
+            "boot_id_hash": boot_a,
+            "boottime_ns": 20000000000u64,
+            "wall_epoch_secs": 1700000010u64
+        }
+    });
+    let clock_out = run_ctl_json(&["clock", "compare", "--input", "-"], Some(&clock_in), 0);
+    assert_eq!(clock_out["rebooted"], false);
+    assert_eq!(clock_out["elapsed_boottime_ns"], 5_000_000_000u64);
+    assert_eq!(clock_out["deadline_expired"], false);
+
+    // budget-admission: stateless stdin pipe.
+    let budget_in = json!({
+        "snapshot": {
+            "fixed_overhead_uusd": 9000000,
+            "month_spot_spent_uusd": 0,
+            "month_reserved_uusd": 0,
+            "today_spent_uusd": 0,
+            "today_reserved_uusd": 0,
+            "suspect_unreaped_count": 0,
+            "active_lease_count": 0
+        },
+        "worst_case_uusd": 200000,
+        "day_of_month": 15
+    });
+    let budget_ok = run_ctl_json(&["budget", "admit", "--input", "-"], Some(&budget_in), 0);
+    assert_eq!(budget_ok["decision"], "admit");
+    assert_eq!(budget_ok["worst_case_uusd"], 200_000);
+
+    let mut budget_bad = budget_in.clone();
+    budget_bad["snapshot"]["suspect_unreaped_count"] = json!(1);
+    let budget_rej = run_ctl_json(&["budget", "admit", "--input", "-"], Some(&budget_bad), 3);
+    assert_eq!(budget_rej["decision"], "reject");
+
+    // retry-policy: retryable -> exit 0, exhausted -> exit 3.
+    let retry_in = json!({
+        "base_delay_ms": 100,
+        "max_delay_ms": 500,
+        "max_attempts": 3,
+        "jitter_pct": 0,
+        "attempt": 1,
+        "seed_hex": "5a".repeat(32)
+    });
+    let retry_ok = run_ctl_json(&["retry", "decide", "--input", "-"], Some(&retry_in), 0);
+    assert_eq!(retry_ok["can_retry"], true);
+    assert_eq!(retry_ok["delay_ms"], 200);
+
+    let mut retry_exhausted = retry_in.clone();
+    retry_exhausted["attempt"] = json!(3);
+    let retry_rej = run_ctl_json(
+        &["retry", "decide", "--input", "-"],
+        Some(&retry_exhausted),
+        3,
+    );
+    assert_eq!(retry_rej["can_retry"], false);
+    assert_eq!(retry_rej["delay_ms"], Value::Null);
+
+    // request-id: derive via flag and via stdin.
+    let zero_hex = "00".repeat(32);
+    let req_flag = run_ctl_json(&["request-id", "derive", "--seed-hex", &zero_hex], None, 0);
+    let uuid = req_flag["uuid_like"].as_str().expect("uuid_like");
+    assert_eq!(uuid.len(), 36);
+    assert_eq!(&uuid[14..15], "5");
+
+    // mesh-ula: derive-ula via --node-id.
+    let ula = run_ctl_json(
+        &[
+            "mesh",
+            "derive-ula",
+            "--node-id",
+            "g15-01",
+            "--site-id",
+            "2",
+        ],
+        None,
+        0,
+    );
+    assert_eq!(ula["node_id"], "g15-01");
+    assert_eq!(ula["site_id"], 2);
+    assert!(
+        ula["ula_ipv6"]
+            .as_str()
+            .expect("ula_ipv6")
+            .starts_with("fd4e:6f6d:6f73:2:")
+    );
+
+    // nix-store-path: parse-store-path valid -> exit 0, invalid -> exit 3.
+    let valid_nix = "/nix/store/0123456789abcdfghijklmnpqrsvwxyz-nomos-cell";
+    let nix_ok = run_ctl_json(&["nix", "parse-store-path", "--path", valid_nix], None, 0);
+    assert_eq!(nix_ok["valid"], true);
+    assert_eq!(nix_ok["hash"], "0123456789abcdfghijklmnpqrsvwxyz");
+    assert_eq!(nix_ok["name"], "nomos-cell");
+    assert_eq!(nix_ok["canonical_path"], valid_nix);
+
+    let nix_bad = run_ctl_json(
+        &["nix", "parse-store-path", "--path", "/tmp/not-a-store-path"],
+        None,
+        3,
+    );
+    assert_eq!(nix_bad["valid"], false);
+
+    // inference-dataplane: assess-fs Ext4 -> exit 0, Btrfs -> exit 3.
+    let dp_ok = run_ctl_json(
+        &["dataplane", "assess-fs", "--input", "-"],
+        Some(&json!({
+            "fs_magic": 0xEF53u64,
+            "has_nocow": false,
+            "role": "direct_weight_stream"
+        })),
+        0,
+    );
+    assert_eq!(dp_ok["assessment"], "satisfied");
+
+    let dp_bad = run_ctl_json(
+        &["dataplane", "assess-fs", "--input", "-"],
+        Some(&json!({
+            "fs_magic": 0x9123_683Eu64,
+            "has_nocow": false,
+            "role": "direct_weight_stream"
+        })),
+        3,
+    );
+    assert_eq!(dp_bad["assessment"], "variance");
+
+    // sovereign-service-seam: absent -> wiring plan (exit 0), /tmp -> boundary violation (exit 3).
+    let seam_plan = run_ctl_json(
+        &["seam", "plan", "--input", "-"],
+        Some(&json!({
+            "endpoints": [
+                {
+                    "role": "spindle",
+                    "socket_path": "/run/nomos/spindle.sock",
+                    "dev_ingress_addr": "127.0.0.1:9100",
+                    "probe": "absent"
+                },
+                {
+                    "role": "acumen",
+                    "socket_path": "/run/nomos/acumen.sock",
+                    "probe": "reachable"
+                }
+            ]
+        })),
+        0,
+    );
+    assert_eq!(seam_plan["ok"], true);
+    assert_eq!(seam_plan["actions"], json!(["ProvisionSpindle"]));
+
+    let seam_bad = run_ctl_json(
+        &["seam", "plan", "--input", "-"],
+        Some(&json!({
+            "endpoints": [
+                {
+                    "role": "spindle",
+                    "socket_path": "/tmp/spindle.sock",
+                    "probe": "reachable"
+                },
+                {
+                    "role": "acumen",
+                    "socket_path": "/run/nomos/acumen.sock",
+                    "probe": "reachable"
+                }
+            ]
+        })),
+        3,
+    );
+    assert_eq!(seam_bad["ok"], false);
+
+    // machine-driver: step OffloadMachine via stdin.
+    let machine_out = run_ctl_json(
+        &["machine", "step", "--input", "-"],
+        Some(&json!({
+            "state": "init",
+            "event": "budget_admitted",
+            "now": {
+                "boot_id_hash": 1,
+                "boottime_ns": 100,
+                "wall_epoch_secs": 1700000000
+            }
+        })),
+        0,
+    );
+    assert_eq!(machine_out["state"], "Admitted");
+    assert_eq!(machine_out["zone"], "us-central1-a");
+
+    // --output <file> writes valid JSON to disk and leaves stdout/stderr empty.
+    let out_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("nomos-ctl-output-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&out_dir);
+    fs::create_dir_all(&out_dir).expect("create output dir");
+    let out_file = out_dir.join("ula.json");
+    let out_str = out_file.to_str().expect("utf8 path");
+    let out_cmd = run_ctl_raw(
+        &[
+            "mesh",
+            "derive-ula",
+            "--node-id",
+            "blade-01",
+            "--output",
+            out_str,
+        ],
+        None,
+    );
+    assert_eq!(out_cmd.status.code(), Some(0));
+    assert!(out_cmd.stdout.is_empty());
+    assert!(out_cmd.stderr.is_empty());
+    let written: Value =
+        serde_json::from_slice(&fs::read(&out_file).expect("read output file")).expect("json");
+    assert_eq!(written["node_id"], "blade-01");
+    let _ = fs::remove_dir_all(&out_dir);
+
+    // Usage / malformed JSON returns exit 2.
+    let bad_json = run_ctl_raw(&["lease", "check", "--input", "-"], Some(b"{not-json"));
+    assert_eq!(bad_json.status.code(), Some(2));
+}
