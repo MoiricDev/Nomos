@@ -960,3 +960,43 @@ crate = "nomos-core"
 patch = "patches/SM-DATAPLANE-011.diff"
 test = "sovereign_seam_boundary_rejection_oracle"
 status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-012"
+property = "N9"
+threat = "Halda-DP places remote MoE layers onto a daily-driver workstation whose live PSI has reached or exceeded its yield threshold"
+wrong_behavior = "plan_halda_placement ignores psi_some_bps >= psi_yield_threshold_bps and keeps saturated nodes eligible"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-012.diff"
+test = "halda_psi_yield_daily_driver_safety_oracle"
+status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-013"
+property = "N12"
+threat = "Halda-DP overcommits a node's RAM/VRAM budget by checking prior assigned bytes instead of post-layer assigned bytes"
+wrong_behavior = "plan_halda_placement compares assigned_bytes > ram_budget_bytes instead of next_ram > ram_budget_bytes"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-013.diff"
+test = "halda_ram_budget_and_remote_rtt_boundary_oracle"
+status = "active"
+
+[[mutant]]
+id = "SM-GOVERNOR-001"
+property = "N13"
+threat = "missing ryzen_smu_drv or GPU clock telemetry is treated as a hardware Variance instead of Indeterminate"
+wrong_behavior = "SiliconGovernor::step returns Assessment::Variance(Variance::Broken) when smu_clocks or observed_sm_clock_mhz is None"
+crate = "nomos-core"
+patch = "patches/SM-GOVERNOR-001.diff"
+test = "silicon_governor_smu_indeterminate_n13_oracle"
+status = "active"
+
+[[mutant]]
+id = "SM-GOVERNOR-002"
+property = "N12"
+threat = "an undervolt ABFT or SM canary bit-flip fails to ratchet the GPU SM clock floor upward by +45 MHz"
+wrong_behavior = "SiliconGovernor::step adds 0 MHz instead of CLOCK_FLOOR_RATCHET_STEP_MHZ when handling a SiliconHealthSignal fault"
+crate = "nomos-core"
+patch = "patches/SM-GOVERNOR-002.diff"
+test = "silicon_governor_ratchet_and_variance_escalation_oracle"
+status = "active"

@@ -19,13 +19,22 @@ use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 
+use nomos_core::assessment::{Assessment, Reason, Variance};
 use nomos_core::dataplane::{
     BTRFS_SUPER_MAGIC, DataplaneFsAssessment, DataplaneStorageRole, EXT4_SUPER_MAGIC,
     FIEMAP_EXTENT_DELALLOC, FIEMAP_EXTENT_UNWRITTEN, FiemapError, FiemapExtentInput, GGUF_MAGIC,
-    GGUF_V3_VERSION, GgufAlignmentError, GgufV3Layout, SMU_CLOCK_MAX_MHZ, SMU_CLOCK_MIN_MHZ,
-    SmuClockError, XFS_SB_MAGIC, assess_dataplane_fs, decode_smu_pm_clocks,
-    translate_fiemap_extent, validate_gguf_v3_alignment,
+    GGUF_V3_VERSION, GgufAlignmentError, GgufV3Layout, HALDA_MIB_BYTES, HaldaLayerSpec,
+    HaldaLinkKind, HaldaNodeSpec, HaldaPlanError, HaldaPlacementConfig, SMU_CLOCK_MAX_MHZ,
+    SMU_CLOCK_MIN_MHZ, SmuClockError, SmuClockFrame, XFS_SB_MAGIC, assess_dataplane_fs,
+    decode_smu_pm_clocks, plan_halda_placement, translate_fiemap_extent,
+    validate_gguf_v3_alignment,
 };
+use nomos_core::governor::{
+    CLOCK_FLOOR_RATCHET_STEP_MHZ, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, SiliconGovernor,
+    SiliconGovernorConfig, SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample,
+    step_silicon_governor,
+};
+use nomos_core::observation::CollectionFailure;
 use nomos_core::machine::Machine;
 use nomos_core::mesh::address::derive_node_ipv6_in;
 use nomos_core::mesh::policy::{render_hosts_block, render_nftables_input};
@@ -322,6 +331,48 @@ const TARGETS: &[TargetSpec] = &[
             &[0, 0, 1, 16, 1, 0, 255],
         ],
         harness: harness_dataplane_alignment,
+    },
+    TargetSpec {
+        name: "halda-placement",
+        milestones: &[
+            "placed_g15_and_blade_hybrid",
+            "excluded_psi_yielding_node",
+            "excluded_high_rtt_remote",
+            "rejected_insufficient_ram",
+            "rejected_invalid_or_duplicate_spec",
+        ],
+        alloc_base: 16,
+        alloc_per_byte_num: 1,
+        alloc_per_byte_den: 4,
+        builtin_seeds: &[
+            &[1, 6, 10, 2, 1, 0, 200],
+            &[1, 6, 30, 2, 1, 0, 200],
+            &[1, 6, 10, 25, 1, 0, 200],
+            &[1, 1, 10, 2, 1, 0, 250],
+            &[0, 6, 10, 2, 0, 1, 200],
+        ],
+        harness: harness_halda_placement,
+    },
+    TargetSpec {
+        name: "silicon-governor",
+        milestones: &[
+            "satisfied_phase_profiles",
+            "indeterminate_missing_or_bad_smu",
+            "ratcheted_45mhz_on_fault",
+            "escalated_quarantined_variance",
+            "variance_below_clock_or_fclk_floor",
+        ],
+        alloc_base: 16,
+        alloc_per_byte_num: 1,
+        alloc_per_byte_den: 4,
+        builtin_seeds: &[
+            &[0, 1, 1, 16, 15, 0],
+            &[1, 1, 0, 12, 10, 0],
+            &[1, 1, 1, 12, 10, 1],
+            &[2, 1, 1, 16, 11, 3],
+            &[2, 1, 1, 12, 11, 0],
+        ],
+        harness: harness_silicon_governor,
     },
 ];
 
@@ -1241,6 +1292,185 @@ fn harness_dataplane_alignment(input: &[u8], cover: &mut CoverLedger) -> Result<
         decode_smu_pm_clocks(&raw_smu, [0, 4, 8, 12])
     {
         cover.hit("rejected_overflow_or_bad_smu");
+    }
+    Ok(())
+}
+
+fn harness_halda_placement(input: &[u8], cover: &mut CoverLedger) -> Result<(), String> {
+    let g15_gib = u64::from(input.first().copied().unwrap_or(1) % 5);
+    let blade_gib = u64::from(input.get(1).copied().unwrap_or(6) % 7);
+    let blade_psi = u16::from(input.get(2).copied().unwrap_or(10)) * 100;
+    let blade_rtt_hundreds = u32::from(input.get(3).copied().unwrap_or(2));
+    let bw = u32::from(input.get(4).copied().unwrap_or(1)) * 290;
+    let dup_id = input.get(5).copied().unwrap_or(0) & 1 != 0;
+    let layer_mib = u64::from(input.get(6).copied().unwrap_or(200).max(1)) * 4;
+
+    let nodes = [
+        HaldaNodeSpec {
+            node_id: 1,
+            ram_budget_bytes: g15_gib * 1024 * HALDA_MIB_BYTES,
+            link_kind: HaldaLinkKind::LocalPcie,
+            rtt_us: 12,
+            bandwidth_mb_per_s: 12_000,
+            psi_some_bps: 200,
+            psi_yield_threshold_bps: 7_500,
+            compute_us_per_mib: 12,
+        },
+        HaldaNodeSpec {
+            node_id: if dup_id { 1 } else { 2 },
+            ram_budget_bytes: blade_gib * 1024 * HALDA_MIB_BYTES,
+            link_kind: HaldaLinkKind::Lan25GbE,
+            rtt_us: blade_rtt_hundreds * 100,
+            bandwidth_mb_per_s: bw,
+            psi_some_bps: blade_psi.min(10_000),
+            psi_yield_threshold_bps: 2_500,
+            compute_us_per_mib: 90,
+        },
+    ];
+    let layers = [
+        HaldaLayerSpec {
+            layer_idx: 0,
+            weight_bytes: layer_mib * HALDA_MIB_BYTES,
+            activation_bytes: 2_048,
+        },
+        HaldaLayerSpec {
+            layer_idx: 1,
+            weight_bytes: layer_mib * HALDA_MIB_BYTES,
+            activation_bytes: 2_048,
+        },
+        HaldaLayerSpec {
+            layer_idx: 2,
+            weight_bytes: layer_mib * HALDA_MIB_BYTES,
+            activation_bytes: 2_048,
+        },
+    ];
+    let cfg = HaldaPlacementConfig {
+        max_stage_rtt_us: 2_000,
+    };
+
+    match plan_halda_placement(&nodes, &layers, cfg) {
+        Ok(plan) => {
+            for (idx, alloc) in plan.active_allocations().iter().enumerate() {
+                if alloc.assigned_bytes > nodes[idx].ram_budget_bytes {
+                    return Err("Halda-DP overcommitted node RAM budget".to_owned());
+                }
+                if alloc.psi_yielded && alloc.layer_count > 0 {
+                    return Err("Halda-DP assigned layers to PSI-yielding node".to_owned());
+                }
+                if alloc.rtt_excluded && alloc.layer_count > 0 {
+                    return Err("Halda-DP assigned layers to RTT-excluded node".to_owned());
+                }
+            }
+            if plan.active_allocations()[0].layer_count > 0
+                && plan.active_allocations()[1].layer_count > 0
+            {
+                cover.hit("placed_g15_and_blade_hybrid");
+            }
+            if plan.psi_yielded_nodes > 0 {
+                cover.hit("excluded_psi_yielding_node");
+            }
+            if plan.rtt_excluded_nodes > 0 {
+                cover.hit("excluded_high_rtt_remote");
+            }
+        }
+        Err(
+            HaldaPlanError::InsufficientClusterRam { .. }
+            | HaldaPlanError::LayerExceedsSingleNodeRam { .. }
+            | HaldaPlanError::NoEligibleNodes,
+        ) => {
+            cover.hit("rejected_insufficient_ram");
+            if blade_psi >= 2_500 && !dup_id && bw > 0 {
+                cover.hit("excluded_psi_yielding_node");
+            }
+            if blade_rtt_hundreds * 100 > cfg.max_stage_rtt_us && !dup_id && bw > 0 {
+                cover.hit("excluded_high_rtt_remote");
+            }
+        }
+        Err(
+            HaldaPlanError::DuplicateNodeId(_)
+            | HaldaPlanError::InvalidNodeSpec(_)
+            | HaldaPlanError::InvalidLayerSpec(_)
+            | HaldaPlanError::InvalidNodeCount
+            | HaldaPlanError::InvalidLayerCount
+            | HaldaPlanError::ArithmeticOverflow,
+        ) => {
+            cover.hit("rejected_invalid_or_duplicate_spec");
+        }
+    }
+    Ok(())
+}
+
+fn harness_silicon_governor(input: &[u8], cover: &mut CoverLedger) -> Result<(), String> {
+    let mut gov = SiliconGovernor::new(SiliconGovernorConfig::default());
+    let mut prev_floor = gov.sm_clock_floor_mhz();
+
+    for chunk in input.chunks(6) {
+        let phase = match chunk.first().copied().unwrap_or(0) % 3 {
+            0 => SiliconPhase::Prefill,
+            1 => SiliconPhase::DecodeKnee,
+            _ => SiliconPhase::HybridMoE,
+        };
+        let abi = if chunk.get(1).copied().unwrap_or(1) & 1 == 1 {
+            RYZEN_SMU_PM_TABLE_VERSION_CEZANNE
+        } else {
+            0x0040_0004
+        };
+        let has_smu = chunk.get(2).copied().unwrap_or(1) & 1 == 1;
+        let fclk = u32::from(chunk.get(3).copied().unwrap_or(16)) * 100;
+        let obs_sm = u32::from(chunk.get(4).copied().unwrap_or(12)) * 100;
+        let signal = match chunk.get(5).copied().unwrap_or(0) % 5 {
+            0 => SiliconHealthSignal::Healthy,
+            1 => SiliconHealthSignal::AbftBitFlip,
+            2 => SiliconHealthSignal::SmidCanaryFault,
+            3 => SiliconHealthSignal::NonEccPageBitRot,
+            _ => SiliconHealthSignal::MercurialCoreStall,
+        };
+
+        let sample = SiliconSample {
+            requested_phase: phase,
+            smu_pm_table_version: abi,
+            smu_clocks: has_smu.then_some(SmuClockFrame {
+                fclk_mhz: fclk,
+                uclk_mhz: 1600,
+                mclk_mhz: 1600,
+                socclk_mhz: 600,
+            }),
+            observed_sm_clock_mhz: Some(obs_sm),
+            health_signal: signal,
+        };
+
+        let dec = step_silicon_governor(&mut gov, &sample);
+        if dec.directive.sm_clock_floor_mhz < prev_floor {
+            return Err("SiliconGovernor floor decreased monotonically".to_owned());
+        }
+        if signal != SiliconHealthSignal::Healthy {
+            let expected_floor = prev_floor
+                .saturating_add(CLOCK_FLOOR_RATCHET_STEP_MHZ)
+                .min(SiliconGovernorConfig::default().max_sm_clock_mhz);
+            if dec.directive.sm_clock_floor_mhz != expected_floor {
+                return Err("SiliconGovernor failed +45 MHz ratchet invariant".to_owned());
+            }
+            if dec.assessment != Assessment::Variance(Variance::Broken) {
+                return Err("SiliconGovernor fault did not surface Variance::Broken".to_owned());
+            }
+            cover.hit("ratcheted_45mhz_on_fault");
+        }
+        if dec.health_status == SiliconHealthStatus::Quarantined
+            && dec.assessment == Assessment::Variance(Variance::Broken)
+        {
+            cover.hit("escalated_quarantined_variance");
+        }
+        match dec.assessment {
+            Assessment::Satisfied => cover.hit("satisfied_phase_profiles"),
+            Assessment::Indeterminate(Reason::CollectionFailed(
+                CollectionFailure::Unavailable | CollectionFailure::Unsupported,
+            )) => cover.hit("indeterminate_missing_or_bad_smu"),
+            Assessment::Variance(Variance::ValueDiffers) => {
+                cover.hit("variance_below_clock_or_fclk_floor")
+            }
+            Assessment::Variance(Variance::Broken) | Assessment::Indeterminate(_) => {}
+        }
+        prev_floor = dec.directive.sm_clock_floor_mhz;
     }
     Ok(())
 }

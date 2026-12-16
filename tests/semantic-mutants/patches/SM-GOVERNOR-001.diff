@@ -1,0 +1,13 @@
+diff --git a/crates/core/nomos-core/src/governor/silicon.rs b/crates/core/nomos-core/src/governor/silicon.rs
+--- a/crates/core/nomos-core/src/governor/silicon.rs
++++ b/crates/core/nomos-core/src/governor/silicon.rs
+@@ -194,7 +194,7 @@ impl SiliconGovernor {
+         let (Some(smu), Some(observed_sm)) = (sample.smu_clocks, sample.observed_sm_clock_mhz)
+         else {
+             return self.decision(
+                 directive,
+-                Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unavailable)),
++                Assessment::Variance(Variance::Broken),
+             );
+         };
+         if self.health_status == SiliconHealthStatus::Quarantined {
