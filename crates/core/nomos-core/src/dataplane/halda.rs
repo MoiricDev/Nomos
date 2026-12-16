@@ -398,7 +398,7 @@ pub struct HaldaThreeTierBudget {
     pub layer0_1_gpu_compute_us: u32,
 }
 
-/// Three-tier workload footprint for `Qwen4-35B-A3B-Edge` (`VRAM` trunk + `RAM` MoE pool + `NVMe` Engram).
+/// Three-tier workload footprint (`VRAM` trunk + `RAM` MoE pool + `NVMe` Engram).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HaldaThreeTierWorkload {
     /// Tier 0 trunk + DeltaNet/QSA attention + KV state footprint in bytes (must be non-zero).
