@@ -44,6 +44,7 @@
 | [0039](0039-halda-placement-silicon-governor-and-debloat.md) | Halda-DP edge placement, phase-aware silicon governor, and tooling debloat | Accepted |
 | [0040](0040-no-std-ports-and-composable-capability-cli.md) | Pure `#![no_std]` domain ports and composable capability surfaces | Accepted |
 | [0041](0041-post-von-neumann-silicon-governor-and-cold-slab-admission.md) | Post-Von-Neumann silicon governor, persistent megakernel guard, and cold-slab admission | Accepted |
+| [0042](0042-many-body-silicon-interference-and-three-pipe-admission.md) | Many-body silicon interference guard and three-pipe expert admission | Accepted |
 
 A new ADR takes the next number and uses the same layout: Status, Date, Context, Decision, Consequences.
 
