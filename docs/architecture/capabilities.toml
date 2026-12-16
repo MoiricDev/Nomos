@@ -110,3 +110,33 @@ semantic_mutants = [
     "SM-DATAPLANE-010",
     "SM-DATAPLANE-011",
 ]
+
+[capabilities.halda-edge-placement]
+owner = "nomos-core::dataplane::halda"
+layer = "core"
+status = "active"
+consumers = []
+forbid_redefinition = [
+    "pub fn plan_halda_placement",
+    "pub struct HaldaNodeSpec",
+    "pub struct HaldaPlacementPlan",
+]
+semantic_mutants = [
+    "SM-DATAPLANE-012",
+    "SM-DATAPLANE-013",
+]
+
+[capabilities.silicon-governor]
+owner = "nomos-core::governor::silicon"
+layer = "core"
+status = "active"
+consumers = []
+forbid_redefinition = [
+    "pub struct SiliconGovernor",
+    "pub fn step_silicon_governor",
+    "pub const CLOCK_FLOOR_RATCHET_STEP_MHZ",
+]
+semantic_mutants = [
+    "SM-GOVERNOR-001",
+    "SM-GOVERNOR-002",
+]

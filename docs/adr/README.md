@@ -41,6 +41,7 @@
 | [0036](0036-moe-pin-manifest-lookahead-and-cold-skip.md) | Variable-size MoE pin manifests, look-ahead prefetching, and cold-expert skipping | Accepted |
 | [0037](0037-moe-mixed-precision-knapsack-and-io-budget.md) | Mixed-precision MoE residency knapsack, cold-skip policy variants, and I/O-budgeted look-ahead admission | Accepted |
 | [0038](0038-sovereign-service-and-observability-seam.md) | Sovereign service and observability seam (`Spindle`, `Acumen`, and `HexCore`) | Accepted |
+| [0039](0039-halda-placement-silicon-governor-and-debloat.md) | Halda-DP edge placement, phase-aware silicon governor, and tooling debloat | Accepted |
 
 A new ADR takes the next number and uses the same layout: Status, Date, Context, Decision, Consequences.
 
