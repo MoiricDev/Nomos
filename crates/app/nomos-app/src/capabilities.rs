@@ -1,5 +1,5 @@
-//! Exhaustive 1:1 programmatic application facade for all fifteen active capabilities
-//! in `docs/architecture/capabilities.toml` (ADR 0040, ADR 0041).
+//! Exhaustive 1:1 programmatic application facade for all seventeen active capabilities
+//! in `docs/architecture/capabilities.toml` (ADR 0040, ADR 0041, ADR 0042).
 //!
 //! Every entry point delegates directly to its single-owner implementation in
 //! `nomos-core` without redefining any domain type, state machine, or invariant.
@@ -12,15 +12,17 @@ use nomos_core::dataplane::{
     DataplaneFsAssessment, DataplaneStorageRole, GgufAlignmentError, GgufV3Layout, HaldaLayerSpec,
     HaldaNodeSpec, HaldaPlacementConfig, HaldaPlacementPlan, HaldaPlanError, HaldaThreeTierBudget,
     HaldaThreeTierError, HaldaThreeTierPlan, HaldaThreeTierWorkload, SeamEndpointObservation,
-    SeamPlanError, SeamWiringPlan, SovereignSeamAssessment, assess_dataplane_fs,
-    assess_sovereign_service_seam, plan_halda_placement, plan_halda_three_tier,
-    plan_sovereign_seam_wiring, validate_gguf_v3_alignment,
+    SeamPlanError, SeamWiringPlan, SovereignSeamAssessment, ThreePipeAdmissionError,
+    ThreePipeAdmissionPlan, ThreePipeBudget, ThreePipeExpertPlacement, admit_three_pipe_experts,
+    assess_dataplane_fs, assess_sovereign_service_seam, plan_halda_placement,
+    plan_halda_three_tier, plan_sovereign_seam_wiring, validate_gguf_v3_alignment,
 };
 use nomos_core::governor::silicon::{
     EdgeSiliconDecision, EdgeSiliconGovernor, EdgeSiliconSample, HardwareLockoutObservation,
-    HardwareLockoutPreflight, HardwareLockoutReport, MegakernelGuardReport, MegakernelLaunchSpec,
-    MegakernelOccupancyGuard, SiliconGovernor, SiliconGovernorDecision, SiliconSample,
-    step_edge_silicon_governor, step_silicon_governor,
+    HardwareLockoutPreflight, HardwareLockoutReport, ManyBodyInterferenceGuard,
+    ManyBodyInterferenceObservation, ManyBodyInterferenceReport, MegakernelGuardReport,
+    MegakernelLaunchSpec, MegakernelOccupancyGuard, SiliconGovernor, SiliconGovernorDecision,
+    SiliconSample, step_edge_silicon_governor, step_silicon_governor,
 };
 use nomos_core::id::{format_uuid_like, request_id};
 use nomos_core::lease::Lease;
@@ -342,4 +344,26 @@ pub fn advance_edge_silicon_governor(
     sample: &EdgeSiliconSample<'_>,
 ) -> EdgeSiliconDecision {
     step_edge_silicon_governor(state, sample)
+}
+
+/// Evaluates single-channel DRAM many-body interference safety (`LSF`, `RCL`, `COWS`, `LAR`)
+/// (`many-body-interference-guard`, ADR 0042).
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+#[must_use]
+pub fn evaluate_many_body_interference(
+    obs: &ManyBodyInterferenceObservation,
+) -> ManyBodyInterferenceReport {
+    ManyBodyInterferenceGuard::evaluate(obs)
+}
+
+/// Evaluates three-pipe (`T0` VRAM, `T1` host RAM, `T2` NVMe) MoE expert placement admission
+/// (`three-pipe-expert-admission`, ADR 0042).
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+pub fn evaluate_three_pipe_expert_admission(
+    budget: &ThreePipeBudget,
+    placement: &ThreePipeExpertPlacement,
+) -> Result<ThreePipeAdmissionPlan, ThreePipeAdmissionError> {
+    admit_three_pipe_experts(budget, placement)
 }
