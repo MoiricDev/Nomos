@@ -1,14 +1,18 @@
-# Single-owner capability registry (ADR 0022 §2).
+# Single-owner capability registry (ADR 0022 §2, ADR 0040).
 #
 # Each entry maps a shared capability to one owning crate, layer, and symbol.
 # `cargo xtask capabilities check` validates that active owners exist in their
-# owning crate, verifies layer dependency rules for consumers, and scans
-# non-owner crates under `crates/` for `forbid_redefinition` patterns.
+# owning crate, verifies layer dependency rules for consumers, requires
+# non-empty `api_surface` and `cli_command` declarations on active entries,
+# checks active `SM-*` semantic-mutant anchors, and scans non-owner crates
+# under `crates/` for `forbid_redefinition` patterns.
 
 [capabilities.machine-driver]
 owner = "nomos-core::machine::Machine"
 layer = "core"
 status = "active"
+api_surface = "nomos-app::capabilities::step_machine"
+cli_command = "nomos-ctl machine step"
 consumers = ["nomos-app", "nomos-cell", "nomos-loom", "nomos-ctl"]
 forbid_redefinition = ["pub trait Machine", "pub struct MachineDriver"]
 semantic_mutants = ["SM-MACHINE-001"]
@@ -17,6 +21,8 @@ semantic_mutants = ["SM-MACHINE-001"]
 owner = "nomos-core::time::ClockStamp"
 layer = "core"
 status = "active"
+api_surface = "nomos-app::capabilities::compare_clock_stamps"
+cli_command = "nomos-ctl clock compare"
 consumers = ["nomos-app", "nomos-cell", "nomos-loom", "nomos-ctl"]
 forbid_redefinition = ["struct ClockStamp", "enum ClockStamp"]
 semantic_mutants = ["SM-CLOCK-001"]
@@ -25,6 +31,8 @@ semantic_mutants = ["SM-CLOCK-001"]
 owner = "nomos-core::lease::Lease"
 layer = "core"
 status = "active"
+api_surface = "nomos-app::capabilities::assess_lease_staleness"
+cli_command = "nomos-ctl lease check"
 consumers = ["nomos-app", "nomos-loom", "nomos-ctl"]
 forbid_redefinition = ["struct Lease {", "fn is_lease_stale"]
 semantic_mutants = ["SM-LEASE-001"]
@@ -33,6 +41,8 @@ semantic_mutants = ["SM-LEASE-001"]
 owner = "nomos-core::offload::budget"
 layer = "core"
 status = "active"
+api_surface = "nomos-app::capabilities::evaluate_budget_admission"
+cli_command = "nomos-ctl budget"
 consumers = ["nomos-app", "nomos-cloud-gcp", "nomos-ctl"]
 forbid_redefinition = ["struct OffloadBudget", "fn admit_offload"]
 semantic_mutants = ["SM-OFFLOAD-001", "SM-OFFLOAD-002"]
@@ -41,7 +51,9 @@ semantic_mutants = ["SM-OFFLOAD-001", "SM-OFFLOAD-002"]
 owner = "nomos-core::retry::RetryPolicy"
 layer = "core"
 status = "active"
-consumers = ["nomos-app", "nomos-cloud-gcp"]
+api_surface = "nomos-app::capabilities::compute_retry_delay"
+cli_command = "nomos-ctl retry decide"
+consumers = ["nomos-app", "nomos-cloud-gcp", "nomos-ctl"]
 forbid_redefinition = ["struct RetryPolicy", "enum RetryDecision"]
 semantic_mutants = ["SM-RETRY-001"]
 
@@ -49,7 +61,9 @@ semantic_mutants = ["SM-RETRY-001"]
 owner = "nomos-core::id::request_id"
 layer = "core"
 status = "active"
-consumers = ["nomos-app", "nomos-protocol", "nomos-loom", "nomos-cloud-gcp"]
+api_surface = "nomos-app::capabilities::derive_request_id"
+cli_command = "nomos-ctl request-id derive"
+consumers = ["nomos-app", "nomos-protocol", "nomos-loom", "nomos-cloud-gcp", "nomos-ctl"]
 forbid_redefinition = ["pub fn request_id", "struct RequestId"]
 semantic_mutants = ["SM-REQID-001"]
 
@@ -57,7 +71,9 @@ semantic_mutants = ["SM-REQID-001"]
 owner = "nomos-core::mesh::MESH_ULA_PREFIX"
 layer = "core"
 status = "active"
-consumers = ["nomos-mesh", "nomos-mesh-wireguard", "nomos-ctl"]
+api_surface = "nomos-app::capabilities::derive_mesh_ula"
+cli_command = "nomos-ctl mesh derive-ula"
+consumers = ["nomos-app", "nomos-mesh", "nomos-mesh-wireguard", "nomos-ctl"]
 forbid_redefinition = ["const MESH_ULA_PREFIX", "fn derive_node_ipv6"]
 semantic_mutants = ["SM-MESH-001"]
 
@@ -65,7 +81,9 @@ semantic_mutants = ["SM-MESH-001"]
 owner = "nomos-core::nix::store_path::StorePathBasename"
 layer = "core"
 status = "active"
-consumers = ["nomos-substrate", "nomos-app", "nomos-substrate-linux", "nomos-substrate-mock"]
+api_surface = "nomos-app::capabilities::validate_store_path"
+cli_command = "nomos-ctl nix parse-store-path"
+consumers = ["nomos-substrate", "nomos-app", "nomos-substrate-linux", "nomos-substrate-mock", "nomos-ctl"]
 forbid_redefinition = ["struct StorePathBasename", "fn parse_store_path"]
 semantic_mutants = ["SM-NIX-001", "SM-NIX-002"]
 
@@ -73,7 +91,9 @@ semantic_mutants = ["SM-NIX-001", "SM-NIX-002"]
 owner = "nomos-core::dataplane"
 layer = "core"
 status = "active"
-consumers = []
+api_surface = "nomos-app::capabilities::evaluate_dataplane_fs"
+cli_command = "nomos-ctl dataplane assess-fs"
+consumers = ["nomos-app", "nomos-ctl"]
 forbid_redefinition = [
     "pub fn assess_dataplane_fs",
     "pub fn translate_fiemap_extent",
@@ -101,7 +121,9 @@ semantic_mutants = [
 owner = "nomos-core::dataplane::seam"
 layer = "core"
 status = "active"
-consumers = []
+api_surface = "nomos-app::capabilities::evaluate_sovereign_seam"
+cli_command = "nomos-ctl seam plan"
+consumers = ["nomos-app", "nomos-ctl"]
 forbid_redefinition = [
     "pub fn assess_sovereign_service_seam",
     "pub fn plan_sovereign_seam_wiring",
@@ -115,7 +137,9 @@ semantic_mutants = [
 owner = "nomos-core::dataplane::halda"
 layer = "core"
 status = "active"
-consumers = []
+api_surface = "nomos-app::capabilities::schedule_halda_three_tier"
+cli_command = "nomos-ctl halda plan-three-tier"
+consumers = ["nomos-app", "nomos-ctl"]
 forbid_redefinition = [
     "pub fn plan_halda_placement",
     "pub struct HaldaNodeSpec",
@@ -133,7 +157,9 @@ semantic_mutants = [
 owner = "nomos-core::governor::silicon"
 layer = "core"
 status = "active"
-consumers = []
+api_surface = "nomos-app::capabilities::evaluate_silicon_preflight"
+cli_command = "nomos-ctl silicon preflight"
+consumers = ["nomos-app", "nomos-ctl"]
 forbid_redefinition = [
     "pub struct SiliconGovernor",
     "pub fn step_silicon_governor",

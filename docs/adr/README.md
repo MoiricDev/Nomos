@@ -42,6 +42,7 @@
 | [0037](0037-moe-mixed-precision-knapsack-and-io-budget.md) | Mixed-precision MoE residency knapsack, cold-skip policy variants, and I/O-budgeted look-ahead admission | Accepted |
 | [0038](0038-sovereign-service-and-observability-seam.md) | Sovereign service and observability seam (`Spindle`, `Acumen`, and `HexCore`) | Accepted |
 | [0039](0039-halda-placement-silicon-governor-and-debloat.md) | Halda-DP edge placement, phase-aware silicon governor, and tooling debloat | Accepted |
+| [0040](0040-no-std-ports-and-composable-capability-cli.md) | Pure `#![no_std]` domain ports and composable capability surfaces | Accepted |
 
 A new ADR takes the next number and uses the same layout: Status, Date, Context, Decision, Consequences.
 
