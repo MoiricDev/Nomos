@@ -120,10 +120,13 @@ forbid_redefinition = [
     "pub fn plan_halda_placement",
     "pub struct HaldaNodeSpec",
     "pub struct HaldaPlacementPlan",
+    "pub fn plan_halda_three_tier",
+    "pub struct HaldaThreeTierPlan",
 ]
 semantic_mutants = [
     "SM-DATAPLANE-012",
     "SM-DATAPLANE-013",
+    "SM-DATAPLANE-014",
 ]
 
 [capabilities.silicon-governor]
@@ -135,8 +138,11 @@ forbid_redefinition = [
     "pub struct SiliconGovernor",
     "pub fn step_silicon_governor",
     "pub const CLOCK_FLOOR_RATCHET_STEP_MHZ",
+    "pub struct HardwareLockoutPreflight",
+    "pub struct HardwareLockoutReport",
 ]
 semantic_mutants = [
     "SM-GOVERNOR-001",
     "SM-GOVERNOR-002",
+    "SM-GOVERNOR-003",
 ]
