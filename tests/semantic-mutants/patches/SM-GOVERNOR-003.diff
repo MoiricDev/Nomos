@@ -1,12 +1,14 @@
 diff --git a/crates/core/nomos-core/src/governor/silicon.rs b/crates/core/nomos-core/src/governor/silicon.rs
 --- a/crates/core/nomos-core/src/governor/silicon.rs
 +++ b/crates/core/nomos-core/src/governor/silicon.rs
-@@ -455,7 +455,7 @@ impl HardwareLockoutPreflight {
-         let amd_pstate_epp_performance = epp_raw == AMD_PSTATE_EPP_PERFORMANCE;
+@@ -452,8 +452,8 @@ impl HardwareLockoutPreflight {
+         let stolen_bios_ram_bytes = obs.installed_physical_ram_bytes - usable_ram;
+         let bios_uma_ram_stolen = stolen_bios_ram_bytes > obs.max_tolerated_bios_reserved_bytes;
  
-         let admitted_for_inference =
+-        let admitted_for_inference =
 -            !sm86_fp16_fp32_throttled && bar1_matches_vram && amd_pstate_epp_performance;
-+            !sm86_fp16_fp32_throttled && bar1_matches_vram;
++        let admitted_for_inference = !sm86_fp16_fp32_throttled && bar1_matches_vram;
++        let _ = amd_pstate_epp_performance;
          let assessment = if admitted_for_inference {
              Assessment::Satisfied
          } else {

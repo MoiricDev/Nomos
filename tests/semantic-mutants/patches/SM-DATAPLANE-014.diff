@@ -1,10 +1,10 @@
 diff --git a/crates/core/nomos-core/src/dataplane/halda.rs b/crates/core/nomos-core/src/dataplane/halda.rs
 --- a/crates/core/nomos-core/src/dataplane/halda.rs
 +++ b/crates/core/nomos-core/src/dataplane/halda.rs
-@@ -579,7 +579,7 @@ pub fn plan_halda_three_tier(
-     let step0_engram_prefetch_us =
-         u64::try_from(u128::from(budget.nvme_base_latency_us) + xfer_us)
-             .map_err(|_| HaldaThreeTierError::ArithmeticOverflow)?;
+@@ -637,7 +637,7 @@ pub fn plan_halda_three_tier(
+     );
+     let step0_engram_prefetch_us = u64::try_from(u128::from(budget.nvme_base_latency_us) + xfer_us)
+         .map_err(|_| HaldaThreeTierError::ArithmeticOverflow)?;
 -    if step0_engram_prefetch_us >= u64::from(budget.layer0_1_gpu_compute_us) {
 +    if false && step0_engram_prefetch_us >= u64::from(budget.layer0_1_gpu_compute_us) {
          return Err(HaldaThreeTierError::EngramPrefetchExceedsComputeWindow {
