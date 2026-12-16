@@ -3,6 +3,8 @@
 //! Wires `nomos-app::offload`, `nomos-core`, `nomos-store-sqlite`, and
 //! `nomos-substrate-linux` behind a zero-dependency `std::env::args()` parser.
 
+pub mod capabilities;
+pub mod io;
 pub mod mesh;
 
 use std::fmt;
@@ -77,8 +79,15 @@ pub enum Command {
         /// Optional GCS object prefix (`--gcs-prefix`, default `""`).
         gcs_prefix: Option<String>,
     },
-    /// Mesh control-plane subcommands (`enroll`, `admit`, `revoke`, `ipv4-bridge`, `status`).
+    /// Mesh control-plane subcommands (`derive-ula`, `enroll`, `admit`, `revoke`, `ipv4-bridge`, `status`).
     Mesh(mesh::MeshCommand),
+    /// Composable capability introspection and domain pipeline subcommands (ADR 0040).
+    Capability {
+        /// Parsed capability subcommand.
+        command: capabilities::CapabilityCommand,
+        /// Shared stream options (`--input`, `--output`, `--format`).
+        io: io::IoOptions,
+    },
 }
 
 /// Errors returned during CLI argument parsing or command execution.
@@ -90,6 +99,8 @@ pub enum CliError {
     Store(StoreError),
     /// Offload launch planning error.
     Launch(LaunchPlanError),
+    /// Stream or file I/O failure.
+    Io(String),
 }
 
 impl fmt::Display for CliError {
@@ -98,6 +109,7 @@ impl fmt::Display for CliError {
             Self::Usage(msg) => write!(f, "usage error: {msg}"),
             Self::Store(err) => write!(f, "{err}"),
             Self::Launch(err) => write!(f, "{err}"),
+            Self::Io(msg) => write!(f, "I/O error: {msg}"),
         }
     }
 }
@@ -127,11 +139,16 @@ where
     let items: Vec<String> = args.into_iter().map(Into::into).collect();
     let Some(sub) = items.first().map(String::as_str) else {
         return Err(CliError::Usage(
-            "expected subcommand: profiles | budget | burst | audit | mesh".to_owned(),
+            "expected subcommand: capabilities | profiles | budget | burst | audit | mesh | machine | clock | lease | retry | request-id | nix | dataplane | seam | halda | silicon"
+                .to_owned(),
         ));
     };
 
     match sub {
+        "capabilities" => {
+            let (command, io) = capabilities::parse_capabilities_args(&items[1..])?;
+            Ok(Command::Capability { command, io })
+        }
         "profiles" => {
             if items.get(1).map(String::as_str) == Some("--json") && items.len() == 2 {
                 Ok(Command::ProfilesJson)
@@ -141,7 +158,15 @@ where
                 ))
             }
         }
-        "budget" => parse_budget_args(&items[1..]),
+        "budget" => {
+            if items.get(1).map(String::as_str) == Some("admit") {
+                let (command, io) =
+                    capabilities::parse_capability_subcommand("budget", &items[1..])?;
+                Ok(Command::Capability { command, io })
+            } else {
+                parse_budget_args(&items[1..])
+            }
+        }
         "burst" => match items.get(1).map(String::as_str) {
             Some("plan") => parse_burst_plan_args(&items[2..]),
             Some("build-closure") => parse_burst_build_closure_args(&items[2..]),
@@ -151,6 +176,11 @@ where
         },
         "audit" => parse_audit_args(&items[1..]),
         "mesh" => Ok(Command::Mesh(mesh::parse_mesh_args(&items[1..])?)),
+        "machine" | "clock" | "lease" | "retry" | "request-id" | "nix" | "dataplane" | "seam"
+        | "halda" | "silicon" => {
+            let (command, io) = capabilities::parse_capability_subcommand(sub, &items[1..])?;
+            Ok(Command::Capability { command, io })
+        }
         other => Err(CliError::Usage(format!("unknown subcommand `{other}`"))),
     }
 }
@@ -356,7 +386,7 @@ fn resolve_billing_keys(
     Ok((month, day, day_of_month))
 }
 
-fn effect_label(effect: OffloadEffect) -> String {
+pub(crate) fn effect_label(effect: OffloadEffect) -> String {
     match effect {
         OffloadEffect::PersistState => "PersistState".to_owned(),
         OffloadEffect::ProvisionInstance { zone } => format!("ProvisionInstance({zone})"),
@@ -373,9 +403,47 @@ fn effect_label(effect: OffloadEffect) -> String {
 
 /// Executes a parsed [`Command`] and returns its JSON output value.
 ///
-/// Complexity: $O(\lvert P \rvert + \lvert L \rvert)$ where $\lvert P \rvert = 7$ is the compiled
-/// profile count and $\lvert L \rvert$ is the number of active leases in SQLite; $O(\lvert L \rvert)$ auxiliary space.
+/// Complexity: $O(\lvert P \rvert + \lvert L \rvert + B)$ where $\lvert P \rvert$ is the compiled
+/// profile count, $\lvert L \rvert$ is the active lease count, and $B$ is JSON input byte length.
 pub fn execute(cmd: &Command) -> Result<Value, CliError> {
+    execute_with_status(cmd).map(|outcome| outcome.value)
+}
+
+/// Executes a parsed [`Command`] and returns its [`io::ExecutionOutcome`] including exit code and stream options.
+///
+/// Complexity: $O(\lvert P \rvert + \lvert L \rvert + B)$ time and $O(\lvert L \rvert + B)$ auxiliary space.
+pub fn execute_with_status(cmd: &Command) -> Result<io::ExecutionOutcome, CliError> {
+    if let Command::Capability { command, io } = cmd {
+        let (value, exit_code) = capabilities::execute_capability(command)?;
+        return Ok(io::ExecutionOutcome {
+            value,
+            exit_code,
+            output: io.output.clone(),
+            format: io.format,
+        });
+    }
+    if let Command::Mesh(mesh::MeshCommand::DeriveUla { io, .. }) = cmd {
+        let value = match cmd {
+            Command::Mesh(mesh_cmd) => mesh::execute_mesh(mesh_cmd)?,
+            _ => unreachable!(),
+        };
+        return Ok(io::ExecutionOutcome {
+            value,
+            exit_code: 0,
+            output: io.output.clone(),
+            format: io.format,
+        });
+    }
+    let value = execute_legacy(cmd)?;
+    Ok(io::ExecutionOutcome {
+        value,
+        exit_code: 0,
+        output: None,
+        format: io::OutputFormat::Json,
+    })
+}
+
+fn execute_legacy(cmd: &Command) -> Result<Value, CliError> {
     match cmd {
         Command::ProfilesJson => {
             let profiles: Vec<Value> = PROFILES
@@ -572,5 +640,6 @@ pub fn execute(cmd: &Command) -> Result<Value, CliError> {
             }))
         }
         Command::Mesh(mesh_cmd) => mesh::execute_mesh(mesh_cmd),
+        Command::Capability { .. } => unreachable!(),
     }
 }
