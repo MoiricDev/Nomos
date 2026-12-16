@@ -64,6 +64,12 @@ in
       default = false;
       description = "Enable the sovereign Spindle/Acumen/HexCore service and observability seam.";
     };
+
+    enableSiliconGovernor = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Enable the phase-aware Silicon Governor host module (ADR 0039).";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -100,6 +106,10 @@ in
     };
 
     services.nomos.sovereignSeam = lib.mkIf cfg.enableSovereignSeam {
+      enable = lib.mkDefault true;
+    };
+
+    services.nomos.siliconGovernor = lib.mkIf cfg.enableSiliconGovernor {
       enable = lib.mkDefault true;
     };
 
