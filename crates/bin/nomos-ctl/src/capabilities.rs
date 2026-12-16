@@ -770,37 +770,52 @@ fn execute_silicon_preflight(payload: &Value) -> Result<(Value, u8), CliError> {
         | "sm_86"
         | "rtx3050ti"
         | "rtx-3050-ti"
+        | "RTX 3050 Ti Laptop"
         | "RTX 3050 Ti Laptop GPU" => GpuComputeClass::GeForceAmpereSm86,
-        "unthrottled_other" | "other" => GpuComputeClass::UnthrottledOther,
+        "unthrottled_other" | "other" | "H100 SXM" | "A100 80GB SXM" | "B200 SXM" | "L4"
+        | "h100" | "a100" | "b200" | "g4" | "l4" | "sm_80" | "sm_89" | "sm_90" | "sm_90a"
+        | "sm_100" | "sm_100a" | "sm_120" => GpuComputeClass::UnthrottledOther,
         other if other.contains("3050") || other.contains("sm_86") => {
             GpuComputeClass::GeForceAmpereSm86
         }
         other => return Err(CliError::Usage(format!("invalid gpu_class `{other}`"))),
     };
 
-    let prec_raw = payload
+    let requested_precision = if let Some(explicit) = payload
         .get("requested_precision")
         .or_else(|| payload.get("tensor_precision"))
+        .or_else(|| payload.get("precision"))
         .and_then(Value::as_str)
-        .or_else(|| match payload.get("status").and_then(Value::as_str) {
-            Some("rerouted") => Some("fp16_accum_fp32"),
-            Some("allowed") => Some("int8_accum_int32"),
-            _ => None,
-        })
-        .ok_or_else(|| {
-            CliError::Usage(
-                "missing `requested_precision`, `tensor_precision`, or Anvil `status`".to_owned(),
-            )
-        })?;
-    let requested_precision = match prec_raw {
-        "fp16_accum_fp32" => TensorPrecisionMode::Fp16AccumFp32,
-        "fp16_accum_fp16" => TensorPrecisionMode::Fp16AccumFp16,
-        "int8_accum_int32" => TensorPrecisionMode::Int8AccumInt32,
-        other => {
-            return Err(CliError::Usage(format!(
-                "invalid requested_precision `{other}`"
-            )));
+    {
+        match explicit {
+            "fp16_accum_fp32" | "fp16-fp32" | "bf16-fp32" | "bf16_accum_fp32" => {
+                TensorPrecisionMode::Fp16AccumFp32
+            }
+            "fp16_accum_fp16" | "fp16-fp16" => TensorPrecisionMode::Fp16AccumFp16,
+            "int8_accum_int32" | "int8-int32" => TensorPrecisionMode::Int8AccumInt32,
+            other => {
+                return Err(CliError::Usage(format!(
+                    "invalid requested_precision `{other}`"
+                )));
+            }
         }
+    } else if matches!(
+        payload.get("status").and_then(Value::as_str),
+        Some("rerouted")
+    ) {
+        TensorPrecisionMode::Fp16AccumFp32
+    } else if let Some(mma_shape) = payload.get("mma_shape").and_then(Value::as_str) {
+        match mma_shape {
+            "M16N8K16F32" => TensorPrecisionMode::Fp16AccumFp32,
+            "M16N8K16F16" => TensorPrecisionMode::Fp16AccumFp16,
+            "M16N8K32S32" => TensorPrecisionMode::Int8AccumInt32,
+            other => return Err(CliError::Usage(format!("invalid mma_shape `{other}`"))),
+        }
+    } else {
+        return Err(CliError::Usage(
+            "missing `requested_precision`, `tensor_precision`, `precision`, or `mma_shape`"
+                .to_owned(),
+        ));
     };
 
     let bar1_aperture_bytes = payload
