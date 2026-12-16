@@ -41,6 +41,8 @@ Each row is a test the [semantic-mutant corpus](../../tests/semantic-mutants/REA
 | `graph::tests::a_cycle_through_after_edges_is_rejected` | N4 | SM-WARP-003 | `crates/core/nomos-warp/src/graph.rs` | its pin |
 | `halda_psi_yield_daily_driver_safety_oracle` | N9 | SM-DATAPLANE-012 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
 | `halda_ram_budget_and_remote_rtt_boundary_oracle` | N12 | SM-DATAPLANE-013 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
+| `halda_three_tier_qwen4_engram_placement_and_prefetch_oracle` | N12 | SM-DATAPLANE-014 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
+| `hardware_lockout_preflight_sm86_bar1_uma_epp_oracle` | N12 | SM-GOVERNOR-003 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
 | `id::tests::request_id_is_never_all_zeros_and_sets_rfc4122_bits` | N12 | SM-REQID-001 | `crates/core/nomos-core/src/id.rs` | its pin |
 | `ipv4_bridge_expires_on_boottime_suspend_and_boot_id_reboot` | N5 | SM-CLOCK-001 | `crates/core/nomos-core/tests/mesh_ula_oracle.rs` | its path |
 | `kernel::tests::a_unit_refreshes_exactly_when_its_source_acts` | N2, N3 | SM-TRANSITION-009, SM-WARP-007 | `crates/app/nomos-app/src/kernel/tests.rs` | its pin |
