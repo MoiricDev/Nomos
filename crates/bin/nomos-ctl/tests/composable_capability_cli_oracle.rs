@@ -30,17 +30,24 @@ fn run_ctl_raw(args: &[&str], stdin_bytes: Option<&[u8]>) -> Output {
         cmd.stdin(Stdio::piped());
     }
     let mut child = cmd.spawn().expect("spawn nomos-ctl");
-    if let Some(bytes) = stdin_bytes {
+    let writer = stdin_bytes.map(|bytes| {
         let mut handle = child.stdin.take().expect("stdin pipe");
-        if let Err(err) = handle.write_all(bytes) {
-            assert_eq!(
-                err.kind(),
-                std::io::ErrorKind::BrokenPipe,
-                "unexpected stdin write error: {err}"
-            );
-        }
+        let owned = bytes.to_vec();
+        std::thread::spawn(move || {
+            if let Err(err) = handle.write_all(&owned) {
+                assert_eq!(
+                    err.kind(),
+                    std::io::ErrorKind::BrokenPipe,
+                    "unexpected stdin write error: {err}"
+                );
+            }
+        })
+    });
+    let output = child.wait_with_output().expect("wait nomos-ctl");
+    if let Some(handle) = writer {
+        handle.join().expect("join stdin writer thread");
     }
-    child.wait_with_output().expect("wait nomos-ctl")
+    output
 }
 
 fn run_ctl_json(args: &[&str], stdin_json: Option<&Value>, expected_code: i32) -> Value {
@@ -1131,6 +1138,186 @@ fn post_von_neumann_cold_slab_megakernel_and_edge_governor_cli_pipelines() {
         run_ctl_raw(
             &["silicon", "guard-megakernel", "--input", "-"],
             Some(b"[]")
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+
+    // BLOCKER-1: Duplicate JSON keys at root, nested object, and inside arrays -> exit 2.
+    assert_eq!(
+        run_ctl_raw(
+            &["silicon", "guard-megakernel", "--input", "-", "--format", "json"],
+            Some(
+                br#"{"gpu_class":"sm_86","sm_count":"WRONG_TYPE","sm_count":20,"max_active_blocks_per_sm":16,"requested_blocks":999999,"requested_blocks":160,"doorbell_mode":"pcie_gpu_spin_poll","doorbell_mode":"asymmetric_doorbell_only"}"#,
+            ),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    let cold_dup_nested = format!(
+        r#"{{"budget":{{"t0_vram_budget_bytes":{},"t1_ram_budget_bytes":{},"t1_os_headroom_bytes":{},"t2_nvme_budget_bytes":{},"nvme_odirect_mib_per_s":3359,"nvme_base_latency_us":80,"layer0_1_gpu_compute_us":800,"t1_max_hot_experts":128,"t1_zram_isolated":"EVIL","t1_zram_isolated":true,"les_mtp_overlap_window_us":1200}},"workload":{{"t0_trunk_and_attention_bytes":{},"t1_hot_expert_pool_bytes":{},"t1_hot_expert_count":9999,"t1_hot_expert_count":128,"t2_sgntegrm_bytes":{},"t2_sgntmoe_cold_bytes":{},"engram_step0_read_bytes":65536,"cold_expert_prefetch_bytes":{}}}}}"#,
+        4096 * mib,
+        7270 * mib,
+        1024 * mib,
+        65536 * mib,
+        2800 * mib,
+        5120 * mib,
+        16384 * mib,
+        12288 * mib,
+        2 * mib,
+    );
+    assert_eq!(
+        run_ctl_raw(
+            &[
+                "halda",
+                "admit-cold-slab",
+                "--input",
+                "-",
+                "--format",
+                "json"
+            ],
+            Some(cold_dup_nested.as_bytes()),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    assert_eq!(
+        run_ctl_raw(
+            &["seam", "plan", "--input", "-"],
+            Some(
+                br#"{"endpoints":[{"role":"spindle","socket_path":"/tmp/bad","socket_path":"/run/nomos/spindle.sock","probe":"reachable"}]}"#,
+            ),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+
+    // BLOCKER-2: Simultaneous conflicting or wrong-typed GPU alias keys -> exit 2.
+    assert_eq!(
+        run_ctl_raw(
+            &["silicon", "guard-megakernel", "--input", "-", "--format", "json"],
+            Some(
+                br#"{"gpu_class":"h100","gpu_arch":"sm_86","gpu":12345,"sm_count":20,"max_active_blocks_per_sm":32,"requested_blocks":640,"doorbell_mode":"asymmetric_doorbell_only"}"#,
+            ),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    assert_eq!(
+        run_ctl_raw(
+            &["silicon", "guard-megakernel", "--input", "-", "--format", "json"],
+            Some(
+                br#"{"gpu_class":"h100","gpu_arch":"h100","sm_count":20,"max_active_blocks_per_sm":32,"requested_blocks":640,"doorbell_mode":"asymmetric_doorbell_only"}"#,
+            ),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+
+    // BLOCKER-3: Duplicate single-valued CLI flags and mutually exclusive --input + direct flag -> exit 2.
+    let mega_payload = mega_ok_in.to_string();
+    assert_eq!(
+        run_ctl_raw(
+            &[
+                "silicon",
+                "guard-megakernel",
+                "--input",
+                "/nonexistent/should/fail",
+                "--input",
+                "-",
+                "--format",
+                "text",
+                "--format",
+                "json",
+            ],
+            Some(mega_payload.as_bytes()),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    assert_eq!(
+        run_ctl_raw(
+            &[
+                "silicon",
+                "guard-megakernel",
+                "--input",
+                "-",
+                "--format",
+                "text",
+                "--format",
+                "json",
+            ],
+            Some(mega_payload.as_bytes()),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    assert_eq!(
+        run_ctl_raw(
+            &[
+                "request-id",
+                "derive",
+                "--seed-hex",
+                &"00".repeat(32),
+                "--input",
+                "/nonexistent/file.json",
+            ],
+            None,
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    assert_eq!(
+        run_ctl_raw(
+            &[
+                "nix",
+                "parse-store-path",
+                "--path",
+                "/nix/store/0123456789abcdfghijklmnpqrsvwxyz-nomos-cell",
+                "--input",
+                "/nonexistent/file.json",
+            ],
+            None,
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    assert_eq!(
+        run_ctl_raw(
+            &[
+                "mesh",
+                "derive-ula",
+                "--node-id",
+                "g15-01",
+                "--input",
+                "/nonexistent/file.json",
+            ],
+            None,
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+    assert_eq!(
+        run_ctl_raw(&["budget", "--db", "/tmp/a.db", "--db", "/tmp/b.db"], None,)
+            .status
+            .code(),
+        Some(2)
+    );
+    assert_eq!(
+        run_ctl_raw(
+            &["mesh", "derive-ula", "--node-id", "a", "--node-id", "b",],
+            None,
         )
         .status
         .code(),
