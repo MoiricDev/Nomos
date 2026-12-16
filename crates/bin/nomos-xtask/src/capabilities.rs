@@ -29,6 +29,8 @@ pub enum CapabilityCode {
     CapabilityLayerViolation,
     /// An `active` capability lacks an `active` semantic-mutant anchor in `corpus.toml`.
     CapabilityUnanchoredByMutant,
+    /// An `active` capability lacks a non-empty `api_surface` or `cli_command` (ADR 0040).
+    CapabilityMissingSurface,
 }
 
 impl CapabilityCode {
@@ -39,6 +41,7 @@ impl CapabilityCode {
             CapabilityCode::CapabilityOwnerAbsent => "capability-owner-absent",
             CapabilityCode::CapabilityLayerViolation => "capability-layer-violation",
             CapabilityCode::CapabilityUnanchoredByMutant => "capability-unanchored-by-mutant",
+            CapabilityCode::CapabilityMissingSurface => "capability-missing-surface",
         }
     }
 
@@ -48,6 +51,7 @@ impl CapabilityCode {
             CapabilityCode::CapabilityOwnerAbsent => "MISSING",
             CapabilityCode::CapabilityLayerViolation => "FORBIDDEN",
             CapabilityCode::CapabilityUnanchoredByMutant => "UNANCHORED",
+            CapabilityCode::CapabilityMissingSurface => "MISSING",
         }
     }
 }
@@ -101,6 +105,12 @@ pub struct CapabilityEntry {
     /// Text patterns that must not appear in non-owner crates.
     #[serde(default)]
     pub forbid_redefinition: Vec<String>,
+    /// Exported programmatic API entry point in `nomos-app` (ADR 0040).
+    #[serde(default)]
+    pub api_surface: String,
+    /// Composable `nomos-ctl` CLI command exposing this capability (ADR 0040).
+    #[serde(default)]
+    pub cli_command: String,
     /// Active semantic-mutant identifiers (`SM-*`) that anchor this capability.
     #[serde(default)]
     pub semantic_mutants: Vec<String>,
@@ -309,6 +319,23 @@ pub fn check_with_corpus(
                 &crates,
                 &mut violations,
             )?;
+        }
+
+        if entry.status == Status::Active {
+            if entry.api_surface.trim().is_empty() {
+                violations.push(CapabilityViolation {
+                    code: CapabilityCode::CapabilityMissingSurface,
+                    capability: name.clone(),
+                    detail: "active capability declares no `api_surface` (ADR 0040)".to_owned(),
+                });
+            }
+            if entry.cli_command.trim().is_empty() {
+                violations.push(CapabilityViolation {
+                    code: CapabilityCode::CapabilityMissingSurface,
+                    capability: name.clone(),
+                    detail: "active capability declares no `cli_command` (ADR 0040)".to_owned(),
+                });
+            }
         }
 
         if entry.status == Status::Active
@@ -569,6 +596,8 @@ mod tests {
 owner = "nomos-core::ClockStamp"
 layer = "core"
 status = "active"
+api_surface = "nomos-app::capabilities::compare_clock_stamps"
+cli_command = "nomos-ctl clock compare"
 consumers = ["nomos-app"]
 forbid_redefinition = ["struct ClockStamp"]
 "#,
@@ -593,6 +622,8 @@ forbid_redefinition = ["struct ClockStamp"]
 owner = "nomos-core::ClockStamp"
 layer = "core"
 status = "active"
+api_surface = "nomos-app::capabilities::compare_clock_stamps"
+cli_command = "nomos-ctl clock compare"
 consumers = ["nomos-app"]
 forbid_redefinition = ["struct ClockStamp"]
 "#,
@@ -625,6 +656,8 @@ forbid_redefinition = ["struct ClockStamp"]
 owner = "nomos-core::time::ClockStamp"
 layer = "core"
 status = "active"
+api_surface = "nomos-app::capabilities::compare_clock_stamps"
+cli_command = "nomos-ctl clock compare"
 consumers = []
 forbid_redefinition = []
 "#,
@@ -658,6 +691,8 @@ forbid_redefinition = []
 owner = "nomos-app::Driver"
 layer = "app"
 status = "active"
+api_surface = "nomos-app::Driver"
+cli_command = "nomos-ctl driver"
 consumers = ["nomos-core"]
 forbid_redefinition = []
 "#,
@@ -690,6 +725,8 @@ forbid_redefinition = []
 owner = "nomos-core::ClockStamp"
 layer = "core"
 status = "active"
+api_surface = "nomos-app::capabilities::compare_clock_stamps"
+cli_command = "nomos-ctl clock compare"
 consumers = []
 forbid_redefinition = []
 "#,
@@ -725,6 +762,8 @@ status = "planned"
 owner = "nomos-core::ClockStamp"
 layer = "core"
 status = "active"
+api_surface = "nomos-app::capabilities::compare_clock_stamps"
+cli_command = "nomos-ctl clock compare"
 consumers = []
 forbid_redefinition = []
 semantic_mutants = ["SM-CLOCK-001"]
@@ -736,6 +775,40 @@ semantic_mutants = ["SM-CLOCK-001"]
         assert_eq!(
             report_planned.violations[0].code,
             CapabilityCode::CapabilityUnanchoredByMutant
+        );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn negative_control_missing_api_or_cli_surface() {
+        let root = temp_workspace("missing-surface");
+        write_crate(&root, "core", "nomos-core", "pub struct ClockStamp;\n");
+        let reg = root.join("capabilities.toml");
+        std::fs::write(
+            &reg,
+            r#"
+[capabilities.clock-stamp]
+owner = "nomos-core::ClockStamp"
+layer = "core"
+status = "active"
+consumers = []
+forbid_redefinition = []
+"#,
+        )
+        .expect("write registry");
+
+        let report = check_with_registry(&root, &reg).expect("check");
+        assert_eq!(report.violations.len(), 2);
+        assert!(
+            report
+                .violations
+                .iter()
+                .all(|v| v.code == CapabilityCode::CapabilityMissingSurface)
+        );
+        assert!(
+            report.violations[0]
+                .to_string()
+                .starts_with("MISSING [capability-missing-surface]")
         );
         let _ = std::fs::remove_dir_all(&root);
     }
