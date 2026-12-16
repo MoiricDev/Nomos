@@ -5,6 +5,7 @@
 //! `[ClassBudget; 4]`, and sustained-pressure cooldown refreshing.
 
 mod math;
+pub mod silicon;
 pub mod types;
 
 use math::{
@@ -12,6 +13,11 @@ use math::{
     memory_ratio_bps,
 };
 pub use math::{budgets_for_tier, budgets_for_tier_scaled};
+pub use silicon::{
+    CLOCK_FLOOR_RATCHET_STEP_MHZ, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, SiliconGovernor,
+    SiliconGovernorConfig, SiliconGovernorDecision, SiliconHealthSignal, SiliconHealthStatus,
+    SiliconPhase, SiliconProfileDirective, SiliconSample, step_silicon_governor,
+};
 pub use types::{
     BPS_SCALE, ClassBudget, GOVERNOR_WINDOW, GovernorConfig, GovernorDirective, GovernorForecast,
     GovernorReason, PressureTier, ResourceSample, ServiceClass,

@@ -2,6 +2,7 @@
 //! GGUF v3 4 KiB alignment validation, and Cezanne SMU clock decoding (ADR 0034).
 
 pub mod gguf;
+pub mod halda;
 pub mod moe;
 pub mod seam;
 pub mod smu;
@@ -10,6 +11,11 @@ pub mod storage;
 pub use gguf::{
     GGUF_MAGIC, GGUF_V3_VERSION, GgufAlignmentError, GgufV3Layout, MIN_DIRECT_ALIGN_BYTES,
     validate_gguf_v3_alignment,
+};
+pub use halda::{
+    HALDA_MIB_BYTES, HALDA_PSI_BPS_SCALE, HaldaLayerSpec, HaldaLinkKind, HaldaNodeAllocation,
+    HaldaNodeSpec, HaldaPlacementConfig, HaldaPlacementPlan, HaldaPlanError, MAX_HALDA_LAYERS,
+    MAX_HALDA_NODES, plan_halda_placement,
 };
 pub use moe::{
     ColdSkipDecision, ColdSkipPlan, ColdSkipPolicy, CrossoverInput, DEFAULT_IO_UTILIZATION_CAP_BPS,
