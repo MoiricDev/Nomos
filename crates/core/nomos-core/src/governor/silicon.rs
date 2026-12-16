@@ -472,3 +472,408 @@ impl HardwareLockoutPreflight {
         }
     }
 }
+
+/// Streaming Multiprocessor count on `g15-01` GeForce Ampere (`sm_86`, RTX 3050 Ti Mobile).
+pub const SM86_SM_COUNT: u32 = 20;
+
+/// Hardware ceiling of resident thread blocks per SM on GeForce Ampere (`sm_86`).
+pub const SM86_MAX_ACTIVE_BLOCKS_PER_SM: u32 = 16;
+
+/// Maximum concurrent persistent blocks on `sm_86` (`16 * 20 = 320`).
+pub const SM86_MAX_PERSISTENT_BLOCKS: u32 = SM86_SM_COUNT * SM86_MAX_ACTIVE_BLOCKS_PER_SM;
+
+/// Host-to-device synchronization mode for persistent `SDD` megakernels (ADR 0041).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MegakernelDoorbellMode {
+    /// Host rings an asynchronous device doorbell; GPU never spin-polls host memory over PCIe.
+    AsymmetricDoorbellOnly,
+    /// GPU thread blocks spin-poll pinned host memory over PCIe (forbidden: starves H2D transfers).
+    PcieGpuSpinPoll,
+}
+
+/// Persistent `SDD` megakernel launch configuration evaluated by [`MegakernelOccupancyGuard`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MegakernelLaunchSpec {
+    /// GPU compute architecture class.
+    pub gpu_class: GpuComputeClass,
+    /// Streaming Multiprocessor count on the target GPU (`20` on `sm_86`).
+    pub sm_count: u32,
+    /// Maximum resident thread blocks per SM (`16` hardware ceiling on `sm_86`).
+    pub max_active_blocks_per_sm: u32,
+    /// Requested persistent grid block count (`requested_blocks`).
+    pub requested_blocks: u32,
+    /// Synchronization doorbell mode (`AsymmetricDoorbellOnly` required).
+    pub doorbell_mode: MegakernelDoorbellMode,
+}
+
+/// Deterministic rejection reason emitted by [`MegakernelOccupancyGuard::evaluate`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MegakernelRejectReason {
+    /// Launch geometry declared zero SMs, zero blocks/SM, zero requested blocks, or overflowed `u32`.
+    InvalidLaunchGeometry,
+    /// `sm_86` configuration claimed `max_active_blocks_per_sm > 16`.
+    Sm86HardwareOccupancyCapExceeded,
+    /// `requested_blocks > max_active_blocks_per_sm * sm_count` (persistent CTA deadlock risk).
+    OccupancyDeadlockRisk,
+    /// GPU spin-polling over PCIe requested instead of `AsymmetricDoorbellOnly`.
+    PcieSpinPollForbidden,
+}
+
+/// Deterministic evaluation report emitted by [`MegakernelOccupancyGuard::evaluate`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MegakernelGuardReport {
+    /// True only when launch geometry, occupancy bound, and doorbell mode all pass.
+    pub admitted: bool,
+    /// Nomos [`Assessment`]: `Satisfied`, `Variance`, or `Indeterminate` (N13).
+    pub assessment: Assessment,
+    /// Maximum concurrent resident blocks (`max_active_blocks_per_sm * sm_count`).
+    pub max_concurrent_blocks: u32,
+    /// Remaining concurrent block headroom (`max_concurrent_blocks.saturating_sub(requested_blocks)`).
+    pub occupancy_headroom_blocks: u32,
+    /// True when `requested_blocks <= max_concurrent_blocks` and architecture occupancy cap holds.
+    pub occupancy_safe: bool,
+    /// True when `doorbell_mode == MegakernelDoorbellMode::AsymmetricDoorbellOnly`.
+    pub doorbell_safe: bool,
+    /// First deterministic rejection reason when `admitted == false`.
+    pub reject_reason: Option<MegakernelRejectReason>,
+}
+
+/// Pure `#![no_std]` persistent megakernel occupancy deadlock and doorbell guard (ADR 0041).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct MegakernelOccupancyGuard;
+
+impl MegakernelOccupancyGuard {
+    /// Rejects any persistent `SDD` launch where `requested_blocks > max_active_blocks_per_sm * sm_count`,
+    /// where `sm_86` claims `> 16` blocks/SM, or where PCIe GPU spin-polling is requested.
+    ///
+    /// Complexity: $O(1)$ time, $O(1)$ auxiliary stack space (zero heap allocations).
+    #[must_use]
+    pub fn evaluate(spec: &MegakernelLaunchSpec) -> MegakernelGuardReport {
+        let doorbell_safe = spec.doorbell_mode == MegakernelDoorbellMode::AsymmetricDoorbellOnly;
+        if spec.sm_count == 0 || spec.max_active_blocks_per_sm == 0 || spec.requested_blocks == 0 {
+            return MegakernelGuardReport {
+                admitted: false,
+                assessment: Assessment::Indeterminate(Reason::CollectionFailed(
+                    CollectionFailure::Unsupported,
+                )),
+                max_concurrent_blocks: 0,
+                occupancy_headroom_blocks: 0,
+                occupancy_safe: false,
+                doorbell_safe,
+                reject_reason: Some(MegakernelRejectReason::InvalidLaunchGeometry),
+            };
+        }
+        let Some(max_concurrent_blocks) = spec.sm_count.checked_mul(spec.max_active_blocks_per_sm)
+        else {
+            return MegakernelGuardReport {
+                admitted: false,
+                assessment: Assessment::Indeterminate(Reason::CollectionFailed(
+                    CollectionFailure::Unsupported,
+                )),
+                max_concurrent_blocks: 0,
+                occupancy_headroom_blocks: 0,
+                occupancy_safe: false,
+                doorbell_safe,
+                reject_reason: Some(MegakernelRejectReason::InvalidLaunchGeometry),
+            };
+        };
+
+        if spec.gpu_class == GpuComputeClass::GeForceAmpereSm86
+            && spec.max_active_blocks_per_sm > SM86_MAX_ACTIVE_BLOCKS_PER_SM
+        {
+            return MegakernelGuardReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::ValueDiffers),
+                max_concurrent_blocks,
+                occupancy_headroom_blocks: 0,
+                occupancy_safe: false,
+                doorbell_safe,
+                reject_reason: Some(MegakernelRejectReason::Sm86HardwareOccupancyCapExceeded),
+            };
+        }
+
+        let occupancy_safe = spec.requested_blocks <= max_concurrent_blocks;
+        let occupancy_headroom_blocks = max_concurrent_blocks.saturating_sub(spec.requested_blocks);
+        if !occupancy_safe {
+            return MegakernelGuardReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::Broken),
+                max_concurrent_blocks,
+                occupancy_headroom_blocks,
+                occupancy_safe,
+                doorbell_safe,
+                reject_reason: Some(MegakernelRejectReason::OccupancyDeadlockRisk),
+            };
+        }
+        if !doorbell_safe {
+            return MegakernelGuardReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::ValueDiffers),
+                max_concurrent_blocks,
+                occupancy_headroom_blocks,
+                occupancy_safe,
+                doorbell_safe,
+                reject_reason: Some(MegakernelRejectReason::PcieSpinPollForbidden),
+            };
+        }
+
+        MegakernelGuardReport {
+            admitted: true,
+            assessment: Assessment::Satisfied,
+            max_concurrent_blocks,
+            occupancy_headroom_blocks,
+            occupancy_safe,
+            doorbell_safe,
+            reject_reason: None,
+        }
+    }
+}
+
+/// Verified `g15-01` steady decode GPU SM efficiency sweet spot (`1350 MHz`).
+pub const G15_STEADY_DECODE_SM_CLOCK_MHZ: u32 = 1_350;
+
+/// Verified `g15-01` prefill burst GPU SM clock ceiling (`1695 MHz`).
+pub const G15_PREFILL_BURST_SM_CLOCK_MHZ: u32 = 1_695;
+
+/// Verified `g15-01` 1:1:1 Ryzen Infinity Fabric (`FCLK`) lock frequency (`1600 MHz`).
+pub const G15_FABRIC_LOCK_FCLK_MHZ: u32 = 1_600;
+
+/// Minimum Linux real-time `SCHED_FIFO` static priority (`1`).
+pub const SCHED_FIFO_MIN_PRIORITY: u8 = 1;
+
+/// Maximum Linux real-time `SCHED_FIFO` static priority (`99`).
+pub const SCHED_FIFO_MAX_PRIORITY: u8 = 99;
+
+/// Default minimum admitted `SCHED_FIFO` priority for `io_uring`/doorbell pollers (`50`).
+pub const DEFAULT_POLLER_FIFO_MIN_PRIORITY: u8 = 50;
+
+/// Default maximum admitted `SCHED_FIFO` priority for `io_uring`/doorbell pollers (`90`).
+pub const DEFAULT_POLLER_FIFO_MAX_PRIORITY: u8 = 90;
+
+/// Linux scheduling policy observed for `io_uring` and asymmetric doorbell pollers (ADR 0041).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PollerSchedulingPolicy {
+    /// Time-sharing `SCHED_OTHER` (rejected for deterministic `io_uring`/doorbell pollers).
+    SchedOther,
+    /// Real-time `SCHED_FIFO` with static priority (`1..=99`).
+    SchedFifo {
+        /// Static `SCHED_FIFO` priority (`1..=99`).
+        priority: u8,
+    },
+}
+
+/// Static policy envelope for [`EdgeSiliconGovernor`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EdgeSiliconGovernorConfig {
+    /// Underlying GPU DVFS / SMU clock-floor ratchet configuration (`1350 MHz` decode / `1695 MHz` prefill).
+    pub silicon: SiliconGovernorConfig,
+    /// Required minimum Ryzen Infinity Fabric (`FCLK`) frequency in MHz (`1600 MHz`).
+    pub required_fclk_mhz: u32,
+    /// Minimum admitted `SCHED_FIFO` priority for `io_uring`/doorbell pollers (`>= 1`).
+    pub min_poller_fifo_priority: u8,
+    /// Maximum admitted `SCHED_FIFO` priority for `io_uring`/doorbell pollers (`<= 99`).
+    pub max_poller_fifo_priority: u8,
+}
+
+impl EdgeSiliconGovernorConfig {
+    /// Post-Von-Neumann `g15-01` profile (`1350 MHz` steady decode, `1695 MHz` prefill burst,
+    /// `1600 MHz` `FCLK`, `SCHED_FIFO` `50..=90`).
+    ///
+    /// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+    #[must_use]
+    pub const fn g15_post_von_neumann() -> Self {
+        Self {
+            silicon: SiliconGovernorConfig {
+                min_sm_clock_mhz: G15_STEADY_DECODE_SM_CLOCK_MHZ,
+                max_sm_clock_mhz: G15_PREFILL_BURST_SM_CLOCK_MHZ,
+                prefill_sm_clock_mhz: G15_PREFILL_BURST_SM_CLOCK_MHZ,
+                decode_knee_sm_clock_mhz: G15_STEADY_DECODE_SM_CLOCK_MHZ,
+                hybrid_moe_sm_clock_mhz: G15_STEADY_DECODE_SM_CLOCK_MHZ,
+                peak_mclk_mhz: 6_000,
+                base_fclk_mhz: G15_FABRIC_LOCK_FCLK_MHZ,
+                hybrid_fclk_mhz: G15_FABRIC_LOCK_FCLK_MHZ,
+                prefill_stapm_mw: 35_000,
+                decode_knee_stapm_mw: 25_000,
+                hybrid_moe_stapm_mw: 45_000,
+                quarantine_fault_threshold: 3,
+            },
+            required_fclk_mhz: G15_FABRIC_LOCK_FCLK_MHZ,
+            min_poller_fifo_priority: DEFAULT_POLLER_FIFO_MIN_PRIORITY,
+            max_poller_fifo_priority: DEFAULT_POLLER_FIFO_MAX_PRIORITY,
+        }
+    }
+}
+
+impl Default for EdgeSiliconGovernorConfig {
+    fn default() -> Self {
+        Self::g15_post_von_neumann()
+    }
+}
+
+/// One deterministic telemetry sample evaluated by [`EdgeSiliconGovernor::step`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EdgeSiliconSample<'a> {
+    /// Underlying GPU phase, SMU clock frame, observed SM clock, and hardware-health signal.
+    pub silicon: SiliconSample,
+    /// Observed `/sys/devices/system/cpu/cpufreq/policy*/energy_performance_preference`, if available.
+    pub amd_pstate_epp: Option<&'a str>,
+    /// Observed scheduler policy for the `io_uring`/doorbell poller thread, if available.
+    pub poller_scheduling: Option<PollerSchedulingPolicy>,
+}
+
+/// Complete deterministic decision emitted by [`EdgeSiliconGovernor::step`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EdgeSiliconDecision {
+    /// Underlying [`SiliconGovernorDecision`] carrying phase targets and monotonic `+45 MHz` ratchet state.
+    pub silicon_decision: SiliconGovernorDecision,
+    /// True only when clock floor, `amd-pstate-epp=performance`, `FCLK`, and `SCHED_FIFO` poller gates all pass.
+    pub admitted: bool,
+    /// Nomos [`Assessment`]: `Satisfied`, `Variance`, or `Indeterminate` (N13).
+    pub assessment: Assessment,
+    /// True when `amd-pstate-epp` equals `"performance"`.
+    pub amd_pstate_epp_performance: bool,
+    /// True when observed SMU `fclk_mhz >= required_fclk_mhz`.
+    pub fclk_locked: bool,
+    /// True when poller runs `SCHED_FIFO` inside `[min_poller_fifo_priority, max_poller_fifo_priority]`.
+    pub poller_sched_fifo_admitted: bool,
+}
+
+/// Pure `#![no_std]` dynamic decode/prefill clock, fabric lock, and `SCHED_FIFO` poller governor (ADR 0041).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EdgeSiliconGovernor {
+    inner: SiliconGovernor,
+    config: EdgeSiliconGovernorConfig,
+}
+
+impl EdgeSiliconGovernor {
+    /// Initializes an [`EdgeSiliconGovernor`] composing [`SiliconGovernor`] without redefinition.
+    ///
+    /// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+    #[must_use]
+    pub const fn new(config: EdgeSiliconGovernorConfig) -> Self {
+        Self {
+            inner: SiliconGovernor::new(config.silicon),
+            config,
+        }
+    }
+
+    /// Current monotonic GPU SM clock floor in MHz.
+    #[must_use]
+    pub const fn sm_clock_floor_mhz(&self) -> u32 {
+        self.inner.sm_clock_floor_mhz()
+    }
+
+    /// Current accumulated hardware-health state.
+    #[must_use]
+    pub const fn health_status(&self) -> SiliconHealthStatus {
+        self.inner.health_status()
+    }
+
+    /// Evaluates one [`EdgeSiliconSample`] enforcing `1350 MHz` decode / `1695 MHz` prefill burst
+    /// ratcheting, `amd-pstate-epp=performance` (`1600 MHz` `FCLK`), and `SCHED_FIFO` poller priority.
+    ///
+    /// Complexity: $O(\lvert e \rvert)$ time where $\lvert e \rvert$ is the `amd-pstate-epp` string length,
+    /// $O(1)$ auxiliary stack space (zero heap allocations).
+    pub fn step(&mut self, sample: &EdgeSiliconSample<'_>) -> EdgeSiliconDecision {
+        let silicon_decision = self.inner.step(&sample.silicon);
+
+        let epp_trimmed = sample
+            .amd_pstate_epp
+            .map(str::trim)
+            .filter(|s| !s.is_empty());
+        let amd_pstate_epp_performance = epp_trimmed == Some(AMD_PSTATE_EPP_PERFORMANCE);
+        let fclk_locked = sample
+            .silicon
+            .smu_clocks
+            .is_some_and(|smu| smu.fclk_mhz >= self.config.required_fclk_mhz);
+        let poller_sched_fifo_admitted = matches!(
+            sample.poller_scheduling,
+            Some(PollerSchedulingPolicy::SchedFifo { priority })
+                if priority >= self.config.min_poller_fifo_priority
+                    && priority <= self.config.max_poller_fifo_priority
+        );
+
+        if sample.silicon.health_signal != SiliconHealthSignal::Healthy
+            || silicon_decision.health_status == SiliconHealthStatus::Quarantined
+        {
+            return EdgeSiliconDecision {
+                silicon_decision,
+                admitted: false,
+                assessment: Assessment::Variance(Variance::Broken),
+                amd_pstate_epp_performance,
+                fclk_locked,
+                poller_sched_fifo_admitted,
+            };
+        }
+
+        if matches!(silicon_decision.assessment, Assessment::Indeterminate(_)) {
+            return EdgeSiliconDecision {
+                silicon_decision,
+                admitted: false,
+                assessment: silicon_decision.assessment,
+                amd_pstate_epp_performance,
+                fclk_locked,
+                poller_sched_fifo_admitted,
+            };
+        }
+
+        if epp_trimmed.is_none() || sample.poller_scheduling.is_none() {
+            return EdgeSiliconDecision {
+                silicon_decision,
+                admitted: false,
+                assessment: Assessment::Indeterminate(Reason::CollectionFailed(
+                    CollectionFailure::Unavailable,
+                )),
+                amd_pstate_epp_performance,
+                fclk_locked,
+                poller_sched_fifo_admitted,
+            };
+        }
+
+        if self.config.min_poller_fifo_priority < SCHED_FIFO_MIN_PRIORITY
+            || self.config.max_poller_fifo_priority > SCHED_FIFO_MAX_PRIORITY
+            || self.config.min_poller_fifo_priority > self.config.max_poller_fifo_priority
+        {
+            return EdgeSiliconDecision {
+                silicon_decision,
+                admitted: false,
+                assessment: Assessment::Indeterminate(Reason::CollectionFailed(
+                    CollectionFailure::Unsupported,
+                )),
+                amd_pstate_epp_performance,
+                fclk_locked,
+                poller_sched_fifo_admitted: false,
+            };
+        }
+
+        let admitted = silicon_decision.assessment == Assessment::Satisfied
+            && amd_pstate_epp_performance
+            && fclk_locked
+            && poller_sched_fifo_admitted;
+        let assessment = if admitted {
+            Assessment::Satisfied
+        } else {
+            Assessment::Variance(Variance::ValueDiffers)
+        };
+
+        EdgeSiliconDecision {
+            silicon_decision,
+            admitted,
+            assessment,
+            amd_pstate_epp_performance,
+            fclk_locked,
+            poller_sched_fifo_admitted,
+        }
+    }
+}
+
+/// Free-function wrapper advancing an [`EdgeSiliconGovernor`] by one [`EdgeSiliconSample`].
+///
+/// Complexity: $O(\lvert e \rvert)$ time where $\lvert e \rvert$ is the `amd-pstate-epp` string length,
+/// $O(1)$ auxiliary stack space.
+pub fn step_edge_silicon_governor(
+    state: &mut EdgeSiliconGovernor,
+    sample: &EdgeSiliconSample<'_>,
+) -> EdgeSiliconDecision {
+    state.step(sample)
+}
