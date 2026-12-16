@@ -630,3 +630,128 @@ fn lease_clock_retry_budget_request_id_mesh_nix_dataplane_seam_and_machine_pipel
     let bad_json = run_ctl_raw(&["lease", "check", "--input", "-"], Some(b"{not-json"));
     assert_eq!(bad_json.status.code(), Some(2));
 }
+
+#[test]
+fn silicon_preflight_maps_all_anvil_gpu_profiles_mma_shapes_and_rejects_tampered_sm86_allowed() {
+    let mib: u64 = 1_048_576;
+
+    // 1. Live Anvil lockout outputs for non-sm_86 cloud GPUs without host telemetry preserve N13 Indeterminate
+    //    (exit 3, 0 stderr bytes, NOT exit 2 usage error) and never flag sm_86 throttling.
+    for (gpu, mma_shape) in [
+        ("H100 SXM", "M16N8K16F32"),
+        ("A100 80GB SXM", "M16N8K16F16"),
+        ("B200 SXM", "M16N8K32S32"),
+    ] {
+        let anvil_only = json!({
+            "ok": true,
+            "status": "allowed",
+            "gpu": gpu,
+            "mma_shape": mma_shape,
+            "throughput_multiplier": 1
+        });
+        let indet = run_ctl_json(
+            &["silicon", "preflight", "--input", "-"],
+            Some(&anvil_only),
+            3,
+        );
+        assert_eq!(indet["assessment"], "indeterminate");
+        assert_eq!(indet["sm86_fp16_fp32_throttled"], false);
+        assert_eq!(indet["recommended_precision"], "keep_requested");
+
+        // Same Anvil GPU profile with complete host telemetry is admitted (exit 0).
+        let with_host = json!({
+            "ok": true,
+            "status": "allowed",
+            "gpu": gpu,
+            "mma_shape": mma_shape,
+            "bar1_bytes": 4096 * mib,
+            "vram_bytes": 4096 * mib,
+            "installed_physical_ram_bytes": 8192 * mib,
+            "usable_os_ram_bytes": 7270 * mib,
+            "max_tolerated_bios_reserved_bytes": 512 * mib,
+            "amd_pstate_epp": "performance"
+        });
+        let admitted = run_ctl_json(
+            &["silicon", "preflight", "--input", "-"],
+            Some(&with_host),
+            0,
+        );
+        assert_eq!(admitted["admitted_for_inference"], true);
+        assert_eq!(admitted["assessment"], "satisfied");
+        assert_eq!(admitted["sm86_fp16_fp32_throttled"], false);
+    }
+
+    // 2. Tampered sm_86 payload claiming status=allowed with FP16->FP32 mma_shape MUST be rejected (exit 3).
+    let tampered_sm86 = json!({
+        "ok": true,
+        "status": "allowed",
+        "gpu": "RTX 3050 Ti Laptop",
+        "mma_shape": "M16N8K16F32",
+        "bar1_bytes": 4096 * mib,
+        "vram_bytes": 4096 * mib,
+        "installed_physical_ram_bytes": 8192 * mib,
+        "usable_os_ram_bytes": 7270 * mib,
+        "max_tolerated_bios_reserved_bytes": 512 * mib,
+        "amd_pstate_epp": "performance"
+    });
+    let tampered_out = run_ctl_json(
+        &["silicon", "preflight", "--input", "-"],
+        Some(&tampered_sm86),
+        3,
+    );
+    assert_eq!(tampered_out["admitted_for_inference"], false);
+    assert_eq!(tampered_out["sm86_fp16_fp32_throttled"], true);
+    assert_eq!(
+        tampered_out["recommended_precision"],
+        "int8_accum_int32_or_fp16_accum_fp16"
+    );
+
+    // 3. Valid sm_86 allowed with unthrottled FP16->FP16 mma_shape is admitted (exit 0).
+    let mut valid_sm86_f16 = tampered_sm86.clone();
+    valid_sm86_f16["mma_shape"] = json!("M16N8K16F16");
+    let valid_out = run_ctl_json(
+        &["silicon", "preflight", "--input", "-"],
+        Some(&valid_sm86_f16),
+        0,
+    );
+    assert_eq!(valid_out["admitted_for_inference"], true);
+    assert_eq!(valid_out["sm86_fp16_fp32_throttled"], false);
+
+    // 4. Hyphenated precision field (`fp16-fp32` / `int8-int32` / `bf16-fp32`) works cleanly.
+    let hyphen_rej = run_ctl_json(
+        &["silicon", "preflight", "--input", "-"],
+        Some(&json!({
+            "gpu": "rtx3050ti",
+            "precision": "fp16-fp32",
+            "bar1_bytes": 4096 * mib,
+            "vram_bytes": 4096 * mib,
+            "installed_physical_ram_bytes": 8192 * mib,
+            "usable_os_ram_bytes": 7270 * mib,
+            "amd_pstate_epp": "performance"
+        })),
+        3,
+    );
+    assert_eq!(hyphen_rej["sm86_fp16_fp32_throttled"], true);
+
+    let hyphen_ok = run_ctl_json(
+        &["silicon", "preflight", "--input", "-"],
+        Some(&json!({
+            "gpu": "h100",
+            "precision": "bf16-fp32",
+            "bar1_bytes": 4096 * mib,
+            "vram_bytes": 4096 * mib,
+            "installed_physical_ram_bytes": 8192 * mib,
+            "usable_os_ram_bytes": 7270 * mib,
+            "amd_pstate_epp": "performance"
+        })),
+        0,
+    );
+    assert_eq!(hyphen_ok["admitted_for_inference"], true);
+
+    // 5. Genuinely unknown GPU string still fails closed with usage exit 2.
+    let unknown_gpu = run_ctl_raw(
+        &["silicon", "preflight", "--input", "-"],
+        Some(br#"{"gpu":"unknown-silicon-999","precision":"int8-int32"}"#),
+    );
+    assert_eq!(unknown_gpu.status.code(), Some(2));
+}
