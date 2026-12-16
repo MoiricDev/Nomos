@@ -110,6 +110,52 @@ in
         description = "Optional mesh ULA peer IPv6 address verified by the deadman rollback probe.";
       };
     };
+
+    inferenceSlice = {
+      enable = lib.mkEnableOption "Bounded cgroup v2 inference peer slice and Halda-DP PSI yield policy (ADR 0039)";
+
+      memoryMax = lib.mkOption {
+        type = lib.types.str;
+        default = "6G";
+        description = "Hard cgroup v2 MemoryMax cap for the disaggregated MoE peer slice.";
+      };
+
+      memorySwapMax = lib.mkOption {
+        type = lib.types.str;
+        default = "0";
+        description = "Hard cgroup v2 MemorySwapMax cap (0 forbids swap churn on daily-driver peers).";
+      };
+
+      cpuQuota = lib.mkOption {
+        type = lib.types.str;
+        default = "300%";
+        description = "Maximum CPUQuota allocated to the remote MoE inference slice.";
+      };
+
+      cpuWeight = lib.mkOption {
+        type = lib.types.ints.between 1 10000;
+        default = 10;
+        description = "Low cgroup v2 CPUWeight so interactive workstation sessions preempt remote inference.";
+      };
+
+      ioWeight = lib.mkOption {
+        type = lib.types.ints.between 1 10000;
+        default = 10;
+        description = "Low cgroup v2 IOWeight for remote MoE inference workers.";
+      };
+
+      psiYieldThresholdBps = lib.mkOption {
+        type = lib.types.ints.between 1 10000;
+        default = 2500;
+        description = "Live PSI some avg10 basis-point ceiling at which Halda-DP excludes this peer.";
+      };
+
+      maxStageRttUs = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 2000;
+        description = "Maximum tolerated remote stage RTT in microseconds before Halda-DP excludes a peer.";
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -178,6 +224,33 @@ in
       enable = lib.mkDefault true;
       graceSeconds = lib.mkDefault cfg.deadmanRollback.graceSeconds;
       probePeerIpv6 = lib.mkDefault cfg.deadmanRollback.probePeerIpv6;
+    };
+
+    systemd.slices.nomos-mesh-inference = lib.mkIf cfg.inferenceSlice.enable {
+      description = "Nomos Bounded Disaggregated MoE Inference Peer Slice";
+      sliceConfig = {
+        CPUAccounting = true;
+        MemoryAccounting = true;
+        IOAccounting = true;
+        TasksAccounting = true;
+        MemoryMax = cfg.inferenceSlice.memoryMax;
+        MemorySwapMax = cfg.inferenceSlice.memorySwapMax;
+        CPUQuota = cfg.inferenceSlice.cpuQuota;
+        CPUWeight = cfg.inferenceSlice.cpuWeight;
+        IOWeight = cfg.inferenceSlice.ioWeight;
+      };
+    };
+
+    environment.etc."nomos/halda-mesh.json" = lib.mkIf cfg.inferenceSlice.enable {
+      text =
+        builtins.toJSON {
+          psi_yield_threshold_bps = cfg.inferenceSlice.psiYieldThresholdBps;
+          max_stage_rtt_us = cfg.inferenceSlice.maxStageRttUs;
+          memory_max = cfg.inferenceSlice.memoryMax;
+          memory_swap_max = cfg.inferenceSlice.memorySwapMax;
+          cpu_quota = cfg.inferenceSlice.cpuQuota;
+        }
+        + "\n";
     };
 
     environment.systemPackages = [ pkgs.wireguard-tools ];

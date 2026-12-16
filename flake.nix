@@ -22,6 +22,7 @@
         binary-cache = import ./nix/modules/binary-cache.nix;
         inference-dataplane = import ./nix/modules/inference-dataplane.nix;
         nomos-sovereign-seam = import ./nix/modules/nomos-sovereign-seam.nix;
+        silicon-governor = import ./nix/modules/silicon-governor.nix;
         archetype-gce-hub = import ./nix/archetypes/gce-hub.nix;
         archetype-edge-gpu-cell = import ./nix/archetypes/edge-gpu-cell.nix;
 
@@ -36,6 +37,7 @@
             binary-cache
             inference-dataplane
             nomos-sovereign-seam
+            silicon-governor
           ];
         };
       };
@@ -88,9 +90,11 @@
                 cellPackage = nomosPackages.nomos-cell;
                 enableDriverLabSpecialisation = true;
                 enableInferenceDataplane = true;
+                enableSiliconGovernor = true;
               };
 
               services.nomos.mesh = {
+                inferenceSlice.enable = true;
                 deadmanRollback.probePeerIpv6 = "fd4e:6f6d:6f73::1";
                 peers = [
                   {
