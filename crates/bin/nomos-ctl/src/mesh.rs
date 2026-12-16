@@ -17,8 +17,11 @@ use nomos_mesh_wireguard::{InMemoryNetlinkTransport, KernelWireGuardControl};
 use nomos_substrate_linux::boot_clock::current_clock_stamp;
 use serde_json::{Value, json};
 
+use crate::capabilities::{
+    expect_json_object, opt_str_no_null, opt_u16_default, reject_unknown_keys, req_str,
+};
 use crate::io::{IoOptions, parse_format, read_input_json};
-use crate::{CliError, set_once, take_flag_value};
+use crate::{CliError, parse_canonical_uint, set_once, take_flag_value};
 
 /// Parsed `nomos-ctl mesh ...` subcommands.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -117,9 +120,7 @@ fn parse_peer_spec(raw: &str) -> Result<MeshNodeSpec, CliError> {
     let site_raw = parts
         .next()
         .ok_or_else(|| CliError::Usage(format!("invalid --peer `{raw}`: missing site_id")))?;
-    let site_id = site_raw
-        .parse::<u16>()
-        .map_err(|_| CliError::Usage(format!("invalid --peer `{raw}`: bad site_id")))?;
+    let site_id: u16 = parse_canonical_uint(site_raw, "--peer site_id")?;
     let role_raw = parts
         .next()
         .ok_or_else(|| CliError::Usage(format!("invalid --peer `{raw}`: missing role")))?;
@@ -181,9 +182,7 @@ fn parse_derive_ula_args(args: &[String]) -> Result<MeshCommand, CliError> {
             }
             "--site-id" => {
                 let raw = take_flag_value(args, &mut i, "--site-id")?;
-                let parsed = raw
-                    .parse::<u16>()
-                    .map_err(|_| CliError::Usage(format!("invalid --site-id `{raw}`")))?;
+                let parsed: u16 = parse_canonical_uint(&raw, "--site-id")?;
                 set_once(&mut site_id, parsed, "--site-id")?;
             }
             "--pubkey-hex" => set_once(
@@ -215,18 +214,16 @@ fn parse_derive_ula_args(args: &[String]) -> Result<MeshCommand, CliError> {
         i += 1;
     }
     io.format = format.unwrap_or_default();
-    match (&node_id, &io.input) {
-        (Some(_), Some(_)) => {
-            return Err(CliError::Usage(
-                "mesh derive-ula accepts either --node-id or --input, not both".to_owned(),
-            ));
-        }
-        (None, None) => {
-            return Err(CliError::Usage(
-                "mesh derive-ula requires --node-id <id> or --input <path|->".to_owned(),
-            ));
-        }
-        _ => {}
+    let has_direct = node_id.is_some() || site_id.is_some() || pubkey_hex.is_some();
+    if has_direct && io.input.is_some() {
+        return Err(CliError::Usage(
+            "mesh derive-ula accepts either --input or direct flags, not both".to_owned(),
+        ));
+    }
+    if io.input.is_none() && node_id.is_none() {
+        return Err(CliError::Usage(
+            "mesh derive-ula requires --node-id <id> or --input <path|->".to_owned(),
+        ));
     }
     Ok(MeshCommand::DeriveUla {
         node_id,
@@ -271,9 +268,7 @@ fn parse_enroll_args(args: &[String]) -> Result<MeshCommand, CliError> {
             )?,
             "--site-id" => {
                 let raw = take_flag_value(args, &mut i, "--site-id")?;
-                let parsed = raw
-                    .parse::<u16>()
-                    .map_err(|_| CliError::Usage(format!("invalid --site-id `{raw}`")))?;
+                let parsed: u16 = parse_canonical_uint(&raw, "--site-id")?;
                 set_once(&mut site_id, parsed, "--site-id")?;
             }
             "--role" => set_once(
@@ -428,9 +423,7 @@ fn parse_ipv4_bridge_args(args: &[String]) -> Result<MeshCommand, CliError> {
             )?,
             "--ttl-secs" => {
                 let raw = take_flag_value(args, &mut i, "--ttl-secs")?;
-                let parsed = raw
-                    .parse::<u64>()
-                    .map_err(|_| CliError::Usage(format!("invalid --ttl-secs `{raw}`")))?;
+                let parsed: u64 = parse_canonical_uint(&raw, "--ttl-secs")?;
                 set_once(&mut ttl_secs, parsed, "--ttl-secs")?;
             }
             other => {
@@ -484,36 +477,27 @@ pub fn execute_mesh(cmd: &MeshCommand) -> Result<Value, CliError> {
             pubkey_hex,
             io,
         } => {
-            let input_val = match &io.input {
-                Some(src) => Some(read_input_json(src)?),
-                None => None,
+            let (resolved_node, resolved_site, resolved_hex) = match &io.input {
+                Some(src) => {
+                    let payload = read_input_json(src)?;
+                    let root = expect_json_object(&payload, "mesh derive-ula payload")?;
+                    reject_unknown_keys(
+                        root,
+                        &["node_id", "site_id", "pubkey_hex"],
+                        "mesh derive-ula payload",
+                    )?;
+                    let node = req_str(&payload, "node_id")?.to_owned();
+                    let site = opt_u16_default(&payload, "site_id", 1)?;
+                    let hex = opt_str_no_null(&payload, "pubkey_hex")?.map(str::to_owned);
+                    (node, site, hex)
+                }
+                None => {
+                    let node = node_id.clone().ok_or_else(|| {
+                        CliError::Usage("mesh derive-ula requires `node_id`".to_owned())
+                    })?;
+                    (node, site_id.unwrap_or(1), pubkey_hex.clone())
+                }
             };
-            let resolved_node = node_id
-                .clone()
-                .or_else(|| {
-                    input_val
-                        .as_ref()
-                        .and_then(|v| v.get("node_id"))
-                        .and_then(Value::as_str)
-                        .map(str::to_owned)
-                })
-                .ok_or_else(|| CliError::Usage("mesh derive-ula requires `node_id`".to_owned()))?;
-            let resolved_site = site_id
-                .or_else(|| {
-                    input_val
-                        .as_ref()
-                        .and_then(|v| v.get("site_id"))
-                        .and_then(Value::as_u64)
-                        .and_then(|s| u16::try_from(s).ok())
-                })
-                .unwrap_or(1);
-            let resolved_hex = pubkey_hex.clone().or_else(|| {
-                input_val
-                    .as_ref()
-                    .and_then(|v| v.get("pubkey_hex"))
-                    .and_then(Value::as_str)
-                    .map(str::to_owned)
-            });
             let digest = match resolved_hex {
                 Some(hex) => Digest::from_hex(&hex)
                     .map_err(|_| CliError::Usage("invalid 64-hex --pubkey-hex".to_owned()))?,
