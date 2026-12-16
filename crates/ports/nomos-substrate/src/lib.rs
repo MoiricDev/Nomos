@@ -1,3 +1,4 @@
+#![no_std]
 //! # nomos-substrate
 //!
 //! **Driven port.** Evidence and effects at the operating-system boundary:
@@ -13,6 +14,10 @@
 //! passes in the kernel.
 //!
 //! Adapters: `nomos-substrate-linux`, `nomos-substrate-mock`.
+
+extern crate alloc;
+
+use alloc::vec::Vec;
 
 use nomos_core::effect::{Apply, Receipt};
 use nomos_core::observation::Observation;

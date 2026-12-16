@@ -4,6 +4,10 @@
 //! targets strictly as configuration data so adapters carry zero hardcoded
 //! node identifiers or network addresses.
 
+use alloc::borrow::ToOwned;
+use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
 use core::fmt;
 
 use crate::CipherError;

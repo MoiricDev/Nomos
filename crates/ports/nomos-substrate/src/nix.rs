@@ -2,6 +2,7 @@
 //!
 //! Uses only domain types from `nomos_core::nix` (`serde`-free, `std::io`-free).
 
+use alloc::string::String;
 use core::fmt;
 
 use nomos_core::nix::generation::{GenerationObservation, SwitchAction};
@@ -39,7 +40,7 @@ impl fmt::Display for GenerationError {
     }
 }
 
-impl std::error::Error for GenerationError {}
+impl core::error::Error for GenerationError {}
 
 /// Single-operation port for observing NixOS generations, swapping profile symlinks,
 /// and invoking `switch-to-configuration`.
