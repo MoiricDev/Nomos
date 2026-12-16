@@ -14,9 +14,12 @@ use math::{
 };
 pub use math::{budgets_for_tier, budgets_for_tier_scaled};
 pub use silicon::{
-    CLOCK_FLOOR_RATCHET_STEP_MHZ, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, SiliconGovernor,
+    AMD_PSTATE_EPP_PERFORMANCE, CLOCK_FLOOR_RATCHET_STEP_MHZ, EXPECTED_PHYSICAL_RAM_8GIB_BYTES,
+    GpuComputeClass, HardwareLockoutObservation, HardwareLockoutPreflight, HardwareLockoutReport,
+    RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode, SiliconGovernor,
     SiliconGovernorConfig, SiliconGovernorDecision, SiliconHealthSignal, SiliconHealthStatus,
-    SiliconPhase, SiliconProfileDirective, SiliconSample, step_silicon_governor,
+    SiliconPhase, SiliconProfileDirective, SiliconSample, TensorPrecisionMode,
+    step_silicon_governor,
 };
 pub use types::{
     BPS_SCALE, ClassBudget, GOVERNOR_WINDOW, GovernorConfig, GovernorDirective, GovernorForecast,

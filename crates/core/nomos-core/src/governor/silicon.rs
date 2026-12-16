@@ -313,3 +313,162 @@ pub fn step_silicon_governor(
 ) -> SiliconGovernorDecision {
     state.step(sample)
 }
+
+/// Required AMD Cezanne `amd-pstate-epp` value before inference/benchmark admission
+/// (prevents Infinity Fabric sleep dropping PCIe H2D from `6.67 GB/s` to `4.45 GB/s`).
+pub const AMD_PSTATE_EPP_PERFORMANCE: &str = "performance";
+
+/// Nominal installed physical DIMM capacity (`8 GiB`) on a `g15-01` edge node.
+pub const EXPECTED_PHYSICAL_RAM_8GIB_BYTES: u64 = 8 * 1_024 * 1_048_576;
+
+/// GPU compute class evaluated by [`HardwareLockoutPreflight`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GpuComputeClass {
+    /// Consumer GeForce Ampere (`sm_86`, e.g. RTX 3050 Ti) with 50% `FP16->FP32` accumulate throttle.
+    GeForceAmpereSm86,
+    /// Workstation or data-center GPU without consumer `FP16->FP32` throttling.
+    UnthrottledOther,
+}
+
+/// Requested Tensor Core MMA precision mode evaluated by [`HardwareLockoutPreflight`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TensorPrecisionMode {
+    /// `FP16 -> FP32` accumulate (50% throttled on GeForce Ampere `sm_86`).
+    Fp16AccumFp32,
+    /// `FP16 -> FP16` accumulate (`2x` unthrottled rate on `sm_86`).
+    Fp16AccumFp16,
+    /// `INT8 -> INT32` accumulate (`4x` unthrottled rate on `sm_86`).
+    Int8AccumInt32,
+}
+
+/// Actionable Tensor Core precision recommendation emitted by [`HardwareLockoutPreflight`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RecommendedTensorMode {
+    /// Requested precision mode is unthrottled on the detected GPU class.
+    KeepRequested,
+    /// Switch from 50%-throttled `FP16->FP32` on GeForce `sm_86` to unthrottled `INT8->INT32` or `FP16->FP16`.
+    Int8AccumInt32OrFp16AccumFp16,
+}
+
+/// Hardware observations evaluated by [`HardwareLockoutPreflight::evaluate`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HardwareLockoutObservation<'a> {
+    /// GPU compute architecture class.
+    pub gpu_class: GpuComputeClass,
+    /// Requested Tensor Core precision mode.
+    pub requested_precision: TensorPrecisionMode,
+    /// Observed PCIe BAR1 aperture size in bytes, if available.
+    pub bar1_aperture_bytes: Option<u64>,
+    /// Observed total physical GPU VRAM size in bytes, if available.
+    pub total_vram_bytes: Option<u64>,
+    /// Physically installed DIMM RAM in bytes (for example `8 GiB` on `g15-01`).
+    pub installed_physical_ram_bytes: u64,
+    /// Usable post-BIOS OS RAM in bytes (for example `7.10 GiB` on `g15-01`), if available.
+    pub usable_os_ram_bytes: Option<u64>,
+    /// Maximum tolerated normal firmware/ACPI RAM reservation in bytes before flagging stolen BIOS UMA RAM.
+    pub max_tolerated_bios_reserved_bytes: u64,
+    /// Observed `/sys/devices/system/cpu/cpufreq/policy*/energy_performance_preference`, if available.
+    pub amd_pstate_epp: Option<&'a str>,
+}
+
+/// Deterministic preflight report emitted by [`HardwareLockoutPreflight::evaluate`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HardwareLockoutReport {
+    /// True only when all hardware lockout gates passed with complete telemetry.
+    pub admitted_for_inference: bool,
+    /// Nomos [`Assessment`]: `Satisfied` when admitted, `Variance(ValueDiffers)` on lockout failure,
+    /// or `Indeterminate` on missing/malformed hardware observations (N13).
+    pub assessment: Assessment,
+    /// True when GeForce Ampere `sm_86` is configured with 50%-throttled `FP16->FP32`.
+    pub sm86_fp16_fp32_throttled: bool,
+    /// Recommended Tensor Core precision mode.
+    pub recommended_precision: RecommendedTensorMode,
+    /// True when `bar1_aperture_bytes == total_vram_bytes`.
+    pub bar1_matches_vram: bool,
+    /// True when `installed_physical_ram_bytes - usable_os_ram_bytes > max_tolerated_bios_reserved_bytes`.
+    pub bios_uma_ram_stolen: bool,
+    /// Bytes reserved/stolen between installed physical RAM and usable OS RAM.
+    pub stolen_bios_ram_bytes: u64,
+    /// True when `amd-pstate-epp` equals `"performance"`.
+    pub amd_pstate_epp_performance: bool,
+}
+
+/// Pure `#![no_std]` hardware lockout preflight gate guarding edge inference admission.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct HardwareLockoutPreflight;
+
+impl HardwareLockoutPreflight {
+    /// Evaluates GeForce `sm_86` `FP16->FP32` throttling, `BAR1 == total_vram`,
+    /// stolen BIOS UMA RAM (`7.10 GiB < 8 GiB`), and `amd-pstate-epp == "performance"`.
+    ///
+    /// Complexity: $O(L)$ time where $L = \lvert \text{amd\_pstate\_epp} \rvert$, $O(1)$ auxiliary space.
+    pub fn evaluate(obs: &HardwareLockoutObservation<'_>) -> HardwareLockoutReport {
+        let sm86_fp16_fp32_throttled = obs.gpu_class == GpuComputeClass::GeForceAmpereSm86
+            && obs.requested_precision == TensorPrecisionMode::Fp16AccumFp32;
+        let recommended_precision = if sm86_fp16_fp32_throttled {
+            RecommendedTensorMode::Int8AccumInt32OrFp16AccumFp16
+        } else {
+            RecommendedTensorMode::KeepRequested
+        };
+
+        let (Some(bar1), Some(vram), Some(usable_ram), Some(epp_raw)) = (
+            obs.bar1_aperture_bytes.filter(|&b| b > 0),
+            obs.total_vram_bytes.filter(|&v| v > 0),
+            obs.usable_os_ram_bytes.filter(|&r| r > 0),
+            obs.amd_pstate_epp.map(str::trim).filter(|s| !s.is_empty()),
+        ) else {
+            return HardwareLockoutReport {
+                admitted_for_inference: false,
+                assessment: Assessment::Indeterminate(Reason::CollectionFailed(
+                    CollectionFailure::Unavailable,
+                )),
+                sm86_fp16_fp32_throttled,
+                recommended_precision,
+                bar1_matches_vram: false,
+                bios_uma_ram_stolen: false,
+                stolen_bios_ram_bytes: 0,
+                amd_pstate_epp_performance: false,
+            };
+        };
+
+        let bar1_matches_vram = bar1 == vram;
+        let amd_pstate_epp_performance = epp_raw == AMD_PSTATE_EPP_PERFORMANCE;
+
+        if obs.installed_physical_ram_bytes == 0 || usable_ram > obs.installed_physical_ram_bytes {
+            return HardwareLockoutReport {
+                admitted_for_inference: false,
+                assessment: Assessment::Indeterminate(Reason::CollectionFailed(
+                    CollectionFailure::Unsupported,
+                )),
+                sm86_fp16_fp32_throttled,
+                recommended_precision,
+                bar1_matches_vram,
+                bios_uma_ram_stolen: false,
+                stolen_bios_ram_bytes: 0,
+                amd_pstate_epp_performance,
+            };
+        }
+
+        let stolen_bios_ram_bytes = obs.installed_physical_ram_bytes - usable_ram;
+        let bios_uma_ram_stolen = stolen_bios_ram_bytes > obs.max_tolerated_bios_reserved_bytes;
+
+        let admitted_for_inference =
+            !sm86_fp16_fp32_throttled && bar1_matches_vram && amd_pstate_epp_performance;
+        let assessment = if admitted_for_inference {
+            Assessment::Satisfied
+        } else {
+            Assessment::Variance(Variance::ValueDiffers)
+        };
+
+        HardwareLockoutReport {
+            admitted_for_inference,
+            assessment,
+            sm86_fp16_fp32_throttled,
+            recommended_precision,
+            bar1_matches_vram,
+            bios_uma_ram_stolen,
+            stolen_bios_ram_bytes,
+            amd_pstate_epp_performance,
+        }
+    }
+}
