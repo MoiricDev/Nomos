@@ -1,5 +1,6 @@
 //! Universal composable CLI stream I/O, formatting, and exit-code grammar (ADR 0040).
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::io::{self, Read, Write};
 
@@ -74,8 +75,125 @@ pub fn read_input_json(source: &str) -> Result<Value, CliError> {
         path => fs::read_to_string(path)
             .map_err(|err| CliError::Io(format!("failed reading input `{path}`: {err}")))?,
     };
-    serde_json::from_str(&raw)
-        .map_err(|err| CliError::Usage(format!("invalid JSON input `{source}`: {err}")))
+    let value: Value = serde_json::from_str(&raw)
+        .map_err(|err| CliError::Usage(format!("invalid JSON input `{source}`: {err}")))?;
+    reject_duplicate_json_keys(&raw, source)?;
+    Ok(value)
+}
+
+fn reject_duplicate_json_keys(raw: &str, source: &str) -> Result<(), CliError> {
+    let bytes = raw.as_bytes();
+    let mut pos = 0usize;
+    check_json_value(raw, bytes, &mut pos, source)
+}
+
+fn skip_json_ws(bytes: &[u8], pos: &mut usize) {
+    while let Some(&b) = bytes.get(*pos) {
+        match b {
+            b' ' | b'\t' | b'\r' | b'\n' => *pos += 1,
+            _ => break,
+        }
+    }
+}
+
+fn scan_json_string(
+    raw: &str,
+    bytes: &[u8],
+    pos: &mut usize,
+    source: &str,
+) -> Result<String, CliError> {
+    let start = *pos;
+    *pos += 1; // opening quote
+    while let Some(&b) = bytes.get(*pos) {
+        match b {
+            b'\\' => *pos += 2,
+            b'"' => {
+                *pos += 1;
+                return serde_json::from_str(&raw[start..*pos]).map_err(|err| {
+                    CliError::Usage(format!("invalid JSON string in `{source}`: {err}"))
+                });
+            }
+            _ => *pos += 1,
+        }
+    }
+    Err(CliError::Usage(format!(
+        "unterminated JSON string in `{source}`"
+    )))
+}
+
+fn check_json_value(
+    raw: &str,
+    bytes: &[u8],
+    pos: &mut usize,
+    source: &str,
+) -> Result<(), CliError> {
+    skip_json_ws(bytes, pos);
+    match bytes.get(*pos) {
+        Some(b'{') => {
+            *pos += 1;
+            skip_json_ws(bytes, pos);
+            if matches!(bytes.get(*pos), Some(b'}')) {
+                *pos += 1;
+                return Ok(());
+            }
+            let mut seen = BTreeSet::new();
+            loop {
+                skip_json_ws(bytes, pos);
+                let key = scan_json_string(raw, bytes, pos, source)?;
+                if !seen.insert(key.clone()) {
+                    return Err(CliError::Usage(format!(
+                        "duplicate JSON key `{key}` in `{source}`"
+                    )));
+                }
+                skip_json_ws(bytes, pos);
+                *pos += 1; // ':'
+                check_json_value(raw, bytes, pos, source)?;
+                skip_json_ws(bytes, pos);
+                match bytes.get(*pos) {
+                    Some(b',') => *pos += 1,
+                    Some(b'}') => {
+                        *pos += 1;
+                        return Ok(());
+                    }
+                    _ => return Ok(()),
+                }
+            }
+        }
+        Some(b'[') => {
+            *pos += 1;
+            skip_json_ws(bytes, pos);
+            if matches!(bytes.get(*pos), Some(b']')) {
+                *pos += 1;
+                return Ok(());
+            }
+            loop {
+                check_json_value(raw, bytes, pos, source)?;
+                skip_json_ws(bytes, pos);
+                match bytes.get(*pos) {
+                    Some(b',') => *pos += 1,
+                    Some(b']') => {
+                        *pos += 1;
+                        return Ok(());
+                    }
+                    _ => return Ok(()),
+                }
+            }
+        }
+        Some(b'"') => {
+            let _ = scan_json_string(raw, bytes, pos, source)?;
+            Ok(())
+        }
+        Some(_) => {
+            while let Some(&b) = bytes.get(*pos) {
+                match b {
+                    b' ' | b'\t' | b'\r' | b'\n' | b',' | b'}' | b']' => break,
+                    _ => *pos += 1,
+                }
+            }
+            Ok(())
+        }
+        None => Ok(()),
+    }
 }
 
 /// Renders `value` according to `format` (resolving [`OutputFormat::Auto`] via `is_tty`).
@@ -153,5 +271,16 @@ mod tests {
             render_output(&obj, OutputFormat::Ndjson, false),
             "{\"k\":1}"
         );
+    }
+
+    #[test]
+    fn duplicate_json_key_scanner_rejects_escaped_nested_and_array_duplicates() {
+        assert!(reject_duplicate_json_keys(r#"{}"#, "-").is_ok());
+        assert!(reject_duplicate_json_keys(r#"[]"#, "-").is_ok());
+        assert!(reject_duplicate_json_keys(r#"{"a":"x\"y","b":[1,true,null,{}]}"#, "-").is_ok());
+        assert!(reject_duplicate_json_keys(r#"{"a":1,"a":2}"#, "-").is_err());
+        assert!(reject_duplicate_json_keys(r#"{"\u0061":1,"a":2}"#, "-").is_err());
+        assert!(reject_duplicate_json_keys(r#"{"o":{"k":1,"k":2}}"#, "-").is_err());
+        assert!(reject_duplicate_json_keys(r#"[{"k":1,"k":2}]"#, "-").is_err());
     }
 }

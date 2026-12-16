@@ -18,7 +18,7 @@ use nomos_substrate_linux::boot_clock::current_clock_stamp;
 use serde_json::{Value, json};
 
 use crate::io::{IoOptions, parse_format, read_input_json};
-use crate::{CliError, take_flag_value};
+use crate::{CliError, set_once, take_flag_value};
 
 /// Parsed `nomos-ctl mesh ...` subcommands.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -168,25 +168,44 @@ fn parse_derive_ula_args(args: &[String]) -> Result<MeshCommand, CliError> {
     let mut site_id = None;
     let mut pubkey_hex = None;
     let mut io = IoOptions::default();
+    let mut format = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
             "--node-id" | "--node" => {
-                node_id = Some(take_flag_value(args, &mut i, "--node-id")?);
+                set_once(
+                    &mut node_id,
+                    take_flag_value(args, &mut i, "--node-id")?,
+                    "--node-id",
+                )?;
             }
             "--site-id" => {
                 let raw = take_flag_value(args, &mut i, "--site-id")?;
-                site_id = Some(
-                    raw.parse::<u16>()
-                        .map_err(|_| CliError::Usage(format!("invalid --site-id `{raw}`")))?,
-                );
+                let parsed = raw
+                    .parse::<u16>()
+                    .map_err(|_| CliError::Usage(format!("invalid --site-id `{raw}`")))?;
+                set_once(&mut site_id, parsed, "--site-id")?;
             }
-            "--pubkey-hex" => pubkey_hex = Some(take_flag_value(args, &mut i, "--pubkey-hex")?),
-            "--input" => io.input = Some(take_flag_value(args, &mut i, "--input")?),
-            "--output" => io.output = Some(take_flag_value(args, &mut i, "--output")?),
-            "--format" => {
-                io.format = parse_format(&take_flag_value(args, &mut i, "--format")?)?;
-            }
+            "--pubkey-hex" => set_once(
+                &mut pubkey_hex,
+                take_flag_value(args, &mut i, "--pubkey-hex")?,
+                "--pubkey-hex",
+            )?,
+            "--input" => set_once(
+                &mut io.input,
+                take_flag_value(args, &mut i, "--input")?,
+                "--input",
+            )?,
+            "--output" => set_once(
+                &mut io.output,
+                take_flag_value(args, &mut i, "--output")?,
+                "--output",
+            )?,
+            "--format" => set_once(
+                &mut format,
+                parse_format(&take_flag_value(args, &mut i, "--format")?)?,
+                "--format",
+            )?,
             other => {
                 return Err(CliError::Usage(format!(
                     "unknown flag `{other}` for mesh derive-ula"
@@ -195,10 +214,19 @@ fn parse_derive_ula_args(args: &[String]) -> Result<MeshCommand, CliError> {
         }
         i += 1;
     }
-    if node_id.is_none() && io.input.is_none() {
-        return Err(CliError::Usage(
-            "mesh derive-ula requires --node-id <id> or --input <path|->".to_owned(),
-        ));
+    io.format = format.unwrap_or_default();
+    match (&node_id, &io.input) {
+        (Some(_), Some(_)) => {
+            return Err(CliError::Usage(
+                "mesh derive-ula accepts either --node-id or --input, not both".to_owned(),
+            ));
+        }
+        (None, None) => {
+            return Err(CliError::Usage(
+                "mesh derive-ula requires --node-id <id> or --input <path|->".to_owned(),
+            ));
+        }
+        _ => {}
     }
     Ok(MeshCommand::DeriveUla {
         node_id,
@@ -236,17 +264,33 @@ fn parse_enroll_args(args: &[String]) -> Result<MeshCommand, CliError> {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "--node" => node_id = Some(take_flag_value(args, &mut i, "--node")?),
+            "--node" => set_once(
+                &mut node_id,
+                take_flag_value(args, &mut i, "--node")?,
+                "--node",
+            )?,
             "--site-id" => {
                 let raw = take_flag_value(args, &mut i, "--site-id")?;
-                site_id = Some(
-                    raw.parse::<u16>()
-                        .map_err(|_| CliError::Usage(format!("invalid --site-id `{raw}`")))?,
-                );
+                let parsed = raw
+                    .parse::<u16>()
+                    .map_err(|_| CliError::Usage(format!("invalid --site-id `{raw}`")))?;
+                set_once(&mut site_id, parsed, "--site-id")?;
             }
-            "--role" => role = Some(parse_role(&take_flag_value(args, &mut i, "--role")?)?),
-            "--pubkey-hex" => pubkey_hex = Some(take_flag_value(args, &mut i, "--pubkey-hex")?),
-            "--endpoint" => endpoint = Some(take_flag_value(args, &mut i, "--endpoint")?),
+            "--role" => set_once(
+                &mut role,
+                parse_role(&take_flag_value(args, &mut i, "--role")?)?,
+                "--role",
+            )?,
+            "--pubkey-hex" => set_once(
+                &mut pubkey_hex,
+                take_flag_value(args, &mut i, "--pubkey-hex")?,
+                "--pubkey-hex",
+            )?,
+            "--endpoint" => set_once(
+                &mut endpoint,
+                take_flag_value(args, &mut i, "--endpoint")?,
+                "--endpoint",
+            )?,
             other => {
                 return Err(CliError::Usage(format!(
                     "unknown flag `{other}` for mesh enroll"
@@ -266,14 +310,22 @@ fn parse_enroll_args(args: &[String]) -> Result<MeshCommand, CliError> {
 }
 
 fn parse_admit_args(args: &[String]) -> Result<MeshCommand, CliError> {
-    let mut interface = WG_INTERFACE_NAME.to_owned();
+    let mut interface = None;
     let mut local_node = None;
     let mut peers = Vec::new();
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "--interface" => interface = take_flag_value(args, &mut i, "--interface")?,
-            "--local-node" => local_node = Some(take_flag_value(args, &mut i, "--local-node")?),
+            "--interface" => set_once(
+                &mut interface,
+                take_flag_value(args, &mut i, "--interface")?,
+                "--interface",
+            )?,
+            "--local-node" => set_once(
+                &mut local_node,
+                take_flag_value(args, &mut i, "--local-node")?,
+                "--local-node",
+            )?,
             "--peer" => peers.push(parse_peer_spec(&take_flag_value(args, &mut i, "--peer")?)?),
             other => {
                 return Err(CliError::Usage(format!(
@@ -284,7 +336,7 @@ fn parse_admit_args(args: &[String]) -> Result<MeshCommand, CliError> {
         i += 1;
     }
     Ok(MeshCommand::Admit {
-        interface,
+        interface: interface.unwrap_or_else(|| WG_INTERFACE_NAME.to_owned()),
         local_node: local_node
             .ok_or_else(|| CliError::Usage("mesh admit requires --local-node".into()))?,
         peers,
@@ -292,16 +344,28 @@ fn parse_admit_args(args: &[String]) -> Result<MeshCommand, CliError> {
 }
 
 fn parse_revoke_args(args: &[String]) -> Result<MeshCommand, CliError> {
-    let mut interface = WG_INTERFACE_NAME.to_owned();
+    let mut interface = None;
     let mut local_node = None;
     let mut target_node = None;
     let mut peers = Vec::new();
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "--interface" => interface = take_flag_value(args, &mut i, "--interface")?,
-            "--local-node" => local_node = Some(take_flag_value(args, &mut i, "--local-node")?),
-            "--target" => target_node = Some(take_flag_value(args, &mut i, "--target")?),
+            "--interface" => set_once(
+                &mut interface,
+                take_flag_value(args, &mut i, "--interface")?,
+                "--interface",
+            )?,
+            "--local-node" => set_once(
+                &mut local_node,
+                take_flag_value(args, &mut i, "--local-node")?,
+                "--local-node",
+            )?,
+            "--target" => set_once(
+                &mut target_node,
+                take_flag_value(args, &mut i, "--target")?,
+                "--target",
+            )?,
             "--peer" => peers.push(parse_peer_spec(&take_flag_value(args, &mut i, "--peer")?)?),
             other => {
                 return Err(CliError::Usage(format!(
@@ -312,7 +376,7 @@ fn parse_revoke_args(args: &[String]) -> Result<MeshCommand, CliError> {
         i += 1;
     }
     Ok(MeshCommand::Revoke {
-        interface,
+        interface: interface.unwrap_or_else(|| WG_INTERFACE_NAME.to_owned()),
         local_node: local_node
             .ok_or_else(|| CliError::Usage("mesh revoke requires --local-node".into()))?,
         target_node: target_node
@@ -326,25 +390,48 @@ fn parse_ipv4_bridge_args(args: &[String]) -> Result<MeshCommand, CliError> {
     let mut project_id = None;
     let mut zone = None;
     let mut instance_name = None;
-    let mut network_interface = "nic0".to_owned();
-    let mut access_config_name = "nomos-ipv4-bridge".to_owned();
-    let mut ttl_secs = 1800u64;
+    let mut network_interface = None;
+    let mut access_config_name = None;
+    let mut ttl_secs = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "--action" => action = Some(take_flag_value(args, &mut i, "--action")?),
-            "--project" => project_id = Some(take_flag_value(args, &mut i, "--project")?),
-            "--zone" => zone = Some(take_flag_value(args, &mut i, "--zone")?),
-            "--instance" => instance_name = Some(take_flag_value(args, &mut i, "--instance")?),
-            "--nic" => network_interface = take_flag_value(args, &mut i, "--nic")?,
-            "--access-config" => {
-                access_config_name = take_flag_value(args, &mut i, "--access-config")?;
-            }
+            "--action" => set_once(
+                &mut action,
+                take_flag_value(args, &mut i, "--action")?,
+                "--action",
+            )?,
+            "--project" => set_once(
+                &mut project_id,
+                take_flag_value(args, &mut i, "--project")?,
+                "--project",
+            )?,
+            "--zone" => set_once(
+                &mut zone,
+                take_flag_value(args, &mut i, "--zone")?,
+                "--zone",
+            )?,
+            "--instance" => set_once(
+                &mut instance_name,
+                take_flag_value(args, &mut i, "--instance")?,
+                "--instance",
+            )?,
+            "--nic" => set_once(
+                &mut network_interface,
+                take_flag_value(args, &mut i, "--nic")?,
+                "--nic",
+            )?,
+            "--access-config" => set_once(
+                &mut access_config_name,
+                take_flag_value(args, &mut i, "--access-config")?,
+                "--access-config",
+            )?,
             "--ttl-secs" => {
                 let raw = take_flag_value(args, &mut i, "--ttl-secs")?;
-                ttl_secs = raw
+                let parsed = raw
                     .parse::<u64>()
                     .map_err(|_| CliError::Usage(format!("invalid --ttl-secs `{raw}`")))?;
+                set_once(&mut ttl_secs, parsed, "--ttl-secs")?;
             }
             other => {
                 return Err(CliError::Usage(format!(
@@ -369,9 +456,9 @@ fn parse_ipv4_bridge_args(args: &[String]) -> Result<MeshCommand, CliError> {
         zone: zone.ok_or_else(|| CliError::Usage("mesh ipv4-bridge requires --zone".into()))?,
         instance_name: instance_name
             .ok_or_else(|| CliError::Usage("mesh ipv4-bridge requires --instance".into()))?,
-        network_interface,
-        access_config_name,
-        ttl_secs,
+        network_interface: network_interface.unwrap_or_else(|| "nic0".to_owned()),
+        access_config_name: access_config_name.unwrap_or_else(|| "nomos-ipv4-bridge".to_owned()),
+        ttl_secs: ttl_secs.unwrap_or(1800),
     })
 }
 

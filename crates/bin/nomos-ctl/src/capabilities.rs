@@ -37,7 +37,7 @@ use serde_json::{Value, json};
 
 use crate::CliError;
 use crate::io::{IoOptions, parse_format, read_input_json};
-use crate::{effect_label, take_flag_value};
+use crate::{effect_label, set_once, take_flag_value};
 
 /// Parsed capability-oriented composable subcommands (ADR 0040).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -143,14 +143,25 @@ fn require_input(io: &IoOptions, usage: &str) -> Result<String, CliError> {
 
 fn parse_io_only(args: &[String], usage: &str) -> Result<IoOptions, CliError> {
     let mut io = IoOptions::default();
+    let mut format = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "--input" => io.input = Some(take_flag_value(args, &mut i, "--input")?),
-            "--output" => io.output = Some(take_flag_value(args, &mut i, "--output")?),
-            "--format" => {
-                io.format = parse_format(&take_flag_value(args, &mut i, "--format")?)?;
-            }
+            "--input" => set_once(
+                &mut io.input,
+                take_flag_value(args, &mut i, "--input")?,
+                "--input",
+            )?,
+            "--output" => set_once(
+                &mut io.output,
+                take_flag_value(args, &mut i, "--output")?,
+                "--output",
+            )?,
+            "--format" => set_once(
+                &mut format,
+                parse_format(&take_flag_value(args, &mut i, "--format")?)?,
+                "--format",
+            )?,
             other => {
                 return Err(CliError::Usage(format!(
                     "unknown flag `{other}` for {usage}"
@@ -159,6 +170,7 @@ fn parse_io_only(args: &[String], usage: &str) -> Result<IoOptions, CliError> {
         }
         i += 1;
     }
+    io.format = format.unwrap_or_default();
     Ok(io)
 }
 
@@ -274,15 +286,30 @@ fn parse_request_id_derive_args(
 ) -> Result<(CapabilityCommand, IoOptions), CliError> {
     let mut seed_hex = None;
     let mut io = IoOptions::default();
+    let mut format = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "--seed-hex" => seed_hex = Some(take_flag_value(args, &mut i, "--seed-hex")?),
-            "--input" => io.input = Some(take_flag_value(args, &mut i, "--input")?),
-            "--output" => io.output = Some(take_flag_value(args, &mut i, "--output")?),
-            "--format" => {
-                io.format = parse_format(&take_flag_value(args, &mut i, "--format")?)?;
-            }
+            "--seed-hex" => set_once(
+                &mut seed_hex,
+                take_flag_value(args, &mut i, "--seed-hex")?,
+                "--seed-hex",
+            )?,
+            "--input" => set_once(
+                &mut io.input,
+                take_flag_value(args, &mut i, "--input")?,
+                "--input",
+            )?,
+            "--output" => set_once(
+                &mut io.output,
+                take_flag_value(args, &mut i, "--output")?,
+                "--output",
+            )?,
+            "--format" => set_once(
+                &mut format,
+                parse_format(&take_flag_value(args, &mut i, "--format")?)?,
+                "--format",
+            )?,
             other => {
                 return Err(CliError::Usage(format!(
                     "unknown flag `{other}` for request-id derive"
@@ -291,10 +318,19 @@ fn parse_request_id_derive_args(
         }
         i += 1;
     }
-    if seed_hex.is_none() && io.input.is_none() {
-        return Err(CliError::Usage(
-            "request-id derive requires --seed-hex <64-hex> or --input <path|->".to_owned(),
-        ));
+    io.format = format.unwrap_or_default();
+    match (&seed_hex, &io.input) {
+        (Some(_), Some(_)) => {
+            return Err(CliError::Usage(
+                "request-id derive accepts either --seed-hex or --input, not both".to_owned(),
+            ));
+        }
+        (None, None) => {
+            return Err(CliError::Usage(
+                "request-id derive requires --seed-hex <64-hex> or --input <path|->".to_owned(),
+            ));
+        }
+        _ => {}
     }
     let input = io.input.clone();
     Ok((CapabilityCommand::RequestIdDerive { seed_hex, input }, io))
@@ -303,15 +339,30 @@ fn parse_request_id_derive_args(
 fn parse_nix_store_path_args(args: &[String]) -> Result<(CapabilityCommand, IoOptions), CliError> {
     let mut path = None;
     let mut io = IoOptions::default();
+    let mut format = None;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "--path" => path = Some(take_flag_value(args, &mut i, "--path")?),
-            "--input" => io.input = Some(take_flag_value(args, &mut i, "--input")?),
-            "--output" => io.output = Some(take_flag_value(args, &mut i, "--output")?),
-            "--format" => {
-                io.format = parse_format(&take_flag_value(args, &mut i, "--format")?)?;
-            }
+            "--path" => set_once(
+                &mut path,
+                take_flag_value(args, &mut i, "--path")?,
+                "--path",
+            )?,
+            "--input" => set_once(
+                &mut io.input,
+                take_flag_value(args, &mut i, "--input")?,
+                "--input",
+            )?,
+            "--output" => set_once(
+                &mut io.output,
+                take_flag_value(args, &mut i, "--output")?,
+                "--output",
+            )?,
+            "--format" => set_once(
+                &mut format,
+                parse_format(&take_flag_value(args, &mut i, "--format")?)?,
+                "--format",
+            )?,
             other => {
                 return Err(CliError::Usage(format!(
                     "unknown flag `{other}` for nix parse-store-path"
@@ -320,10 +371,19 @@ fn parse_nix_store_path_args(args: &[String]) -> Result<(CapabilityCommand, IoOp
         }
         i += 1;
     }
-    if path.is_none() && io.input.is_none() {
-        return Err(CliError::Usage(
-            "nix parse-store-path requires --path <store-path> or --input <path|->".to_owned(),
-        ));
+    io.format = format.unwrap_or_default();
+    match (&path, &io.input) {
+        (Some(_), Some(_)) => {
+            return Err(CliError::Usage(
+                "nix parse-store-path accepts either --path or --input, not both".to_owned(),
+            ));
+        }
+        (None, None) => {
+            return Err(CliError::Usage(
+                "nix parse-store-path requires --path <store-path> or --input <path|->".to_owned(),
+            ));
+        }
+        _ => {}
     }
     let input = io.input.clone();
     Ok((CapabilityCommand::NixParseStorePath { path, input }, io))
@@ -896,13 +956,28 @@ fn execute_halda_edge(payload: &Value) -> Result<(Value, u8), CliError> {
     }
 }
 
-fn execute_silicon_preflight(payload: &Value) -> Result<(Value, u8), CliError> {
-    let gpu_raw = payload
-        .get("gpu_class")
-        .or_else(|| payload.get("gpu_arch"))
-        .or_else(|| payload.get("gpu"))
-        .and_then(Value::as_str)
+fn req_single_gpu_selector<'a>(
+    payload: &'a Value,
+    root: &serde_json::Map<String, Value>,
+) -> Result<&'a str, CliError> {
+    let mut gpu_key: Option<&str> = None;
+    for candidate in ["gpu_class", "gpu_arch", "gpu"] {
+        if root.contains_key(candidate) {
+            set_once(&mut gpu_key, candidate, candidate).map_err(|_| {
+                CliError::Usage(
+                    "specify at most one of `gpu_class`, `gpu_arch`, or `gpu`".to_owned(),
+                )
+            })?;
+        }
+    }
+    let gpu_key = gpu_key
         .ok_or_else(|| CliError::Usage("missing `gpu_class`, `gpu_arch`, or `gpu`".to_owned()))?;
+    req_str(payload, gpu_key)
+}
+
+fn execute_silicon_preflight(payload: &Value) -> Result<(Value, u8), CliError> {
+    let root = expect_json_object(payload, "silicon preflight payload")?;
+    let gpu_raw = req_single_gpu_selector(payload, root)?;
     let gpu_class = match gpu_raw {
         "geforce_ampere_sm86"
         | "sm_86"
@@ -1727,12 +1802,7 @@ fn execute_silicon_guard_megakernel(payload: &Value) -> Result<(Value, u8), CliE
         ],
         "silicon guard-megakernel payload",
     )?;
-    let gpu_raw = payload
-        .get("gpu_class")
-        .or_else(|| payload.get("gpu_arch"))
-        .or_else(|| payload.get("gpu"))
-        .and_then(Value::as_str)
-        .ok_or_else(|| CliError::Usage("missing `gpu_class`, `gpu_arch`, or `gpu`".to_owned()))?;
+    let gpu_raw = req_single_gpu_selector(payload, root)?;
     let gpu_class = match gpu_raw {
         "geforce_ampere_sm86"
         | "sm_86"

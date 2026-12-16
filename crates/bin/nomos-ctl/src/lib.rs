@@ -196,6 +196,14 @@ pub(crate) fn take_flag_value(
         .ok_or_else(|| CliError::Usage(format!("missing value for {flag}")))
 }
 
+pub(crate) fn set_once<T>(slot: &mut Option<T>, value: T, flag: &str) -> Result<(), CliError> {
+    if slot.is_some() {
+        return Err(CliError::Usage(format!("duplicate flag `{flag}`")));
+    }
+    *slot = Some(value);
+    Ok(())
+}
+
 fn parse_budget_args(args: &[String]) -> Result<Command, CliError> {
     let mut db = None;
     let mut month = None;
@@ -203,9 +211,17 @@ fn parse_budget_args(args: &[String]) -> Result<Command, CliError> {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "--db" => db = Some(PathBuf::from(take_flag_value(args, &mut i, "--db")?)),
-            "--month" => month = Some(take_flag_value(args, &mut i, "--month")?),
-            "--day" => day = Some(take_flag_value(args, &mut i, "--day")?),
+            "--db" => set_once(
+                &mut db,
+                PathBuf::from(take_flag_value(args, &mut i, "--db")?),
+                "--db",
+            )?,
+            "--month" => set_once(
+                &mut month,
+                take_flag_value(args, &mut i, "--month")?,
+                "--month",
+            )?,
+            "--day" => set_once(&mut day, take_flag_value(args, &mut i, "--day")?, "--day")?,
             other => {
                 return Err(CliError::Usage(format!(
                     "unknown flag `{other}` for budget"
@@ -227,11 +243,27 @@ fn parse_audit_args(args: &[String]) -> Result<Command, CliError> {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "--db" => db = Some(PathBuf::from(take_flag_value(args, &mut i, "--db")?)),
-            "--month" => month = Some(take_flag_value(args, &mut i, "--month")?),
-            "--day" => day = Some(take_flag_value(args, &mut i, "--day")?),
-            "--gcs-bucket" => gcs_bucket = Some(take_flag_value(args, &mut i, "--gcs-bucket")?),
-            "--gcs-prefix" => gcs_prefix = Some(take_flag_value(args, &mut i, "--gcs-prefix")?),
+            "--db" => set_once(
+                &mut db,
+                PathBuf::from(take_flag_value(args, &mut i, "--db")?),
+                "--db",
+            )?,
+            "--month" => set_once(
+                &mut month,
+                take_flag_value(args, &mut i, "--month")?,
+                "--month",
+            )?,
+            "--day" => set_once(&mut day, take_flag_value(args, &mut i, "--day")?, "--day")?,
+            "--gcs-bucket" => set_once(
+                &mut gcs_bucket,
+                take_flag_value(args, &mut i, "--gcs-bucket")?,
+                "--gcs-bucket",
+            )?,
+            "--gcs-prefix" => set_once(
+                &mut gcs_prefix,
+                take_flag_value(args, &mut i, "--gcs-prefix")?,
+                "--gcs-prefix",
+            )?,
             other => return Err(CliError::Usage(format!("unknown flag `{other}` for audit"))),
         }
         i += 1;
@@ -256,18 +288,34 @@ fn parse_burst_plan_args(args: &[String]) -> Result<Command, CliError> {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "--profile" => profile = Some(take_flag_value(args, &mut i, "--profile")?),
+            "--profile" => set_once(
+                &mut profile,
+                take_flag_value(args, &mut i, "--profile")?,
+                "--profile",
+            )?,
             "--mins" => {
                 let raw = take_flag_value(args, &mut i, "--mins")?;
                 let parsed = raw
                     .parse::<u32>()
                     .map_err(|_| CliError::Usage(format!("invalid --mins `{raw}`")))?;
-                mins = Some(parsed);
+                set_once(&mut mins, parsed, "--mins")?;
             }
-            "--job-id" => job_id = Some(take_flag_value(args, &mut i, "--job-id")?),
-            "--db" => db = Some(PathBuf::from(take_flag_value(args, &mut i, "--db")?)),
-            "--month" => month = Some(take_flag_value(args, &mut i, "--month")?),
-            "--day" => day = Some(take_flag_value(args, &mut i, "--day")?),
+            "--job-id" => set_once(
+                &mut job_id,
+                take_flag_value(args, &mut i, "--job-id")?,
+                "--job-id",
+            )?,
+            "--db" => set_once(
+                &mut db,
+                PathBuf::from(take_flag_value(args, &mut i, "--db")?),
+                "--db",
+            )?,
+            "--month" => set_once(
+                &mut month,
+                take_flag_value(args, &mut i, "--month")?,
+                "--month",
+            )?,
+            "--day" => set_once(&mut day, take_flag_value(args, &mut i, "--day")?, "--day")?,
             other => {
                 return Err(CliError::Usage(format!(
                     "unknown flag `{other}` for burst plan"
@@ -299,19 +347,35 @@ fn parse_burst_build_closure_args(args: &[String]) -> Result<Command, CliError> 
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
-            "--drv" => drv = Some(take_flag_value(args, &mut i, "--drv")?),
-            "--profile" => profile = Some(take_flag_value(args, &mut i, "--profile")?),
+            "--drv" => set_once(&mut drv, take_flag_value(args, &mut i, "--drv")?, "--drv")?,
+            "--profile" => set_once(
+                &mut profile,
+                take_flag_value(args, &mut i, "--profile")?,
+                "--profile",
+            )?,
             "--mins" => {
                 let raw = take_flag_value(args, &mut i, "--mins")?;
                 let parsed = raw
                     .parse::<u32>()
                     .map_err(|_| CliError::Usage(format!("invalid --mins `{raw}`")))?;
-                mins = Some(parsed);
+                set_once(&mut mins, parsed, "--mins")?;
             }
-            "--job-id" => job_id = Some(take_flag_value(args, &mut i, "--job-id")?),
-            "--db" => db = Some(PathBuf::from(take_flag_value(args, &mut i, "--db")?)),
-            "--month" => month = Some(take_flag_value(args, &mut i, "--month")?),
-            "--day" => day = Some(take_flag_value(args, &mut i, "--day")?),
+            "--job-id" => set_once(
+                &mut job_id,
+                take_flag_value(args, &mut i, "--job-id")?,
+                "--job-id",
+            )?,
+            "--db" => set_once(
+                &mut db,
+                PathBuf::from(take_flag_value(args, &mut i, "--db")?),
+                "--db",
+            )?,
+            "--month" => set_once(
+                &mut month,
+                take_flag_value(args, &mut i, "--month")?,
+                "--month",
+            )?,
+            "--day" => set_once(&mut day, take_flag_value(args, &mut i, "--day")?, "--day")?,
             other => {
                 return Err(CliError::Usage(format!(
                     "unknown flag `{other}` for burst build-closure"
