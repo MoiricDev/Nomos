@@ -25,14 +25,17 @@ use nomos_core::dataplane::{
     FIEMAP_EXTENT_DELALLOC, FIEMAP_EXTENT_UNWRITTEN, FiemapError, FiemapExtentInput, GGUF_MAGIC,
     GGUF_V3_VERSION, GgufAlignmentError, GgufV3Layout, HALDA_MIB_BYTES, HaldaLayerSpec,
     HaldaLinkKind, HaldaNodeSpec, HaldaPlacementConfig, HaldaPlanError, SMU_CLOCK_MAX_MHZ,
-    SMU_CLOCK_MIN_MHZ, SmuClockError, SmuClockFrame, XFS_SB_MAGIC, assess_dataplane_fs,
+    SMU_CLOCK_MIN_MHZ, SmuClockError, SmuClockFrame, THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES,
+    THREE_PIPE_NVME_ALIGN_BYTES, ThreePipeAdmissionError, ThreePipeBudget,
+    ThreePipeExpertPlacement, XFS_SB_MAGIC, admit_three_pipe_experts, assess_dataplane_fs,
     decode_smu_pm_clocks, plan_halda_placement, translate_fiemap_extent,
     validate_gguf_v3_alignment,
 };
 use nomos_core::governor::{
-    CLOCK_FLOOR_RATCHET_STEP_MHZ, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, SiliconGovernor,
-    SiliconGovernorConfig, SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample,
-    step_silicon_governor,
+    CLOCK_FLOOR_RATCHET_STEP_MHZ, CowsTreeKernel, HostCpuMicroarch, MAX_COWS_TREE_DEPTH,
+    ManyBodyInterferenceGuard, ManyBodyInterferenceObservation, NonTemporalStreamOp,
+    RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, SiliconGovernor, SiliconGovernorConfig,
+    SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample, step_silicon_governor,
 };
 use nomos_core::machine::Machine;
 use nomos_core::mesh::address::derive_node_ipv6_in;
@@ -373,6 +376,48 @@ const TARGETS: &[TargetSpec] = &[
             &[2, 1, 1, 12, 11, 0],
         ],
         harness: harness_silicon_governor,
+    },
+    TargetSpec {
+        name: "many-body-interference",
+        milestones: &[
+            "admitted_full_four_pillar",
+            "rejected_single_channel_collapse",
+            "rejected_zen3_prefetch_nta",
+            "rejected_cows_depth_exceeded",
+            "indeterminate_missing_telemetry",
+        ],
+        alloc_base: 16,
+        alloc_per_byte_num: 1,
+        alloc_per_byte_den: 4,
+        builtin_seeds: &[
+            &[1, 1, 1, 0x0f, 1, 4],
+            &[1, 1, 0, 0x0e, 1, 4],
+            &[1, 1, 2, 0x0f, 1, 4],
+            &[1, 1, 1, 0x0f, 1, 5],
+            &[0, 1, 1, 0x0f, 1, 4],
+        ],
+        harness: harness_many_body_interference,
+    },
+    TargetSpec {
+        name: "three-pipe-admission",
+        milestones: &[
+            "admitted_three_pipe_plan",
+            "rejected_partition_mismatch",
+            "rejected_t0_headroom_below_256mib",
+            "rejected_t1_ram_exceeded",
+            "rejected_unaligned_t2_nvme",
+        ],
+        alloc_base: 16,
+        alloc_per_byte_num: 1,
+        alloc_per_byte_den: 4,
+        builtin_seeds: &[
+            &[48, 96, 112, 15, 1, 0],
+            &[48, 96, 111, 15, 1, 0],
+            &[48, 96, 112, 24, 1, 0],
+            &[48, 96, 112, 15, 2, 0],
+            &[48, 96, 112, 15, 1, 1],
+        ],
+        harness: harness_three_pipe_admission,
     },
 ];
 
@@ -1471,6 +1516,194 @@ fn harness_silicon_governor(input: &[u8], cover: &mut CoverLedger) -> Result<(),
             Assessment::Variance(_) | Assessment::Indeterminate(_) => {}
         }
         prev_floor = dec.directive.sm_clock_floor_mhz;
+    }
+    Ok(())
+}
+
+fn harness_many_body_interference(input: &[u8], cover: &mut CoverLedger) -> Result<(), String> {
+    let dram_channels = match input.first().copied().unwrap_or(1) % 4 {
+        0 => None,
+        1 => Some(1),
+        2 => Some(2),
+        _ => Some(0),
+    };
+    let cpu_microarch = match input.get(1).copied().unwrap_or(1) % 3 {
+        0 => None,
+        1 => Some(HostCpuMicroarch::AmdZen3),
+        _ => Some(HostCpuMicroarch::IntelCore),
+    };
+    let lsf_stream_op = match input.get(2).copied().unwrap_or(1) % 4 {
+        0 => None,
+        1 => Some(NonTemporalStreamOp::Vmovntdqa),
+        2 => Some(NonTemporalStreamOp::PrefetchNta),
+        _ => Some(NonTemporalStreamOp::TemporalDefault),
+    };
+    let flags = input.get(3).copied().unwrap_or(0x0f);
+    let lsf_enabled = flags & 0x01 != 0;
+    let rcl_enabled = flags & 0x02 != 0;
+    let cows_enabled = flags & 0x04 != 0;
+    let lar_enabled = flags & 0x08 != 0;
+    let cows_kernel = match input.get(4).copied().unwrap_or(1) % 3 {
+        0 => None,
+        1 => Some(CowsTreeKernel::Fp32BushyTreeWy),
+        _ => Some(CowsTreeKernel::SequentialFallback),
+    };
+    let raw_depth = input.get(5).copied().unwrap_or(4);
+    let cows_max_tree_depth = if raw_depth == 255 {
+        None
+    } else {
+        Some(raw_depth % 8)
+    };
+
+    let obs = ManyBodyInterferenceObservation {
+        dram_channels,
+        cpu_microarch,
+        lsf_stream_op,
+        lsf_enabled,
+        rcl_enabled,
+        cows_enabled,
+        cows_kernel,
+        cows_max_tree_depth,
+        lar_enabled,
+    };
+    let rep = ManyBodyInterferenceGuard::evaluate(&obs);
+
+    if dram_channels.is_none() || cpu_microarch.is_none() {
+        if rep.admitted || !matches!(rep.assessment, Assessment::Indeterminate(_)) {
+            return Err("missing telemetry did not produce Indeterminate".to_owned());
+        }
+        cover.hit("indeterminate_missing_telemetry");
+        return Ok(());
+    }
+    if dram_channels == Some(1)
+        && lar_enabled
+        && rcl_enabled
+        && !(rep.lsf_valid && rep.cows_valid)
+        && rep.admitted
+    {
+        return Err("single-channel LAR+RCL admitted without valid LSF and COWS".to_owned());
+    }
+    if lsf_enabled
+        && cpu_microarch == Some(HostCpuMicroarch::AmdZen3)
+        && lsf_stream_op == Some(NonTemporalStreamOp::PrefetchNta)
+        && dram_channels != Some(0)
+        && (!cows_enabled || (cows_kernel.is_some() && cows_max_tree_depth.is_some()))
+    {
+        if rep.admitted || rep.assessment != Assessment::Variance(Variance::ValueDiffers) {
+            return Err(
+                "AmdZen3 + PrefetchNta was not rejected as Variance::ValueDiffers".to_owned(),
+            );
+        }
+        cover.hit("rejected_zen3_prefetch_nta");
+    }
+
+    match rep.assessment {
+        Assessment::Satisfied => {
+            if !rep.admitted {
+                return Err("Satisfied report had admitted = false".to_owned());
+            }
+            if dram_channels == Some(1) && lsf_enabled && rcl_enabled && cows_enabled && lar_enabled
+            {
+                cover.hit("admitted_full_four_pillar");
+            }
+        }
+        Assessment::Variance(Variance::Broken) => {
+            if rep.admitted {
+                return Err("Variance::Broken report had admitted = true".to_owned());
+            }
+            cover.hit("rejected_single_channel_collapse");
+        }
+        Assessment::Variance(Variance::ValueDiffers) => {
+            if rep.admitted {
+                return Err("Variance::ValueDiffers report had admitted = true".to_owned());
+            }
+            if cows_enabled
+                && (cows_kernel != Some(CowsTreeKernel::Fp32BushyTreeWy)
+                    || cows_max_tree_depth.is_some_and(|d| d == 0 || d > MAX_COWS_TREE_DEPTH))
+            {
+                cover.hit("rejected_cows_depth_exceeded");
+            }
+        }
+        Assessment::Indeterminate(_) => {
+            if rep.admitted {
+                return Err("Indeterminate report had admitted = true".to_owned());
+            }
+            cover.hit("indeterminate_missing_telemetry");
+        }
+        Assessment::Variance(_) => {}
+    }
+    Ok(())
+}
+
+fn harness_three_pipe_admission(input: &[u8], cover: &mut CoverLedger) -> Result<(), String> {
+    let t0_experts = u32::from(input.first().copied().unwrap_or(48));
+    let t1_experts = u32::from(input.get(1).copied().unwrap_or(96));
+    let t2_experts = u32::from(input.get(2).copied().unwrap_or(112));
+    let trunk_hundreds_mib = u64::from(input.get(3).copied().unwrap_or(15) % 40);
+    let t1_expert_mib = u64::from(input.get(4).copied().unwrap_or(1) % 4);
+    let unalign_byte = input.get(5).copied().unwrap_or(0) % 4;
+
+    let budget = ThreePipeBudget {
+        t0_vram_budget_bytes: 4_096 * HALDA_MIB_BYTES,
+        t0_min_vram_headroom_bytes: THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES,
+        t1_ram_budget_bytes: 7_270 * HALDA_MIB_BYTES,
+        t1_os_headroom_bytes: 1_024 * HALDA_MIB_BYTES,
+        t2_nvme_budget_bytes: 64 * 1_024 * HALDA_MIB_BYTES,
+    };
+    let placement = ThreePipeExpertPlacement {
+        num_moe_layers: 40,
+        total_experts_per_layer: 256,
+        t0_vram_experts: t0_experts,
+        t1_ram_experts: t1_experts,
+        t2_nvme_experts: t2_experts,
+        t0_trunk_bytes: trunk_hundreds_mib * 100 * HALDA_MIB_BYTES,
+        t0_mtp_bytes: 256 * HALDA_MIB_BYTES,
+        t0_state_bytes: 128 * HALDA_MIB_BYTES,
+        t0_kv_bytes: 256 * HALDA_MIB_BYTES,
+        t0_expert_bytes: 768 * 1_024,
+        t1_expert_bytes: t1_expert_mib * HALDA_MIB_BYTES,
+        t2_nvme_slab_bytes_per_expert: if unalign_byte == 1 {
+            HALDA_MIB_BYTES + 1
+        } else {
+            HALDA_MIB_BYTES
+        },
+        t2_nvme_slab_offset_bytes: if unalign_byte == 2 { 512 } else { 4_096 },
+    };
+
+    match admit_three_pipe_experts(&budget, &placement) {
+        Ok(plan) => {
+            if u64::from(t0_experts) + u64::from(t1_experts) + u64::from(t2_experts) != 256 {
+                return Err("admitted placement violating partition conservation".to_owned());
+            }
+            if plan.t0_vram_free_bytes < THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES {
+                return Err("admitted placement violating >= 256 MiB T0 headroom".to_owned());
+            }
+            if plan.t0_vram_used_bytes + plan.t0_vram_free_bytes != budget.t0_vram_budget_bytes {
+                return Err("T0 used + free != T0 budget".to_owned());
+            }
+            if plan.t2_nvme_used_bytes % THREE_PIPE_NVME_ALIGN_BYTES != 0 {
+                return Err("admitted unaligned T2 NVMe slab".to_owned());
+            }
+            cover.hit("admitted_three_pipe_plan");
+        }
+        Err(ThreePipeAdmissionError::ExpertPartitionMismatch { .. }) => {
+            cover.hit("rejected_partition_mismatch");
+        }
+        Err(ThreePipeAdmissionError::Tier0VramHeadroomInsufficient { .. }) => {
+            cover.hit("rejected_t0_headroom_below_256mib");
+        }
+        Err(ThreePipeAdmissionError::Tier1RamExceeded { .. }) => {
+            cover.hit("rejected_t1_ram_exceeded");
+        }
+        Err(ThreePipeAdmissionError::UnalignedTier2NvmeSlab) => {
+            cover.hit("rejected_unaligned_t2_nvme");
+        }
+        Err(
+            ThreePipeAdmissionError::InvalidBudget
+            | ThreePipeAdmissionError::InvalidPlacement
+            | ThreePipeAdmissionError::Tier2NvmeExceeded { .. }
+            | ThreePipeAdmissionError::ArithmeticOverflow,
+        ) => {}
     }
     Ok(())
 }

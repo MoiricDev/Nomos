@@ -4,9 +4,10 @@ use nomos_app::capabilities::{
     advance_edge_silicon_governor, advance_silicon_governor, assess_lease_staleness,
     check_gguf_v3_alignment, compare_clock_stamps, compute_retry_delay, derive_mesh_ula,
     derive_request_id, evaluate_budget_admission, evaluate_cold_slab_admission,
-    evaluate_dataplane_fs, evaluate_megakernel_occupancy, evaluate_silicon_preflight,
-    evaluate_sovereign_seam, schedule_halda_edge, schedule_halda_three_tier, step_machine,
-    step_offload_machine, validate_store_path,
+    evaluate_dataplane_fs, evaluate_many_body_interference, evaluate_megakernel_occupancy,
+    evaluate_silicon_preflight, evaluate_sovereign_seam, evaluate_three_pipe_expert_admission,
+    schedule_halda_edge, schedule_halda_three_tier, step_machine, step_offload_machine,
+    validate_store_path,
 };
 use nomos_core::assessment::{Assessment, Reason, Variance};
 use nomos_core::dataplane::{
@@ -17,12 +18,15 @@ use nomos_core::dataplane::{
     HaldaNodeSpec, HaldaPlacementConfig, HaldaThreeTierBudget, HaldaThreeTierError,
     HaldaThreeTierWorkload, SeamActionKind, SeamEndpointObservation, SeamPlanError,
     SeamVarianceReason, SmuClockFrame, SocketProbeStatus, SovereignSeamAssessment,
-    SovereignServiceRole,
+    SovereignServiceRole, THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES, ThreePipeAdmissionError,
+    ThreePipeBudget, ThreePipeExpertPlacement,
 };
 use nomos_core::governor::silicon::{
-    CLOCK_FLOOR_RATCHET_STEP_MHZ, EXPECTED_PHYSICAL_RAM_8GIB_BYTES, EdgeSiliconGovernor,
-    EdgeSiliconGovernorConfig, EdgeSiliconSample, GpuComputeClass, HardwareLockoutObservation,
-    MegakernelDoorbellMode, MegakernelLaunchSpec, MegakernelRejectReason, PollerSchedulingPolicy,
+    CLOCK_FLOOR_RATCHET_STEP_MHZ, CowsTreeKernel, EXPECTED_PHYSICAL_RAM_8GIB_BYTES,
+    EdgeSiliconGovernor, EdgeSiliconGovernorConfig, EdgeSiliconSample, GpuComputeClass,
+    HardwareLockoutObservation, HostCpuMicroarch, MAX_COWS_TREE_DEPTH,
+    ManyBodyInterferenceObservation, ManyBodyRejectReason, MegakernelDoorbellMode,
+    MegakernelLaunchSpec, MegakernelRejectReason, NonTemporalStreamOp, PollerSchedulingPolicy,
     RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode, SM86_MAX_ACTIVE_BLOCKS_PER_SM,
     SM86_MAX_PERSISTENT_BLOCKS, SM86_SM_COUNT, SiliconGovernor, SiliconGovernorConfig,
     SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample, TensorPrecisionMode,
@@ -528,5 +532,93 @@ fn post_von_neumann_cold_slab_megakernel_and_edge_governor_facades_enforce_invar
     assert_eq!(
         edge_rej.assessment,
         Assessment::Variance(Variance::ValueDiffers)
+    );
+}
+
+#[test]
+fn many_body_interference_and_three_pipe_admission_facades_enforce_invariants() {
+    // 16. many-body-interference-guard
+    let ok_obs = ManyBodyInterferenceObservation {
+        dram_channels: Some(1),
+        cpu_microarch: Some(HostCpuMicroarch::AmdZen3),
+        lsf_stream_op: Some(NonTemporalStreamOp::Vmovntdqa),
+        lsf_enabled: true,
+        rcl_enabled: true,
+        cows_enabled: true,
+        cows_kernel: Some(CowsTreeKernel::Fp32BushyTreeWy),
+        cows_max_tree_depth: Some(MAX_COWS_TREE_DEPTH),
+        lar_enabled: true,
+    };
+    let ok_rep = evaluate_many_body_interference(&ok_obs);
+    assert!(ok_rep.admitted);
+    assert_eq!(ok_rep.assessment, Assessment::Satisfied);
+    assert!(ok_rep.lsf_valid);
+    assert!(ok_rep.cows_valid);
+
+    let collapse_rep = evaluate_many_body_interference(&ManyBodyInterferenceObservation {
+        lsf_enabled: false,
+        lsf_stream_op: None,
+        ..ok_obs
+    });
+    assert!(!collapse_rep.admitted);
+    assert_eq!(
+        collapse_rep.assessment,
+        Assessment::Variance(Variance::Broken)
+    );
+    assert_eq!(
+        collapse_rep.reject_reason,
+        Some(ManyBodyRejectReason::SingleChannelManyBodyCollapse)
+    );
+
+    let indet_rep = evaluate_many_body_interference(&ManyBodyInterferenceObservation {
+        dram_channels: None,
+        ..ok_obs
+    });
+    assert!(!indet_rep.admitted);
+    assert_eq!(
+        indet_rep.assessment,
+        Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unavailable))
+    );
+
+    // 17. three-pipe-expert-admission
+    let budget = ThreePipeBudget {
+        t0_vram_budget_bytes: G15_VRAM_BUDGET_BYTES,
+        t0_min_vram_headroom_bytes: THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES,
+        t1_ram_budget_bytes: G15_USABLE_RAM_BYTES,
+        t1_os_headroom_bytes: 1_024 * HALDA_MIB_BYTES,
+        t2_nvme_budget_bytes: 64 * 1_024 * HALDA_MIB_BYTES,
+    };
+    let placement = ThreePipeExpertPlacement {
+        num_moe_layers: 40,
+        total_experts_per_layer: 256,
+        t0_vram_experts: 48,
+        t1_ram_experts: 96,
+        t2_nvme_experts: 112,
+        t0_trunk_bytes: 1_500 * HALDA_MIB_BYTES,
+        t0_mtp_bytes: 256 * HALDA_MIB_BYTES,
+        t0_state_bytes: 128 * HALDA_MIB_BYTES,
+        t0_kv_bytes: 256 * HALDA_MIB_BYTES,
+        t0_expert_bytes: 768 * 1_024,
+        t1_expert_bytes: HALDA_MIB_BYTES,
+        t2_nvme_slab_bytes_per_expert: HALDA_MIB_BYTES,
+        t2_nvme_slab_offset_bytes: 4_096,
+    };
+    let admitted = evaluate_three_pipe_expert_admission(&budget, &placement)
+        .expect("three-pipe placement admitted");
+    assert_eq!(admitted.total_experts, 10_240);
+    assert_eq!(admitted.t0_vram_free_bytes, 516 * HALDA_MIB_BYTES);
+
+    assert_eq!(
+        evaluate_three_pipe_expert_admission(
+            &budget,
+            &ThreePipeExpertPlacement {
+                t2_nvme_experts: 111,
+                ..placement
+            }
+        ),
+        Err(ThreePipeAdmissionError::ExpertPartitionMismatch {
+            partitioned_experts: 255,
+            total_experts_per_layer: 256,
+        })
     );
 }

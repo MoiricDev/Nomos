@@ -11,16 +11,18 @@ use nomos_core::dataplane::{
     plan_halda_placement, plan_halda_three_tier,
 };
 use nomos_core::governor::{
-    AMD_PSTATE_EPP_PERFORMANCE, CLOCK_FLOOR_RATCHET_STEP_MHZ, DEFAULT_POLLER_FIFO_MAX_PRIORITY,
-    DEFAULT_POLLER_FIFO_MIN_PRIORITY, EXPECTED_PHYSICAL_RAM_8GIB_BYTES, EdgeSiliconGovernor,
-    EdgeSiliconGovernorConfig, EdgeSiliconSample, G15_FABRIC_LOCK_FCLK_MHZ,
-    G15_PREFILL_BURST_SM_CLOCK_MHZ, G15_STEADY_DECODE_SM_CLOCK_MHZ, GpuComputeClass,
-    HardwareLockoutObservation, HardwareLockoutPreflight, MegakernelDoorbellMode,
-    MegakernelLaunchSpec, MegakernelOccupancyGuard, MegakernelRejectReason, PollerSchedulingPolicy,
-    RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode, SCHED_FIFO_MAX_PRIORITY,
-    SCHED_FIFO_MIN_PRIORITY, SM86_MAX_ACTIVE_BLOCKS_PER_SM, SM86_MAX_PERSISTENT_BLOCKS,
-    SM86_SM_COUNT, SiliconGovernor, SiliconGovernorConfig, SiliconHealthSignal,
-    SiliconHealthStatus, SiliconPhase, SiliconSample, TensorPrecisionMode,
+    AMD_PSTATE_EPP_PERFORMANCE, CLOCK_FLOOR_RATCHET_STEP_MHZ, CowsTreeKernel,
+    DEFAULT_POLLER_FIFO_MAX_PRIORITY, DEFAULT_POLLER_FIFO_MIN_PRIORITY,
+    EXPECTED_PHYSICAL_RAM_8GIB_BYTES, EdgeSiliconGovernor, EdgeSiliconGovernorConfig,
+    EdgeSiliconSample, G15_FABRIC_LOCK_FCLK_MHZ, G15_PREFILL_BURST_SM_CLOCK_MHZ,
+    G15_STEADY_DECODE_SM_CLOCK_MHZ, GpuComputeClass, HardwareLockoutObservation,
+    HardwareLockoutPreflight, HostCpuMicroarch, MAX_COWS_TREE_DEPTH, ManyBodyInterferenceGuard,
+    ManyBodyInterferenceObservation, ManyBodyRejectReason, MegakernelDoorbellMode,
+    MegakernelLaunchSpec, MegakernelOccupancyGuard, MegakernelRejectReason, NonTemporalStreamOp,
+    PollerSchedulingPolicy, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode,
+    SCHED_FIFO_MAX_PRIORITY, SCHED_FIFO_MIN_PRIORITY, SM86_MAX_ACTIVE_BLOCKS_PER_SM,
+    SM86_MAX_PERSISTENT_BLOCKS, SM86_SM_COUNT, SiliconGovernor, SiliconGovernorConfig,
+    SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample, TensorPrecisionMode,
     step_edge_silicon_governor, step_silicon_governor,
 };
 use nomos_core::observation::CollectionFailure;
@@ -1790,4 +1792,235 @@ fn edge_silicon_governor_fabric_clock_and_sched_fifo_oracle() {
             Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unsupported))
         );
     }
+}
+
+fn valid_zen3_four_pillar_obs() -> ManyBodyInterferenceObservation {
+    ManyBodyInterferenceObservation {
+        dram_channels: Some(1),
+        cpu_microarch: Some(HostCpuMicroarch::AmdZen3),
+        lsf_stream_op: Some(NonTemporalStreamOp::Vmovntdqa),
+        lsf_enabled: true,
+        rcl_enabled: true,
+        cows_enabled: true,
+        cows_kernel: Some(CowsTreeKernel::Fp32BushyTreeWy),
+        cows_max_tree_depth: Some(MAX_COWS_TREE_DEPTH),
+        lar_enabled: true,
+    }
+}
+
+#[test]
+fn many_body_silicon_interference_guard_oracle() {
+    assert_eq!(MAX_COWS_TREE_DEPTH, 4);
+
+    // 1. Canonical single-channel AMD Zen 3 with all four pillars (LSF + RCL + COWS + LAR)
+    //    and depth 1..=4 -> Satisfied, admitted = true.
+    for depth in 1..=MAX_COWS_TREE_DEPTH {
+        let rep = ManyBodyInterferenceGuard::evaluate(&ManyBodyInterferenceObservation {
+            cows_max_tree_depth: Some(depth),
+            ..valid_zen3_four_pillar_obs()
+        });
+        assert!(rep.admitted);
+        assert_eq!(rep.assessment, Assessment::Satisfied);
+        assert!(rep.lsf_valid);
+        assert!(rep.cows_valid);
+        assert!(rep.single_channel_lar_rcl_active);
+        assert_eq!(rep.reject_reason, None);
+    }
+
+    // 2. Single-channel Intel Core + PrefetchNta with all four pillars -> Satisfied.
+    let intel_ok = ManyBodyInterferenceGuard::evaluate(&ManyBodyInterferenceObservation {
+        cpu_microarch: Some(HostCpuMicroarch::IntelCore),
+        lsf_stream_op: Some(NonTemporalStreamOp::PrefetchNta),
+        ..valid_zen3_four_pillar_obs()
+    });
+    assert!(intel_ok.admitted);
+    assert_eq!(intel_ok.assessment, Assessment::Satisfied);
+    assert!(intel_ok.lsf_valid);
+    assert!(intel_ok.cows_valid);
+    assert!(intel_ok.single_channel_lar_rcl_active);
+    assert_eq!(intel_ok.reject_reason, None);
+
+    // 3. Reject AmdZen3 + PrefetchNta, IntelCore + Vmovntdqa, and TemporalDefault when LSF enabled
+    //    as Assessment::Variance(Variance::ValueDiffers).
+    for bad_lsf in [
+        ManyBodyInterferenceObservation {
+            cpu_microarch: Some(HostCpuMicroarch::AmdZen3),
+            lsf_stream_op: Some(NonTemporalStreamOp::PrefetchNta),
+            ..valid_zen3_four_pillar_obs()
+        },
+        ManyBodyInterferenceObservation {
+            cpu_microarch: Some(HostCpuMicroarch::IntelCore),
+            lsf_stream_op: Some(NonTemporalStreamOp::Vmovntdqa),
+            ..valid_zen3_four_pillar_obs()
+        },
+        ManyBodyInterferenceObservation {
+            lsf_stream_op: Some(NonTemporalStreamOp::TemporalDefault),
+            ..valid_zen3_four_pillar_obs()
+        },
+    ] {
+        let rep = ManyBodyInterferenceGuard::evaluate(&bad_lsf);
+        assert!(!rep.admitted);
+        assert_eq!(rep.assessment, Assessment::Variance(Variance::ValueDiffers));
+        assert!(!rep.lsf_valid);
+        assert_eq!(
+            rep.reject_reason,
+            Some(ManyBodyRejectReason::IncompatibleLsfStreamOp)
+        );
+    }
+
+    // 4. Reject invalid COWS configs (SequentialFallback, depth == 0, depth == 5 > 4)
+    //    as Assessment::Variance(Variance::ValueDiffers).
+    for bad_cows in [
+        ManyBodyInterferenceObservation {
+            cows_kernel: Some(CowsTreeKernel::SequentialFallback),
+            ..valid_zen3_four_pillar_obs()
+        },
+        ManyBodyInterferenceObservation {
+            cows_max_tree_depth: Some(0),
+            ..valid_zen3_four_pillar_obs()
+        },
+        ManyBodyInterferenceObservation {
+            cows_max_tree_depth: Some(MAX_COWS_TREE_DEPTH + 1),
+            ..valid_zen3_four_pillar_obs()
+        },
+    ] {
+        let rep = ManyBodyInterferenceGuard::evaluate(&bad_cows);
+        assert!(!rep.admitted);
+        assert_eq!(rep.assessment, Assessment::Variance(Variance::ValueDiffers));
+        assert!(!rep.cows_valid);
+        assert_eq!(
+            rep.reject_reason,
+            Some(ManyBodyRejectReason::InvalidCowsTreeConfig)
+        );
+    }
+
+    // 5. On dram_channels == 1, activating LAR + RCL without BOTH valid LSF and COWS
+    //    returns Assessment::Variance(Variance::Broken) (admitted = false).
+    for collapse in [
+        ManyBodyInterferenceObservation {
+            lsf_enabled: false,
+            lsf_stream_op: None,
+            ..valid_zen3_four_pillar_obs()
+        },
+        ManyBodyInterferenceObservation {
+            cows_enabled: false,
+            cows_kernel: None,
+            cows_max_tree_depth: None,
+            ..valid_zen3_four_pillar_obs()
+        },
+        ManyBodyInterferenceObservation {
+            lsf_enabled: false,
+            lsf_stream_op: None,
+            cows_enabled: false,
+            cows_kernel: None,
+            cows_max_tree_depth: None,
+            ..valid_zen3_four_pillar_obs()
+        },
+    ] {
+        let rep = ManyBodyInterferenceGuard::evaluate(&collapse);
+        assert!(!rep.admitted);
+        assert_eq!(rep.assessment, Assessment::Variance(Variance::Broken));
+        assert!(rep.single_channel_lar_rcl_active);
+        assert_eq!(
+            rep.reject_reason,
+            Some(ManyBodyRejectReason::SingleChannelManyBodyCollapse)
+        );
+    }
+
+    // 6. Dual-channel DRAM (dram_channels == 2) or single-channel with only one of LAR/RCL
+    //    does not trigger single-channel LAR+RCL collapse -> Satisfied.
+    for safe_non_collapse in [
+        ManyBodyInterferenceObservation {
+            dram_channels: Some(2),
+            lsf_enabled: false,
+            lsf_stream_op: None,
+            cows_enabled: false,
+            cows_kernel: None,
+            cows_max_tree_depth: None,
+            ..valid_zen3_four_pillar_obs()
+        },
+        ManyBodyInterferenceObservation {
+            lar_enabled: false,
+            lsf_enabled: false,
+            lsf_stream_op: None,
+            cows_enabled: false,
+            cows_kernel: None,
+            cows_max_tree_depth: None,
+            ..valid_zen3_four_pillar_obs()
+        },
+        ManyBodyInterferenceObservation {
+            rcl_enabled: false,
+            lsf_enabled: false,
+            lsf_stream_op: None,
+            cows_enabled: false,
+            cows_kernel: None,
+            cows_max_tree_depth: None,
+            ..valid_zen3_four_pillar_obs()
+        },
+    ] {
+        let rep = ManyBodyInterferenceGuard::evaluate(&safe_non_collapse);
+        assert!(rep.admitted);
+        assert_eq!(rep.assessment, Assessment::Satisfied);
+        assert!(!rep.single_channel_lar_rcl_active);
+        assert_eq!(rep.reject_reason, None);
+    }
+
+    // 7. Missing telemetry (None) -> Assessment::Indeterminate(Unavailable), never Variance (N13).
+    for missing in [
+        ManyBodyInterferenceObservation {
+            dram_channels: None,
+            ..valid_zen3_four_pillar_obs()
+        },
+        ManyBodyInterferenceObservation {
+            cpu_microarch: None,
+            ..valid_zen3_four_pillar_obs()
+        },
+        ManyBodyInterferenceObservation {
+            lsf_stream_op: None,
+            ..valid_zen3_four_pillar_obs()
+        },
+        ManyBodyInterferenceObservation {
+            cows_kernel: None,
+            ..valid_zen3_four_pillar_obs()
+        },
+        ManyBodyInterferenceObservation {
+            cows_max_tree_depth: None,
+            ..valid_zen3_four_pillar_obs()
+        },
+    ] {
+        let rep = ManyBodyInterferenceGuard::evaluate(&missing);
+        assert!(!rep.admitted);
+        assert!(!rep.lsf_valid);
+        assert!(!rep.cows_valid);
+        assert_eq!(
+            rep.single_channel_lar_rcl_active,
+            missing.dram_channels == Some(1) && missing.cpu_microarch.is_some()
+        );
+        assert_eq!(
+            rep.assessment,
+            Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unavailable))
+        );
+        assert_eq!(
+            rep.reject_reason,
+            Some(ManyBodyRejectReason::MissingOrInvalidTelemetry)
+        );
+    }
+
+    // 8. Zero DRAM channels -> Assessment::Indeterminate(Unsupported) (N13).
+    let zero_ch = ManyBodyInterferenceGuard::evaluate(&ManyBodyInterferenceObservation {
+        dram_channels: Some(0),
+        ..valid_zen3_four_pillar_obs()
+    });
+    assert!(!zero_ch.admitted);
+    assert!(!zero_ch.lsf_valid);
+    assert!(!zero_ch.cows_valid);
+    assert!(!zero_ch.single_channel_lar_rcl_active);
+    assert_eq!(
+        zero_ch.assessment,
+        Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unsupported))
+    );
+    assert_eq!(
+        zero_ch.reject_reason,
+        Some(ManyBodyRejectReason::MissingOrInvalidTelemetry)
+    );
 }

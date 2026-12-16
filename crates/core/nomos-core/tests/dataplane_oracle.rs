@@ -1940,3 +1940,318 @@ fn moe_lookahead_io_admission_oracle() {
         Err(MoePlanError::ArithmeticOverflow)
     );
 }
+
+#[test]
+fn three_pipe_expert_placement_admission_oracle() {
+    use nomos_core::dataplane::{
+        THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES, THREE_PIPE_NVME_ALIGN_BYTES,
+        ThreePipeAdmissionError, ThreePipeBudget, ThreePipeExpertPlacement,
+        admit_three_pipe_experts,
+    };
+
+    const MIB: u64 = 1_024 * 1_024;
+    assert_eq!(THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES, 256 * MIB);
+    assert_eq!(THREE_PIPE_NVME_ALIGN_BYTES, 4_096);
+
+    let budget = ThreePipeBudget {
+        t0_vram_budget_bytes: 4_096 * MIB,
+        t0_min_vram_headroom_bytes: THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES,
+        t1_ram_budget_bytes: 7_270 * MIB,
+        t1_os_headroom_bytes: 1_024 * MIB,
+        t2_nvme_budget_bytes: 64 * 1_024 * MIB,
+    };
+    let placement = ThreePipeExpertPlacement {
+        num_moe_layers: 40,
+        total_experts_per_layer: 256,
+        t0_vram_experts: 48,
+        t1_ram_experts: 96,
+        t2_nvme_experts: 112,
+        t0_trunk_bytes: 1_500 * MIB,
+        t0_mtp_bytes: 256 * MIB,
+        t0_state_bytes: 128 * MIB,
+        t0_kv_bytes: 256 * MIB,
+        t0_expert_bytes: 768 * 1_024,
+        t1_expert_bytes: MIB,
+        t2_nvme_slab_bytes_per_expert: MIB,
+        t2_nvme_slab_offset_bytes: 4_096,
+    };
+
+    // 1. Canonical g15-01 40-layer 48/96/112 three-pipe placement passes both free fn and method.
+    let plan = admit_three_pipe_experts(&budget, &placement).expect("canonical 3-pipe admitted");
+    assert_eq!(placement.admit(&budget), Ok(plan));
+    assert_eq!(plan.total_experts_per_layer, 256);
+    assert_eq!(plan.total_experts, 10_240);
+    // T0 used: 1500 + 256 + 128 + 256 + 40*48*(0.75 MiB) = 2140 + 1440 = 3580 MiB.
+    assert_eq!(plan.t0_vram_used_bytes, 3_580 * MIB);
+    assert_eq!(plan.t0_vram_free_bytes, 516 * MIB);
+    assert!(plan.t0_vram_free_bytes >= THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES);
+    // T1 used: 40 * 96 * 1 MiB = 3840 MiB; usable = 6246 MiB; free = 2406 MiB.
+    assert_eq!(plan.t1_ram_used_bytes, 3_840 * MIB);
+    assert_eq!(plan.t1_ram_free_bytes, 2_406 * MIB);
+    // T2 used: 40 * 112 * 1 MiB = 4480 MiB; free = 61056 MiB.
+    assert_eq!(plan.t2_nvme_used_bytes, 4_480 * MIB);
+    assert_eq!(plan.t2_nvme_free_bytes, 61_056 * MIB);
+
+    // 2. Partition conservation: t0 + t1 + t2 must equal total_experts_per_layer exactly.
+    assert_eq!(
+        admit_three_pipe_experts(
+            &budget,
+            &ThreePipeExpertPlacement {
+                t2_nvme_experts: 111,
+                ..placement
+            }
+        ),
+        Err(ThreePipeAdmissionError::ExpertPartitionMismatch {
+            partitioned_experts: 255,
+            total_experts_per_layer: 256,
+        })
+    );
+    assert_eq!(
+        admit_three_pipe_experts(
+            &budget,
+            &ThreePipeExpertPlacement {
+                t2_nvme_experts: 113,
+                ..placement
+            }
+        ),
+        Err(ThreePipeAdmissionError::ExpertPartitionMismatch {
+            partitioned_experts: 257,
+            total_experts_per_layer: 256,
+        })
+    );
+
+    // 3. Exact 256 MiB Tier 0 VRAM headroom reserve boundary:
+    //    3840 MiB used (256 MiB free) passes; 3840 MiB + 1 B (256 MiB - 1 B free) fails.
+    let exact_t0 = ThreePipeExpertPlacement {
+        t0_kv_bytes: 516 * MIB,
+        ..placement
+    };
+    let exact_t0_plan = admit_three_pipe_experts(&budget, &exact_t0).expect("exact 256 MiB free");
+    assert_eq!(exact_t0_plan.t0_vram_used_bytes, 3_840 * MIB);
+    assert_eq!(
+        exact_t0_plan.t0_vram_free_bytes,
+        THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES
+    );
+
+    let over_t0 = ThreePipeExpertPlacement {
+        t0_kv_bytes: 516 * MIB + 1,
+        ..placement
+    };
+    assert_eq!(
+        admit_three_pipe_experts(&budget, &over_t0),
+        Err(ThreePipeAdmissionError::Tier0VramHeadroomInsufficient {
+            required_bytes: 3_840 * MIB + 1,
+            usable_budget_bytes: 3_840 * MIB,
+        })
+    );
+
+    // Stricter custom reserve (512 MiB) is honored; reserve < 256 MiB is rejected as InvalidBudget.
+    let stricter_budget = ThreePipeBudget {
+        t0_min_vram_headroom_bytes: 512 * MIB,
+        ..budget
+    };
+    let stricter_plan = admit_three_pipe_experts(&stricter_budget, &placement)
+        .expect("516 MiB free >= 512 MiB reserve");
+    assert_eq!(stricter_plan.t0_vram_free_bytes, 516 * MIB);
+    assert_eq!(
+        admit_three_pipe_experts(&stricter_budget, &exact_t0),
+        Err(ThreePipeAdmissionError::Tier0VramHeadroomInsufficient {
+            required_bytes: 3_840 * MIB,
+            usable_budget_bytes: 3_584 * MIB,
+        })
+    );
+
+    // 4. Tier 1 host RAM exact boundary passes; +1 byte fails closed.
+    let exact_t1_budget = ThreePipeBudget {
+        t1_ram_budget_bytes: 3_840 * MIB + 1_024 * MIB,
+        ..budget
+    };
+    let exact_t1_plan =
+        admit_three_pipe_experts(&exact_t1_budget, &placement).expect("exact T1 RAM boundary");
+    assert_eq!(exact_t1_plan.t1_ram_free_bytes, 0);
+
+    let over_t1_budget = ThreePipeBudget {
+        t1_ram_budget_bytes: 3_840 * MIB + 1_024 * MIB - 1,
+        ..budget
+    };
+    assert_eq!(
+        admit_three_pipe_experts(&over_t1_budget, &placement),
+        Err(ThreePipeAdmissionError::Tier1RamExceeded {
+            required_bytes: 3_840 * MIB,
+            usable_budget_bytes: 3_840 * MIB - 1,
+        })
+    );
+
+    // 5. Tier 2 NVMe 4 KiB O_DIRECT alignment on slab size and offset.
+    for unaligned in [
+        ThreePipeExpertPlacement {
+            t2_nvme_slab_bytes_per_expert: 4_097,
+            ..placement
+        },
+        ThreePipeExpertPlacement {
+            t2_nvme_slab_bytes_per_expert: 0,
+            ..placement
+        },
+        ThreePipeExpertPlacement {
+            t2_nvme_slab_offset_bytes: 4_095,
+            ..placement
+        },
+        ThreePipeExpertPlacement {
+            t0_vram_experts: 160,
+            t1_ram_experts: 96,
+            t2_nvme_experts: 0,
+            t0_expert_bytes: 4_096,
+            t2_nvme_slab_bytes_per_expert: 4_095,
+            ..placement
+        },
+    ] {
+        assert_eq!(
+            admit_three_pipe_experts(&budget, &unaligned),
+            Err(ThreePipeAdmissionError::UnalignedTier2NvmeSlab)
+        );
+    }
+
+    // 6. Tier 2 NVMe exact budget passes; +1 byte short fails closed.
+    let exact_t2_budget = ThreePipeBudget {
+        t2_nvme_budget_bytes: 4_480 * MIB,
+        ..budget
+    };
+    let exact_t2_plan =
+        admit_three_pipe_experts(&exact_t2_budget, &placement).expect("exact T2 NVMe boundary");
+    assert_eq!(exact_t2_plan.t2_nvme_free_bytes, 0);
+
+    let over_t2_budget = ThreePipeBudget {
+        t2_nvme_budget_bytes: 4_480 * MIB - 1,
+        ..budget
+    };
+    assert_eq!(
+        admit_three_pipe_experts(&over_t2_budget, &placement),
+        Err(ThreePipeAdmissionError::Tier2NvmeExceeded {
+            required_bytes: 4_480 * MIB,
+            budget_bytes: 4_480 * MIB - 1,
+        })
+    );
+
+    // 7. Zero-count tiers allow zero per-expert byte size cleanly.
+    let zero_t2 = ThreePipeExpertPlacement {
+        t0_vram_experts: 0,
+        t1_ram_experts: 256,
+        t2_nvme_experts: 0,
+        t0_expert_bytes: 0,
+        t1_expert_bytes: 256 * 1_024,
+        t2_nvme_slab_bytes_per_expert: 0,
+        t2_nvme_slab_offset_bytes: 0,
+        ..placement
+    };
+    let zero_t2_plan = admit_three_pipe_experts(&budget, &zero_t2).expect("zero T0/T2 admitted");
+    assert_eq!(zero_t2_plan.t0_vram_used_bytes, 2_140 * MIB);
+    assert_eq!(zero_t2_plan.t2_nvme_used_bytes, 0);
+
+    // 8. Invalid budgets and placements fail closed.
+    for bad_budget in [
+        ThreePipeBudget {
+            t0_vram_budget_bytes: 0,
+            ..budget
+        },
+        ThreePipeBudget {
+            t0_min_vram_headroom_bytes: THREE_PIPE_MIN_T0_VRAM_HEADROOM_BYTES - 1,
+            ..budget
+        },
+        ThreePipeBudget {
+            t0_min_vram_headroom_bytes: budget.t0_vram_budget_bytes + 1,
+            ..budget
+        },
+        ThreePipeBudget {
+            t1_ram_budget_bytes: 0,
+            ..budget
+        },
+        ThreePipeBudget {
+            t1_os_headroom_bytes: budget.t1_ram_budget_bytes + 1,
+            ..budget
+        },
+        ThreePipeBudget {
+            t2_nvme_budget_bytes: 0,
+            ..budget
+        },
+    ] {
+        assert_eq!(
+            admit_three_pipe_experts(&bad_budget, &placement),
+            Err(ThreePipeAdmissionError::InvalidBudget)
+        );
+    }
+
+    for bad_placement in [
+        ThreePipeExpertPlacement {
+            num_moe_layers: 0,
+            ..placement
+        },
+        ThreePipeExpertPlacement {
+            total_experts_per_layer: 0,
+            ..placement
+        },
+        ThreePipeExpertPlacement {
+            t0_expert_bytes: 0,
+            ..placement
+        },
+        ThreePipeExpertPlacement {
+            t1_expert_bytes: 0,
+            ..placement
+        },
+    ] {
+        assert_eq!(
+            admit_three_pipe_experts(&budget, &bad_placement),
+            Err(ThreePipeAdmissionError::InvalidPlacement)
+        );
+    }
+
+    // 9. Checked arithmetic overflow cases.
+    for overflow_placement in [
+        ThreePipeExpertPlacement {
+            t0_trunk_bytes: u64::MAX,
+            ..placement
+        },
+        ThreePipeExpertPlacement {
+            t0_expert_bytes: u64::MAX,
+            ..placement
+        },
+        ThreePipeExpertPlacement {
+            t1_expert_bytes: u64::MAX,
+            ..placement
+        },
+        ThreePipeExpertPlacement {
+            t2_nvme_slab_bytes_per_expert: u64::MAX - (u64::MAX % THREE_PIPE_NVME_ALIGN_BYTES),
+            ..placement
+        },
+    ] {
+        assert_eq!(
+            admit_three_pipe_experts(&budget, &overflow_placement),
+            Err(ThreePipeAdmissionError::ArithmeticOverflow)
+        );
+    }
+
+    // 10. Display coverage across every ThreePipeAdmissionError variant.
+    for err in [
+        ThreePipeAdmissionError::InvalidBudget,
+        ThreePipeAdmissionError::InvalidPlacement,
+        ThreePipeAdmissionError::ExpertPartitionMismatch {
+            partitioned_experts: 255,
+            total_experts_per_layer: 256,
+        },
+        ThreePipeAdmissionError::Tier0VramHeadroomInsufficient {
+            required_bytes: 4_000 * MIB,
+            usable_budget_bytes: 3_840 * MIB,
+        },
+        ThreePipeAdmissionError::Tier1RamExceeded {
+            required_bytes: 7_000 * MIB,
+            usable_budget_bytes: 6_246 * MIB,
+        },
+        ThreePipeAdmissionError::UnalignedTier2NvmeSlab,
+        ThreePipeAdmissionError::Tier2NvmeExceeded {
+            required_bytes: 70_000 * MIB,
+            budget_bytes: 65_536 * MIB,
+        },
+        ThreePipeAdmissionError::ArithmeticOverflow,
+    ] {
+        assert!(!format!("{err}").is_empty());
+    }
+}

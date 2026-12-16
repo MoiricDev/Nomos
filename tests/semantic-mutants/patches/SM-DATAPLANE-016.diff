@@ -1,0 +1,12 @@
+diff --git a/crates/core/nomos-core/src/dataplane/moe.rs b/crates/core/nomos-core/src/dataplane/moe.rs
+--- a/crates/core/nomos-core/src/dataplane/moe.rs
++++ b/crates/core/nomos-core/src/dataplane/moe.rs
+@@ -1220,7 +1220,7 @@ pub fn admit_three_pipe_experts(
+         .and_then(|v| v.checked_add(t0_experts_bytes))
+         .ok_or(ThreePipeAdmissionError::ArithmeticOverflow)?;
+ 
+-    let t0_usable_budget = budget.t0_vram_budget_bytes - budget.t0_min_vram_headroom_bytes;
++    let t0_usable_budget = budget.t0_vram_budget_bytes;
+     if t0_vram_used_bytes > t0_usable_budget {
+         return Err(ThreePipeAdmissionError::Tier0VramHeadroomInsufficient {
+             required_bytes: t0_vram_used_bytes,

@@ -141,13 +141,13 @@ fn parse_registry_active_capabilities() -> BTreeMap<String, (String, String, Str
 #[test]
 fn capabilities_manifest_matches_all_twelve_active_registry_entries() {
     let expected = parse_registry_active_capabilities();
-    assert_eq!(expected.len(), 15);
+    assert_eq!(expected.len(), 17);
 
     let json_manifest = run_ctl_json(&["capabilities", "--format", "json"], None, 0);
     let caps = json_manifest["capabilities"]
         .as_array()
         .expect("capabilities array");
-    assert_eq!(caps.len(), 15);
+    assert_eq!(caps.len(), 17);
 
     let mut reported = BTreeMap::new();
     for entry in caps {
@@ -171,12 +171,12 @@ fn capabilities_manifest_matches_all_twelve_active_registry_entries() {
     let piped_default = run_ctl_json(&["capabilities"], None, 0);
     assert_eq!(piped_default, json_manifest);
 
-    // NDJSON mode emits exactly 15 JSON lines.
+    // NDJSON mode emits exactly 17 JSON lines.
     let ndjson_out = run_ctl_raw(&["capabilities", "--format", "ndjson"], None);
     assert_eq!(ndjson_out.status.code(), Some(0));
     let ndjson_text = String::from_utf8(ndjson_out.stdout).expect("utf8");
     let lines: Vec<&str> = ndjson_text.lines().collect();
-    assert_eq!(lines.len(), 15);
+    assert_eq!(lines.len(), 17);
     for line in lines {
         let row: Value = serde_json::from_str(line).expect("valid ndjson row");
         assert!(expected.contains_key(row["id"].as_str().expect("row id")));
@@ -1318,6 +1318,264 @@ fn post_von_neumann_cold_slab_megakernel_and_edge_governor_cli_pipelines() {
         run_ctl_raw(
             &["mesh", "derive-ula", "--node-id", "a", "--node-id", "b",],
             None,
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+}
+
+#[test]
+fn adr0042_many_body_interference_and_three_pipe_cli_pipelines_enforce_invariants() {
+    let mib: u64 = 1_024 * 1_024;
+
+    // 1. `nomos-ctl silicon guard-interference --input - --format json`: admitted 4-pillar Zen 3.
+    let guard_ok_in = json!({
+        "dram_channels": 1,
+        "cpu_microarch": "amd_zen3",
+        "lsf_stream_op": "vmovntdqa",
+        "lsf_enabled": true,
+        "rcl_enabled": true,
+        "cows_enabled": true,
+        "cows_kernel": "fp32_bushy_tree_wy",
+        "cows_max_tree_depth": 4,
+        "lar_enabled": true
+    });
+    let guard_ok = run_ctl_json(
+        &[
+            "silicon",
+            "guard-interference",
+            "--input",
+            "-",
+            "--format",
+            "json",
+        ],
+        Some(&guard_ok_in),
+        0,
+    );
+    assert_eq!(guard_ok["admitted"], true);
+    assert_eq!(guard_ok["assessment"], "satisfied");
+    assert_eq!(guard_ok["lsf_valid"], true);
+    assert_eq!(guard_ok["cows_valid"], true);
+    assert_eq!(guard_ok["single_channel_lar_rcl_active"], true);
+    assert_eq!(guard_ok["reject_reason"], Value::Null);
+
+    // Intel Core + PrefetchNta admitted -> exit 0.
+    let mut intel_in = guard_ok_in.clone();
+    intel_in["cpu_microarch"] = json!("intel_core");
+    intel_in["lsf_stream_op"] = json!("prefetch_nta");
+    let intel_ok = run_ctl_json(
+        &["silicon", "guard-interference", "--input", "-"],
+        Some(&intel_in),
+        0,
+    );
+    assert_eq!(intel_ok["admitted"], true);
+    assert_eq!(intel_ok["assessment"], "satisfied");
+
+    // Zen 3 + PrefetchNta -> Variance::ValueDiffers -> exit 3, 0 B stderr.
+    let mut bad_lsf_in = guard_ok_in.clone();
+    bad_lsf_in["lsf_stream_op"] = json!("prefetch_nta");
+    let bad_lsf = run_ctl_json(
+        &["silicon", "guard-interference", "--input", "-"],
+        Some(&bad_lsf_in),
+        3,
+    );
+    assert_eq!(bad_lsf["admitted"], false);
+    assert_eq!(bad_lsf["assessment"], "variance");
+    assert_eq!(bad_lsf["lsf_valid"], false);
+    assert_eq!(bad_lsf["reject_reason"], "incompatible_lsf_stream_op");
+
+    // Single-channel LAR + RCL without LSF -> Variance::Broken -> exit 3, 0 B stderr.
+    let mut collapse_in = guard_ok_in.clone();
+    collapse_in["lsf_enabled"] = json!(false);
+    collapse_in["lsf_stream_op"] = Value::Null;
+    let collapse = run_ctl_json(
+        &["silicon", "guard-interference", "--input", "-"],
+        Some(&collapse_in),
+        3,
+    );
+    assert_eq!(collapse["admitted"], false);
+    assert_eq!(collapse["assessment"], "variance:broken");
+    assert_eq!(
+        collapse["reject_reason"],
+        "single_channel_many_body_collapse"
+    );
+
+    // COWS tree depth > 4 -> Variance::ValueDiffers -> exit 3, 0 B stderr.
+    let mut bad_cows_in = guard_ok_in.clone();
+    bad_cows_in["cows_max_tree_depth"] = json!(5);
+    let bad_cows = run_ctl_json(
+        &["silicon", "guard-interference", "--input", "-"],
+        Some(&bad_cows_in),
+        3,
+    );
+    assert_eq!(bad_cows["admitted"], false);
+    assert_eq!(bad_cows["assessment"], "variance");
+    assert_eq!(bad_cows["reject_reason"], "invalid_cows_tree_config");
+
+    // Missing telemetry (dram_channels = null) -> Indeterminate -> exit 3, 0 B stderr.
+    let mut missing_in = guard_ok_in.clone();
+    missing_in["dram_channels"] = Value::Null;
+    let missing = run_ctl_json(
+        &["silicon", "guard-interference", "--input", "-"],
+        Some(&missing_in),
+        3,
+    );
+    assert_eq!(missing["admitted"], false);
+    assert_eq!(missing["assessment"], "indeterminate");
+    assert_eq!(missing["reject_reason"], "missing_or_invalid_telemetry");
+
+    // Strict fail-closed JSON/CLI validation on guard-interference -> exit 2.
+    let mut guard_unknown = guard_ok_in.clone();
+    guard_unknown["extra"] = json!(true);
+    for bad_payload in [
+        guard_unknown.to_string(),
+        r#"{"dram_channels":"one","lsf_enabled":true,"rcl_enabled":true,"cows_enabled":true,"lar_enabled":true}"#.to_owned(),
+        r#"{"dram_channels":1,"cpu_microarch":"arm64","lsf_enabled":false,"rcl_enabled":false,"cows_enabled":false,"lar_enabled":false}"#.to_owned(),
+        r#"{"dram_channels":1,"dram_channels":2,"lsf_enabled":false,"rcl_enabled":false,"cows_enabled":false,"lar_enabled":false}"#.to_owned(),
+        "[]".to_owned(),
+    ] {
+        assert_eq!(
+            run_ctl_raw(
+                &["silicon", "guard-interference", "--input", "-"],
+                Some(bad_payload.as_bytes()),
+            )
+            .status
+            .code(),
+            Some(2)
+        );
+    }
+    assert_eq!(
+        run_ctl_raw(
+            &[
+                "silicon",
+                "guard-interference",
+                "--input",
+                "-",
+                "--input",
+                "-"
+            ],
+            Some(guard_ok_in.to_string().as_bytes()),
+        )
+        .status
+        .code(),
+        Some(2)
+    );
+
+    // 2. `nomos-ctl dataplane admit-three-pipe --input - --format json`: admitted 48/96/112 plan.
+    let pipe_ok_in = json!({
+        "budget": {
+            "t0_vram_budget_bytes": 4_096 * mib,
+            "t0_min_vram_headroom_bytes": 256 * mib,
+            "t1_ram_budget_bytes": 7_270 * mib,
+            "t1_os_headroom_bytes": 1_024 * mib,
+            "t2_nvme_budget_bytes": 64 * 1_024 * mib
+        },
+        "placement": {
+            "num_moe_layers": 40,
+            "total_experts_per_layer": 256,
+            "t0_vram_experts": 48,
+            "t1_ram_experts": 96,
+            "t2_nvme_experts": 112,
+            "t0_trunk_bytes": 1_500 * mib,
+            "t0_mtp_bytes": 256 * mib,
+            "t0_state_bytes": 128 * mib,
+            "t0_kv_bytes": 256 * mib,
+            "t0_expert_bytes": 768 * 1_024,
+            "t1_expert_bytes": mib,
+            "t2_nvme_slab_bytes_per_expert": mib,
+            "t2_nvme_slab_offset_bytes": 4_096
+        }
+    });
+    let pipe_ok = run_ctl_json(
+        &[
+            "dataplane",
+            "admit-three-pipe",
+            "--input",
+            "-",
+            "--format",
+            "json",
+        ],
+        Some(&pipe_ok_in),
+        0,
+    );
+    assert_eq!(pipe_ok["ok"], true);
+    assert_eq!(pipe_ok["total_experts_per_layer"], 256);
+    assert_eq!(pipe_ok["total_experts"], 10_240);
+    assert_eq!(pipe_ok["t0_vram_used_bytes"], 3_580 * mib);
+    assert_eq!(pipe_ok["t0_vram_free_bytes"], 516 * mib);
+    assert_eq!(pipe_ok["t1_ram_used_bytes"], 3_840 * mib);
+    assert_eq!(pipe_ok["t2_nvme_used_bytes"], 4_480 * mib);
+
+    // Partition mismatch -> exit 3, 0 B stderr.
+    let mut pipe_mismatch_in = pipe_ok_in.clone();
+    pipe_mismatch_in["placement"]["t2_nvme_experts"] = json!(111);
+    let pipe_mismatch = run_ctl_json(
+        &["dataplane", "admit-three-pipe", "--input", "-"],
+        Some(&pipe_mismatch_in),
+        3,
+    );
+    assert_eq!(pipe_mismatch["ok"], false);
+    assert_eq!(pipe_mismatch["error_code"], "expert_partition_mismatch");
+
+    // Tier 0 VRAM headroom < 256 MiB -> exit 3, 0 B stderr.
+    let mut pipe_t0_in = pipe_ok_in.clone();
+    pipe_t0_in["placement"]["t0_kv_bytes"] = json!(516 * mib + 1);
+    let pipe_t0 = run_ctl_json(
+        &["dataplane", "admit-three-pipe", "--input", "-"],
+        Some(&pipe_t0_in),
+        3,
+    );
+    assert_eq!(pipe_t0["ok"], false);
+    assert_eq!(pipe_t0["error_code"], "tier0_vram_headroom_insufficient");
+
+    // Unaligned Tier 2 NVMe slab -> exit 3, 0 B stderr.
+    let mut pipe_unaligned_in = pipe_ok_in.clone();
+    pipe_unaligned_in["placement"]["t2_nvme_slab_bytes_per_expert"] = json!(4_097);
+    let pipe_unaligned = run_ctl_json(
+        &["dataplane", "admit-three-pipe", "--input", "-"],
+        Some(&pipe_unaligned_in),
+        3,
+    );
+    assert_eq!(pipe_unaligned["ok"], false);
+    assert_eq!(pipe_unaligned["error_code"], "unaligned_tier2_nvme_slab");
+
+    // Strict fail-closed JSON/CLI validation on admit-three-pipe -> exit 2.
+    let mut pipe_unknown_root = pipe_ok_in.clone();
+    pipe_unknown_root["evil"] = json!(1);
+    let mut pipe_unknown_budget = pipe_ok_in.clone();
+    pipe_unknown_budget["budget"]["extra"] = json!(1);
+    let mut pipe_bad_type = pipe_ok_in.clone();
+    pipe_bad_type["placement"]["t0_vram_experts"] = json!("48");
+    for bad_payload in [
+        pipe_unknown_root.to_string(),
+        pipe_unknown_budget.to_string(),
+        pipe_bad_type.to_string(),
+        "[]".to_owned(),
+    ] {
+        assert_eq!(
+            run_ctl_raw(
+                &["dataplane", "admit-three-pipe", "--input", "-"],
+                Some(bad_payload.as_bytes()),
+            )
+            .status
+            .code(),
+            Some(2)
+        );
+    }
+    assert_eq!(
+        run_ctl_raw(
+            &[
+                "dataplane",
+                "admit-three-pipe",
+                "--input",
+                "-",
+                "--format",
+                "json",
+                "--format",
+                "text"
+            ],
+            Some(pipe_ok_in.to_string().as_bytes()),
         )
         .status
         .code(),
