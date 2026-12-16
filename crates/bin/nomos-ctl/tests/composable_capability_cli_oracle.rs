@@ -32,7 +32,13 @@ fn run_ctl_raw(args: &[&str], stdin_bytes: Option<&[u8]>) -> Output {
     let mut child = cmd.spawn().expect("spawn nomos-ctl");
     if let Some(bytes) = stdin_bytes {
         let mut handle = child.stdin.take().expect("stdin pipe");
-        handle.write_all(bytes).expect("write stdin");
+        if let Err(err) = handle.write_all(bytes) {
+            assert_eq!(
+                err.kind(),
+                std::io::ErrorKind::BrokenPipe,
+                "unexpected stdin write error: {err}"
+            );
+        }
     }
     child.wait_with_output().expect("wait nomos-ctl")
 }
@@ -128,13 +134,13 @@ fn parse_registry_active_capabilities() -> BTreeMap<String, (String, String, Str
 #[test]
 fn capabilities_manifest_matches_all_twelve_active_registry_entries() {
     let expected = parse_registry_active_capabilities();
-    assert_eq!(expected.len(), 12);
+    assert_eq!(expected.len(), 15);
 
     let json_manifest = run_ctl_json(&["capabilities", "--format", "json"], None, 0);
     let caps = json_manifest["capabilities"]
         .as_array()
         .expect("capabilities array");
-    assert_eq!(caps.len(), 12);
+    assert_eq!(caps.len(), 15);
 
     let mut reported = BTreeMap::new();
     for entry in caps {
@@ -158,23 +164,26 @@ fn capabilities_manifest_matches_all_twelve_active_registry_entries() {
     let piped_default = run_ctl_json(&["capabilities"], None, 0);
     assert_eq!(piped_default, json_manifest);
 
-    // NDJSON mode emits exactly 12 JSON lines.
+    // NDJSON mode emits exactly 15 JSON lines.
     let ndjson_out = run_ctl_raw(&["capabilities", "--format", "ndjson"], None);
     assert_eq!(ndjson_out.status.code(), Some(0));
     let ndjson_text = String::from_utf8(ndjson_out.stdout).expect("utf8");
     let lines: Vec<&str> = ndjson_text.lines().collect();
-    assert_eq!(lines.len(), 12);
+    assert_eq!(lines.len(), 15);
     for line in lines {
         let row: Value = serde_json::from_str(line).expect("valid ndjson row");
         assert!(expected.contains_key(row["id"].as_str().expect("row id")));
     }
 
-    // Text mode emits human-readable capability summaries.
+    // Text mode emits human-readable capability summaries including ADR 0041 surfaces.
     let text_out = run_ctl_raw(&["capabilities", "--format", "text"], None);
     assert_eq!(text_out.status.code(), Some(0));
     let text_body = String::from_utf8(text_out.stdout).expect("utf8");
     assert!(text_body.contains("halda-edge-placement"));
     assert!(text_body.contains("silicon-governor"));
+    assert!(text_body.contains("cold-slab-admission"));
+    assert!(text_body.contains("megakernel-occupancy-guard"));
+    assert!(text_body.contains("edge-silicon-governor"));
 }
 
 #[test]
@@ -754,4 +763,277 @@ fn silicon_preflight_maps_all_anvil_gpu_profiles_mma_shapes_and_rejects_tampered
         Some(br#"{"gpu":"unknown-silicon-999","precision":"int8-int32"}"#),
     );
     assert_eq!(unknown_gpu.status.code(), Some(2));
+}
+
+#[test]
+fn post_von_neumann_cold_slab_megakernel_and_edge_governor_cli_pipelines() {
+    let mib: u64 = 1_048_576;
+
+    // 1. `nomos-ctl halda admit-cold-slab --input - --format json`: admitted -> exit 0, 0 B stderr.
+    let cold_ok_in = json!({
+        "budget": {
+            "t0_vram_budget_bytes": 4096 * mib,
+            "t1_ram_budget_bytes": 7270 * mib,
+            "t1_os_headroom_bytes": 1024 * mib,
+            "t2_nvme_budget_bytes": 65536 * mib,
+            "nvme_odirect_mib_per_s": 3359,
+            "nvme_base_latency_us": 80,
+            "layer0_1_gpu_compute_us": 800,
+            "t1_max_hot_experts": 128,
+            "t1_zram_isolated": true,
+            "les_mtp_overlap_window_us": 1200
+        },
+        "workload": {
+            "t0_trunk_and_attention_bytes": 2800 * mib,
+            "t0_mtp_head_bytes": 384 * mib,
+            "t0_hot_experts_bytes": 512 * mib,
+            "t1_hot_expert_pool_bytes": 5120 * mib,
+            "t1_hot_expert_count": 128,
+            "zram_weight_spill_bytes": 0,
+            "t2_sgntegrm_bytes": 16384 * mib,
+            "t2_skill_engram_bytes": 2048 * mib,
+            "t2_sgntmoe_cold_bytes": 12288 * mib,
+            "engram_vram_bytes": 0,
+            "engram_ram_bytes": 0,
+            "engram_step0_read_bytes": 65536,
+            "cold_expert_prefetch_bytes": 2 * mib
+        }
+    });
+    let cold_ok = run_ctl_json(
+        &[
+            "halda",
+            "admit-cold-slab",
+            "--input",
+            "-",
+            "--format",
+            "json",
+        ],
+        Some(&cold_ok_in),
+        0,
+    );
+    assert_eq!(cold_ok["ok"], true);
+    assert_eq!(cold_ok["zram_weight_spill_bytes"], 0);
+    assert_eq!(cold_ok["t2_sgntegrm_bytes"], 16384 * mib);
+    assert_eq!(cold_ok["t2_skill_engram_bytes"], 2048 * mib);
+    assert_eq!(cold_ok["t2_sgntmoe_cold_bytes"], 12288 * mib);
+    assert_eq!(cold_ok["cold_expert_prefetch_us"], 676);
+    assert_eq!(cold_ok["les_mtp_prefetch_slack_us"], 524);
+
+    // Reject > 128 hot experts, zram spill, and slow prefetch -> exit 3, 0 B stderr.
+    let mut cold_hot_cap = cold_ok_in.clone();
+    cold_hot_cap["workload"]["t1_hot_expert_count"] = json!(129);
+    let rej_cap = run_ctl_json(
+        &[
+            "halda",
+            "admit-cold-slab",
+            "--input",
+            "-",
+            "--format",
+            "json",
+        ],
+        Some(&cold_hot_cap),
+        3,
+    );
+    assert_eq!(rej_cap["ok"], false);
+    assert_eq!(rej_cap["error_code"], "tier1_hot_expert_cap_exceeded");
+
+    let mut cold_zram = cold_ok_in.clone();
+    cold_zram["budget"]["t1_zram_isolated"] = json!(false);
+    let rej_zram = run_ctl_json(
+        &["halda", "admit-cold-slab", "--input", "-"],
+        Some(&cold_zram),
+        3,
+    );
+    assert_eq!(rej_zram["ok"], false);
+    assert_eq!(rej_zram["error_code"], "zram_isolation_violated");
+
+    let mut cold_slow = cold_ok_in.clone();
+    cold_slow["budget"]["les_mtp_overlap_window_us"] = json!(676);
+    let rej_slow = run_ctl_json(
+        &["halda", "admit-cold-slab", "--input", "-"],
+        Some(&cold_slow),
+        3,
+    );
+    assert_eq!(rej_slow["ok"], false);
+    assert_eq!(rej_slow["error_code"], "les_mtp_prefetch_exceeds_window");
+
+    // Bad flag and malformed JSON on cold-slab -> exit 2 (with EPIPE-tolerant stdin).
+    let bad_flag_cold = run_ctl_raw(
+        &["halda", "admit-cold-slab", "--bogus-flag", "1"],
+        Some(br#"{"ignored":true}"#),
+    );
+    assert_eq!(bad_flag_cold.status.code(), Some(2));
+    let bad_json_cold = run_ctl_raw(
+        &["halda", "admit-cold-slab", "--input", "-"],
+        Some(b"{not-json"),
+    );
+    assert_eq!(bad_json_cold.status.code(), Some(2));
+
+    // 2. `nomos-ctl silicon guard-megakernel --input - --format json`: admitted -> exit 0, 0 B stderr.
+    let mega_ok_in = json!({
+        "gpu_class": "sm_86",
+        "sm_count": 20,
+        "max_active_blocks_per_sm": 16,
+        "requested_blocks": 320,
+        "doorbell_mode": "asymmetric_doorbell_only"
+    });
+    let mega_ok = run_ctl_json(
+        &[
+            "silicon",
+            "guard-megakernel",
+            "--input",
+            "-",
+            "--format",
+            "json",
+        ],
+        Some(&mega_ok_in),
+        0,
+    );
+    assert_eq!(mega_ok["admitted"], true);
+    assert_eq!(mega_ok["assessment"], "satisfied");
+    assert_eq!(mega_ok["max_concurrent_blocks"], 320);
+    assert_eq!(mega_ok["occupancy_headroom_blocks"], 0);
+    assert_eq!(mega_ok["occupancy_safe"], true);
+    assert_eq!(mega_ok["doorbell_safe"], true);
+    assert_eq!(mega_ok["reject_reason"], Value::Null);
+
+    // Deadlock (> 320 blocks) -> exit 3, 0 B stderr.
+    let mut mega_deadlock_in = mega_ok_in.clone();
+    mega_deadlock_in["requested_blocks"] = json!(321);
+    let mega_deadlock = run_ctl_json(
+        &[
+            "silicon",
+            "guard-megakernel",
+            "--input",
+            "-",
+            "--format",
+            "json",
+        ],
+        Some(&mega_deadlock_in),
+        3,
+    );
+    assert_eq!(mega_deadlock["admitted"], false);
+    assert_eq!(mega_deadlock["assessment"], "variance:broken");
+    assert_eq!(mega_deadlock["occupancy_safe"], false);
+    assert_eq!(mega_deadlock["reject_reason"], "occupancy_deadlock_risk");
+
+    // PCIe GPU spin-polling -> exit 3, 0 B stderr.
+    let mut mega_spin_in = mega_ok_in.clone();
+    mega_spin_in["doorbell_mode"] = json!("pcie_gpu_spin_poll");
+    let mega_spin = run_ctl_json(
+        &["silicon", "guard-megakernel", "--input", "-"],
+        Some(&mega_spin_in),
+        3,
+    );
+    assert_eq!(mega_spin["admitted"], false);
+    assert_eq!(mega_spin["doorbell_safe"], false);
+    assert_eq!(mega_spin["reject_reason"], "pcie_spin_poll_forbidden");
+
+    // Zero geometry -> Indeterminate -> exit 3, 0 B stderr.
+    let mut mega_zero_in = mega_ok_in.clone();
+    mega_zero_in["sm_count"] = json!(0);
+    let mega_zero = run_ctl_json(
+        &["silicon", "guard-megakernel", "--input", "-"],
+        Some(&mega_zero_in),
+        3,
+    );
+    assert_eq!(mega_zero["admitted"], false);
+    assert_eq!(mega_zero["assessment"], "indeterminate");
+    assert_eq!(mega_zero["reject_reason"], "invalid_launch_geometry");
+
+    // Invalid doorbell_mode and unknown flag -> exit 2.
+    let bad_doorbell = run_ctl_raw(
+        &["silicon", "guard-megakernel", "--input", "-"],
+        Some(br#"{"gpu_class":"sm_86","sm_count":20,"max_active_blocks_per_sm":16,"requested_blocks":320,"doorbell_mode":"bogus"}"#),
+    );
+    assert_eq!(bad_doorbell.status.code(), Some(2));
+    let bad_flag_mega = run_ctl_raw(
+        &["silicon", "guard-megakernel", "--unknown"],
+        Some(br#"{"ignored":true}"#),
+    );
+    assert_eq!(bad_flag_mega.status.code(), Some(2));
+
+    // 3. `nomos-ctl silicon govern-edge --input - --format json`: admitted decode & prefill -> exit 0.
+    let edge_ok_in = json!({
+        "requested_phase": "decode_knee",
+        "smu_pm_table_version": 0x0040_0005u32,
+        "smu_clocks": {
+            "fclk_mhz": 1600,
+            "uclk_mhz": 1600,
+            "mclk_mhz": 1600,
+            "socclk_mhz": 1200
+        },
+        "observed_sm_clock_mhz": 1350,
+        "health_signal": "healthy",
+        "amd_pstate_epp": "performance",
+        "poller_scheduling": {
+            "policy": "sched_fifo",
+            "priority": 60
+        }
+    });
+    let edge_ok = run_ctl_json(
+        &["silicon", "govern-edge", "--input", "-", "--format", "json"],
+        Some(&edge_ok_in),
+        0,
+    );
+    assert_eq!(edge_ok["admitted"], true);
+    assert_eq!(edge_ok["assessment"], "satisfied");
+    assert_eq!(edge_ok["amd_pstate_epp_performance"], true);
+    assert_eq!(edge_ok["fclk_locked"], true);
+    assert_eq!(edge_ok["poller_sched_fifo_admitted"], true);
+    assert_eq!(edge_ok["directive"]["target_sm_clock_mhz"], 1350);
+    assert_eq!(edge_ok["directive"]["target_fclk_mhz"], 1600);
+
+    let mut edge_prefill_in = edge_ok_in.clone();
+    edge_prefill_in["requested_phase"] = json!("prefill");
+    edge_prefill_in["observed_sm_clock_mhz"] = json!(1695);
+    let edge_prefill = run_ctl_json(
+        &["silicon", "govern-edge", "--input", "-"],
+        Some(&edge_prefill_in),
+        0,
+    );
+    assert_eq!(edge_prefill["admitted"], true);
+    assert_eq!(edge_prefill["directive"]["target_sm_clock_mhz"], 1695);
+
+    // Reject SCHED_OTHER poller -> exit 3, 0 B stderr.
+    let mut edge_other_in = edge_ok_in.clone();
+    edge_other_in["poller_scheduling"] = json!({"policy": "sched_other"});
+    let edge_other = run_ctl_json(
+        &["silicon", "govern-edge", "--input", "-"],
+        Some(&edge_other_in),
+        3,
+    );
+    assert_eq!(edge_other["admitted"], false);
+    assert_eq!(edge_other["poller_sched_fifo_admitted"], false);
+    assert_eq!(edge_other["assessment"], "variance");
+
+    // Missing EPP -> Indeterminate -> exit 3, 0 B stderr.
+    let mut edge_missing_epp = edge_ok_in.clone();
+    edge_missing_epp["amd_pstate_epp"] = Value::Null;
+    let edge_indet = run_ctl_json(
+        &["silicon", "govern-edge", "--input", "-"],
+        Some(&edge_missing_epp),
+        3,
+    );
+    assert_eq!(edge_indet["admitted"], false);
+    assert_eq!(edge_indet["assessment"], "indeterminate");
+
+    // ABFT fault -> +45 MHz floor ratchet (1350 -> 1395) -> exit 3, 0 B stderr.
+    let mut edge_fault_in = edge_ok_in.clone();
+    edge_fault_in["health_signal"] = json!("abft_bit_flip");
+    let edge_fault = run_ctl_json(
+        &["silicon", "govern-edge", "--input", "-"],
+        Some(&edge_fault_in),
+        3,
+    );
+    assert_eq!(edge_fault["admitted"], false);
+    assert_eq!(edge_fault["assessment"], "variance:broken");
+    assert_eq!(edge_fault["directive"]["sm_clock_floor_mhz"], 1395);
+
+    // Bad policy string -> exit 2.
+    let bad_policy = run_ctl_raw(
+        &["silicon", "govern-edge", "--input", "-"],
+        Some(br#"{"requested_phase":"decode_knee","poller_scheduling":{"policy":"sched_bogus"}}"#),
+    );
+    assert_eq!(bad_policy.status.code(), Some(2));
 }

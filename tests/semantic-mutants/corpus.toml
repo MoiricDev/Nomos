@@ -1020,3 +1020,33 @@ crate = "nomos-core"
 patch = "patches/SM-GOVERNOR-003.diff"
 test = "hardware_lockout_preflight_sm86_bar1_uma_epp_oracle"
 status = "active"
+
+[[mutant]]
+id = "SM-DATAPLANE-015"
+property = "N12"
+threat = "ColdSlabAdmission admits a SGNTMOE cold-expert slab whose O_DIRECT prefetch latency meets or exceeds the LES/MTP compute overlap window"
+wrong_behavior = "ColdSlabAdmission::evaluate ignores cold_expert_prefetch_us >= les_mtp_overlap_window_us and admits stalling cold slabs"
+crate = "nomos-core"
+patch = "patches/SM-DATAPLANE-015.diff"
+test = "cold_slab_sgntmoe_skill_engram_admission_oracle"
+status = "active"
+
+[[mutant]]
+id = "SM-GOVERNOR-004"
+property = "N12"
+threat = "MegakernelOccupancyGuard admits a persistent SDD launch exceeding max_active_blocks_per_sm * sm_count, deadlocking the GPU grid"
+wrong_behavior = "MegakernelOccupancyGuard::evaluate skips the requested_blocks <= max_concurrent_blocks deadlock bound"
+crate = "nomos-core"
+patch = "patches/SM-GOVERNOR-004.diff"
+test = "megakernel_occupancy_deadlock_and_doorbell_guard_oracle"
+status = "active"
+
+[[mutant]]
+id = "SM-GOVERNOR-005"
+property = "N12"
+threat = "EdgeSiliconGovernor admits io_uring or doorbell pollers running outside SCHED_FIFO priority bounds"
+wrong_behavior = "EdgeSiliconGovernor::step omits poller_sched_fifo_admitted from admission"
+crate = "nomos-core"
+patch = "patches/SM-GOVERNOR-005.diff"
+test = "edge_silicon_governor_fabric_clock_and_sched_fifo_oracle"
+status = "active"

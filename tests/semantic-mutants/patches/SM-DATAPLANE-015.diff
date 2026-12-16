@@ -1,0 +1,12 @@
+diff --git a/crates/core/nomos-core/src/dataplane/halda.rs b/crates/core/nomos-core/src/dataplane/halda.rs
+--- a/crates/core/nomos-core/src/dataplane/halda.rs
++++ b/crates/core/nomos-core/src/dataplane/halda.rs
+@@ -850,7 +850,7 @@ impl ColdSlabAdmission {
+         let cold_expert_prefetch_us =
+             u64::try_from(u128::from(budget.three_tier.nvme_base_latency_us) + cold_xfer_us)
+                 .map_err(|_| ColdSlabError::ArithmeticOverflow)?;
+-        if cold_expert_prefetch_us >= u64::from(budget.les_mtp_overlap_window_us) {
++        if false && cold_expert_prefetch_us >= u64::from(budget.les_mtp_overlap_window_us) {
+             return Err(ColdSlabError::LesMtpPrefetchExceedsWindow {
+                 prefetch_us: cold_expert_prefetch_us,
+                 overlap_window_us: budget.les_mtp_overlap_window_us,
