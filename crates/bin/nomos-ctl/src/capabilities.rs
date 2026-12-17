@@ -1,12 +1,15 @@
-//! Exhaustive composable capability subcommands and `nomos-ctl capabilities` manifest (ADR 0040, ADR 0041, ADR 0042).
+//! Exhaustive composable capability subcommands and `nomos-ctl capabilities` manifest (ADR 0040, ADR 0041, ADR 0042, ADR 0043).
+
+use std::net::IpAddr;
 
 use nomos_app::capabilities::{
     advance_edge_silicon_governor, advance_silicon_governor, assess_lease_staleness,
     check_gguf_v3_alignment, compare_clock_stamps, compute_retry_delay, derive_request_id,
     evaluate_budget_admission, evaluate_cold_slab_admission, evaluate_dataplane_fs,
-    evaluate_many_body_interference, evaluate_megakernel_occupancy, evaluate_silicon_preflight,
-    evaluate_sovereign_seam, evaluate_three_pipe_expert_admission, schedule_halda_edge,
-    schedule_halda_three_tier, step_offload_machine, validate_store_path,
+    evaluate_many_body_interference, evaluate_megakernel_occupancy,
+    evaluate_mesh_endpoint_admission, evaluate_silicon_preflight, evaluate_sovereign_seam,
+    evaluate_three_pipe_expert_admission, schedule_halda_edge, schedule_halda_three_tier,
+    step_offload_machine, validate_store_path,
 };
 use nomos_core::assessment::{Assessment, Reason, Variance};
 use nomos_core::dataplane::{
@@ -21,13 +24,14 @@ use nomos_core::dataplane::{
     ThreePipeExpertPlacement,
 };
 use nomos_core::governor::silicon::{
-    CowsTreeKernel, EXPECTED_PHYSICAL_RAM_8GIB_BYTES, EdgeSiliconGovernor,
+    BindAddressClass, CowsTreeKernel, EXPECTED_PHYSICAL_RAM_8GIB_BYTES, EdgeSiliconGovernor,
     EdgeSiliconGovernorConfig, EdgeSiliconSample, GpuComputeClass, HardwareLockoutObservation,
     HostCpuMicroarch, ManyBodyInterferenceObservation, ManyBodyRejectReason,
-    MegakernelDoorbellMode, MegakernelLaunchSpec, MegakernelRejectReason, NonTemporalStreamOp,
-    PollerSchedulingPolicy, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode,
-    SiliconGovernor, SiliconGovernorConfig, SiliconHealthSignal, SiliconHealthStatus, SiliconPhase,
-    SiliconSample, TensorPrecisionMode,
+    MegakernelDoorbellMode, MegakernelLaunchSpec, MegakernelRejectReason, MeshEndpointObservation,
+    MeshEndpointRejectReason, NonTemporalStreamOp, PollerSchedulingPolicy,
+    RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode, SiliconGovernor,
+    SiliconGovernorConfig, SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample,
+    TensorPrecisionMode,
 };
 use nomos_core::lease::Lease;
 use nomos_core::offload::budget::{BudgetDecision, BudgetSnapshot};
@@ -144,6 +148,11 @@ pub enum CapabilityCommand {
     },
     /// Guard single-channel DRAM `LAR + RCL` co-execution with valid `LSF` and `COWS` (ADR 0042).
     SiliconGuardInterference {
+        /// JSON input source (`"-"` for `stdin` or path).
+        input: String,
+    },
+    /// Admit a private encrypted mesh or loopback serving endpoint and idle-park readiness (ADR 0043).
+    SiliconAdmitMeshEndpoint {
         /// JSON input source (`"-"` for `stdin` or path).
         input: String,
     },
@@ -303,6 +312,11 @@ pub fn parse_capability_subcommand(
             let io = parse_io_only(rest, "silicon guard-interference")?;
             let input = require_input(&io, "silicon guard-interference")?;
             Ok((CapabilityCommand::SiliconGuardInterference { input }, io))
+        }
+        ("silicon", "admit-mesh-endpoint") => {
+            let io = parse_io_only(rest, "silicon admit-mesh-endpoint")?;
+            let input = require_input(&io, "silicon admit-mesh-endpoint")?;
+            Ok((CapabilityCommand::SiliconAdmitMeshEndpoint { input }, io))
         }
         _ => Err(CliError::Usage(format!(
             "unknown subcommand `{group} {action}`"
@@ -579,6 +593,48 @@ fn opt_nullable_str<'a>(obj: &'a Value, key: &str) -> Result<Option<&'a str>, Cl
     }
 }
 
+fn opt_nullable_bool(obj: &Value, key: &str) -> Result<Option<bool>, CliError> {
+    match obj.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        Some(v) => v
+            .as_bool()
+            .map(Some)
+            .ok_or_else(|| CliError::Usage(format!("invalid boolean field `{key}`"))),
+    }
+}
+
+fn opt_nullable_credential_mode_octal(obj: &Value, key: &str) -> Result<Option<u16>, CliError> {
+    match obj.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::Number(n)) => {
+            let raw = n
+                .as_u64()
+                .ok_or_else(|| CliError::Usage(format!("invalid octal mode `{key}`")))?;
+            if raw > 0o7777 {
+                return Err(CliError::Usage(format!(
+                    "field `{key}` exceeds 0o7777 POSIX mode bits"
+                )));
+            }
+            let mode = u16::try_from(raw)
+                .map_err(|_| CliError::Usage(format!("field `{key}` exceeds u16")))?;
+            Ok(Some(mode))
+        }
+        Some(Value::String(s)) => {
+            if !(3..=4).contains(&s.len()) || !s.bytes().all(|b| (b'0'..=b'7').contains(&b)) {
+                return Err(CliError::Usage(format!(
+                    "invalid octal mode string `{s}` for `{key}`"
+                )));
+            }
+            let parsed = u16::from_str_radix(s, 8)
+                .map_err(|_| CliError::Usage(format!("invalid octal mode `{s}` for `{key}`")))?;
+            Ok(Some(parsed))
+        }
+        Some(_) => Err(CliError::Usage(format!(
+            "invalid `{key}` (expected integer, octal string, or null)"
+        ))),
+    }
+}
+
 fn opt_str_default<'a>(obj: &'a Value, key: &str, default: &'a str) -> Result<&'a str, CliError> {
     match obj.get(key) {
         None => Ok(default),
@@ -688,6 +744,14 @@ fn capabilities_manifest_json() -> Value {
                 "layer": "core",
                 "api_surface": "nomos-app::capabilities::evaluate_megakernel_occupancy",
                 "cli_command": "nomos-ctl silicon guard-megakernel",
+                "complexity": "O(1) time, O(1) space"
+            },
+            {
+                "id": "mesh-endpoint-admission",
+                "owner": "nomos-core::governor::silicon::MeshEndpointAdmission",
+                "layer": "core",
+                "api_surface": "nomos-app::capabilities::evaluate_mesh_endpoint_admission",
+                "cli_command": "nomos-ctl silicon admit-mesh-endpoint",
                 "complexity": "O(1) time, O(1) space"
             },
             {
@@ -2056,6 +2120,10 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
             let payload = read_input_json(input)?;
             execute_silicon_guard_interference(&payload)
         }
+        CapabilityCommand::SiliconAdmitMeshEndpoint { input } => {
+            let payload = read_input_json(input)?;
+            execute_silicon_admit_mesh_endpoint(&payload)
+        }
         CapabilityCommand::DataplaneAdmitThreePipe { input } => {
             let payload = read_input_json(input)?;
             execute_dataplane_admit_three_pipe(&payload)
@@ -2480,6 +2548,81 @@ fn execute_silicon_guard_interference(payload: &Value) -> Result<(Value, u8), Cl
     ))
 }
 
+fn execute_silicon_admit_mesh_endpoint(payload: &Value) -> Result<(Value, u8), CliError> {
+    let root = expect_json_object(payload, "silicon admit-mesh-endpoint payload")?;
+    reject_unknown_keys(
+        root,
+        &[
+            "bind_address",
+            "credential_mode_octal",
+            "token_entropy_bytes",
+            "token_passed_via_cli_argv",
+            "idle_unload_secs",
+            "vram_free_mib",
+            "parked_vram_used_mib",
+        ],
+        "silicon admit-mesh-endpoint payload",
+    )?;
+
+    let bind_address = match opt_nullable_str(payload, "bind_address")? {
+        None => None,
+        Some(raw) => {
+            let parsed = raw
+                .parse::<IpAddr>()
+                .map_err(|_| CliError::Usage(format!("invalid bind_address `{raw}`")))?;
+            Some(parsed)
+        }
+    };
+    let credential_mode_octal =
+        opt_nullable_credential_mode_octal(payload, "credential_mode_octal")?;
+    let token_entropy_bytes = opt_nullable_u32(payload, "token_entropy_bytes")?;
+    let token_passed_via_cli_argv = opt_nullable_bool(payload, "token_passed_via_cli_argv")?;
+    let idle_unload_secs = opt_nullable_u32(payload, "idle_unload_secs")?;
+    let vram_free_mib = opt_nullable_u32(payload, "vram_free_mib")?;
+    let parked_vram_used_mib = opt_nullable_u32(payload, "parked_vram_used_mib")?;
+
+    let report = evaluate_mesh_endpoint_admission(&MeshEndpointObservation {
+        bind_address,
+        credential_mode_octal,
+        token_entropy_bytes,
+        token_passed_via_cli_argv,
+        idle_unload_secs,
+        vram_free_mib,
+        parked_vram_used_mib,
+    });
+
+    let address_class = report.address_class.map(|cls| match cls {
+        BindAddressClass::Loopback => "loopback",
+        BindAddressClass::PrivateEncryptedMesh => "private_encrypted_mesh",
+        BindAddressClass::Wildcard => "wildcard",
+        BindAddressClass::UnapprovedExposure => "unapproved_exposure",
+    });
+    let reject_reason = report.reject_reason.map(|reason| match reason {
+        MeshEndpointRejectReason::MissingTelemetry => "missing_telemetry",
+        MeshEndpointRejectReason::WildcardBindForbidden => "wildcard_bind_forbidden",
+        MeshEndpointRejectReason::UnapprovedBindExposure => "unapproved_bind_exposure",
+        MeshEndpointRejectReason::TokenInCliArgvForbidden => "token_in_cli_argv_forbidden",
+        MeshEndpointRejectReason::UnsafeCredentialMode => "unsafe_credential_mode",
+        MeshEndpointRejectReason::InsufficientTokenEntropy => "insufficient_token_entropy",
+        MeshEndpointRejectReason::InvalidIdleUnloadWindow => "invalid_idle_unload_window",
+        MeshEndpointRejectReason::InsufficientVramHeadroom => "insufficient_vram_headroom",
+    });
+    let exit_code = if report.admitted { 0 } else { 3 };
+    Ok((
+        json!({
+            "admitted": report.admitted,
+            "assessment": assessment_label(report.assessment),
+            "address_class": address_class,
+            "auth_required": report.auth_required,
+            "auth_valid": report.auth_valid,
+            "idle_unload_valid": report.idle_unload_valid,
+            "vram_ready": report.vram_ready,
+            "reject_reason": reject_reason,
+        }),
+        exit_code,
+    ))
+}
+
 fn three_pipe_error_code(err: ThreePipeAdmissionError) -> &'static str {
     match err {
         ThreePipeAdmissionError::InvalidBudget => "invalid_budget",
@@ -2645,5 +2788,26 @@ mod tests {
         assert!(parse_capability_subcommand("halda", &s(&[])).is_err());
         assert!(parse_capability_subcommand("halda", &s(&["unknown"])).is_err());
         assert!(parse_capability_subcommand("dataplane", &s(&["validate-gguf"])).is_err());
+    }
+
+    #[test]
+    fn credential_mode_octal_boundaries_enforced() {
+        assert_eq!(
+            opt_nullable_credential_mode_octal(&json!({"m": 0o7777}), "m").expect("max mode"),
+            Some(0o7777)
+        );
+        assert!(opt_nullable_credential_mode_octal(&json!({"m": 0o7777 + 1}), "m").is_err());
+        assert_eq!(
+            opt_nullable_credential_mode_octal(&json!({"m": "400"}), "m").expect("3-digit"),
+            Some(0o400)
+        );
+        assert_eq!(
+            opt_nullable_credential_mode_octal(&json!({"m": "0777"}), "m").expect("4-digit 0..7"),
+            Some(0o777)
+        );
+        assert!(opt_nullable_credential_mode_octal(&json!({"m": "40"}), "m").is_err());
+        assert!(opt_nullable_credential_mode_octal(&json!({"m": "04000"}), "m").is_err());
+        assert!(opt_nullable_credential_mode_octal(&json!({"m": "0/00"}), "m").is_err());
+        assert!(opt_nullable_credential_mode_octal(&json!({"m": "0800"}), "m").is_err());
     }
 }
