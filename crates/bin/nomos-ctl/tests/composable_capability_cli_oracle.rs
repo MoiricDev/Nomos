@@ -141,13 +141,13 @@ fn parse_registry_active_capabilities() -> BTreeMap<String, (String, String, Str
 #[test]
 fn capabilities_manifest_matches_all_twelve_active_registry_entries() {
     let expected = parse_registry_active_capabilities();
-    assert_eq!(expected.len(), 17);
+    assert_eq!(expected.len(), 18);
 
     let json_manifest = run_ctl_json(&["capabilities", "--format", "json"], None, 0);
     let caps = json_manifest["capabilities"]
         .as_array()
         .expect("capabilities array");
-    assert_eq!(caps.len(), 17);
+    assert_eq!(caps.len(), 18);
 
     let mut reported = BTreeMap::new();
     for entry in caps {
@@ -171,18 +171,18 @@ fn capabilities_manifest_matches_all_twelve_active_registry_entries() {
     let piped_default = run_ctl_json(&["capabilities"], None, 0);
     assert_eq!(piped_default, json_manifest);
 
-    // NDJSON mode emits exactly 17 JSON lines.
+    // NDJSON mode emits exactly 18 JSON lines.
     let ndjson_out = run_ctl_raw(&["capabilities", "--format", "ndjson"], None);
     assert_eq!(ndjson_out.status.code(), Some(0));
     let ndjson_text = String::from_utf8(ndjson_out.stdout).expect("utf8");
     let lines: Vec<&str> = ndjson_text.lines().collect();
-    assert_eq!(lines.len(), 17);
+    assert_eq!(lines.len(), 18);
     for line in lines {
         let row: Value = serde_json::from_str(line).expect("valid ndjson row");
         assert!(expected.contains_key(row["id"].as_str().expect("row id")));
     }
 
-    // Text mode emits human-readable capability summaries including ADR 0041 surfaces.
+    // Text mode emits human-readable capability summaries including ADR 0041 and ADR 0043 surfaces.
     let text_out = run_ctl_raw(&["capabilities", "--format", "text"], None);
     assert_eq!(text_out.status.code(), Some(0));
     let text_body = String::from_utf8(text_out.stdout).expect("utf8");
@@ -191,6 +191,7 @@ fn capabilities_manifest_matches_all_twelve_active_registry_entries() {
     assert!(text_body.contains("cold-slab-admission"));
     assert!(text_body.contains("megakernel-occupancy-guard"));
     assert!(text_body.contains("edge-silicon-governor"));
+    assert!(text_body.contains("mesh-endpoint-admission"));
 }
 
 #[test]
@@ -1952,6 +1953,239 @@ fn carbon_audit_regression_dangling_flags_canonical_uints_neg_zero_and_strict_co
             Some(2),
             "expected exit 2 for {args:?} with payload {payload}, got {:?}",
             out.status.code()
+        );
+    }
+}
+
+#[test]
+fn adr0043_mesh_endpoint_admission_cli_pipeline_enforces_invariants() {
+    // 1. Admitted private encrypted mesh endpoints (Tailscale CGNAT, WireGuard ULA, 10.77.0.0/24).
+    let mesh_ok_in = json!({
+        "bind_address": "100.64.0.1",
+        "credential_mode_octal": "0400",
+        "token_entropy_bytes": 32,
+        "token_passed_via_cli_argv": false,
+        "idle_unload_secs": 300,
+        "vram_free_mib": 256
+    });
+    let mesh_ok = run_ctl_json(
+        &[
+            "silicon",
+            "admit-mesh-endpoint",
+            "--input",
+            "-",
+            "--format",
+            "json",
+        ],
+        Some(&mesh_ok_in),
+        0,
+    );
+    assert_eq!(mesh_ok["admitted"], true);
+    assert_eq!(mesh_ok["assessment"], "satisfied");
+    assert_eq!(mesh_ok["address_class"], "private_encrypted_mesh");
+    assert_eq!(mesh_ok["auth_required"], true);
+    assert_eq!(mesh_ok["auth_valid"], true);
+    assert_eq!(mesh_ok["idle_unload_valid"], true);
+    assert_eq!(mesh_ok["vram_ready"], true);
+    assert_eq!(mesh_ok["reject_reason"], Value::Null);
+
+    let ula_ok = run_ctl_json(
+        &["silicon", "admit-mesh-endpoint", "--input", "-"],
+        Some(&json!({
+            "bind_address": "fd4e:6f6d:6f73:1::2",
+            "credential_mode_octal": 384,
+            "token_entropy_bytes": 64,
+            "token_passed_via_cli_argv": false,
+            "idle_unload_secs": 3600,
+            "vram_free_mib": 512
+        })),
+        0,
+    );
+    assert_eq!(ula_ok["admitted"], true);
+    assert_eq!(ula_ok["address_class"], "private_encrypted_mesh");
+
+    let p2p_ok = run_ctl_json(
+        &["silicon", "admit-mesh-endpoint", "--input", "-"],
+        Some(&json!({
+            "bind_address": "10.77.0.2",
+            "credential_mode_octal": "0600",
+            "token_entropy_bytes": 32,
+            "token_passed_via_cli_argv": false,
+            "idle_unload_secs": 30,
+            "vram_free_mib": 256
+        })),
+        0,
+    );
+    assert_eq!(p2p_ok["admitted"], true);
+    assert_eq!(p2p_ok["address_class"], "private_encrypted_mesh");
+
+    // 2. Admitted loopback idle-parked endpoint without credentials -> exit 0.
+    let loopback_ok = run_ctl_json(
+        &["silicon", "admit-mesh-endpoint", "--input", "-"],
+        Some(&json!({
+            "bind_address": "::1",
+            "idle_unload_secs": 300,
+            "parked_vram_used_mib": 0
+        })),
+        0,
+    );
+    assert_eq!(loopback_ok["admitted"], true);
+    assert_eq!(loopback_ok["assessment"], "satisfied");
+    assert_eq!(loopback_ok["address_class"], "loopback");
+    assert_eq!(loopback_ok["auth_required"], false);
+    assert_eq!(loopback_ok["vram_ready"], true);
+
+    // 3. Wildcard and unapproved LAN/public binds -> exit 3, 0 B stderr, variance:broken.
+    for (addr, expected_class, expected_reason) in [
+        ("0.0.0.0", "wildcard", "wildcard_bind_forbidden"),
+        ("::", "wildcard", "wildcard_bind_forbidden"),
+        (
+            "192.168.1.50",
+            "unapproved_exposure",
+            "unapproved_bind_exposure",
+        ),
+        ("8.8.8.8", "unapproved_exposure", "unapproved_bind_exposure"),
+    ] {
+        let rej = run_ctl_json(
+            &["silicon", "admit-mesh-endpoint", "--input", "-"],
+            Some(&json!({
+                "bind_address": addr,
+                "credential_mode_octal": "0400",
+                "token_entropy_bytes": 64,
+                "token_passed_via_cli_argv": false,
+                "idle_unload_secs": 300,
+                "vram_free_mib": 1024
+            })),
+            3,
+        );
+        assert_eq!(rej["admitted"], false);
+        assert_eq!(rej["assessment"], "variance:broken");
+        assert_eq!(rej["address_class"], expected_class);
+        assert_eq!(rej["reject_reason"], expected_reason);
+    }
+
+    // 4. Token passed via CLI argv -> exit 3, variance:broken.
+    let mut argv_in = mesh_ok_in.clone();
+    argv_in["token_passed_via_cli_argv"] = json!(true);
+    let argv_rej = run_ctl_json(
+        &["silicon", "admit-mesh-endpoint", "--input", "-"],
+        Some(&argv_in),
+        3,
+    );
+    assert_eq!(argv_rej["admitted"], false);
+    assert_eq!(argv_rej["assessment"], "variance:broken");
+    assert_eq!(argv_rej["reject_reason"], "token_in_cli_argv_forbidden");
+
+    // 5. Unsafe credential mode, low entropy, invalid idle window, low VRAM -> exit 3, variance.
+    for (field, val, expected_reason) in [
+        (
+            "credential_mode_octal",
+            json!("0640"),
+            "unsafe_credential_mode",
+        ),
+        (
+            "credential_mode_octal",
+            json!(0o644),
+            "unsafe_credential_mode",
+        ),
+        (
+            "token_entropy_bytes",
+            json!(31),
+            "insufficient_token_entropy",
+        ),
+        ("idle_unload_secs", json!(29), "invalid_idle_unload_window"),
+        (
+            "idle_unload_secs",
+            json!(3601),
+            "invalid_idle_unload_window",
+        ),
+        ("vram_free_mib", json!(255), "insufficient_vram_headroom"),
+    ] {
+        let mut bad = mesh_ok_in.clone();
+        bad[field] = val;
+        let rej = run_ctl_json(
+            &["silicon", "admit-mesh-endpoint", "--input", "-"],
+            Some(&bad),
+            3,
+        );
+        assert_eq!(rej["admitted"], false);
+        assert_eq!(rej["assessment"], "variance");
+        assert_eq!(rej["reject_reason"], expected_reason);
+    }
+
+    // 6. Missing telemetry (null/omitted) -> exit 3, indeterminate, 0 B stderr (N13).
+    let mut missing = mesh_ok_in.clone();
+    missing["credential_mode_octal"] = Value::Null;
+    let indet = run_ctl_json(
+        &["silicon", "admit-mesh-endpoint", "--input", "-"],
+        Some(&missing),
+        3,
+    );
+    assert_eq!(indet["admitted"], false);
+    assert_eq!(indet["assessment"], "indeterminate");
+    assert_eq!(indet["reject_reason"], "missing_telemetry");
+
+    // 7. Carbon High CLI & JSON hardening -> exit 2.
+    for bad_cli in [
+        &["silicon", "admit-mesh-endpoint", "--input", "--"][..],
+        &[
+            "silicon",
+            "admit-mesh-endpoint",
+            "--input",
+            "-",
+            "--format",
+            "--",
+        ][..],
+        &[
+            "silicon",
+            "admit-mesh-endpoint",
+            "--input",
+            "-",
+            "--input",
+            "-",
+        ][..],
+        &[
+            "silicon",
+            "admit-mesh-endpoint",
+            "--input",
+            "-",
+            "--unknown",
+        ][..],
+        &["silicon", "admit-mesh-endpoint"][..],
+    ] {
+        assert_eq!(
+            run_ctl_raw(bad_cli, Some(mesh_ok_in.to_string().as_bytes()))
+                .status
+                .code(),
+            Some(2),
+            "expected exit 2 for CLI args {bad_cli:?}"
+        );
+    }
+
+    for bad_json in [
+        r#"[]"#,
+        r#"{"bind_address":"not-an-ip","idle_unload_secs":300,"vram_free_mib":256}"#,
+        r#"{"bind_address":"127.0.0.1:8080","idle_unload_secs":300,"vram_free_mib":256}"#,
+        r#"{"bind_address":"100.64.0.1","credential_mode_octal":"0800","token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
+        r#"{"bind_address":"100.64.0.1","credential_mode_octal":"0x400","token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
+        r#"{"bind_address":"100.64.0.1","credential_mode_octal":4096,"token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
+        r#"{"bind_address":"100.64.0.1","credential_mode_octal":true,"token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
+        r#"{"bind_address":"100.64.0.1","credential_mode_octal":"0400","token_entropy_bytes":-0,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
+        r#"{"bind_address":"100.64.0.1","credential_mode_octal":"0400","token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":-1e-400,"vram_free_mib":256}"#,
+        r#"{"bind_address":"0.0.0.0","bind_address":"127.0.0.1","idle_unload_secs":300,"vram_free_mib":256}"#,
+        r#"{"bind_address":"127.0.0.1","idle_unload_secs":300,"vram_free_mib":256,"unknown_key":1}"#,
+        r#"{"bind_address":"127.0.0.1","token_passed_via_cli_argv":"false","idle_unload_secs":300,"vram_free_mib":256}"#,
+        r#"{"bind_address":"127.0.0.1","idle_unload_secs":300,"vram_free_mib":"256"}"#,
+    ] {
+        assert_eq!(
+            run_ctl_raw(
+                &["silicon", "admit-mesh-endpoint", "--input", "-"],
+                Some(bad_json.as_bytes()),
+            )
+            .status
+            .code(),
+            Some(2),
+            "expected exit 2 for bad JSON {bad_json}"
         );
     }
 }
