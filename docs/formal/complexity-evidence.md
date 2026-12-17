@@ -57,6 +57,7 @@ A hot path runs once per input, per Observation, per Action, per Event, or per p
 - The mesh peer-set and address derivation, once they exist.
 - Post-Von-Neumann cold-slab admission (`ColdSlabAdmission::evaluate`: $O(1)$ time, $O(1)$ auxiliary space, zero heap allocations), persistent megakernel occupancy guard (`MegakernelOccupancyGuard::evaluate`: $O(1)$ time, $O(1)$ auxiliary space, zero heap allocations), and dynamic edge silicon governor (`EdgeSiliconGovernor::step`: $O(\lvert e \rvert)$ time, $O(1)$ auxiliary space, zero heap allocations).
 - Many-body silicon interference guard (`ManyBodyInterferenceGuard::evaluate`: $O(1)$ time, $O(1)$ auxiliary space, zero heap allocations) and three-pipe Mixture-of-Experts (MoE) expert admission (`admit_three_pipe_experts`: $O(1)$ time, $O(1)$ auxiliary space, zero heap allocations).
+- Authenticated private-mesh serving endpoint admission (`classify_bind_address` and `MeshEndpointAdmission::evaluate`: $O(1)$ time, $O(1)$ auxiliary space, zero heap allocations).
 
 A change that makes a function a hot path adds it to this list, which is a `Trust-Boundary: specification` change.
 
