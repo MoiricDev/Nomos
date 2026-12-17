@@ -1,7 +1,9 @@
 //! Black-box verifier oracle tests for `nomos_core::dataplane::halda` and
 //! `nomos_core::governor::silicon` (ADR 0039, Slice 30).
 
-use nomos_core::assessment::{Assessment, Reason, Variance};
+use core::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+
+use nomos_core::assessment::{Assessment, MetadataField, Reason, Variance};
 use nomos_core::dataplane::{
     ColdSlabAdmission, ColdSlabBudget, ColdSlabError, ColdSlabWorkload, G15_NVME_ODIRECT_MIB_PER_S,
     G15_USABLE_RAM_BYTES, G15_VRAM_BUDGET_BYTES, HALDA_ENGRAM_PAGE_BYTES, HALDA_MAX_T1_HOT_EXPERTS,
@@ -11,19 +13,22 @@ use nomos_core::dataplane::{
     plan_halda_placement, plan_halda_three_tier,
 };
 use nomos_core::governor::{
-    AMD_PSTATE_EPP_PERFORMANCE, CLOCK_FLOOR_RATCHET_STEP_MHZ, CowsTreeKernel,
+    AMD_PSTATE_EPP_PERFORMANCE, BindAddressClass, CLOCK_FLOOR_RATCHET_STEP_MHZ, CowsTreeKernel,
     DEFAULT_POLLER_FIFO_MAX_PRIORITY, DEFAULT_POLLER_FIFO_MIN_PRIORITY,
     EXPECTED_PHYSICAL_RAM_8GIB_BYTES, EdgeSiliconGovernor, EdgeSiliconGovernorConfig,
     EdgeSiliconSample, G15_FABRIC_LOCK_FCLK_MHZ, G15_PREFILL_BURST_SM_CLOCK_MHZ,
     G15_STEADY_DECODE_SM_CLOCK_MHZ, GpuComputeClass, HardwareLockoutObservation,
-    HardwareLockoutPreflight, HostCpuMicroarch, MAX_COWS_TREE_DEPTH, ManyBodyInterferenceGuard,
-    ManyBodyInterferenceObservation, ManyBodyRejectReason, MegakernelDoorbellMode,
-    MegakernelLaunchSpec, MegakernelOccupancyGuard, MegakernelRejectReason, NonTemporalStreamOp,
+    HardwareLockoutPreflight, HostCpuMicroarch, MAX_COWS_TREE_DEPTH,
+    MESH_CREDENTIAL_MODE_READ_ONLY, MESH_CREDENTIAL_MODE_READ_WRITE, MESH_IDLE_UNLOAD_MAX_SECS,
+    MESH_IDLE_UNLOAD_MIN_SECS, MESH_MIN_TOKEN_ENTROPY_BYTES, MESH_MIN_VRAM_FREE_MIB,
+    ManyBodyInterferenceGuard, ManyBodyInterferenceObservation, ManyBodyRejectReason,
+    MegakernelDoorbellMode, MegakernelLaunchSpec, MegakernelOccupancyGuard, MegakernelRejectReason,
+    MeshEndpointAdmission, MeshEndpointObservation, MeshEndpointRejectReason, NonTemporalStreamOp,
     PollerSchedulingPolicy, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode,
     SCHED_FIFO_MAX_PRIORITY, SCHED_FIFO_MIN_PRIORITY, SM86_MAX_ACTIVE_BLOCKS_PER_SM,
     SM86_MAX_PERSISTENT_BLOCKS, SM86_SM_COUNT, SiliconGovernor, SiliconGovernorConfig,
     SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample, TensorPrecisionMode,
-    step_edge_silicon_governor, step_silicon_governor,
+    classify_bind_address, step_edge_silicon_governor, step_silicon_governor,
 };
 use nomos_core::observation::CollectionFailure;
 
@@ -2023,4 +2028,501 @@ fn many_body_silicon_interference_guard_oracle() {
         zero_ch.reject_reason,
         Some(ManyBodyRejectReason::MissingOrInvalidTelemetry)
     );
+}
+
+fn valid_private_mesh_endpoint_obs() -> MeshEndpointObservation {
+    MeshEndpointObservation {
+        bind_address: Some(IpAddr::V4(Ipv4Addr::new(100, 64, 0, 1))),
+        credential_mode_octal: Some(MESH_CREDENTIAL_MODE_READ_ONLY),
+        token_entropy_bytes: Some(MESH_MIN_TOKEN_ENTROPY_BYTES),
+        token_passed_via_cli_argv: Some(false),
+        idle_unload_secs: Some(300),
+        vram_free_mib: Some(MESH_MIN_VRAM_FREE_MIB),
+        parked_vram_used_mib: None,
+    }
+}
+
+#[test]
+fn mesh_endpoint_admission_and_idle_park_oracle() {
+    assert_eq!(MESH_CREDENTIAL_MODE_READ_ONLY, 0o400);
+    assert_eq!(MESH_CREDENTIAL_MODE_READ_WRITE, 0o600);
+    assert_eq!(MESH_MIN_TOKEN_ENTROPY_BYTES, 32);
+    assert_eq!(MESH_IDLE_UNLOAD_MIN_SECS, 30);
+    assert_eq!(MESH_IDLE_UNLOAD_MAX_SECS, 3_600);
+    assert_eq!(MESH_MIN_VRAM_FREE_MIB, 256);
+
+    // 1. Exhaustive IPv4 / IPv6 address classification boundaries.
+    for wildcard in [
+        IpAddr::V4(Ipv4Addr::UNSPECIFIED),
+        IpAddr::V6(Ipv6Addr::UNSPECIFIED),
+    ] {
+        assert_eq!(classify_bind_address(wildcard), BindAddressClass::Wildcard);
+    }
+    for loopback in [
+        IpAddr::V4(Ipv4Addr::LOCALHOST),
+        IpAddr::V4(Ipv4Addr::new(127, 0, 0, 0)),
+        IpAddr::V4(Ipv4Addr::new(127, 255, 255, 254)),
+        IpAddr::V6(Ipv6Addr::LOCALHOST),
+    ] {
+        assert_eq!(classify_bind_address(loopback), BindAddressClass::Loopback);
+    }
+    for private_mesh in [
+        IpAddr::V4(Ipv4Addr::new(100, 64, 0, 0)),
+        IpAddr::V4(Ipv4Addr::new(100, 64, 0, 1)),
+        IpAddr::V4(Ipv4Addr::new(100, 100, 100, 100)),
+        IpAddr::V4(Ipv4Addr::new(100, 127, 255, 255)),
+        IpAddr::V4(Ipv4Addr::new(10, 77, 0, 0)),
+        IpAddr::V4(Ipv4Addr::new(10, 77, 0, 1)),
+        IpAddr::V4(Ipv4Addr::new(10, 77, 0, 255)),
+        IpAddr::V6("fc00::1".parse().expect("valid fc00")),
+        IpAddr::V6("fd4e:6f6d:6f73:1::2".parse().expect("valid ula")),
+        IpAddr::V6("fdff:ffff::1".parse().expect("valid fdff")),
+    ] {
+        assert_eq!(
+            classify_bind_address(private_mesh),
+            BindAddressClass::PrivateEncryptedMesh
+        );
+    }
+    for unapproved in [
+        IpAddr::V4(Ipv4Addr::new(0, 0, 0, 1)),
+        IpAddr::V4(Ipv4Addr::new(126, 255, 255, 255)),
+        IpAddr::V4(Ipv4Addr::new(128, 0, 0, 0)),
+        IpAddr::V4(Ipv4Addr::new(100, 63, 255, 255)),
+        IpAddr::V4(Ipv4Addr::new(100, 128, 0, 0)),
+        IpAddr::V4(Ipv4Addr::new(99, 64, 0, 1)),
+        IpAddr::V4(Ipv4Addr::new(101, 64, 0, 1)),
+        IpAddr::V4(Ipv4Addr::new(10, 76, 255, 255)),
+        IpAddr::V4(Ipv4Addr::new(10, 77, 1, 0)),
+        IpAddr::V4(Ipv4Addr::new(10, 78, 0, 1)),
+        IpAddr::V4(Ipv4Addr::new(11, 77, 0, 1)),
+        IpAddr::V4(Ipv4Addr::new(192, 168, 0, 1)),
+        IpAddr::V4(Ipv4Addr::new(192, 168, 1, 10)),
+        IpAddr::V4(Ipv4Addr::new(172, 16, 0, 1)),
+        IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8)),
+        IpAddr::V4(Ipv4Addr::new(1, 1, 1, 1)),
+        IpAddr::V6("fbff::1".parse().expect("valid fbff")),
+        IpAddr::V6("fe00::1".parse().expect("valid fe00")),
+        IpAddr::V6("fe80::1".parse().expect("valid fe80")),
+        IpAddr::V6("2001:db8::1".parse().expect("valid 2001:db8")),
+        IpAddr::V6("::ffff:127.0.0.1".parse().expect("valid v4mapped")),
+        IpAddr::V6("::ffff:100.64.0.1".parse().expect("valid v4mapped mesh")),
+    ] {
+        assert_eq!(
+            classify_bind_address(unapproved),
+            BindAddressClass::UnapprovedExposure
+        );
+    }
+
+    // 2. Wildcard binds ALWAYS return Assessment::Variance(Variance::Broken), even with partial telemetry.
+    for wildcard in [
+        IpAddr::V4(Ipv4Addr::UNSPECIFIED),
+        IpAddr::V6(Ipv6Addr::UNSPECIFIED),
+    ] {
+        for obs in [
+            MeshEndpointObservation {
+                bind_address: Some(wildcard),
+                ..valid_private_mesh_endpoint_obs()
+            },
+            MeshEndpointObservation {
+                bind_address: Some(wildcard),
+                credential_mode_octal: None,
+                token_entropy_bytes: None,
+                token_passed_via_cli_argv: None,
+                idle_unload_secs: None,
+                vram_free_mib: None,
+                parked_vram_used_mib: None,
+            },
+        ] {
+            let rep = MeshEndpointAdmission::evaluate(&obs);
+            assert!(!rep.admitted);
+            assert_eq!(rep.assessment, Assessment::Variance(Variance::Broken));
+            assert_eq!(rep.address_class, Some(BindAddressClass::Wildcard));
+            assert!(!rep.auth_required);
+            assert!(!rep.auth_valid);
+            assert!(!rep.idle_unload_valid);
+            assert!(!rep.vram_ready);
+            assert_eq!(
+                rep.reject_reason,
+                Some(MeshEndpointRejectReason::WildcardBindForbidden)
+            );
+        }
+    }
+
+    // 3. Unapproved LAN / public unicast ALWAYS return Assessment::Variance(Variance::Broken).
+    for unapproved in [
+        IpAddr::V4(Ipv4Addr::new(192, 168, 1, 10)),
+        IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8)),
+        IpAddr::V4(Ipv4Addr::new(10, 77, 1, 1)),
+        IpAddr::V4(Ipv4Addr::new(100, 63, 255, 255)),
+        IpAddr::V6("2001:db8::1".parse().expect("valid 2001")),
+    ] {
+        let rep = MeshEndpointAdmission::evaluate(&MeshEndpointObservation {
+            bind_address: Some(unapproved),
+            credential_mode_octal: None,
+            token_entropy_bytes: None,
+            token_passed_via_cli_argv: None,
+            idle_unload_secs: None,
+            vram_free_mib: None,
+            parked_vram_used_mib: None,
+        });
+        assert!(!rep.admitted);
+        assert_eq!(rep.assessment, Assessment::Variance(Variance::Broken));
+        assert_eq!(
+            rep.address_class,
+            Some(BindAddressClass::UnapprovedExposure)
+        );
+        assert!(!rep.auth_required);
+        assert!(!rep.auth_valid);
+        assert!(!rep.idle_unload_valid);
+        assert!(!rep.vram_ready);
+        assert_eq!(
+            rep.reject_reason,
+            Some(MeshEndpointRejectReason::UnapprovedBindExposure)
+        );
+    }
+
+    // 4. Loopback local mode: admitted without credentials when idle_unload in 30..=3600
+    //    and either vram_free_mib >= 256 or parked_vram_used_mib == 0.
+    for addr in [
+        IpAddr::V4(Ipv4Addr::LOCALHOST),
+        IpAddr::V4(Ipv4Addr::new(127, 0, 1, 1)),
+        IpAddr::V6(Ipv6Addr::LOCALHOST),
+    ] {
+        for idle in [MESH_IDLE_UNLOAD_MIN_SECS, 300, MESH_IDLE_UNLOAD_MAX_SECS] {
+            let active_local = MeshEndpointAdmission::evaluate(&MeshEndpointObservation {
+                bind_address: Some(addr),
+                credential_mode_octal: None,
+                token_entropy_bytes: None,
+                token_passed_via_cli_argv: None,
+                idle_unload_secs: Some(idle),
+                vram_free_mib: Some(MESH_MIN_VRAM_FREE_MIB),
+                parked_vram_used_mib: None,
+            });
+            assert!(active_local.admitted);
+            assert_eq!(active_local.assessment, Assessment::Satisfied);
+            assert_eq!(active_local.address_class, Some(BindAddressClass::Loopback));
+            assert!(!active_local.auth_required);
+            assert!(active_local.auth_valid);
+            assert!(active_local.idle_unload_valid);
+            assert!(active_local.vram_ready);
+            assert_eq!(active_local.reject_reason, None);
+        }
+
+        // Loopback idle-parked with 0 MiB used VRAM is admitted even with 0 MiB or None vram_free_mib.
+        for free_opt in [None, Some(0), Some(128)] {
+            let parked_local = MeshEndpointAdmission::evaluate(&MeshEndpointObservation {
+                bind_address: Some(addr),
+                credential_mode_octal: None,
+                token_entropy_bytes: None,
+                token_passed_via_cli_argv: Some(false),
+                idle_unload_secs: Some(300),
+                vram_free_mib: free_opt,
+                parked_vram_used_mib: Some(0),
+            });
+            assert!(parked_local.admitted);
+            assert_eq!(parked_local.assessment, Assessment::Satisfied);
+            assert!(parked_local.vram_ready);
+            assert_eq!(parked_local.reject_reason, None);
+        }
+    }
+
+    // Loopback rejects idle_unload outside 30..=3600 and vram_free_mib < 256 when not parked.
+    for bad_idle in [
+        0,
+        MESH_IDLE_UNLOAD_MIN_SECS - 1,
+        MESH_IDLE_UNLOAD_MAX_SECS + 1,
+    ] {
+        let rep = MeshEndpointAdmission::evaluate(&MeshEndpointObservation {
+            bind_address: Some(IpAddr::V4(Ipv4Addr::LOCALHOST)),
+            credential_mode_octal: None,
+            token_entropy_bytes: None,
+            token_passed_via_cli_argv: None,
+            idle_unload_secs: Some(bad_idle),
+            vram_free_mib: Some(MESH_MIN_VRAM_FREE_MIB),
+            parked_vram_used_mib: None,
+        });
+        assert!(!rep.admitted);
+        assert_eq!(rep.assessment, Assessment::Variance(Variance::ValueDiffers));
+        assert!(!rep.auth_required);
+        assert!(rep.auth_valid);
+        assert!(!rep.idle_unload_valid);
+        assert!(rep.vram_ready);
+        assert_eq!(
+            rep.reject_reason,
+            Some(MeshEndpointRejectReason::InvalidIdleUnloadWindow)
+        );
+    }
+
+    for unparked in [None, Some(1), Some(512)] {
+        let low_vram = MeshEndpointAdmission::evaluate(&MeshEndpointObservation {
+            bind_address: Some(IpAddr::V4(Ipv4Addr::LOCALHOST)),
+            credential_mode_octal: None,
+            token_entropy_bytes: None,
+            token_passed_via_cli_argv: None,
+            idle_unload_secs: Some(300),
+            vram_free_mib: Some(MESH_MIN_VRAM_FREE_MIB - 1),
+            parked_vram_used_mib: unparked,
+        });
+        assert!(!low_vram.admitted);
+        assert_eq!(
+            low_vram.assessment,
+            Assessment::Variance(Variance::ValueDiffers)
+        );
+        assert!(!low_vram.auth_required);
+        assert!(low_vram.auth_valid);
+        assert!(low_vram.idle_unload_valid);
+        assert!(!low_vram.vram_ready);
+        assert_eq!(
+            low_vram.reject_reason,
+            Some(MeshEndpointRejectReason::InsufficientVramHeadroom)
+        );
+    }
+
+    // Loopback rejects token_passed_via_cli_argv == Some(true) as Variance::Broken.
+    let loopback_argv = MeshEndpointAdmission::evaluate(&MeshEndpointObservation {
+        bind_address: Some(IpAddr::V4(Ipv4Addr::LOCALHOST)),
+        credential_mode_octal: None,
+        token_entropy_bytes: None,
+        token_passed_via_cli_argv: Some(true),
+        idle_unload_secs: Some(300),
+        vram_free_mib: Some(512),
+        parked_vram_used_mib: Some(0),
+    });
+    assert!(!loopback_argv.admitted);
+    assert_eq!(
+        loopback_argv.assessment,
+        Assessment::Variance(Variance::Broken)
+    );
+    assert!(!loopback_argv.auth_required);
+    assert!(!loopback_argv.auth_valid);
+    assert!(!loopback_argv.idle_unload_valid);
+    assert!(!loopback_argv.vram_ready);
+    assert_eq!(
+        loopback_argv.reject_reason,
+        Some(MeshEndpointRejectReason::TokenInCliArgvForbidden)
+    );
+
+    // 5. Private encrypted mesh: admitted across 100.64.0.0/10, fc00::/7, and 10.77.0.0/24
+    //    for both 0o400 and 0o600, entropy >= 32, cli_argv == false, idle in 30..=3600, vram >= 256.
+    for addr in [
+        IpAddr::V4(Ipv4Addr::new(100, 64, 0, 1)),
+        IpAddr::V4(Ipv4Addr::new(100, 127, 255, 254)),
+        IpAddr::V4(Ipv4Addr::new(10, 77, 0, 2)),
+        IpAddr::V6("fc00::1".parse().expect("valid fc00")),
+        IpAddr::V6("fd4e:6f6d:6f73:1::2".parse().expect("valid ula")),
+    ] {
+        for mode in [
+            MESH_CREDENTIAL_MODE_READ_ONLY,
+            MESH_CREDENTIAL_MODE_READ_WRITE,
+        ] {
+            let ok = MeshEndpointAdmission::evaluate(&MeshEndpointObservation {
+                bind_address: Some(addr),
+                credential_mode_octal: Some(mode),
+                ..valid_private_mesh_endpoint_obs()
+            });
+            assert!(ok.admitted);
+            assert_eq!(ok.assessment, Assessment::Satisfied);
+            assert_eq!(
+                ok.address_class,
+                Some(BindAddressClass::PrivateEncryptedMesh)
+            );
+            assert!(ok.auth_required);
+            assert!(ok.auth_valid);
+            assert!(ok.idle_unload_valid);
+            assert!(ok.vram_ready);
+            assert_eq!(ok.reject_reason, None);
+        }
+    }
+
+    // Private mesh: token_passed_via_cli_argv == Some(true) -> Variance::Broken (always).
+    let mesh_argv = MeshEndpointAdmission::evaluate(&MeshEndpointObservation {
+        token_passed_via_cli_argv: Some(true),
+        ..valid_private_mesh_endpoint_obs()
+    });
+    assert!(!mesh_argv.admitted);
+    assert_eq!(mesh_argv.assessment, Assessment::Variance(Variance::Broken));
+    assert!(mesh_argv.auth_required);
+    assert!(!mesh_argv.auth_valid);
+    assert!(!mesh_argv.idle_unload_valid);
+    assert!(!mesh_argv.vram_ready);
+    assert_eq!(
+        mesh_argv.reject_reason,
+        Some(MeshEndpointRejectReason::TokenInCliArgvForbidden)
+    );
+
+    // Private mesh: unsafe credential modes (any group/other/exec/special bit or 0o000)
+    // -> Variance::MetadataDiffers(MetadataField::Mode). Kills SM-GOVERNOR-007.
+    for bad_mode in [
+        0o000, 0o200, 0o440, 0o444, 0o604, 0o640, 0o644, 0o660, 0o666, 0o700, 0o755, 0o4400,
+        0o2600, 0o1600,
+    ] {
+        let rep = MeshEndpointAdmission::evaluate(&MeshEndpointObservation {
+            credential_mode_octal: Some(bad_mode),
+            ..valid_private_mesh_endpoint_obs()
+        });
+        assert!(!rep.admitted);
+        assert_eq!(
+            rep.assessment,
+            Assessment::Variance(Variance::MetadataDiffers(MetadataField::Mode))
+        );
+        assert!(rep.auth_required);
+        assert!(!rep.auth_valid);
+        assert_eq!(
+            rep.reject_reason,
+            Some(MeshEndpointRejectReason::UnsafeCredentialMode)
+        );
+    }
+
+    // Private mesh: insufficient token entropy (< 32 bytes) -> Variance::ValueDiffers.
+    for bad_entropy in [0, 16, MESH_MIN_TOKEN_ENTROPY_BYTES - 1] {
+        let rep = MeshEndpointAdmission::evaluate(&MeshEndpointObservation {
+            token_entropy_bytes: Some(bad_entropy),
+            ..valid_private_mesh_endpoint_obs()
+        });
+        assert!(!rep.admitted);
+        assert_eq!(rep.assessment, Assessment::Variance(Variance::ValueDiffers));
+        assert!(rep.auth_required);
+        assert!(!rep.auth_valid);
+        assert_eq!(
+            rep.reject_reason,
+            Some(MeshEndpointRejectReason::InsufficientTokenEntropy)
+        );
+    }
+
+    // Private mesh: idle_unload_secs outside 30..=3600 -> Variance::ValueDiffers.
+    for bad_idle in [
+        0,
+        MESH_IDLE_UNLOAD_MIN_SECS - 1,
+        MESH_IDLE_UNLOAD_MAX_SECS + 1,
+    ] {
+        let rep = MeshEndpointAdmission::evaluate(&MeshEndpointObservation {
+            idle_unload_secs: Some(bad_idle),
+            ..valid_private_mesh_endpoint_obs()
+        });
+        assert!(!rep.admitted);
+        assert_eq!(rep.assessment, Assessment::Variance(Variance::ValueDiffers));
+        assert!(rep.auth_valid);
+        assert!(!rep.idle_unload_valid);
+        assert_eq!(
+            rep.reject_reason,
+            Some(MeshEndpointRejectReason::InvalidIdleUnloadWindow)
+        );
+    }
+
+    // Private mesh: vram_free_mib < 256 -> Variance::ValueDiffers even if parked_vram_used_mib == Some(0).
+    let mesh_low_vram = MeshEndpointAdmission::evaluate(&MeshEndpointObservation {
+        vram_free_mib: Some(MESH_MIN_VRAM_FREE_MIB - 1),
+        parked_vram_used_mib: Some(0),
+        ..valid_private_mesh_endpoint_obs()
+    });
+    assert!(!mesh_low_vram.admitted);
+    assert_eq!(
+        mesh_low_vram.assessment,
+        Assessment::Variance(Variance::ValueDiffers)
+    );
+    assert!(mesh_low_vram.auth_valid);
+    assert!(mesh_low_vram.idle_unload_valid);
+    assert!(!mesh_low_vram.vram_ready);
+    assert_eq!(
+        mesh_low_vram.reject_reason,
+        Some(MeshEndpointRejectReason::InsufficientVramHeadroom)
+    );
+
+    // 6. Missing telemetry (None) -> Assessment::Indeterminate(Unavailable), never Variance (N13).
+    for (missing, expected_auth_required) in [
+        (
+            MeshEndpointObservation {
+                bind_address: None,
+                ..valid_private_mesh_endpoint_obs()
+            },
+            false,
+        ),
+        (
+            MeshEndpointObservation {
+                credential_mode_octal: None,
+                ..valid_private_mesh_endpoint_obs()
+            },
+            true,
+        ),
+        (
+            MeshEndpointObservation {
+                token_entropy_bytes: None,
+                ..valid_private_mesh_endpoint_obs()
+            },
+            true,
+        ),
+        (
+            MeshEndpointObservation {
+                token_passed_via_cli_argv: None,
+                ..valid_private_mesh_endpoint_obs()
+            },
+            true,
+        ),
+        (
+            MeshEndpointObservation {
+                idle_unload_secs: None,
+                ..valid_private_mesh_endpoint_obs()
+            },
+            true,
+        ),
+        (
+            MeshEndpointObservation {
+                vram_free_mib: None,
+                parked_vram_used_mib: Some(0),
+                ..valid_private_mesh_endpoint_obs()
+            },
+            true,
+        ),
+        (
+            MeshEndpointObservation {
+                bind_address: Some(IpAddr::V4(Ipv4Addr::LOCALHOST)),
+                credential_mode_octal: None,
+                token_entropy_bytes: None,
+                token_passed_via_cli_argv: None,
+                idle_unload_secs: None,
+                vram_free_mib: Some(512),
+                parked_vram_used_mib: None,
+            },
+            false,
+        ),
+        (
+            MeshEndpointObservation {
+                bind_address: Some(IpAddr::V4(Ipv4Addr::LOCALHOST)),
+                credential_mode_octal: None,
+                token_entropy_bytes: None,
+                token_passed_via_cli_argv: None,
+                idle_unload_secs: Some(300),
+                vram_free_mib: None,
+                parked_vram_used_mib: None,
+            },
+            false,
+        ),
+        (
+            MeshEndpointObservation {
+                bind_address: Some(IpAddr::V4(Ipv4Addr::LOCALHOST)),
+                credential_mode_octal: None,
+                token_entropy_bytes: None,
+                token_passed_via_cli_argv: None,
+                idle_unload_secs: Some(300),
+                vram_free_mib: None,
+                parked_vram_used_mib: Some(128),
+            },
+            false,
+        ),
+    ] {
+        let rep = MeshEndpointAdmission::evaluate(&missing);
+        assert!(!rep.admitted);
+        assert_eq!(rep.auth_required, expected_auth_required);
+        assert!(!rep.auth_valid);
+        assert!(!rep.idle_unload_valid);
+        assert!(!rep.vram_ready);
+        assert_eq!(
+            rep.assessment,
+            Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unavailable))
+        );
+        assert_eq!(
+            rep.reject_reason,
+            Some(MeshEndpointRejectReason::MissingTelemetry)
+        );
+    }
 }

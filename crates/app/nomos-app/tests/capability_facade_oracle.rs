@@ -1,15 +1,17 @@
 //! Frozen black-box oracle for the 1:1 programmatic capability facade (`nomos-app::capabilities`, ADR 0040).
 
+use core::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+
 use nomos_app::capabilities::{
     advance_edge_silicon_governor, advance_silicon_governor, assess_lease_staleness,
     check_gguf_v3_alignment, compare_clock_stamps, compute_retry_delay, derive_mesh_ula,
     derive_request_id, evaluate_budget_admission, evaluate_cold_slab_admission,
     evaluate_dataplane_fs, evaluate_many_body_interference, evaluate_megakernel_occupancy,
-    evaluate_silicon_preflight, evaluate_sovereign_seam, evaluate_three_pipe_expert_admission,
-    schedule_halda_edge, schedule_halda_three_tier, step_machine, step_offload_machine,
-    validate_store_path,
+    evaluate_mesh_endpoint_admission, evaluate_silicon_preflight, evaluate_sovereign_seam,
+    evaluate_three_pipe_expert_admission, schedule_halda_edge, schedule_halda_three_tier,
+    step_machine, step_offload_machine, validate_store_path,
 };
-use nomos_core::assessment::{Assessment, Reason, Variance};
+use nomos_core::assessment::{Assessment, MetadataField, Reason, Variance};
 use nomos_core::dataplane::{
     BTRFS_SUPER_MAGIC, ColdSlabBudget, ColdSlabError, ColdSlabWorkload, DataplaneFsAssessment,
     DataplaneFsVariance, DataplaneStorageRole, EXT4_SUPER_MAGIC, G15_NVME_ODIRECT_MIB_PER_S,
@@ -22,11 +24,13 @@ use nomos_core::dataplane::{
     ThreePipeBudget, ThreePipeExpertPlacement,
 };
 use nomos_core::governor::silicon::{
-    CLOCK_FLOOR_RATCHET_STEP_MHZ, CowsTreeKernel, EXPECTED_PHYSICAL_RAM_8GIB_BYTES,
-    EdgeSiliconGovernor, EdgeSiliconGovernorConfig, EdgeSiliconSample, GpuComputeClass,
-    HardwareLockoutObservation, HostCpuMicroarch, MAX_COWS_TREE_DEPTH,
-    ManyBodyInterferenceObservation, ManyBodyRejectReason, MegakernelDoorbellMode,
-    MegakernelLaunchSpec, MegakernelRejectReason, NonTemporalStreamOp, PollerSchedulingPolicy,
+    BindAddressClass, CLOCK_FLOOR_RATCHET_STEP_MHZ, CowsTreeKernel,
+    EXPECTED_PHYSICAL_RAM_8GIB_BYTES, EdgeSiliconGovernor, EdgeSiliconGovernorConfig,
+    EdgeSiliconSample, GpuComputeClass, HardwareLockoutObservation, HostCpuMicroarch,
+    MAX_COWS_TREE_DEPTH, MESH_CREDENTIAL_MODE_READ_ONLY, MESH_MIN_TOKEN_ENTROPY_BYTES,
+    MESH_MIN_VRAM_FREE_MIB, ManyBodyInterferenceObservation, ManyBodyRejectReason,
+    MegakernelDoorbellMode, MegakernelLaunchSpec, MegakernelRejectReason, MeshEndpointObservation,
+    MeshEndpointRejectReason, NonTemporalStreamOp, PollerSchedulingPolicy,
     RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode, SM86_MAX_ACTIVE_BLOCKS_PER_SM,
     SM86_MAX_PERSISTENT_BLOCKS, SM86_SM_COUNT, SiliconGovernor, SiliconGovernorConfig,
     SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample, TensorPrecisionMode,
@@ -620,5 +624,100 @@ fn many_body_interference_and_three_pipe_admission_facades_enforce_invariants() 
             partitioned_experts: 255,
             total_experts_per_layer: 256,
         })
+    );
+}
+
+#[test]
+fn mesh_endpoint_admission_facade_enforces_invariants() {
+    // 18. mesh-endpoint-admission (ADR 0043)
+    let mesh_ok = evaluate_mesh_endpoint_admission(&MeshEndpointObservation {
+        bind_address: Some(IpAddr::V4(Ipv4Addr::new(100, 64, 0, 1))),
+        credential_mode_octal: Some(MESH_CREDENTIAL_MODE_READ_ONLY),
+        token_entropy_bytes: Some(MESH_MIN_TOKEN_ENTROPY_BYTES),
+        token_passed_via_cli_argv: Some(false),
+        idle_unload_secs: Some(300),
+        vram_free_mib: Some(MESH_MIN_VRAM_FREE_MIB),
+        parked_vram_used_mib: None,
+    });
+    assert!(mesh_ok.admitted);
+    assert_eq!(mesh_ok.assessment, Assessment::Satisfied);
+    assert_eq!(
+        mesh_ok.address_class,
+        Some(BindAddressClass::PrivateEncryptedMesh)
+    );
+    assert!(mesh_ok.auth_required);
+    assert!(mesh_ok.auth_valid);
+    assert!(mesh_ok.idle_unload_valid);
+    assert!(mesh_ok.vram_ready);
+    assert_eq!(mesh_ok.reject_reason, None);
+
+    let loopback_parked = evaluate_mesh_endpoint_admission(&MeshEndpointObservation {
+        bind_address: Some(IpAddr::V6(Ipv6Addr::LOCALHOST)),
+        credential_mode_octal: None,
+        token_entropy_bytes: None,
+        token_passed_via_cli_argv: None,
+        idle_unload_secs: Some(30),
+        vram_free_mib: None,
+        parked_vram_used_mib: Some(0),
+    });
+    assert!(loopback_parked.admitted);
+    assert_eq!(loopback_parked.assessment, Assessment::Satisfied);
+    assert_eq!(
+        loopback_parked.address_class,
+        Some(BindAddressClass::Loopback)
+    );
+
+    let wildcard = evaluate_mesh_endpoint_admission(&MeshEndpointObservation {
+        bind_address: Some(IpAddr::V4(Ipv4Addr::UNSPECIFIED)),
+        credential_mode_octal: Some(0o400),
+        token_entropy_bytes: Some(64),
+        token_passed_via_cli_argv: Some(false),
+        idle_unload_secs: Some(300),
+        vram_free_mib: Some(1024),
+        parked_vram_used_mib: None,
+    });
+    assert!(!wildcard.admitted);
+    assert_eq!(wildcard.assessment, Assessment::Variance(Variance::Broken));
+    assert_eq!(
+        wildcard.reject_reason,
+        Some(MeshEndpointRejectReason::WildcardBindForbidden)
+    );
+
+    let unsafe_mode = evaluate_mesh_endpoint_admission(&MeshEndpointObservation {
+        bind_address: Some(IpAddr::V6("fd4e:6f6d:6f73:1::2".parse().expect("ula"))),
+        credential_mode_octal: Some(0o644),
+        token_entropy_bytes: Some(32),
+        token_passed_via_cli_argv: Some(false),
+        idle_unload_secs: Some(300),
+        vram_free_mib: Some(256),
+        parked_vram_used_mib: None,
+    });
+    assert!(!unsafe_mode.admitted);
+    assert_eq!(
+        unsafe_mode.assessment,
+        Assessment::Variance(Variance::MetadataDiffers(MetadataField::Mode))
+    );
+    assert_eq!(
+        unsafe_mode.reject_reason,
+        Some(MeshEndpointRejectReason::UnsafeCredentialMode)
+    );
+
+    let missing = evaluate_mesh_endpoint_admission(&MeshEndpointObservation {
+        bind_address: Some(IpAddr::V4(Ipv4Addr::new(10, 77, 0, 2))),
+        credential_mode_octal: None,
+        token_entropy_bytes: Some(32),
+        token_passed_via_cli_argv: Some(false),
+        idle_unload_secs: Some(300),
+        vram_free_mib: Some(256),
+        parked_vram_used_mib: None,
+    });
+    assert!(!missing.admitted);
+    assert_eq!(
+        missing.assessment,
+        Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unavailable))
+    );
+    assert_eq!(
+        missing.reject_reason,
+        Some(MeshEndpointRejectReason::MissingTelemetry)
     );
 }

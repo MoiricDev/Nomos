@@ -16,10 +16,11 @@ use std::alloc::System;
 use std::boxed::Box;
 use std::collections::BTreeMap;
 use std::fmt;
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 
-use nomos_core::assessment::{Assessment, Reason, Variance};
+use nomos_core::assessment::{Assessment, MetadataField, Reason, Variance};
 use nomos_core::dataplane::{
     BTRFS_SUPER_MAGIC, DataplaneFsAssessment, DataplaneStorageRole, EXT4_SUPER_MAGIC,
     FIEMAP_EXTENT_DELALLOC, FIEMAP_EXTENT_UNWRITTEN, FiemapError, FiemapExtentInput, GGUF_MAGIC,
@@ -32,10 +33,14 @@ use nomos_core::dataplane::{
     validate_gguf_v3_alignment,
 };
 use nomos_core::governor::{
-    CLOCK_FLOOR_RATCHET_STEP_MHZ, CowsTreeKernel, HostCpuMicroarch, MAX_COWS_TREE_DEPTH,
-    ManyBodyInterferenceGuard, ManyBodyInterferenceObservation, NonTemporalStreamOp,
+    BindAddressClass, CLOCK_FLOOR_RATCHET_STEP_MHZ, CowsTreeKernel, HostCpuMicroarch,
+    MAX_COWS_TREE_DEPTH, MESH_CREDENTIAL_MODE_READ_ONLY, MESH_CREDENTIAL_MODE_READ_WRITE,
+    MESH_IDLE_UNLOAD_MAX_SECS, MESH_IDLE_UNLOAD_MIN_SECS, MESH_MIN_TOKEN_ENTROPY_BYTES,
+    MESH_MIN_VRAM_FREE_MIB, ManyBodyInterferenceGuard, ManyBodyInterferenceObservation,
+    MeshEndpointAdmission, MeshEndpointObservation, MeshEndpointRejectReason, NonTemporalStreamOp,
     RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, SiliconGovernor, SiliconGovernorConfig,
-    SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample, step_silicon_governor,
+    SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample, classify_bind_address,
+    step_silicon_governor,
 };
 use nomos_core::machine::Machine;
 use nomos_core::mesh::address::derive_node_ipv6_in;
@@ -418,6 +423,31 @@ const TARGETS: &[TargetSpec] = &[
             &[48, 96, 112, 15, 1, 1],
         ],
         harness: harness_three_pipe_admission,
+    },
+    TargetSpec {
+        name: "mesh-endpoint-admission",
+        milestones: &[
+            "admitted_loopback_or_parked",
+            "admitted_private_mesh",
+            "rejected_wildcard_or_unapproved_bind",
+            "rejected_argv_token_leak",
+            "rejected_unsafe_mode_or_entropy",
+            "rejected_idle_or_vram_bounds",
+            "indeterminate_missing_telemetry",
+        ],
+        alloc_base: 0,
+        alloc_per_byte_num: 0,
+        alloc_per_byte_den: 1,
+        builtin_seeds: &[
+            &[1, 0, 32, 0, 10, 16, 1],
+            &[3, 1, 32, 0, 10, 16, 0],
+            &[6, 1, 32, 0, 10, 16, 0],
+            &[3, 1, 32, 1, 10, 16, 0],
+            &[3, 3, 32, 0, 10, 16, 0],
+            &[3, 1, 32, 0, 0, 16, 0],
+            &[0, 1, 32, 0, 10, 16, 0],
+        ],
+        harness: harness_mesh_endpoint_admission,
     },
 ];
 
@@ -1704,6 +1734,158 @@ fn harness_three_pipe_admission(input: &[u8], cover: &mut CoverLedger) -> Result
             | ThreePipeAdmissionError::Tier2NvmeExceeded { .. }
             | ThreePipeAdmissionError::ArithmeticOverflow,
         ) => {}
+    }
+    Ok(())
+}
+
+fn harness_mesh_endpoint_admission(input: &[u8], cover: &mut CoverLedger) -> Result<(), String> {
+    let bind_address = match input.first().copied().unwrap_or(3) % 9 {
+        0 => None,
+        1 => Some(IpAddr::V4(Ipv4Addr::LOCALHOST)),
+        2 => Some(IpAddr::V6(Ipv6Addr::LOCALHOST)),
+        3 => Some(IpAddr::V4(Ipv4Addr::new(100, 64, 0, 1))),
+        4 => Some(IpAddr::V6(Ipv6Addr::new(
+            0xfd4e, 0x6f6d, 0x6f73, 1, 0, 0, 0, 2,
+        ))),
+        5 => Some(IpAddr::V4(Ipv4Addr::new(10, 77, 0, 2))),
+        6 => Some(IpAddr::V4(Ipv4Addr::UNSPECIFIED)),
+        7 => Some(IpAddr::V4(Ipv4Addr::new(192, 168, 1, 10))),
+        _ => Some(IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8))),
+    };
+    let credential_mode_octal = match input.get(1).copied().unwrap_or(1) % 6 {
+        0 => None,
+        1 => Some(MESH_CREDENTIAL_MODE_READ_ONLY),
+        2 => Some(MESH_CREDENTIAL_MODE_READ_WRITE),
+        3 => Some(0o640),
+        4 => Some(0o644),
+        _ => Some(0o700),
+    };
+    let entropy_raw = input.get(2).copied().unwrap_or(32);
+    let token_entropy_bytes = if entropy_raw == 255 {
+        None
+    } else {
+        Some(u32::from(entropy_raw % 65))
+    };
+    let token_passed_via_cli_argv = match input.get(3).copied().unwrap_or(0) % 3 {
+        0 => Some(false),
+        1 => Some(true),
+        _ => None,
+    };
+    let idle_raw = input.get(4).copied().unwrap_or(10);
+    let idle_unload_secs = match idle_raw {
+        255 => None,
+        0 => Some(MESH_IDLE_UNLOAD_MIN_SECS - 1),
+        254 => Some(MESH_IDLE_UNLOAD_MAX_SECS + 1),
+        v => Some(u32::from(v) * 30),
+    };
+    let vram_raw = input.get(5).copied().unwrap_or(16);
+    let vram_free_mib = if vram_raw == 255 {
+        None
+    } else {
+        Some(u32::from(vram_raw) * 16)
+    };
+    let parked_vram_used_mib = match input.get(6).copied().unwrap_or(0) % 3 {
+        0 => None,
+        1 => Some(0),
+        _ => Some(128),
+    };
+
+    let obs = MeshEndpointObservation {
+        bind_address,
+        credential_mode_octal,
+        token_entropy_bytes,
+        token_passed_via_cli_argv,
+        idle_unload_secs,
+        vram_free_mib,
+        parked_vram_used_mib,
+    };
+
+    let rep = MeshEndpointAdmission::evaluate(&obs);
+    let rep2 = MeshEndpointAdmission::evaluate(&obs);
+    if rep != rep2 {
+        return Err("MeshEndpointAdmission::evaluate non-deterministic".to_owned());
+    }
+
+    if let Some(ip) = bind_address {
+        let cls = classify_bind_address(ip);
+        if rep.address_class != Some(cls) {
+            return Err("report address_class diverged from classify_bind_address".to_owned());
+        }
+        if matches!(
+            cls,
+            BindAddressClass::Wildcard | BindAddressClass::UnapprovedExposure
+        ) {
+            if rep.admitted || rep.assessment != Assessment::Variance(Variance::Broken) {
+                return Err(
+                    "wildcard or unapproved bind was not rejected as Variance::Broken".to_owned(),
+                );
+            }
+            cover.hit("rejected_wildcard_or_unapproved_bind");
+            return Ok(());
+        }
+    }
+
+    if token_passed_via_cli_argv == Some(true) && bind_address.is_some() {
+        if rep.admitted
+            || rep.assessment != Assessment::Variance(Variance::Broken)
+            || rep.reject_reason != Some(MeshEndpointRejectReason::TokenInCliArgvForbidden)
+        {
+            return Err("CLI argv token leak was not rejected as Variance::Broken".to_owned());
+        }
+        cover.hit("rejected_argv_token_leak");
+        return Ok(());
+    }
+
+    match rep.assessment {
+        Assessment::Satisfied => {
+            if !rep.admitted {
+                return Err("Satisfied report had admitted = false".to_owned());
+            }
+            if rep.address_class == Some(BindAddressClass::PrivateEncryptedMesh) {
+                if !matches!(
+                    credential_mode_octal,
+                    Some(MESH_CREDENTIAL_MODE_READ_ONLY | MESH_CREDENTIAL_MODE_READ_WRITE)
+                ) || token_entropy_bytes.is_none_or(|e| e < MESH_MIN_TOKEN_ENTROPY_BYTES)
+                    || token_passed_via_cli_argv != Some(false)
+                    || vram_free_mib.is_none_or(|v| v < MESH_MIN_VRAM_FREE_MIB)
+                {
+                    return Err("private mesh admitted without meeting all invariants".to_owned());
+                }
+                cover.hit("admitted_private_mesh");
+            } else if rep.address_class == Some(BindAddressClass::Loopback) {
+                cover.hit("admitted_loopback_or_parked");
+            }
+        }
+        Assessment::Variance(Variance::MetadataDiffers(MetadataField::Mode)) => {
+            if rep.admitted {
+                return Err("unsafe credential mode had admitted = true".to_owned());
+            }
+            cover.hit("rejected_unsafe_mode_or_entropy");
+        }
+        Assessment::Variance(Variance::ValueDiffers) => {
+            if rep.admitted {
+                return Err("Variance::ValueDiffers had admitted = true".to_owned());
+            }
+            match rep.reject_reason {
+                Some(MeshEndpointRejectReason::InsufficientTokenEntropy) => {
+                    cover.hit("rejected_unsafe_mode_or_entropy");
+                }
+                Some(
+                    MeshEndpointRejectReason::InvalidIdleUnloadWindow
+                    | MeshEndpointRejectReason::InsufficientVramHeadroom,
+                ) => {
+                    cover.hit("rejected_idle_or_vram_bounds");
+                }
+                _ => {}
+            }
+        }
+        Assessment::Indeterminate(_) => {
+            if rep.admitted {
+                return Err("Indeterminate report had admitted = true".to_owned());
+            }
+            cover.hit("indeterminate_missing_telemetry");
+        }
+        Assessment::Variance(_) => {}
     }
     Ok(())
 }

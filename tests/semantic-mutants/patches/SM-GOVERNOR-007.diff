@@ -1,0 +1,12 @@
+diff --git a/crates/core/nomos-core/src/governor/silicon.rs b/crates/core/nomos-core/src/governor/silicon.rs
+--- a/crates/core/nomos-core/src/governor/silicon.rs
++++ b/crates/core/nomos-core/src/governor/silicon.rs
+@@ -1386,7 +1386,7 @@ impl MeshEndpointAdmission {
+             );
+         };
+ 
+-        let credential_mode_valid = is_strict_credential_mode(mode);
++        let credential_mode_valid = mode & MESH_CREDENTIAL_MODE_READ_ONLY != 0;
+         let token_entropy_valid = entropy >= MESH_MIN_TOKEN_ENTROPY_BYTES;
+         let idle_unload_valid = is_valid_idle_unload_secs(idle_secs);
+         let vram_ready = vram_free >= MESH_MIN_VRAM_FREE_MIB;
