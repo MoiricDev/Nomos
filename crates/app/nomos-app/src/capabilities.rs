@@ -1,5 +1,5 @@
-//! Exhaustive 1:1 programmatic application facade for all eighteen active capabilities
-//! in `docs/architecture/capabilities.toml` (ADR 0040, ADR 0041, ADR 0042, ADR 0043).
+//! Exhaustive 1:1 programmatic application facade for all nineteen active capabilities
+//! in `docs/architecture/capabilities.toml` (ADR 0040, ADR 0041, ADR 0042, ADR 0043, ADR 0044).
 //!
 //! Every entry point delegates directly to its single-owner implementation in
 //! `nomos-core` without redefining any domain type, state machine, or invariant.
@@ -22,8 +22,9 @@ use nomos_core::governor::silicon::{
     HardwareLockoutPreflight, HardwareLockoutReport, ManyBodyInterferenceGuard,
     ManyBodyInterferenceObservation, ManyBodyInterferenceReport, MegakernelGuardReport,
     MegakernelLaunchSpec, MegakernelOccupancyGuard, MeshEndpointAdmission,
-    MeshEndpointAdmissionReport, MeshEndpointObservation, SiliconGovernor, SiliconGovernorDecision,
-    SiliconSample, step_edge_silicon_governor, step_silicon_governor,
+    MeshEndpointAdmissionReport, MeshEndpointObservation, MoiricRatchetAndRealmCustody,
+    MoiricRatchetCustodyObservation, MoiricRatchetCustodyReport, SiliconGovernor,
+    SiliconGovernorDecision, SiliconSample, step_edge_silicon_governor, step_silicon_governor,
 };
 use nomos_core::id::{format_uuid_like, request_id};
 use nomos_core::lease::Lease;
@@ -378,4 +379,15 @@ pub fn evaluate_mesh_endpoint_admission(
     obs: &MeshEndpointObservation,
 ) -> MeshEndpointAdmissionReport {
     MeshEndpointAdmission::evaluate(obs)
+}
+
+/// Evaluates Moiric candidate promotion guardrails and public-internet Realms custody invariants
+/// (`moiric-ratchet-and-realm-custody`, ADR 0044).
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+#[must_use]
+pub fn evaluate_moiric_ratchet_custody(
+    obs: &MoiricRatchetCustodyObservation,
+) -> MoiricRatchetCustodyReport {
+    MoiricRatchetAndRealmCustody::evaluate(obs)
 }
