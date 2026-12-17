@@ -1080,3 +1080,13 @@ crate = "nomos-core"
 patch = "patches/SM-GOVERNOR-007.diff"
 test = "mesh_endpoint_admission_and_idle_park_oracle"
 status = "active"
+
+[[mutant]]
+id = "SM-GOVERNOR-008"
+property = "N12"
+threat = "MoiricRatchetAndRealmCustody admits a public-internet Realms reader when one private vault file descriptor remains open instead of requiring zero open private vault file descriptors"
+wrong_behavior = "MoiricRatchetAndRealmCustody::evaluate checks private_vault_fds_open > 1 instead of private_vault_fds_open > 0"
+crate = "nomos-core"
+patch = "patches/SM-GOVERNOR-008.diff"
+test = "moiric_ratchet_and_realm_custody_oracle"
+status = "active"

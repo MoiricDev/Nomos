@@ -7,9 +7,9 @@ use nomos_app::capabilities::{
     check_gguf_v3_alignment, compare_clock_stamps, compute_retry_delay, derive_mesh_ula,
     derive_request_id, evaluate_budget_admission, evaluate_cold_slab_admission,
     evaluate_dataplane_fs, evaluate_many_body_interference, evaluate_megakernel_occupancy,
-    evaluate_mesh_endpoint_admission, evaluate_silicon_preflight, evaluate_sovereign_seam,
-    evaluate_three_pipe_expert_admission, schedule_halda_edge, schedule_halda_three_tier,
-    step_machine, step_offload_machine, validate_store_path,
+    evaluate_mesh_endpoint_admission, evaluate_moiric_ratchet_custody, evaluate_silicon_preflight,
+    evaluate_sovereign_seam, evaluate_three_pipe_expert_admission, schedule_halda_edge,
+    schedule_halda_three_tier, step_machine, step_offload_machine, validate_store_path,
 };
 use nomos_core::assessment::{Assessment, MetadataField, Reason, Variance};
 use nomos_core::dataplane::{
@@ -30,10 +30,12 @@ use nomos_core::governor::silicon::{
     MAX_COWS_TREE_DEPTH, MESH_CREDENTIAL_MODE_READ_ONLY, MESH_MIN_TOKEN_ENTROPY_BYTES,
     MESH_MIN_VRAM_FREE_MIB, ManyBodyInterferenceObservation, ManyBodyRejectReason,
     MegakernelDoorbellMode, MegakernelLaunchSpec, MegakernelRejectReason, MeshEndpointObservation,
-    MeshEndpointRejectReason, NonTemporalStreamOp, PollerSchedulingPolicy,
-    RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode, SM86_MAX_ACTIVE_BLOCKS_PER_SM,
-    SM86_MAX_PERSISTENT_BLOCKS, SM86_SM_COUNT, SiliconGovernor, SiliconGovernorConfig,
-    SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample, TensorPrecisionMode,
+    MeshEndpointRejectReason, MoiricRatchetCustodyObservation, MoiricRatchetRejectReason,
+    NonTemporalStreamOp, PollerSchedulingPolicy, RATCHET_MAX_EVAL_NLL_DELTA_MICRO_NATS,
+    RATCHET_MIN_VRAM_FREE_SERVING_MIB, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RealmExposureScope,
+    RecommendedTensorMode, SM86_MAX_ACTIVE_BLOCKS_PER_SM, SM86_MAX_PERSISTENT_BLOCKS,
+    SM86_SM_COUNT, SiliconGovernor, SiliconGovernorConfig, SiliconHealthSignal,
+    SiliconHealthStatus, SiliconPhase, SiliconSample, TensorPrecisionMode,
 };
 use nomos_core::lease::Lease;
 use nomos_core::mesh::address::MESH_ULA_CIDR;
@@ -719,5 +721,71 @@ fn mesh_endpoint_admission_facade_enforces_invariants() {
     assert_eq!(
         missing.reject_reason,
         Some(MeshEndpointRejectReason::MissingTelemetry)
+    );
+}
+
+#[test]
+fn moiric_ratchet_and_realm_custody_facade_enforces_invariants() {
+    // 19. moiric-ratchet-and-realm-custody (ADR 0044)
+    let ok_obs = MoiricRatchetCustodyObservation {
+        incumbent_ns_per_tok: Some(20_000_000),
+        candidate_ns_per_tok: Some(19_800_000),
+        incumbent_dual_rail_uj_per_task: Some(1_000_000),
+        candidate_dual_rail_uj_per_task: Some(990_000),
+        eval_nll_delta_micro_nats: Some(RATCHET_MAX_EVAL_NLL_DELTA_MICRO_NATS),
+        vram_free_serving_mib: Some(RATCHET_MIN_VRAM_FREE_SERVING_MIB),
+        vram_idle_parked_mib: Some(0),
+        unpinned_power_verified: Some(true),
+        realm_exposure: Some(RealmExposureScope::PublicInternet),
+        private_vault_fds_open: Some(0),
+        public_db_readonly: Some(true),
+        mutation_routes_enabled: Some(false),
+        public_to_private_citations: Some(0),
+    };
+    let admitted = evaluate_moiric_ratchet_custody(&ok_obs);
+    assert!(admitted.admitted);
+    assert_eq!(admitted.assessment, Assessment::Satisfied);
+    assert!(admitted.ratchet_monotonic_improvement);
+    assert!(admitted.ratchet_non_regressing);
+    assert!(admitted.realm_custody_verified);
+    assert_eq!(admitted.reject_reason, None);
+
+    let vault_leak = evaluate_moiric_ratchet_custody(&MoiricRatchetCustodyObservation {
+        private_vault_fds_open: Some(1),
+        ..ok_obs
+    });
+    assert!(!vault_leak.admitted);
+    assert_eq!(
+        vault_leak.assessment,
+        Assessment::Variance(Variance::Broken)
+    );
+    assert_eq!(
+        vault_leak.reject_reason,
+        Some(MoiricRatchetRejectReason::PrivateVaultFdLeak)
+    );
+
+    let regressed = evaluate_moiric_ratchet_custody(&MoiricRatchetCustodyObservation {
+        candidate_ns_per_tok: Some(20_200_000),
+        ..ok_obs
+    });
+    assert!(!regressed.admitted);
+    assert_eq!(regressed.assessment, Assessment::Variance(Variance::Broken));
+    assert_eq!(
+        regressed.reject_reason,
+        Some(MoiricRatchetRejectReason::SiliconMetricRegressed)
+    );
+
+    let missing = evaluate_moiric_ratchet_custody(&MoiricRatchetCustodyObservation {
+        unpinned_power_verified: None,
+        ..ok_obs
+    });
+    assert!(!missing.admitted);
+    assert_eq!(
+        missing.assessment,
+        Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unavailable))
+    );
+    assert_eq!(
+        missing.reject_reason,
+        Some(MoiricRatchetRejectReason::MissingTelemetry)
     );
 }

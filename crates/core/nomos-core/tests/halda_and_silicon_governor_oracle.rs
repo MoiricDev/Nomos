@@ -23,8 +23,11 @@ use nomos_core::governor::{
     MESH_IDLE_UNLOAD_MIN_SECS, MESH_MIN_TOKEN_ENTROPY_BYTES, MESH_MIN_VRAM_FREE_MIB,
     ManyBodyInterferenceGuard, ManyBodyInterferenceObservation, ManyBodyRejectReason,
     MegakernelDoorbellMode, MegakernelLaunchSpec, MegakernelOccupancyGuard, MegakernelRejectReason,
-    MeshEndpointAdmission, MeshEndpointObservation, MeshEndpointRejectReason, NonTemporalStreamOp,
-    PollerSchedulingPolicy, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode,
+    MeshEndpointAdmission, MeshEndpointObservation, MeshEndpointRejectReason,
+    MoiricRatchetAndRealmCustody, MoiricRatchetCustodyObservation, MoiricRatchetRejectReason,
+    NonTemporalStreamOp, PollerSchedulingPolicy, RATCHET_DEADBAND_BPS,
+    RATCHET_MAX_EVAL_NLL_DELTA_MICRO_NATS, RATCHET_MIN_VRAM_FREE_SERVING_MIB,
+    RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RealmExposureScope, RecommendedTensorMode,
     SCHED_FIFO_MAX_PRIORITY, SCHED_FIFO_MIN_PRIORITY, SM86_MAX_ACTIVE_BLOCKS_PER_SM,
     SM86_MAX_PERSISTENT_BLOCKS, SM86_SM_COUNT, SiliconGovernor, SiliconGovernorConfig,
     SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample, TensorPrecisionMode,
@@ -2523,6 +2526,333 @@ fn mesh_endpoint_admission_and_idle_park_oracle() {
         assert_eq!(
             rep.reject_reason,
             Some(MeshEndpointRejectReason::MissingTelemetry)
+        );
+    }
+}
+
+#[test]
+fn moiric_ratchet_and_realm_custody_oracle() {
+    let base_ok = MoiricRatchetCustodyObservation {
+        incumbent_ns_per_tok: Some(20_000_000),
+        candidate_ns_per_tok: Some(19_900_000), // exact 50 bps improvement
+        incumbent_dual_rail_uj_per_task: Some(1_000_000),
+        candidate_dual_rail_uj_per_task: Some(1_005_000), // exact +50 bps non-regression boundary
+        eval_nll_delta_micro_nats: Some(RATCHET_MAX_EVAL_NLL_DELTA_MICRO_NATS),
+        vram_free_serving_mib: Some(RATCHET_MIN_VRAM_FREE_SERVING_MIB),
+        vram_idle_parked_mib: Some(0),
+        unpinned_power_verified: Some(true),
+        realm_exposure: Some(RealmExposureScope::PublicInternet),
+        private_vault_fds_open: Some(0),
+        public_db_readonly: Some(true),
+        mutation_routes_enabled: Some(false),
+        public_to_private_citations: Some(0),
+    };
+
+    // 1. Exact boundary admission on PublicInternet with 50 bps improvement on ns_per_tok.
+    let ok_rep = MoiricRatchetAndRealmCustody::evaluate(&base_ok);
+    assert!(ok_rep.admitted);
+    assert_eq!(ok_rep.assessment, Assessment::Satisfied);
+    assert_eq!(
+        ok_rep.realm_exposure,
+        Some(RealmExposureScope::PublicInternet)
+    );
+    assert!(ok_rep.ratchet_monotonic_improvement);
+    assert!(ok_rep.ratchet_non_regressing);
+    assert!(ok_rep.realm_custody_verified);
+    assert_eq!(ok_rep.reject_reason, None);
+    assert_eq!(RATCHET_DEADBAND_BPS, 50);
+
+    // 2. Exact 50 bps improvement on dual_rail_uj_per_task alone (with negative NLL delta).
+    let uj_improve = MoiricRatchetCustodyObservation {
+        candidate_ns_per_tok: Some(19_900_001), // 49.9995 bps (neutral)
+        candidate_dual_rail_uj_per_task: Some(995_000), // exact 50 bps improvement
+        eval_nll_delta_micro_nats: Some(-250),
+        ..base_ok
+    };
+    let uj_rep = MoiricRatchetAndRealmCustody::evaluate(&uj_improve);
+    assert!(uj_rep.admitted);
+    assert_eq!(uj_rep.assessment, Assessment::Satisfied);
+    assert!(uj_rep.ratchet_monotonic_improvement);
+    assert!(uj_rep.ratchet_non_regressing);
+
+    // 3. Neutral non-regression inside 50 bps deadband on both axes -> admitted, monotonic_improvement = false.
+    let neutral = MoiricRatchetCustodyObservation {
+        candidate_ns_per_tok: Some(19_900_001),
+        candidate_dual_rail_uj_per_task: Some(995_001),
+        ..base_ok
+    };
+    let neutral_rep = MoiricRatchetAndRealmCustody::evaluate(&neutral);
+    assert!(neutral_rep.admitted);
+    assert_eq!(neutral_rep.assessment, Assessment::Satisfied);
+    assert!(!neutral_rep.ratchet_monotonic_improvement);
+    assert!(neutral_rep.ratchet_non_regressing);
+
+    // 4. PrivateMesh scope admits without requiring public-internet custody telemetry.
+    let private_ok = MoiricRatchetCustodyObservation {
+        realm_exposure: Some(RealmExposureScope::PrivateMesh),
+        private_vault_fds_open: None,
+        public_db_readonly: None,
+        mutation_routes_enabled: None,
+        public_to_private_citations: None,
+        ..base_ok
+    };
+    let priv_rep = MoiricRatchetAndRealmCustody::evaluate(&private_ok);
+    assert!(priv_rep.admitted);
+    assert_eq!(priv_rep.assessment, Assessment::Satisfied);
+    assert_eq!(
+        priv_rep.realm_exposure,
+        Some(RealmExposureScope::PrivateMesh)
+    );
+    assert!(priv_rep.realm_custody_verified);
+
+    // 5. PublicInternet custody breaches fail closed as Variance::Broken (catches SM-GOVERNOR-008).
+    for (bad_obs, expected_reason) in [
+        (
+            MoiricRatchetCustodyObservation {
+                private_vault_fds_open: Some(1),
+                ..base_ok
+            },
+            MoiricRatchetRejectReason::PrivateVaultFdLeak,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                public_db_readonly: Some(false),
+                ..base_ok
+            },
+            MoiricRatchetRejectReason::PublicDbNotReadOnly,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                mutation_routes_enabled: Some(true),
+                ..base_ok
+            },
+            MoiricRatchetRejectReason::MutationRoutesEnabled,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                public_to_private_citations: Some(1),
+                ..base_ok
+            },
+            MoiricRatchetRejectReason::PublicToPrivateCitationLeak,
+        ),
+    ] {
+        let rep = MoiricRatchetAndRealmCustody::evaluate(&bad_obs);
+        assert!(!rep.admitted);
+        assert_eq!(rep.assessment, Assessment::Variance(Variance::Broken));
+        assert!(!rep.ratchet_monotonic_improvement);
+        assert!(!rep.ratchet_non_regressing);
+        assert!(!rep.realm_custody_verified);
+        assert_eq!(rep.reject_reason, Some(expected_reason));
+    }
+
+    // 6. Promotion ratchet & silicon guardrail breaches fail closed as Variance::Broken.
+    for (bad_obs, expected_reason, exp_improve, exp_non_reg) in [
+        (
+            MoiricRatchetCustodyObservation {
+                unpinned_power_verified: Some(false),
+                ..base_ok
+            },
+            MoiricRatchetRejectReason::UnpinnedPowerUnverified,
+            false,
+            false,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                incumbent_ns_per_tok: Some(0),
+                ..base_ok
+            },
+            MoiricRatchetRejectReason::NonPositiveSiliconMetric,
+            false,
+            false,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                candidate_ns_per_tok: Some(0),
+                ..base_ok
+            },
+            MoiricRatchetRejectReason::NonPositiveSiliconMetric,
+            false,
+            false,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                incumbent_dual_rail_uj_per_task: Some(0),
+                ..base_ok
+            },
+            MoiricRatchetRejectReason::NonPositiveSiliconMetric,
+            false,
+            false,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                candidate_dual_rail_uj_per_task: Some(0),
+                ..base_ok
+            },
+            MoiricRatchetRejectReason::NonPositiveSiliconMetric,
+            false,
+            false,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                eval_nll_delta_micro_nats: Some(RATCHET_MAX_EVAL_NLL_DELTA_MICRO_NATS + 1),
+                ..base_ok
+            },
+            MoiricRatchetRejectReason::EvalNllRegressionExceeded,
+            true,
+            true,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                vram_free_serving_mib: Some(RATCHET_MIN_VRAM_FREE_SERVING_MIB - 1),
+                ..base_ok
+            },
+            MoiricRatchetRejectReason::InsufficientServingVramReserve,
+            true,
+            true,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                vram_idle_parked_mib: Some(1),
+                ..base_ok
+            },
+            MoiricRatchetRejectReason::IdleParkedVramNonZero,
+            true,
+            true,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                candidate_ns_per_tok: Some(20_100_001), // 1 unit past +50 bps regression
+                ..base_ok
+            },
+            MoiricRatchetRejectReason::SiliconMetricRegressed,
+            false,
+            false,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                candidate_dual_rail_uj_per_task: Some(1_005_001), // 1 unit past +50 bps regression
+                ..base_ok
+            },
+            MoiricRatchetRejectReason::SiliconMetricRegressed,
+            true,
+            false,
+        ),
+    ] {
+        let rep = MoiricRatchetAndRealmCustody::evaluate(&bad_obs);
+        assert!(!rep.admitted);
+        assert_eq!(rep.assessment, Assessment::Variance(Variance::Broken));
+        assert_eq!(rep.ratchet_monotonic_improvement, exp_improve);
+        assert_eq!(rep.ratchet_non_regressing, exp_non_reg);
+        assert!(rep.realm_custody_verified);
+        assert_eq!(rep.reject_reason, Some(expected_reason));
+    }
+
+    // 7. Missing required telemetry returns Assessment::Indeterminate (N13), never Variance.
+    for (missing, expected_custody_verified) in [
+        (
+            MoiricRatchetCustodyObservation {
+                realm_exposure: None,
+                ..base_ok
+            },
+            false,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                private_vault_fds_open: None,
+                ..base_ok
+            },
+            false,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                public_db_readonly: None,
+                ..base_ok
+            },
+            false,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                mutation_routes_enabled: None,
+                ..base_ok
+            },
+            false,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                public_to_private_citations: None,
+                ..base_ok
+            },
+            false,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                incumbent_ns_per_tok: None,
+                ..base_ok
+            },
+            true,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                candidate_ns_per_tok: None,
+                ..base_ok
+            },
+            true,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                incumbent_dual_rail_uj_per_task: None,
+                ..base_ok
+            },
+            true,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                candidate_dual_rail_uj_per_task: None,
+                ..base_ok
+            },
+            true,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                eval_nll_delta_micro_nats: None,
+                ..base_ok
+            },
+            true,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                vram_free_serving_mib: None,
+                ..base_ok
+            },
+            true,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                vram_idle_parked_mib: None,
+                ..base_ok
+            },
+            true,
+        ),
+        (
+            MoiricRatchetCustodyObservation {
+                unpinned_power_verified: None,
+                ..base_ok
+            },
+            true,
+        ),
+    ] {
+        let rep = MoiricRatchetAndRealmCustody::evaluate(&missing);
+        assert!(!rep.admitted);
+        assert!(!rep.ratchet_monotonic_improvement);
+        assert!(!rep.ratchet_non_regressing);
+        assert_eq!(rep.realm_custody_verified, expected_custody_verified);
+        assert_eq!(
+            rep.assessment,
+            Assessment::Indeterminate(Reason::CollectionFailed(CollectionFailure::Unavailable))
+        );
+        assert_eq!(
+            rep.reject_reason,
+            Some(MoiricRatchetRejectReason::MissingTelemetry)
         );
     }
 }
