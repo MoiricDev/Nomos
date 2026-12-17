@@ -20,13 +20,48 @@ let
 
   v4 = parseIpv4Octets cfg.bindAddress;
 
+  isHexGroup = g: builtins.match "^[0-9a-fA-F]{1,4}$" g != null;
+
   isValidIpv6Ula =
     addr:
-    addr != "::"
-    && builtins.match "^[fF][cCdD][0-9a-fA-F]{2}:[0-9a-fA-F:]+$" addr != null
-    && builtins.match ".*:::.*" addr == null
-    && builtins.match ".*::.*::.*" addr == null
-    && builtins.match ".*[^:]:$" addr == null;
+    if
+      addr == "::"
+      || builtins.match "^[0-9a-fA-F:]+$" addr == null
+      || builtins.match ".*:::.*" addr != null
+    then
+      false
+    else
+      let
+        dcParts = lib.splitString "::" addr;
+        numDcParts = builtins.length dcParts;
+        splitNonEmpty = s: if s == "" then [ ] else lib.splitString ":" s;
+      in
+      if numDcParts == 1 then
+        let
+          groups = lib.splitString ":" addr;
+        in
+        builtins.length groups == 8
+        && builtins.all isHexGroup groups
+        && builtins.match "^[fF][cCdD][0-9a-fA-F]{2}$" (builtins.elemAt groups 0) != null
+      else if numDcParts == 2 then
+        let
+          leftRaw = builtins.elemAt dcParts 0;
+          rightRaw = builtins.elemAt dcParts 1;
+          left = splitNonEmpty leftRaw;
+          right = splitNonEmpty rightRaw;
+          total = builtins.length left + builtins.length right;
+        in
+        left != [ ]
+        && !(lib.hasPrefix ":" leftRaw)
+        && !(lib.hasSuffix ":" leftRaw)
+        && !(lib.hasPrefix ":" rightRaw)
+        && !(lib.hasSuffix ":" rightRaw)
+        && total < 8
+        && builtins.all isHexGroup left
+        && builtins.all isHexGroup right
+        && builtins.match "^[fF][cCdD][0-9a-fA-F]{2}$" (builtins.elemAt left 0) != null
+      else
+        false;
 
   isLoopbackBind =
     cfg.bindAddress == "::1"
@@ -58,23 +93,54 @@ let
     else
       "${cfg.bindAddress}:${toString cfg.port}";
 
+  isCleanAbsolutePath =
+    path:
+    builtins.match "^/[a-zA-Z0-9/_.-]+$" path != null
+    && !(lib.hasSuffix "/" path)
+    && !(lib.hasInfix "//" path)
+    && (
+      let
+        segments = lib.drop 1 (lib.splitString "/" path);
+      in
+      segments != [ ]
+      && builtins.all (seg: seg != "" && seg != "." && seg != "..") segments
+    );
+
+  isUnderDir =
+    dir: path:
+    path == dir || lib.hasPrefix "${dir}/" path;
+
   isSafeCredentialPath =
     path:
-    lib.hasPrefix "/" path
-    && builtins.stringLength path >= 2
-    && path != "/tmp"
-    && !(lib.hasPrefix "/tmp/" path)
-    && path != "/dev/shm"
-    && !(lib.hasPrefix "/dev/shm/" path);
+    isCleanAbsolutePath path
+    && !(isUnderDir builtins.storeDir path)
+    && !(isUnderDir "/nix/store" path)
+    && !(isUnderDir "/tmp" path)
+    && !(isUnderDir "/var/tmp" path)
+    && !(isUnderDir "/dev/shm" path);
 
-  hasForbiddenSecretArg =
+  forbiddenExtraArgPrefixes = [
+    "--auth-token"
+    "--bearer-token"
+    "--token"
+    "--api-key"
+    "--secret"
+    "--credential"
+    "--bind"
+    "--port"
+    "--idle-unload-secs"
+  ];
+
+  hasForbiddenExtraArg =
     arg:
-    lib.hasPrefix "--bearer-token=" arg
-    || arg == "--bearer-token"
-    || lib.hasPrefix "--token=" arg
-    || arg == "--token"
-    || lib.hasPrefix "--api-key=" arg
-    || arg == "--api-key";
+    builtins.match "^[[:print:]]+$" arg == null
+    || lib.hasInfix "\n" arg
+    || lib.hasInfix "\r" arg
+    || builtins.any (prefix: lib.hasPrefix prefix arg) forbiddenExtraArgPrefixes
+    || arg == "-b"
+    || lib.hasPrefix "-b=" arg
+    || arg == "-p"
+    || lib.hasPrefix "-p=" arg;
 
   stopPostResetScript = pkgs.writeShellScript "nomos-acumen-edge-stop-post" ''
     set -euo pipefail
@@ -121,10 +187,10 @@ in
       type = lib.types.nullOr lib.types.str;
       default = null;
       description = ''
-        Absolute host path to a 0400/0600 bearer-token credential file injected via
-        systemd LoadCredential=acumen_bearer_token:<path>. Required whenever
-        bindAddress targets a private encrypted mesh address, and forbidden under
-        /tmp or /dev/shm.
+        Canonical absolute host path to a 0400/0600 bearer-token credential file
+        injected via systemd LoadCredential=acumen_bearer_token:<path>. Required
+        whenever bindAddress targets a private encrypted mesh address, and
+        forbidden under /nix/store, /tmp, /var/tmp, or /dev/shm.
       '';
     };
 
@@ -137,7 +203,7 @@ in
     nvidiaSmiPath = lib.mkOption {
       type = lib.types.str;
       default = "/run/current-system/sw/bin/nvidia-smi";
-      description = "Executable path to nvidia-smi invoked with -rgc in ExecStopPost.";
+      description = "Canonical absolute executable path to nvidia-smi invoked with -rgc in ExecStopPost.";
     };
 
     resetEppValue = lib.mkOption {
@@ -149,7 +215,7 @@ in
     extraArgs = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
-      description = "Additional non-secret CLI arguments forwarded to ExecStart.";
+      description = "Additional non-secret, non-override CLI arguments forwarded to ExecStart.";
     };
   };
 
@@ -157,7 +223,7 @@ in
     assertions = [
       {
         assertion = isLoopbackBind || isPrivateMeshBind;
-        message = "services.nomos.acumenEdge.bindAddress (${cfg.bindAddress}) must be loopback (127.0.0.0/8, ::1) or private encrypted mesh (100.64.0.0/10, fc00::/7, 10.77.0.0/24); wildcard and unapproved LAN/public binds are forbidden (ADR 0043).";
+        message = "services.nomos.acumenEdge.bindAddress (${cfg.bindAddress}) must be loopback (127.0.0.0/8, ::1) or RFC 4291 private encrypted mesh (100.64.0.0/10, fc00::/7, 10.77.0.0/24); wildcard and unapproved LAN/public binds are forbidden (ADR 0043).";
       }
       {
         assertion = !isPrivateMeshBind || (cfg.bearerTokenFile != null);
@@ -165,11 +231,15 @@ in
       }
       {
         assertion = cfg.bearerTokenFile == null || isSafeCredentialPath cfg.bearerTokenFile;
-        message = "services.nomos.acumenEdge.bearerTokenFile must be an absolute path outside /tmp and /dev/shm (ADR 0043).";
+        message = "services.nomos.acumenEdge.bearerTokenFile must be a canonical absolute path (^[a-zA-Z0-9/_.-]+$, no traversal or //) outside /nix/store, /tmp, /var/tmp, and /dev/shm (ADR 0043).";
       }
       {
-        assertion = !(builtins.any hasForbiddenSecretArg cfg.extraArgs);
-        message = "services.nomos.acumenEdge.extraArgs must not carry bearer secrets on CLI argv; inject secrets via bearerTokenFile and systemd LoadCredential (ADR 0043).";
+        assertion = isCleanAbsolutePath cfg.nvidiaSmiPath;
+        message = "services.nomos.acumenEdge.nvidiaSmiPath must be a canonical absolute path (^[a-zA-Z0-9/_.-]+$, no traversal or //) (ADR 0043).";
+      }
+      {
+        assertion = !(builtins.any hasForbiddenExtraArg cfg.extraArgs);
+        message = "services.nomos.acumenEdge.extraArgs must not carry bearer secrets, control characters, or override validated --bind/--port/--idle-unload-secs/--bearer-token-credential flags (ADR 0043).";
       }
     ];
 

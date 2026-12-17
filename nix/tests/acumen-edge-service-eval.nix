@@ -33,6 +33,7 @@ let
       bindAddress = "100.64.0.1";
       bearerTokenFile = "/run/secrets/acumen-bearer-token";
       idleUnloadSecs = 300;
+      extraArgs = [ "--q4" ];
     };
   };
 
@@ -41,6 +42,16 @@ let
       enable = true;
       package = dummyPkg;
       bindAddress = "fd4e:6f6d:6f73:1::2";
+      bearerTokenFile = "/etc/nomos/acumen.token";
+      idleUnloadSecs = 60;
+    };
+  };
+
+  ulaFull8Ok = evalCfg {
+    services.nomos.acumenEdge = {
+      enable = true;
+      package = dummyPkg;
+      bindAddress = "fd00:0:0:0:0:0:0:1";
       bearerTokenFile = "/etc/nomos/acumen.token";
       idleUnloadSecs = 60;
     };
@@ -65,37 +76,29 @@ let
     };
   };
 
-  wildcardV4Bad = evalCfg {
-    services.nomos.acumenEdge = {
-      enable = true;
-      bindAddress = "0.0.0.0";
-      bearerTokenFile = "/etc/nomos/acumen.token";
-    };
-  };
-
-  wildcardV6Bad = evalCfg {
-    services.nomos.acumenEdge = {
-      enable = true;
-      bindAddress = "::";
-      bearerTokenFile = "/etc/nomos/acumen.token";
-    };
-  };
-
-  lanBad = evalCfg {
-    services.nomos.acumenEdge = {
-      enable = true;
-      bindAddress = "192.168.1.10";
-      bearerTokenFile = "/etc/nomos/acumen.token";
-    };
-  };
-
-  publicBad = evalCfg {
-    services.nomos.acumenEdge = {
-      enable = true;
-      bindAddress = "8.8.8.8";
-      bearerTokenFile = "/etc/nomos/acumen.token";
-    };
-  };
+  # Hostile bind addresses (wildcard, LAN, public, malformed IPv6 ULA)
+  badBindConfigs = map (
+    bindAddress:
+    evalCfg {
+      services.nomos.acumenEdge = {
+        enable = true;
+        inherit bindAddress;
+        bearerTokenFile = "/etc/nomos/acumen.token";
+      };
+    }
+  ) [
+    "0.0.0.0"
+    "::"
+    "192.168.1.10"
+    "8.8.8.8"
+    "fd00:1"
+    "fd00:123456789::1"
+    "fd00:1:2:3:4:5:6:7:8:9"
+    "fd00:1:2:3:4:5:6:7::8"
+    "fd00::1::2"
+    "fd::1"
+    "fe80::1"
+  ];
 
   meshNoTokenBad = evalCfg {
     services.nomos.acumenEdge = {
@@ -104,36 +107,77 @@ let
     };
   };
 
-  tmpTokenBad = evalCfg {
-    services.nomos.acumenEdge = {
-      enable = true;
-      bindAddress = "100.64.0.1";
-      bearerTokenFile = "/tmp/acumen.token";
-    };
-  };
+  # Hostile bearerTokenFile paths (/nix/store, /tmp, /var/tmp, /dev/shm, traversal, //, :, newline)
+  badTokenFileConfigs = map (
+    bearerTokenFile:
+    evalCfg {
+      services.nomos.acumenEdge = {
+        enable = true;
+        bindAddress = "100.64.0.1";
+        inherit bearerTokenFile;
+      };
+    }
+  ) [
+    "/nix/store/0123456789abcdfghijklmnpqrsvwxyz-acumen-secret"
+    "/tmp/acumen.token"
+    "/var/tmp/acumen.token"
+    "/dev/shm/acumen.token"
+    "//tmp/acumen.token"
+    "/var/../tmp/acumen.token"
+    "/run/../dev/shm/acumen.token"
+    "/run/secrets/./acumen.token"
+    "/run/secrets/acumen/"
+    "/run/secrets/tok:injected"
+    "/run/secrets/tok\nExecStart=/bin/sh"
+  ];
 
-  argvTokenBad = evalCfg {
+  # Hostile nvidiaSmiPath
+  badNvidiaSmiPath = evalCfg {
     services.nomos.acumenEdge = {
       enable = true;
       bindAddress = "127.0.0.1";
-      extraArgs = [ "--bearer-token=leaked" ];
+      nvidiaSmiPath = "/usr/bin/nvidia-smi\nExecStopPost=/bin/sh";
     };
   };
+
+  # Hostile extraArgs (secret flags, credential overrides, bind/port/idle-unload smuggling, newlines)
+  badExtraArgsConfigs = map (
+    extraArgs:
+    evalCfg {
+      services.nomos.acumenEdge = {
+        enable = true;
+        bindAddress = "127.0.0.1";
+        inherit extraArgs;
+      };
+    }
+  ) [
+    [ "--bearer-token=leaked" ]
+    [ "--auth-token=leak" ]
+    [ "--auth-token-file=/tmp/leak" ]
+    [ "--bearer-token-credential=other" ]
+    [ "--token=secret" ]
+    [ "--api-key=secret" ]
+    [ "--bind" "0.0.0.0:8090" ]
+    [ "--bind=0.0.0.0:8090" ]
+    [ "--port=9090" ]
+    [ "--idle-unload-secs" "0" ]
+    [ "--idle-unload-secs=0" ]
+    [ "--q4\nExecStart=/bin/sh" ]
+  ];
 
   svc = meshOk.systemd.services.nomos-acumen-edge;
   stopPost = builtins.readFile (lib.removePrefix "+" svc.serviceConfig.ExecStopPost);
 in
 assert failedAssertions meshOk == [ ];
 assert failedAssertions ulaOk == [ ];
+assert failedAssertions ulaFull8Ok == [ ];
 assert failedAssertions p2pOk == [ ];
 assert failedAssertions loopbackOk == [ ];
-assert failedAssertions wildcardV4Bad != [ ];
-assert failedAssertions wildcardV6Bad != [ ];
-assert failedAssertions lanBad != [ ];
-assert failedAssertions publicBad != [ ];
+assert builtins.all (c: failedAssertions c != [ ]) badBindConfigs;
 assert failedAssertions meshNoTokenBad != [ ];
-assert failedAssertions tmpTokenBad != [ ];
-assert failedAssertions argvTokenBad != [ ];
+assert builtins.all (c: failedAssertions c != [ ]) badTokenFileConfigs;
+assert failedAssertions badNvidiaSmiPath != [ ];
+assert builtins.all (c: failedAssertions c != [ ]) badExtraArgsConfigs;
 assert svc.environment.CUDA_MODULE_LOADING == "LAZY";
 assert svc.environment.MALLOC_ARENA_MAX == "1";
 assert svc.serviceConfig.LoadCredential == [ "acumen_bearer_token:/run/secrets/acumen-bearer-token" ];
