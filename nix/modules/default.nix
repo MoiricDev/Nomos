@@ -11,5 +11,6 @@
     ./nomos-sovereign-seam.nix
     ./silicon-governor.nix
     ./acumen-edge-service.nix
+    ./realms-public-reader.nix
   ];
 }
