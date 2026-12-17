@@ -37,8 +37,10 @@ use nomos_core::governor::{
     MAX_COWS_TREE_DEPTH, MESH_CREDENTIAL_MODE_READ_ONLY, MESH_CREDENTIAL_MODE_READ_WRITE,
     MESH_IDLE_UNLOAD_MAX_SECS, MESH_IDLE_UNLOAD_MIN_SECS, MESH_MIN_TOKEN_ENTROPY_BYTES,
     MESH_MIN_VRAM_FREE_MIB, ManyBodyInterferenceGuard, ManyBodyInterferenceObservation,
-    MeshEndpointAdmission, MeshEndpointObservation, MeshEndpointRejectReason, NonTemporalStreamOp,
-    RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, SiliconGovernor, SiliconGovernorConfig,
+    MeshEndpointAdmission, MeshEndpointObservation, MeshEndpointRejectReason,
+    MoiricRatchetAndRealmCustody, MoiricRatchetCustodyObservation, MoiricRatchetRejectReason,
+    NonTemporalStreamOp, RATCHET_MAX_EVAL_NLL_DELTA_MICRO_NATS, RATCHET_MIN_VRAM_FREE_SERVING_MIB,
+    RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RealmExposureScope, SiliconGovernor, SiliconGovernorConfig,
     SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample, classify_bind_address,
     step_silicon_governor,
 };
@@ -448,6 +450,31 @@ const TARGETS: &[TargetSpec] = &[
             &[0, 1, 32, 0, 10, 16, 0],
         ],
         harness: harness_mesh_endpoint_admission,
+    },
+    TargetSpec {
+        name: "moiric-ratchet-and-realm-custody",
+        milestones: &[
+            "admitted_public_internet_promotion",
+            "admitted_private_mesh_promotion",
+            "rejected_realm_custody_breach",
+            "rejected_unpinned_or_non_positive",
+            "rejected_nll_or_vram_guardrail",
+            "rejected_silicon_metric_regressed",
+            "indeterminate_missing_telemetry",
+        ],
+        alloc_base: 0,
+        alloc_per_byte_num: 0,
+        alloc_per_byte_den: 1,
+        builtin_seeds: &[
+            &[1, 0, 0, 0, 0, 1, 0, 0],
+            &[2, 0, 0, 0, 0, 1, 0, 0],
+            &[1, 1, 0, 0, 0, 1, 0, 0],
+            &[1, 0, 0, 0, 0, 0, 0, 0],
+            &[1, 0, 1, 0, 0, 1, 0, 0],
+            &[1, 0, 0, 1, 0, 1, 0, 0],
+            &[0, 0, 0, 0, 0, 1, 0, 0],
+        ],
+        harness: harness_moiric_ratchet_and_realm_custody,
     },
 ];
 
@@ -1875,6 +1902,159 @@ fn harness_mesh_endpoint_admission(input: &[u8], cover: &mut CoverLedger) -> Res
                     | MeshEndpointRejectReason::InsufficientVramHeadroom,
                 ) => {
                     cover.hit("rejected_idle_or_vram_bounds");
+                }
+                _ => {}
+            }
+        }
+        Assessment::Indeterminate(_) => {
+            if rep.admitted {
+                return Err("Indeterminate report had admitted = true".to_owned());
+            }
+            cover.hit("indeterminate_missing_telemetry");
+        }
+        Assessment::Variance(_) => {}
+    }
+    Ok(())
+}
+
+fn harness_moiric_ratchet_and_realm_custody(
+    input: &[u8],
+    cover: &mut CoverLedger,
+) -> Result<(), String> {
+    let realm_exposure = match input.first().copied().unwrap_or(1) % 3 {
+        0 => None,
+        1 => Some(RealmExposureScope::PublicInternet),
+        _ => Some(RealmExposureScope::PrivateMesh),
+    };
+    let custody_mode = input.get(1).copied().unwrap_or(0) % 6;
+    let (private_vault_fds_open, public_db_readonly, mutation_routes_enabled, citations) =
+        match custody_mode {
+            0 => (Some(0), Some(true), Some(false), Some(0)),
+            1 => (Some(1), Some(true), Some(false), Some(0)),
+            2 => (Some(0), Some(false), Some(false), Some(0)),
+            3 => (Some(0), Some(true), Some(true), Some(0)),
+            4 => (Some(0), Some(true), Some(false), Some(1)),
+            _ => (None, Some(true), Some(false), Some(0)),
+        };
+    let guard_mode = input.get(2).copied().unwrap_or(0) % 5;
+    let (eval_nll_delta, vram_free, vram_idle) = match guard_mode {
+        0 => (
+            Some(RATCHET_MAX_EVAL_NLL_DELTA_MICRO_NATS),
+            Some(RATCHET_MIN_VRAM_FREE_SERVING_MIB),
+            Some(0),
+        ),
+        1 => (
+            Some(RATCHET_MAX_EVAL_NLL_DELTA_MICRO_NATS + 1),
+            Some(RATCHET_MIN_VRAM_FREE_SERVING_MIB),
+            Some(0),
+        ),
+        2 => (
+            Some(0),
+            Some(RATCHET_MIN_VRAM_FREE_SERVING_MIB - 1),
+            Some(0),
+        ),
+        3 => (Some(0), Some(RATCHET_MIN_VRAM_FREE_SERVING_MIB), Some(1)),
+        _ => (None, Some(RATCHET_MIN_VRAM_FREE_SERVING_MIB), Some(0)),
+    };
+    let silicon_mode = input.get(3).copied().unwrap_or(0) % 5;
+    let (inc_ns, cand_ns, inc_uj, cand_uj) = match silicon_mode {
+        0 => (
+            Some(20_000_000u64),
+            Some(19_900_000u64),
+            Some(1_000_000u64),
+            Some(1_000_000u64),
+        ),
+        1 => (
+            Some(20_000_000u64),
+            Some(20_100_001u64),
+            Some(1_000_000u64),
+            Some(1_000_000u64),
+        ),
+        2 => (
+            Some(20_000_000u64),
+            Some(20_000_000u64),
+            Some(1_000_000u64),
+            Some(1_005_001u64),
+        ),
+        3 => (
+            Some(0u64),
+            Some(19_900_000u64),
+            Some(1_000_000u64),
+            Some(1_000_000u64),
+        ),
+        _ => (
+            Some(20_000_000u64),
+            None,
+            Some(1_000_000u64),
+            Some(1_000_000u64),
+        ),
+    };
+    let unpinned_power_verified = match input.get(5).copied().unwrap_or(1) % 3 {
+        0 => Some(false),
+        1 => Some(true),
+        _ => None,
+    };
+
+    let obs = MoiricRatchetCustodyObservation {
+        incumbent_ns_per_tok: inc_ns,
+        candidate_ns_per_tok: cand_ns,
+        incumbent_dual_rail_uj_per_task: inc_uj,
+        candidate_dual_rail_uj_per_task: cand_uj,
+        eval_nll_delta_micro_nats: eval_nll_delta,
+        vram_free_serving_mib: vram_free,
+        vram_idle_parked_mib: vram_idle,
+        unpinned_power_verified,
+        realm_exposure,
+        private_vault_fds_open,
+        public_db_readonly,
+        mutation_routes_enabled,
+        public_to_private_citations: citations,
+    };
+    let rep = MoiricRatchetAndRealmCustody::evaluate(&obs);
+    let rep2 = MoiricRatchetAndRealmCustody::evaluate(&obs);
+    if rep != rep2 {
+        return Err("MoiricRatchetAndRealmCustody::evaluate non-deterministic".to_owned());
+    }
+    match rep.assessment {
+        Assessment::Satisfied => {
+            if !rep.admitted {
+                return Err("Satisfied report had admitted = false".to_owned());
+            }
+            if rep.realm_exposure == Some(RealmExposureScope::PublicInternet) {
+                if private_vault_fds_open != Some(0)
+                    || public_db_readonly != Some(true)
+                    || mutation_routes_enabled != Some(false)
+                    || citations != Some(0)
+                {
+                    return Err("PublicInternet admitted with broken realm custody".to_owned());
+                }
+                cover.hit("admitted_public_internet_promotion");
+            } else if rep.realm_exposure == Some(RealmExposureScope::PrivateMesh) {
+                cover.hit("admitted_private_mesh_promotion");
+            }
+        }
+        Assessment::Variance(Variance::Broken) => {
+            if rep.admitted {
+                return Err("Variance::Broken report had admitted = true".to_owned());
+            }
+            match rep.reject_reason {
+                Some(
+                    MoiricRatchetRejectReason::PrivateVaultFdLeak
+                    | MoiricRatchetRejectReason::PublicDbNotReadOnly
+                    | MoiricRatchetRejectReason::MutationRoutesEnabled
+                    | MoiricRatchetRejectReason::PublicToPrivateCitationLeak,
+                ) => cover.hit("rejected_realm_custody_breach"),
+                Some(
+                    MoiricRatchetRejectReason::UnpinnedPowerUnverified
+                    | MoiricRatchetRejectReason::NonPositiveSiliconMetric,
+                ) => cover.hit("rejected_unpinned_or_non_positive"),
+                Some(
+                    MoiricRatchetRejectReason::EvalNllRegressionExceeded
+                    | MoiricRatchetRejectReason::InsufficientServingVramReserve
+                    | MoiricRatchetRejectReason::IdleParkedVramNonZero,
+                ) => cover.hit("rejected_nll_or_vram_guardrail"),
+                Some(MoiricRatchetRejectReason::SiliconMetricRegressed) => {
+                    cover.hit("rejected_silicon_metric_regressed");
                 }
                 _ => {}
             }

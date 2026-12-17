@@ -141,13 +141,13 @@ fn parse_registry_active_capabilities() -> BTreeMap<String, (String, String, Str
 #[test]
 fn capabilities_manifest_matches_all_twelve_active_registry_entries() {
     let expected = parse_registry_active_capabilities();
-    assert_eq!(expected.len(), 18);
+    assert_eq!(expected.len(), 19);
 
     let json_manifest = run_ctl_json(&["capabilities", "--format", "json"], None, 0);
     let caps = json_manifest["capabilities"]
         .as_array()
         .expect("capabilities array");
-    assert_eq!(caps.len(), 18);
+    assert_eq!(caps.len(), 19);
 
     let mut reported = BTreeMap::new();
     for entry in caps {
@@ -171,18 +171,18 @@ fn capabilities_manifest_matches_all_twelve_active_registry_entries() {
     let piped_default = run_ctl_json(&["capabilities"], None, 0);
     assert_eq!(piped_default, json_manifest);
 
-    // NDJSON mode emits exactly 18 JSON lines.
+    // NDJSON mode emits exactly 19 JSON lines.
     let ndjson_out = run_ctl_raw(&["capabilities", "--format", "ndjson"], None);
     assert_eq!(ndjson_out.status.code(), Some(0));
     let ndjson_text = String::from_utf8(ndjson_out.stdout).expect("utf8");
     let lines: Vec<&str> = ndjson_text.lines().collect();
-    assert_eq!(lines.len(), 18);
+    assert_eq!(lines.len(), 19);
     for line in lines {
         let row: Value = serde_json::from_str(line).expect("valid ndjson row");
         assert!(expected.contains_key(row["id"].as_str().expect("row id")));
     }
 
-    // Text mode emits human-readable capability summaries including ADR 0041 and ADR 0043 surfaces.
+    // Text mode emits human-readable capability summaries including ADR 0041, ADR 0043, and ADR 0044 surfaces.
     let text_out = run_ctl_raw(&["capabilities", "--format", "text"], None);
     assert_eq!(text_out.status.code(), Some(0));
     let text_body = String::from_utf8(text_out.stdout).expect("utf8");
@@ -192,6 +192,7 @@ fn capabilities_manifest_matches_all_twelve_active_registry_entries() {
     assert!(text_body.contains("megakernel-occupancy-guard"));
     assert!(text_body.contains("edge-silicon-governor"));
     assert!(text_body.contains("mesh-endpoint-admission"));
+    assert!(text_body.contains("moiric-ratchet-and-realm-custody"));
 }
 
 #[test]
@@ -2254,4 +2255,236 @@ fn carbon_audit_regression_bounded_json_input_and_f32_neg_zero() {
         ),
     );
     assert_eq!(f32_neg_zero.status.code(), Some(2));
+}
+
+#[test]
+fn adr0044_moiric_ratchet_and_realm_custody_cli_pipeline_enforces_invariants() {
+    let ok_in = json!({
+        "incumbent_ns_per_tok": 20_000_000u64,
+        "candidate_ns_per_tok": 19_900_000u64,
+        "incumbent_dual_rail_uj_per_task": 1_000_000u64,
+        "candidate_dual_rail_uj_per_task": 1_005_000u64,
+        "eval_nll_delta_micro_nats": 500i64,
+        "vram_free_serving_mib": 500u32,
+        "vram_idle_parked_mib": 0u32,
+        "unpinned_power_verified": true,
+        "realm_exposure": "public-internet",
+        "private_vault_fds_open": 0u32,
+        "public_db_readonly": true,
+        "mutation_routes_enabled": false,
+        "public_to_private_citations": 0u32
+    });
+
+    // 1. Admitted PublicInternet promotion -> exit 0, 0 B stderr.
+    let ok_out = run_ctl_json(
+        &[
+            "silicon",
+            "admit-ratchet-promotion",
+            "--input",
+            "-",
+            "--format",
+            "json",
+        ],
+        Some(&ok_in),
+        0,
+    );
+    assert_eq!(ok_out["admitted"], true);
+    assert_eq!(ok_out["assessment"], "satisfied");
+    assert_eq!(ok_out["realm_exposure"], "public-internet");
+    assert_eq!(ok_out["ratchet_monotonic_improvement"], true);
+    assert_eq!(ok_out["ratchet_non_regressing"], true);
+    assert_eq!(ok_out["realm_custody_verified"], true);
+    assert_eq!(ok_out["reject_reason"], Value::Null);
+
+    // 2. PrivateMesh scope admitted without public custody fields -> exit 0.
+    let priv_out = run_ctl_json(
+        &["silicon", "admit-ratchet-promotion", "--input", "-"],
+        Some(&json!({
+            "incumbent_ns_per_tok": 20_000_000u64,
+            "candidate_ns_per_tok": 19_900_000u64,
+            "incumbent_dual_rail_uj_per_task": 1_000_000u64,
+            "candidate_dual_rail_uj_per_task": 1_000_000u64,
+            "eval_nll_delta_micro_nats": -100i64,
+            "vram_free_serving_mib": 600u32,
+            "vram_idle_parked_mib": 0u32,
+            "unpinned_power_verified": true,
+            "realm_exposure": "private-mesh"
+        })),
+        0,
+    );
+    assert_eq!(priv_out["admitted"], true);
+    assert_eq!(priv_out["realm_exposure"], "private-mesh");
+
+    // 3. Domain rejections (custody & promotion guardrails) -> exit 3, 0 B stderr, variance:broken.
+    for (field, val, expected_reason) in [
+        ("private_vault_fds_open", json!(1), "private_vault_fd_leak"),
+        ("public_db_readonly", json!(false), "public_db_not_readonly"),
+        (
+            "mutation_routes_enabled",
+            json!(true),
+            "mutation_routes_enabled",
+        ),
+        (
+            "public_to_private_citations",
+            json!(1),
+            "public_to_private_citation_leak",
+        ),
+        (
+            "unpinned_power_verified",
+            json!(false),
+            "unpinned_power_unverified",
+        ),
+        (
+            "eval_nll_delta_micro_nats",
+            json!(501),
+            "eval_nll_regression_exceeded",
+        ),
+        (
+            "vram_free_serving_mib",
+            json!(499),
+            "insufficient_serving_vram_reserve",
+        ),
+        (
+            "vram_idle_parked_mib",
+            json!(1),
+            "idle_parked_vram_non_zero",
+        ),
+        (
+            "candidate_ns_per_tok",
+            json!(20_100_001u64),
+            "silicon_metric_regressed",
+        ),
+        (
+            "candidate_dual_rail_uj_per_task",
+            json!(1_005_001u64),
+            "silicon_metric_regressed",
+        ),
+    ] {
+        let mut bad = ok_in.clone();
+        bad[field] = val;
+        let rej = run_ctl_json(
+            &["silicon", "admit-ratchet-promotion", "--input", "-"],
+            Some(&bad),
+            3,
+        );
+        assert_eq!(rej["admitted"], false);
+        assert_eq!(rej["assessment"], "variance:broken");
+        assert_eq!(rej["reject_reason"], expected_reason);
+    }
+
+    // 4. Omitted telemetry -> exit 3, indeterminate, 0 B stderr (N13).
+    let mut missing = ok_in.clone();
+    missing
+        .as_object_mut()
+        .expect("object")
+        .remove("unpinned_power_verified");
+    let indet = run_ctl_json(
+        &["silicon", "admit-ratchet-promotion", "--input", "-"],
+        Some(&missing),
+        3,
+    );
+    assert_eq!(indet["admitted"], false);
+    assert_eq!(indet["assessment"], "indeterminate");
+    assert_eq!(indet["reject_reason"], "missing_telemetry");
+
+    // 5. Carbon High JSON hardening (incl. explicit null & u32 overflow) -> exit 2, 0 B stderr in JSON mode.
+    for bad_json in [
+        r#"[]"#,
+        r#"{"realm_exposure":"invalid-scope"}"#,
+        r#"{"realm_exposure":null}"#,
+        r#"{"incumbent_ns_per_tok":null}"#,
+        r#"{"eval_nll_delta_micro_nats":null}"#,
+        r#"{"vram_free_serving_mib":null}"#,
+        r#"{"vram_free_serving_mib":4294967296}"#,
+        r#"{"unpinned_power_verified":null}"#,
+        r#"{"realm_exposure":"public-internet","unknown_key":1}"#,
+        r#"{"realm_exposure":"public-internet","realm_exposure":"private-mesh"}"#,
+        r#"{"incumbent_ns_per_tok":-0}"#,
+        r#"{"incumbent_ns_per_tok":-1e-60}"#,
+        r#"{"eval_nll_delta_micro_nats":1.5}"#,
+    ] {
+        let out = run_ctl_raw(
+            &[
+                "silicon",
+                "admit-ratchet-promotion",
+                "--input",
+                "-",
+                "--format",
+                "json",
+            ],
+            Some(bad_json.as_bytes()),
+        );
+        assert_eq!(
+            out.status.code(),
+            Some(2),
+            "expected exit 2 for bad JSON {bad_json}"
+        );
+        assert!(
+            out.stderr.is_empty(),
+            "expected 0 B stderr in JSON mode for {bad_json}, got: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let parsed: Value = serde_json::from_slice(&out.stdout).expect("structured JSON error");
+        assert_eq!(parsed["ok"], false);
+        assert_eq!(parsed["error_code"], "invalid_input");
+    }
+
+    // Text mode usage error still exits 2 with 0 B stdout.
+    let bad_text = run_ctl_raw(
+        &[
+            "silicon",
+            "admit-ratchet-promotion",
+            "--input",
+            "-",
+            "--format",
+            "text",
+        ],
+        Some(br#"{"unpinned_power_verified":null}"#),
+    );
+    assert_eq!(bad_text.status.code(), Some(2));
+    assert!(bad_text.stdout.is_empty());
+
+    // Bounded >16 MiB stdin in JSON mode -> exit 2, 0 B stderr, structured JSON on stdout.
+    let oversized_stdin = vec![b' '; 16 * 1024 * 1024 + 64];
+    let over_out = run_ctl_raw(
+        &[
+            "silicon",
+            "admit-ratchet-promotion",
+            "--input",
+            "-",
+            "--format",
+            "json",
+        ],
+        Some(&oversized_stdin),
+    );
+    assert_eq!(over_out.status.code(), Some(2));
+    assert!(over_out.stderr.is_empty());
+    let over_json: Value = serde_json::from_slice(&over_out.stdout).expect("structured JSON error");
+    assert_eq!(over_json["ok"], false);
+    assert_eq!(over_json["error_code"], "invalid_input");
+
+    // 6. Pre-open Unix FIFO rejection -> exit 1 without blocking.
+    let dir = std::env::temp_dir().join(format!("nomos-ctl-fifo-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).expect("create fifo scratch dir");
+    let fifo = dir.join("input.fifo");
+    let status = Command::new("mkfifo")
+        .arg(&fifo)
+        .status()
+        .expect("run mkfifo");
+    assert!(status.success(), "mkfifo succeeded");
+    let fifo_out = run_ctl_raw(
+        &[
+            "silicon",
+            "admit-ratchet-promotion",
+            "--input",
+            fifo.to_str().expect("utf8 fifo path"),
+            "--format",
+            "json",
+        ],
+        None,
+    );
+    let _ = fs::remove_dir_all(&dir);
+    assert_eq!(fifo_out.status.code(), Some(1));
+    assert!(fifo_out.stdout.is_empty());
 }

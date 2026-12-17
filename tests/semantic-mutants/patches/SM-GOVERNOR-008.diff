@@ -1,0 +1,12 @@
+diff --git a/crates/core/nomos-core/src/governor/silicon.rs b/crates/core/nomos-core/src/governor/silicon.rs
+--- a/crates/core/nomos-core/src/governor/silicon.rs
++++ b/crates/core/nomos-core/src/governor/silicon.rs
+@@ -1716,7 +1716,7 @@ impl MoiricRatchetAndRealmCustody {
+     fn evaluate_public_realm(
+         obs: &MoiricRatchetCustodyObservation,
+     ) -> Result<(), MoiricRatchetCustodyReport> {
+-        if obs.private_vault_fds_open.is_some_and(|fds| fds > 0) {
++        if obs.private_vault_fds_open.is_some_and(|fds| fds > 1) {
+             return Err(rejected_ratchet_report(
+                 Some(RealmExposureScope::PublicInternet),
+                 false,
