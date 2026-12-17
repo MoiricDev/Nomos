@@ -2172,6 +2172,7 @@ fn adr0043_mesh_endpoint_admission_cli_pipeline_enforces_invariants() {
         r#"{"bind_address":"100.64.0.1","credential_mode_octal":true,"token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
         r#"{"bind_address":"100.64.0.1","credential_mode_octal":"0400","token_entropy_bytes":-0,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
         r#"{"bind_address":"100.64.0.1","credential_mode_octal":"0400","token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":-1e-400,"vram_free_mib":256}"#,
+        r#"{"bind_address":"100.64.0.1","credential_mode_octal":"0400","token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":-1e-60,"vram_free_mib":256}"#,
         r#"{"bind_address":"0.0.0.0","bind_address":"127.0.0.1","idle_unload_secs":300,"vram_free_mib":256}"#,
         r#"{"bind_address":"127.0.0.1","idle_unload_secs":300,"vram_free_mib":256,"unknown_key":1}"#,
         r#"{"bind_address":"127.0.0.1","token_passed_via_cli_argv":"false","idle_unload_secs":300,"vram_free_mib":256}"#,
@@ -2188,4 +2189,69 @@ fn adr0043_mesh_endpoint_admission_cli_pipeline_enforces_invariants() {
             "expected exit 2 for bad JSON {bad_json}"
         );
     }
+}
+
+#[test]
+fn carbon_audit_regression_bounded_json_input_and_f32_neg_zero() {
+    // 1. Oversized 600 MB sparse file rejected fail-closed with exit 2 (never OOM exit 1).
+    let sparse_path = std::env::temp_dir().join(format!(
+        "nomos-ctl-sparse-oom-guard-{}.json",
+        std::process::id()
+    ));
+    let file = fs::File::create(&sparse_path).expect("create sparse json");
+    file.set_len(600_000_000).expect("set 600MB sparse len");
+    drop(file);
+
+    let sparse_path_str = sparse_path.to_str().expect("utf8 path").to_owned();
+    let sparse_out = run_ctl_raw(
+        &[
+            "silicon",
+            "admit-mesh-endpoint",
+            "--input",
+            &sparse_path_str,
+            "--format",
+            "json",
+        ],
+        None,
+    );
+    let _ = fs::remove_file(&sparse_path);
+    assert_eq!(
+        sparse_out.status.code(),
+        Some(2),
+        "600 MB sparse file must exit 2, got {:?}\nstderr={}",
+        sparse_out.status.code(),
+        String::from_utf8_lossy(&sparse_out.stderr)
+    );
+    assert!(sparse_out.stdout.is_empty());
+
+    // 2. Oversized >16 MiB piped stdin rejected fail-closed with exit 2 (never OOM exit 1).
+    let oversized_stdin = vec![b' '; 16 * 1024 * 1024 + 64];
+    let pipe_out = run_ctl_raw(
+        &[
+            "silicon",
+            "admit-mesh-endpoint",
+            "--input",
+            "-",
+            "--format",
+            "json",
+        ],
+        Some(&oversized_stdin),
+    );
+    assert_eq!(
+        pipe_out.status.code(),
+        Some(2),
+        ">16 MiB stdin must exit 2, got {:?}\nstderr={}",
+        pipe_out.status.code(),
+        String::from_utf8_lossy(&pipe_out.stderr)
+    );
+    assert!(pipe_out.stdout.is_empty());
+
+    // 3. f32 negative-zero underflow (`-1e-60`) rejected globally in JSON input -> exit 2.
+    let f32_neg_zero = run_ctl_raw(
+        &["silicon", "guard-interference", "--input", "-"],
+        Some(
+            br#"{"dram_channels":1,"cpu_microarch":"amd_zen3","lsf_stream_op":"vmovntdqa","lsf_enabled":true,"rcl_enabled":true,"cows_enabled":true,"cows_kernel":"fp32_bushy_tree_wy","cows_max_tree_depth":-1e-60,"lar_enabled":true}"#,
+        ),
+    );
+    assert_eq!(f32_neg_zero.status.code(), Some(2));
 }
