@@ -53,6 +53,7 @@ Each row is a test the [semantic-mutant corpus](../../tests/semantic-mutants/REA
 | `machine::tests::deterministic_transition_produces_identical_decisions` | N12 | SM-MACHINE-001 | `crates/core/nomos-core/src/machine.rs` | its pin |
 | `many_body_silicon_interference_guard_oracle` | N12 | SM-GOVERNOR-006 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
 | `megakernel_occupancy_deadlock_and_doorbell_guard_oracle` | N12 | SM-GOVERNOR-004 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
+| `mesh_endpoint_admission_and_idle_park_oracle` | N12 | SM-GOVERNOR-007 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
 | `metadata_rows_of_the_file_and_directory_tables` | N13 | SM-FAMILY-001 | `crates/core/nomos-core/tests/families.rs` | its path |
 | `migration_preserves_meaning_and_identity` | N12 | SM-CANON-003 | `crates/core/nomos-canon/tests/compatibility.rs` | its path |
 | `moe_cold_expert_gate_weight_skip_oracle` | N12 | SM-DATAPLANE-006 | `crates/core/nomos-core/tests/dataplane_oracle.rs` | its path |

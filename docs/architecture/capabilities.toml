@@ -253,3 +253,21 @@ forbid_redefinition = [
 semantic_mutants = [
     "SM-DATAPLANE-016",
 ]
+
+[capabilities.mesh-endpoint-admission]
+owner = "nomos-core::governor::silicon::MeshEndpointAdmission"
+layer = "core"
+status = "active"
+api_surface = "nomos-app::capabilities::evaluate_mesh_endpoint_admission"
+cli_command = "nomos-ctl silicon admit-mesh-endpoint"
+consumers = ["nomos-app", "nomos-ctl"]
+forbid_redefinition = [
+    "pub struct MeshEndpointAdmission",
+    "pub enum BindAddressClass",
+    "pub struct MeshEndpointObservation",
+    "pub struct MeshEndpointAdmissionReport",
+    "pub fn classify_bind_address",
+]
+semantic_mutants = [
+    "SM-GOVERNOR-007",
+]

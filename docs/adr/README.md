@@ -45,6 +45,7 @@
 | [0040](0040-no-std-ports-and-composable-capability-cli.md) | Pure `#![no_std]` domain ports and composable capability surfaces | Accepted |
 | [0041](0041-post-von-neumann-silicon-governor-and-cold-slab-admission.md) | Post-Von-Neumann silicon governor, persistent megakernel guard, and cold-slab admission | Accepted |
 | [0042](0042-many-body-silicon-interference-and-three-pipe-admission.md) | Many-body silicon interference guard and three-pipe expert admission | Accepted |
+| [0043](0043-authenticated-private-mesh-serving-and-idle-park.md) | Authenticated private-mesh serving admission and idle-park service | Accepted |
 
 A new ADR takes the next number and uses the same layout: Status, Date, Context, Decision, Consequences.
 
