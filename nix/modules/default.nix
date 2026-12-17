@@ -10,5 +10,6 @@
     ./inference-dataplane.nix
     ./nomos-sovereign-seam.nix
     ./silicon-governor.nix
+    ./acumen-edge-service.nix
   ];
 }
