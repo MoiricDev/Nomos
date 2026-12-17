@@ -63,6 +63,7 @@ Each row is a test the [semantic-mutant corpus](../../tests/semantic-mutants/REA
 | `moe_mixed_precision_knapsack_oracle` | N12 | SM-DATAPLANE-007 | `crates/core/nomos-core/tests/dataplane_oracle.rs` | its path |
 | `moe_three_tier_budget_planner_oracle` | N12 | SM-DATAPLANE-003 | `crates/core/nomos-core/tests/dataplane_oracle.rs` | its path |
 | `moe_variable_pin_manifest_oracle` | N12 | SM-DATAPLANE-005 | `crates/core/nomos-core/tests/dataplane_oracle.rs` | its path |
+| `moiric_ratchet_and_realm_custody_oracle` | N12 | SM-GOVERNOR-008 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
 | `nar_serialization_matches_live_nix_store_dump_and_nix_hash` | N12 | SM-NAR-001 | `crates/bin/nomos-offload-worker/tests/nar_nix_oracle.rs` | its path |
 | `nixbase32_alphabet_and_store_path_validation` | N12 | SM-NIX-001 | `crates/core/nomos-core/tests/nix_generation_oracle.rs` | its path |
 | `no_path_accepts_a_malformed_canon` | N12 | SM-CANON-001 | `crates/core/nomos-canon/tests/validation.rs` | its path |

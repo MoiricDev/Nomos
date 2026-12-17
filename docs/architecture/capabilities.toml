@@ -271,3 +271,21 @@ forbid_redefinition = [
 semantic_mutants = [
     "SM-GOVERNOR-007",
 ]
+
+[capabilities.moiric-ratchet-and-realm-custody]
+owner = "nomos-core::governor::silicon::MoiricRatchetAndRealmCustody"
+layer = "core"
+status = "active"
+api_surface = "nomos-app::capabilities::evaluate_moiric_ratchet_custody"
+cli_command = "nomos-ctl silicon admit-ratchet-promotion"
+consumers = ["nomos-app", "nomos-ctl"]
+forbid_redefinition = [
+    "pub struct MoiricRatchetAndRealmCustody",
+    "pub enum RealmExposureScope",
+    "pub struct MoiricRatchetCustodyObservation",
+    "pub struct MoiricRatchetCustodyReport",
+    "pub enum MoiricRatchetRejectReason",
+]
+semantic_mutants = [
+    "SM-GOVERNOR-008",
+]
