@@ -23,6 +23,7 @@
         inference-dataplane = import ./nix/modules/inference-dataplane.nix;
         nomos-sovereign-seam = import ./nix/modules/nomos-sovereign-seam.nix;
         silicon-governor = import ./nix/modules/silicon-governor.nix;
+        acumen-edge-service = import ./nix/modules/acumen-edge-service.nix;
         archetype-gce-hub = import ./nix/archetypes/gce-hub.nix;
         archetype-edge-gpu-cell = import ./nix/archetypes/edge-gpu-cell.nix;
 
@@ -38,6 +39,7 @@
             inference-dataplane
             nomos-sovereign-seam
             silicon-governor
+            acumen-edge-service
           ];
         };
       };
