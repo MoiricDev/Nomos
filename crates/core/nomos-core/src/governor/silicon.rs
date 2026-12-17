@@ -3,7 +3,9 @@
 //! GPU DVFS clock-floor ratcheting (`+45 MHz`), and `Assessment::Variance`
 //! hardware-health escalation (ADR 0039).
 
-use crate::assessment::{Assessment, Reason, Variance};
+use core::net::IpAddr;
+
+use crate::assessment::{Assessment, MetadataField, Reason, Variance};
 use crate::dataplane::smu::SmuClockFrame;
 use crate::observation::CollectionFailure;
 
@@ -1088,6 +1090,367 @@ impl ManyBodyInterferenceGuard {
             lsf_valid,
             cows_valid,
             single_channel_lar_rcl_active,
+            reject_reason: None,
+        }
+    }
+}
+
+/// Strict owner-read-only POSIX mode (`0o400`) accepted for private-mesh bearer credentials (ADR 0043).
+pub const MESH_CREDENTIAL_MODE_READ_ONLY: u16 = 0o400;
+
+/// Strict owner-read-write POSIX mode (`0o600`) accepted for private-mesh bearer credentials (ADR 0043).
+pub const MESH_CREDENTIAL_MODE_READ_WRITE: u16 = 0o600;
+
+/// Minimum bearer-token cryptographic entropy in bytes (`32`) required on private encrypted mesh (ADR 0043).
+pub const MESH_MIN_TOKEN_ENTROPY_BYTES: u32 = 32;
+
+/// Minimum allowed idle model-unload timeout in seconds (`30`) (ADR 0043).
+pub const MESH_IDLE_UNLOAD_MIN_SECS: u32 = 30;
+
+/// Maximum allowed idle model-unload timeout in seconds (`3600`) (ADR 0043).
+pub const MESH_IDLE_UNLOAD_MAX_SECS: u32 = 3_600;
+
+/// Minimum required free GPU VRAM headroom in MiB (`256`) for active serving admission (ADR 0043).
+pub const MESH_MIN_VRAM_FREE_MIB: u32 = 256;
+
+/// Network exposure classification of an IPv4 or IPv6 serving bind address (ADR 0043).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BindAddressClass {
+    /// Loopback-only listener (`127.0.0.0/8` or `::1`).
+    Loopback,
+    /// Private encrypted mesh listener (`100.64.0.0/10`, `fc00::/7`, or `10.77.0.0/24`).
+    PrivateEncryptedMesh,
+    /// Unbounded wildcard listener (`0.0.0.0` or `::`); always rejected as `Variance::Broken`.
+    Wildcard,
+    /// Unapproved LAN (such as `192.168.0.0/16`), link-local, or public unicast address; always rejected as `Variance::Broken`.
+    UnapprovedExposure,
+}
+
+/// Telemetry observation evaluated by [`MeshEndpointAdmission::evaluate`] (ADR 0043).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MeshEndpointObservation {
+    /// Listener bind IPv4 or IPv6 address, if observed.
+    pub bind_address: Option<IpAddr>,
+    /// POSIX permission bits (octal, e.g. `0o400` or `0o600`) of the bearer-token credential file, if observed.
+    pub credential_mode_octal: Option<u16>,
+    /// Cryptographic entropy of the bearer token in bytes (`>= 32` required on private mesh), if observed.
+    pub token_entropy_bytes: Option<u32>,
+    /// Whether the bearer token was passed on the process CLI `argv` (`true` always returns `Variance::Broken`), if observed.
+    pub token_passed_via_cli_argv: Option<bool>,
+    /// Configured idle model-unload timeout in seconds (`30..=3600`), if observed.
+    pub idle_unload_secs: Option<u32>,
+    /// Observed free GPU VRAM headroom in MiB (`>= 256` required when active), if observed.
+    pub vram_free_mib: Option<u32>,
+    /// Observed resident GPU VRAM usage while parked in MiB (`0` permits loopback idle-park admission), if observed.
+    pub parked_vram_used_mib: Option<u32>,
+}
+
+/// Deterministic rejection reason emitted by [`MeshEndpointAdmission::evaluate`] (ADR 0043).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MeshEndpointRejectReason {
+    /// Required bind address, credential, idle-unload, or VRAM telemetry was missing (`None`) (N13).
+    MissingTelemetry,
+    /// Wildcard bind (`0.0.0.0` or `::`) is unconditionally forbidden (`Variance::Broken`).
+    WildcardBindForbidden,
+    /// Unapproved LAN or public unicast bind is unconditionally forbidden (`Variance::Broken`).
+    UnapprovedBindExposure,
+    /// Bearer token passed via process CLI `argv` leaks via `/proc/<pid>/cmdline` (`Variance::Broken`).
+    TokenInCliArgvForbidden,
+    /// Credential file permission mode was neither `0o400` nor `0o600` (group/other/exec/special bits set).
+    UnsafeCredentialMode,
+    /// Bearer token entropy was below `32` bytes.
+    InsufficientTokenEntropy,
+    /// Configured idle model-unload window fell outside `30..=3600` seconds.
+    InvalidIdleUnloadWindow,
+    /// Free GPU VRAM headroom was below `256` MiB (and not parked at `0` MiB on loopback).
+    InsufficientVramHeadroom,
+}
+
+/// Deterministic evaluation report emitted by [`MeshEndpointAdmission::evaluate`] (ADR 0043).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MeshEndpointAdmissionReport {
+    /// True only when bind scope, authentication posture, idle-unload window, and VRAM headroom all pass.
+    pub admitted: bool,
+    /// Nomos [`Assessment`]: `Satisfied`, `Variance`, or `Indeterminate` (N13).
+    pub assessment: Assessment,
+    /// Classified bind address scope, or `None` when `bind_address` was not observed.
+    pub address_class: Option<BindAddressClass>,
+    /// True when private encrypted mesh bearer authentication is required.
+    pub auth_required: bool,
+    /// True when authentication invariants hold for the bind scope.
+    pub auth_valid: bool,
+    /// True when `idle_unload_secs` lies inside `30..=3600`.
+    pub idle_unload_valid: bool,
+    /// True when `vram_free_mib >= 256` (or `parked_vram_used_mib == Some(0)` on loopback).
+    pub vram_ready: bool,
+    /// First deterministic rejection reason when `admitted == false`.
+    pub reject_reason: Option<MeshEndpointRejectReason>,
+}
+
+/// Classifies an IPv4 or IPv6 listener bind address into loopback, private encrypted mesh
+/// (`100.64.0.0/10`, `fc00::/7`, or `10.77.0.0/24`), wildcard, or unapproved exposure (ADR 0043).
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary stack space (zero heap allocations).
+#[must_use]
+pub const fn classify_bind_address(addr: IpAddr) -> BindAddressClass {
+    match addr {
+        IpAddr::V4(v4) => {
+            if v4.is_unspecified() {
+                BindAddressClass::Wildcard
+            } else if v4.is_loopback() {
+                BindAddressClass::Loopback
+            } else {
+                let [a, b, c, _] = v4.octets();
+                if (a == 100 && matches!(b, 64..=127)) || (a == 10 && b == 77 && c == 0) {
+                    BindAddressClass::PrivateEncryptedMesh
+                } else {
+                    BindAddressClass::UnapprovedExposure
+                }
+            }
+        }
+        IpAddr::V6(v6) => {
+            if v6.is_unspecified() {
+                BindAddressClass::Wildcard
+            } else if v6.is_loopback() {
+                BindAddressClass::Loopback
+            } else if matches!(v6.octets()[0], 0xfc | 0xfd) {
+                BindAddressClass::PrivateEncryptedMesh
+            } else {
+                BindAddressClass::UnapprovedExposure
+            }
+        }
+    }
+}
+
+const fn is_strict_credential_mode(mode: u16) -> bool {
+    mode == MESH_CREDENTIAL_MODE_READ_ONLY || mode == MESH_CREDENTIAL_MODE_READ_WRITE
+}
+
+const fn is_valid_idle_unload_secs(secs: u32) -> bool {
+    secs >= MESH_IDLE_UNLOAD_MIN_SECS && secs <= MESH_IDLE_UNLOAD_MAX_SECS
+}
+
+const fn missing_mesh_telemetry_report(
+    address_class: Option<BindAddressClass>,
+    auth_required: bool,
+) -> MeshEndpointAdmissionReport {
+    MeshEndpointAdmissionReport {
+        admitted: false,
+        assessment: Assessment::Indeterminate(Reason::CollectionFailed(
+            CollectionFailure::Unavailable,
+        )),
+        address_class,
+        auth_required,
+        auth_valid: false,
+        idle_unload_valid: false,
+        vram_ready: false,
+        reject_reason: Some(MeshEndpointRejectReason::MissingTelemetry),
+    }
+}
+
+/// Pure `#![no_std]` authenticated private-mesh serving endpoint and idle-park admission guard (ADR 0043).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct MeshEndpointAdmission;
+
+impl MeshEndpointAdmission {
+    /// Evaluates IPv4/IPv6 bind exposure, bearer-credential hygiene (`0o400`/`0o600`, `>= 32` bytes
+    /// entropy, no CLI `argv` secret), idle-unload bounds (`30..=3600` seconds), and GPU VRAM
+    /// headroom (`>= 256` MiB or loopback `parked_vram_used_mib == 0`). Missing telemetry returns
+    /// `Assessment::Indeterminate` (N13).
+    ///
+    /// Complexity: $O(1)$ time, $O(1)$ auxiliary stack space (zero heap allocations).
+    #[must_use]
+    pub fn evaluate(obs: &MeshEndpointObservation) -> MeshEndpointAdmissionReport {
+        let Some(bind_address) = obs.bind_address else {
+            return missing_mesh_telemetry_report(None, false);
+        };
+
+        let address_class = classify_bind_address(bind_address);
+        match address_class {
+            BindAddressClass::Wildcard => MeshEndpointAdmissionReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::Broken),
+                address_class: Some(BindAddressClass::Wildcard),
+                auth_required: false,
+                auth_valid: false,
+                idle_unload_valid: false,
+                vram_ready: false,
+                reject_reason: Some(MeshEndpointRejectReason::WildcardBindForbidden),
+            },
+            BindAddressClass::UnapprovedExposure => MeshEndpointAdmissionReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::Broken),
+                address_class: Some(BindAddressClass::UnapprovedExposure),
+                auth_required: false,
+                auth_valid: false,
+                idle_unload_valid: false,
+                vram_ready: false,
+                reject_reason: Some(MeshEndpointRejectReason::UnapprovedBindExposure),
+            },
+            BindAddressClass::Loopback => Self::evaluate_loopback(obs),
+            BindAddressClass::PrivateEncryptedMesh => Self::evaluate_private_mesh(obs),
+        }
+    }
+
+    fn evaluate_loopback(obs: &MeshEndpointObservation) -> MeshEndpointAdmissionReport {
+        if obs.token_passed_via_cli_argv == Some(true) {
+            return MeshEndpointAdmissionReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::Broken),
+                address_class: Some(BindAddressClass::Loopback),
+                auth_required: false,
+                auth_valid: false,
+                idle_unload_valid: false,
+                vram_ready: false,
+                reject_reason: Some(MeshEndpointRejectReason::TokenInCliArgvForbidden),
+            };
+        }
+
+        let Some(idle_secs) = obs.idle_unload_secs else {
+            return missing_mesh_telemetry_report(Some(BindAddressClass::Loopback), false);
+        };
+
+        let parked_empty = obs.parked_vram_used_mib == Some(0);
+        if !parked_empty && obs.vram_free_mib.is_none() {
+            return missing_mesh_telemetry_report(Some(BindAddressClass::Loopback), false);
+        }
+
+        let idle_unload_valid = is_valid_idle_unload_secs(idle_secs);
+        let vram_ready = parked_empty
+            || obs
+                .vram_free_mib
+                .is_some_and(|free| free >= MESH_MIN_VRAM_FREE_MIB);
+
+        if !idle_unload_valid {
+            return MeshEndpointAdmissionReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::ValueDiffers),
+                address_class: Some(BindAddressClass::Loopback),
+                auth_required: false,
+                auth_valid: true,
+                idle_unload_valid: false,
+                vram_ready,
+                reject_reason: Some(MeshEndpointRejectReason::InvalidIdleUnloadWindow),
+            };
+        }
+
+        if !vram_ready {
+            return MeshEndpointAdmissionReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::ValueDiffers),
+                address_class: Some(BindAddressClass::Loopback),
+                auth_required: false,
+                auth_valid: true,
+                idle_unload_valid: true,
+                vram_ready: false,
+                reject_reason: Some(MeshEndpointRejectReason::InsufficientVramHeadroom),
+            };
+        }
+
+        MeshEndpointAdmissionReport {
+            admitted: true,
+            assessment: Assessment::Satisfied,
+            address_class: Some(BindAddressClass::Loopback),
+            auth_required: false,
+            auth_valid: true,
+            idle_unload_valid: true,
+            vram_ready: true,
+            reject_reason: None,
+        }
+    }
+
+    fn evaluate_private_mesh(obs: &MeshEndpointObservation) -> MeshEndpointAdmissionReport {
+        if obs.token_passed_via_cli_argv == Some(true) {
+            return MeshEndpointAdmissionReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::Broken),
+                address_class: Some(BindAddressClass::PrivateEncryptedMesh),
+                auth_required: true,
+                auth_valid: false,
+                idle_unload_valid: false,
+                vram_ready: false,
+                reject_reason: Some(MeshEndpointRejectReason::TokenInCliArgvForbidden),
+            };
+        }
+
+        let (Some(mode), Some(entropy), Some(false), Some(idle_secs), Some(vram_free)) = (
+            obs.credential_mode_octal,
+            obs.token_entropy_bytes,
+            obs.token_passed_via_cli_argv,
+            obs.idle_unload_secs,
+            obs.vram_free_mib,
+        ) else {
+            return missing_mesh_telemetry_report(
+                Some(BindAddressClass::PrivateEncryptedMesh),
+                true,
+            );
+        };
+
+        let credential_mode_valid = is_strict_credential_mode(mode);
+        let token_entropy_valid = entropy >= MESH_MIN_TOKEN_ENTROPY_BYTES;
+        let idle_unload_valid = is_valid_idle_unload_secs(idle_secs);
+        let vram_ready = vram_free >= MESH_MIN_VRAM_FREE_MIB;
+
+        if !credential_mode_valid {
+            return MeshEndpointAdmissionReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::MetadataDiffers(MetadataField::Mode)),
+                address_class: Some(BindAddressClass::PrivateEncryptedMesh),
+                auth_required: true,
+                auth_valid: false,
+                idle_unload_valid,
+                vram_ready,
+                reject_reason: Some(MeshEndpointRejectReason::UnsafeCredentialMode),
+            };
+        }
+
+        if !token_entropy_valid {
+            return MeshEndpointAdmissionReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::ValueDiffers),
+                address_class: Some(BindAddressClass::PrivateEncryptedMesh),
+                auth_required: true,
+                auth_valid: false,
+                idle_unload_valid,
+                vram_ready,
+                reject_reason: Some(MeshEndpointRejectReason::InsufficientTokenEntropy),
+            };
+        }
+
+        if !idle_unload_valid {
+            return MeshEndpointAdmissionReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::ValueDiffers),
+                address_class: Some(BindAddressClass::PrivateEncryptedMesh),
+                auth_required: true,
+                auth_valid: true,
+                idle_unload_valid: false,
+                vram_ready,
+                reject_reason: Some(MeshEndpointRejectReason::InvalidIdleUnloadWindow),
+            };
+        }
+
+        if !vram_ready {
+            return MeshEndpointAdmissionReport {
+                admitted: false,
+                assessment: Assessment::Variance(Variance::ValueDiffers),
+                address_class: Some(BindAddressClass::PrivateEncryptedMesh),
+                auth_required: true,
+                auth_valid: true,
+                idle_unload_valid: true,
+                vram_ready: false,
+                reject_reason: Some(MeshEndpointRejectReason::InsufficientVramHeadroom),
+            };
+        }
+
+        MeshEndpointAdmissionReport {
+            admitted: true,
+            assessment: Assessment::Satisfied,
+            address_class: Some(BindAddressClass::PrivateEncryptedMesh),
+            auth_required: true,
+            auth_valid: true,
+            idle_unload_valid: true,
+            vram_ready: true,
             reject_reason: None,
         }
     }
