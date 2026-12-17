@@ -1,12 +1,16 @@
 //! Universal composable CLI stream I/O, formatting, and exit-code grammar (ADR 0040).
 
 use std::collections::BTreeSet;
-use std::fs;
+use std::fs::{self, File};
 use std::io::{self, Read, Write};
+use std::path::Path;
 
 use serde_json::Value;
 
 use crate::CliError;
+
+/// Maximum JSON payload size accepted from `stdin` or `--input <path>` (`16 MiB`).
+pub const MAX_JSON_INPUT_BYTES: usize = 16 * 1024 * 1024;
 
 /// Output serialization mode for composable `nomos-ctl` commands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -60,25 +64,59 @@ pub fn parse_format(raw: &str) -> Result<OutputFormat, CliError> {
     }
 }
 
-/// Reads a JSON object from `stdin` (`"-"`) or a filesystem path.
+/// Reads a JSON object from `stdin` (`"-"`) or a filesystem path, bounded to
+/// [`MAX_JSON_INPUT_BYTES`] so oversized files and pipes fail closed without OOM.
 ///
-/// Complexity: $O(B)$ time and auxiliary space in input byte length $B$.
+/// Complexity: $O(B)$ time and auxiliary space in input byte length $B \le \text{MAX\_JSON\_INPUT\_BYTES}$.
 pub fn read_input_json(source: &str) -> Result<Value, CliError> {
     let raw = match source {
-        "-" => {
-            let mut buf = String::new();
-            io::stdin()
-                .read_to_string(&mut buf)
-                .map_err(|err| CliError::Io(format!("failed reading stdin: {err}")))?;
-            buf
-        }
-        path => fs::read_to_string(path)
-            .map_err(|err| CliError::Io(format!("failed reading input `{path}`: {err}")))?,
+        "-" => read_bounded_string(io::stdin().lock(), MAX_JSON_INPUT_BYTES, "stdin")?,
+        path => read_bounded_file(Path::new(path), MAX_JSON_INPUT_BYTES, path)?,
     };
     let value: Value = serde_json::from_str(&raw)
         .map_err(|err| CliError::Usage(format!("invalid JSON input `{source}`: {err}")))?;
     reject_duplicate_json_keys(&raw, source)?;
     Ok(value)
+}
+
+fn read_bounded_file(path: &Path, max_bytes: usize, label: &str) -> Result<String, CliError> {
+    let file = File::open(path)
+        .map_err(|err| CliError::Io(format!("failed reading input `{label}`: {err}")))?;
+    let meta = file
+        .metadata()
+        .map_err(|err| CliError::Io(format!("failed reading input `{label}`: {err}")))?;
+    if meta.is_file() && meta.len() > max_bytes as u64 {
+        return Err(CliError::Usage(format!(
+            "JSON input `{label}` exceeds {max_bytes} byte limit (size={})",
+            meta.len()
+        )));
+    }
+    read_bounded_string(file, max_bytes, label)
+}
+
+fn read_bounded_string<R: Read>(
+    mut reader: R,
+    max_bytes: usize,
+    label: &str,
+) -> Result<String, CliError> {
+    let mut out = Vec::new();
+    let mut chunk = [0u8; 8192];
+    loop {
+        let n = reader
+            .read(&mut chunk)
+            .map_err(|err| CliError::Io(format!("failed reading `{label}`: {err}")))?;
+        if n == 0 {
+            break;
+        }
+        if out.len().saturating_add(n) > max_bytes {
+            return Err(CliError::Usage(format!(
+                "JSON input `{label}` exceeds {max_bytes} byte limit"
+            )));
+        }
+        out.extend_from_slice(&chunk[..n]);
+    }
+    String::from_utf8(out)
+        .map_err(|err| CliError::Usage(format!("invalid UTF-8 in JSON input `{label}`: {err}")))
 }
 
 fn reject_duplicate_json_keys(raw: &str, source: &str) -> Result<(), CliError> {
@@ -192,7 +230,10 @@ fn check_json_value(
                 }
             }
             let token = &raw[start..*pos];
-            if token.starts_with('-') && token.parse::<f64>().is_ok_and(|n| n == 0.0) {
+            if token.starts_with('-')
+                && (token.parse::<f64>().is_ok_and(|n| n == 0.0)
+                    || token.parse::<f32>().is_ok_and(|n| n == 0.0))
+            {
                 return Err(CliError::Usage(format!(
                     "negative zero JSON number `{token}` in `{source}`"
                 )));
@@ -289,5 +330,38 @@ mod tests {
         assert!(reject_duplicate_json_keys(r#"{"\u0061":1,"a":2}"#, "-").is_err());
         assert!(reject_duplicate_json_keys(r#"{"o":{"k":1,"k":2}}"#, "-").is_err());
         assert!(reject_duplicate_json_keys(r#"[{"k":1,"k":2}]"#, "-").is_err());
+        assert!(reject_duplicate_json_keys(r#"{"a":-1e-30}"#, "-").is_ok());
+        assert!(reject_duplicate_json_keys(r#"{"a":-1e-60}"#, "-").is_err());
+        assert!(reject_duplicate_json_keys(r#"{"a":-1e-400}"#, "-").is_err());
+        assert!(reject_duplicate_json_keys(r#"{"a":-0}"#, "-").is_err());
+    }
+
+    #[test]
+    fn bounded_json_readers_enforce_exact_byte_ceiling() {
+        let exact = b"{\"ok\":true}";
+        assert_eq!(
+            read_bounded_string(io::Cursor::new(exact), exact.len(), "mem").expect("exact"),
+            "{\"ok\":true}"
+        );
+        let over = read_bounded_string(io::Cursor::new(exact), exact.len() - 1, "mem")
+            .expect_err("over limit");
+        assert!(matches!(over, CliError::Usage(_)));
+        let bad_utf8 =
+            read_bounded_string(io::Cursor::new([0xffu8]), 16, "mem").expect_err("invalid utf8");
+        assert!(matches!(bad_utf8, CliError::Usage(_)));
+
+        let tmp = std::env::temp_dir().join(format!(
+            "nomos-ctl-bounded-file-{}.json",
+            std::process::id()
+        ));
+        fs::write(&tmp, exact).expect("write exact");
+        assert_eq!(
+            read_bounded_file(&tmp, exact.len(), "tmp").expect("exact file"),
+            "{\"ok\":true}"
+        );
+        let over_file =
+            read_bounded_file(&tmp, exact.len() - 1, "tmp").expect_err("over file limit");
+        assert!(over_file.to_string().contains("size="));
+        let _ = fs::remove_file(&tmp);
     }
 }
