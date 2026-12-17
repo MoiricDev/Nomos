@@ -1,4 +1,4 @@
-//! Exhaustive composable capability subcommands and `nomos-ctl capabilities` manifest (ADR 0040, ADR 0041, ADR 0042, ADR 0043).
+//! Exhaustive composable capability subcommands and `nomos-ctl capabilities` manifest (ADR 0040, ADR 0041, ADR 0042, ADR 0043, ADR 0044).
 
 use std::net::IpAddr;
 
@@ -7,9 +7,9 @@ use nomos_app::capabilities::{
     check_gguf_v3_alignment, compare_clock_stamps, compute_retry_delay, derive_request_id,
     evaluate_budget_admission, evaluate_cold_slab_admission, evaluate_dataplane_fs,
     evaluate_many_body_interference, evaluate_megakernel_occupancy,
-    evaluate_mesh_endpoint_admission, evaluate_silicon_preflight, evaluate_sovereign_seam,
-    evaluate_three_pipe_expert_admission, schedule_halda_edge, schedule_halda_three_tier,
-    step_offload_machine, validate_store_path,
+    evaluate_mesh_endpoint_admission, evaluate_moiric_ratchet_custody, evaluate_silicon_preflight,
+    evaluate_sovereign_seam, evaluate_three_pipe_expert_admission, schedule_halda_edge,
+    schedule_halda_three_tier, step_offload_machine, validate_store_path,
 };
 use nomos_core::assessment::{Assessment, Reason, Variance};
 use nomos_core::dataplane::{
@@ -28,10 +28,10 @@ use nomos_core::governor::silicon::{
     EdgeSiliconGovernorConfig, EdgeSiliconSample, GpuComputeClass, HardwareLockoutObservation,
     HostCpuMicroarch, ManyBodyInterferenceObservation, ManyBodyRejectReason,
     MegakernelDoorbellMode, MegakernelLaunchSpec, MegakernelRejectReason, MeshEndpointObservation,
-    MeshEndpointRejectReason, NonTemporalStreamOp, PollerSchedulingPolicy,
-    RYZEN_SMU_PM_TABLE_VERSION_CEZANNE, RecommendedTensorMode, SiliconGovernor,
-    SiliconGovernorConfig, SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample,
-    TensorPrecisionMode,
+    MeshEndpointRejectReason, MoiricRatchetCustodyObservation, MoiricRatchetRejectReason,
+    NonTemporalStreamOp, PollerSchedulingPolicy, RYZEN_SMU_PM_TABLE_VERSION_CEZANNE,
+    RealmExposureScope, RecommendedTensorMode, SiliconGovernor, SiliconGovernorConfig,
+    SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample, TensorPrecisionMode,
 };
 use nomos_core::lease::Lease;
 use nomos_core::offload::budget::{BudgetDecision, BudgetSnapshot};
@@ -153,6 +153,11 @@ pub enum CapabilityCommand {
     },
     /// Admit a private encrypted mesh or loopback serving endpoint and idle-park readiness (ADR 0043).
     SiliconAdmitMeshEndpoint {
+        /// JSON input source (`"-"` for `stdin` or path).
+        input: String,
+    },
+    /// Admit a Moiric candidate promotion and public-internet Realms custody observation (ADR 0044).
+    SiliconAdmitRatchetPromotion {
         /// JSON input source (`"-"` for `stdin` or path).
         input: String,
     },
@@ -317,6 +322,14 @@ pub fn parse_capability_subcommand(
             let io = parse_io_only(rest, "silicon admit-mesh-endpoint")?;
             let input = require_input(&io, "silicon admit-mesh-endpoint")?;
             Ok((CapabilityCommand::SiliconAdmitMeshEndpoint { input }, io))
+        }
+        ("silicon", "admit-ratchet-promotion") => {
+            let io = parse_io_only(rest, "silicon admit-ratchet-promotion")?;
+            let input = require_input(&io, "silicon admit-ratchet-promotion")?;
+            Ok((
+                CapabilityCommand::SiliconAdmitRatchetPromotion { input },
+                io,
+            ))
         }
         _ => Err(CliError::Usage(format!(
             "unknown subcommand `{group} {action}`"
@@ -497,6 +510,45 @@ fn opt_nullable_u64(obj: &Value, key: &str) -> Result<Option<u64>, CliError> {
             .as_u64()
             .map(Some)
             .ok_or_else(|| CliError::Usage(format!("invalid integer field `{key}`"))),
+    }
+}
+
+fn opt_nullable_i64(obj: &Value, key: &str) -> Result<Option<i64>, CliError> {
+    match obj.get(key) {
+        None => Ok(None),
+        Some(v) => v
+            .as_i64()
+            .map(Some)
+            .ok_or_else(|| CliError::Usage(format!("invalid signed integer field `{key}`"))),
+    }
+}
+
+fn opt_u64_no_null(obj: &Value, key: &str) -> Result<Option<u64>, CliError> {
+    match obj.get(key) {
+        None => Ok(None),
+        Some(v) => v
+            .as_u64()
+            .map(Some)
+            .ok_or_else(|| CliError::Usage(format!("invalid integer field `{key}`"))),
+    }
+}
+
+fn opt_u32_no_null(obj: &Value, key: &str) -> Result<Option<u32>, CliError> {
+    match opt_u64_no_null(obj, key)? {
+        None => Ok(None),
+        Some(raw) => u32::try_from(raw)
+            .map(Some)
+            .map_err(|_| CliError::Usage(format!("field `{key}` exceeds u32"))),
+    }
+}
+
+fn opt_bool_no_null(obj: &Value, key: &str) -> Result<Option<bool>, CliError> {
+    match obj.get(key) {
+        None => Ok(None),
+        Some(v) => v
+            .as_bool()
+            .map(Some)
+            .ok_or_else(|| CliError::Usage(format!("invalid bool field `{key}`"))),
     }
 }
 
@@ -760,6 +812,14 @@ fn capabilities_manifest_json() -> Value {
                 "layer": "core",
                 "api_surface": "nomos-app::capabilities::derive_mesh_ula",
                 "cli_command": "nomos-ctl mesh derive-ula",
+                "complexity": "O(1) time, O(1) space"
+            },
+            {
+                "id": "moiric-ratchet-and-realm-custody",
+                "owner": "nomos-core::governor::silicon::MoiricRatchetAndRealmCustody",
+                "layer": "core",
+                "api_surface": "nomos-app::capabilities::evaluate_moiric_ratchet_custody",
+                "cli_command": "nomos-ctl silicon admit-ratchet-promotion",
                 "complexity": "O(1) time, O(1) space"
             },
             {
@@ -2124,6 +2184,10 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
             let payload = read_input_json(input)?;
             execute_silicon_admit_mesh_endpoint(&payload)
         }
+        CapabilityCommand::SiliconAdmitRatchetPromotion { input } => {
+            let payload = read_input_json(input)?;
+            execute_silicon_admit_ratchet_promotion(&payload)
+        }
         CapabilityCommand::DataplaneAdmitThreePipe { input } => {
             let payload = read_input_json(input)?;
             execute_dataplane_admit_three_pipe(&payload)
@@ -2617,6 +2681,95 @@ fn execute_silicon_admit_mesh_endpoint(payload: &Value) -> Result<(Value, u8), C
             "auth_valid": report.auth_valid,
             "idle_unload_valid": report.idle_unload_valid,
             "vram_ready": report.vram_ready,
+            "reject_reason": reject_reason,
+        }),
+        exit_code,
+    ))
+}
+
+fn execute_silicon_admit_ratchet_promotion(payload: &Value) -> Result<(Value, u8), CliError> {
+    let root = expect_json_object(payload, "silicon admit-ratchet-promotion payload")?;
+    reject_unknown_keys(
+        root,
+        &[
+            "incumbent_ns_per_tok",
+            "candidate_ns_per_tok",
+            "incumbent_dual_rail_uj_per_task",
+            "candidate_dual_rail_uj_per_task",
+            "eval_nll_delta_micro_nats",
+            "vram_free_serving_mib",
+            "vram_idle_parked_mib",
+            "unpinned_power_verified",
+            "realm_exposure",
+            "private_vault_fds_open",
+            "public_db_readonly",
+            "mutation_routes_enabled",
+            "public_to_private_citations",
+        ],
+        "silicon admit-ratchet-promotion payload",
+    )?;
+
+    let realm_exposure = match opt_str_no_null(payload, "realm_exposure")? {
+        None => None,
+        Some("public-internet") => Some(RealmExposureScope::PublicInternet),
+        Some("private-mesh") => Some(RealmExposureScope::PrivateMesh),
+        Some(other) => {
+            return Err(CliError::Usage(format!(
+                "invalid realm_exposure `{other}` (expected public-internet or private-mesh)"
+            )));
+        }
+    };
+
+    let report = evaluate_moiric_ratchet_custody(&MoiricRatchetCustodyObservation {
+        incumbent_ns_per_tok: opt_u64_no_null(payload, "incumbent_ns_per_tok")?,
+        candidate_ns_per_tok: opt_u64_no_null(payload, "candidate_ns_per_tok")?,
+        incumbent_dual_rail_uj_per_task: opt_u64_no_null(
+            payload,
+            "incumbent_dual_rail_uj_per_task",
+        )?,
+        candidate_dual_rail_uj_per_task: opt_u64_no_null(
+            payload,
+            "candidate_dual_rail_uj_per_task",
+        )?,
+        eval_nll_delta_micro_nats: opt_nullable_i64(payload, "eval_nll_delta_micro_nats")?,
+        vram_free_serving_mib: opt_u32_no_null(payload, "vram_free_serving_mib")?,
+        vram_idle_parked_mib: opt_u32_no_null(payload, "vram_idle_parked_mib")?,
+        unpinned_power_verified: opt_bool_no_null(payload, "unpinned_power_verified")?,
+        realm_exposure,
+        private_vault_fds_open: opt_u32_no_null(payload, "private_vault_fds_open")?,
+        public_db_readonly: opt_bool_no_null(payload, "public_db_readonly")?,
+        mutation_routes_enabled: opt_bool_no_null(payload, "mutation_routes_enabled")?,
+        public_to_private_citations: opt_u32_no_null(payload, "public_to_private_citations")?,
+    });
+
+    let exposure_str = report.realm_exposure.map(|s| match s {
+        RealmExposureScope::PrivateMesh => "private-mesh",
+        RealmExposureScope::PublicInternet => "public-internet",
+    });
+    let reject_reason = report.reject_reason.map(|reason| match reason {
+        MoiricRatchetRejectReason::MissingTelemetry => "missing_telemetry",
+        MoiricRatchetRejectReason::PrivateVaultFdLeak => "private_vault_fd_leak",
+        MoiricRatchetRejectReason::PublicDbNotReadOnly => "public_db_not_readonly",
+        MoiricRatchetRejectReason::MutationRoutesEnabled => "mutation_routes_enabled",
+        MoiricRatchetRejectReason::PublicToPrivateCitationLeak => "public_to_private_citation_leak",
+        MoiricRatchetRejectReason::UnpinnedPowerUnverified => "unpinned_power_unverified",
+        MoiricRatchetRejectReason::NonPositiveSiliconMetric => "non_positive_silicon_metric",
+        MoiricRatchetRejectReason::EvalNllRegressionExceeded => "eval_nll_regression_exceeded",
+        MoiricRatchetRejectReason::InsufficientServingVramReserve => {
+            "insufficient_serving_vram_reserve"
+        }
+        MoiricRatchetRejectReason::IdleParkedVramNonZero => "idle_parked_vram_non_zero",
+        MoiricRatchetRejectReason::SiliconMetricRegressed => "silicon_metric_regressed",
+    });
+    let exit_code = if report.admitted { 0 } else { 3 };
+    Ok((
+        json!({
+            "admitted": report.admitted,
+            "assessment": assessment_label(report.assessment),
+            "realm_exposure": exposure_str,
+            "ratchet_monotonic_improvement": report.ratchet_monotonic_improvement,
+            "ratchet_non_regressing": report.ratchet_non_regressing,
+            "realm_custody_verified": report.realm_custody_verified,
             "reject_reason": reject_reason,
         }),
         exit_code,

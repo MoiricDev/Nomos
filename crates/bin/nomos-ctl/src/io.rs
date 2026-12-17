@@ -80,17 +80,21 @@ pub fn read_input_json(source: &str) -> Result<Value, CliError> {
 }
 
 fn read_bounded_file(path: &Path, max_bytes: usize, label: &str) -> Result<String, CliError> {
-    let file = File::open(path)
-        .map_err(|err| CliError::Io(format!("failed reading input `{label}`: {err}")))?;
-    let meta = file
-        .metadata()
-        .map_err(|err| CliError::Io(format!("failed reading input `{label}`: {err}")))?;
-    if meta.is_file() && meta.len() > max_bytes as u64 {
-        return Err(CliError::Usage(format!(
-            "JSON input `{label}` exceeds {max_bytes} byte limit (size={})",
-            meta.len()
+    let pre_meta = fs::symlink_metadata(path)
+        .map_err(|err| CliError::Io(format!("failed inspecting input `{label}`: {err}")))?;
+    if !pre_meta.file_type().is_file() {
+        return Err(CliError::Io(format!(
+            "refusing non-regular input `{label}` (FIFO, socket, symlink, or directory rejected)"
         )));
     }
+    if pre_meta.len() > max_bytes as u64 {
+        return Err(CliError::Usage(format!(
+            "JSON input `{label}` exceeds {max_bytes} byte limit (size={})",
+            pre_meta.len()
+        )));
+    }
+    let file = File::open(path)
+        .map_err(|err| CliError::Io(format!("failed reading input `{label}`: {err}")))?;
     read_bounded_string(file, max_bytes, label)
 }
 

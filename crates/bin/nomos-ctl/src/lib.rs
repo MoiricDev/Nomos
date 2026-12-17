@@ -491,7 +491,25 @@ pub fn execute(cmd: &Command) -> Result<Value, CliError> {
 /// Complexity: $O(\lvert P \rvert + \lvert L \rvert + B)$ time and $O(\lvert L \rvert + B)$ auxiliary space.
 pub fn execute_with_status(cmd: &Command) -> Result<io::ExecutionOutcome, CliError> {
     if let Command::Capability { command, io } = cmd {
-        let (value, exit_code) = capabilities::execute_capability(command)?;
+        let (value, exit_code) = match capabilities::execute_capability(command) {
+            Ok(pair) => pair,
+            Err(CliError::Usage(msg))
+                if matches!(
+                    command,
+                    capabilities::CapabilityCommand::SiliconAdmitRatchetPromotion { .. }
+                ) && io.format != io::OutputFormat::Text =>
+            {
+                (
+                    json!({
+                        "ok": false,
+                        "error_code": "invalid_input",
+                        "error": msg,
+                    }),
+                    2,
+                )
+            }
+            Err(err) => return Err(err),
+        };
         return Ok(io::ExecutionOutcome {
             value,
             exit_code,
