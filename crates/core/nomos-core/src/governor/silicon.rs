@@ -1455,3 +1455,313 @@ impl MeshEndpointAdmission {
         }
     }
 }
+
+/// Maximum allowed evaluation NLL regression in micro-nats (`0.0005` nats, ADR 0044).
+pub const RATCHET_MAX_EVAL_NLL_DELTA_MICRO_NATS: i64 = 500;
+/// Minimum required free VRAM reserve while actively serving on `g15-01` (`500` MiB, ADR 0044).
+pub const RATCHET_MIN_VRAM_FREE_SERVING_MIB: u32 = 500;
+/// Two-tier additive deadband and monotonic improvement threshold in basis points (`50` bps, ADR 0044).
+pub const RATCHET_DEADBAND_BPS: u32 = 50;
+
+/// Exposure scope of the Realms publication surface evaluated alongside promotion custody (ADR 0044).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RealmExposureScope {
+    /// Local loopback or private encrypted mesh only.
+    PrivateMesh,
+    /// Public internet read-only reader surface (`services.nomos.realmsPublicReader`).
+    PublicInternet,
+}
+
+/// Telemetry observation evaluated by [`MoiricRatchetAndRealmCustody::evaluate`] (ADR 0044).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MoiricRatchetCustodyObservation {
+    /// Incumbent effective latency in nanoseconds per token (must be `> 0`).
+    pub incumbent_ns_per_tok: Option<u64>,
+    /// Candidate effective latency in nanoseconds per token (must be `> 0`).
+    pub candidate_ns_per_tok: Option<u64>,
+    /// Incumbent dual-rail silicon energy in microjoules per task (must be `> 0`).
+    pub incumbent_dual_rail_uj_per_task: Option<u64>,
+    /// Candidate dual-rail silicon energy in microjoules per task (must be `> 0`).
+    pub candidate_dual_rail_uj_per_task: Option<u64>,
+    /// Signed candidate-minus-incumbent evaluation NLL delta in micro-nats (`<= 500` required).
+    pub eval_nll_delta_micro_nats: Option<i64>,
+    /// Observed free VRAM reserve while serving (`>= 500` MiB required).
+    pub vram_free_serving_mib: Option<u32>,
+    /// Observed retained VRAM while idle-parked (`== 0` MiB required).
+    pub vram_idle_parked_mib: Option<u32>,
+    /// Whether live dual-rail power telemetry passed unpinned-power verification (`true` required).
+    pub unpinned_power_verified: Option<bool>,
+    /// Target Realms exposure scope (`PrivateMesh` or `PublicInternet`).
+    pub realm_exposure: Option<RealmExposureScope>,
+    /// Open file descriptors into the private vault (`== 0` required on `PublicInternet`).
+    pub private_vault_fds_open: Option<u32>,
+    /// Whether the public Realms database is opened read-only (`true` required on `PublicInternet`).
+    pub public_db_readonly: Option<bool>,
+    /// Whether any mutation routes are enabled (`false` required on `PublicInternet`).
+    pub mutation_routes_enabled: Option<bool>,
+    /// Count of public-to-private citation leaks (`== 0` required on `PublicInternet`).
+    pub public_to_private_citations: Option<u32>,
+}
+
+/// Deterministic rejection reason emitted by [`MoiricRatchetAndRealmCustody::evaluate`] (ADR 0044).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MoiricRatchetRejectReason {
+    /// Required telemetry field was omitted (`Assessment::Indeterminate`, N13).
+    MissingTelemetry,
+    /// Open private vault file descriptor on `PublicInternet` (`Assessment::Variance(Variance::Broken)`).
+    PrivateVaultFdLeak,
+    /// Public Realms database opened writable on `PublicInternet` (`Assessment::Variance(Variance::Broken)`).
+    PublicDbNotReadOnly,
+    /// Mutation routes enabled on `PublicInternet` (`Assessment::Variance(Variance::Broken)`).
+    MutationRoutesEnabled,
+    /// Public-to-private citation leak on `PublicInternet` (`Assessment::Variance(Variance::Broken)`).
+    PublicToPrivateCitationLeak,
+    /// Live dual-rail unpinned power not verified (`Assessment::Variance(Variance::Broken)`).
+    UnpinnedPowerUnverified,
+    /// Zero incumbent or candidate latency/energy denominator (`Assessment::Variance(Variance::Broken)`).
+    NonPositiveSiliconMetric,
+    /// Evaluation NLL regression exceeded `+500` micro-nats (`Assessment::Variance(Variance::Broken)`).
+    EvalNllRegressionExceeded,
+    /// Serving free VRAM reserve fell below `500` MiB (`Assessment::Variance(Variance::Broken)`).
+    InsufficientServingVramReserve,
+    /// Retained VRAM while idle-parked was non-zero (`Assessment::Variance(Variance::Broken)`).
+    IdleParkedVramNonZero,
+    /// Primary silicon metric regressed past the `50` bps deadband (`Assessment::Variance(Variance::Broken)`).
+    SiliconMetricRegressed,
+}
+
+/// Deterministic admission report emitted by [`MoiricRatchetAndRealmCustody::evaluate`] (ADR 0044).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MoiricRatchetCustodyReport {
+    /// True iff all promotion and custody invariants are satisfied.
+    pub admitted: bool,
+    /// Nomos assessment (`Satisfied`, `Variance(Variance::Broken)`, or `Indeterminate`).
+    pub assessment: Assessment,
+    /// Observed target Realms exposure scope when present.
+    pub realm_exposure: Option<RealmExposureScope>,
+    /// True iff at least one of `(ns_per_tok, dual_rail_uj_per_task)` improved by `>= 50` bps.
+    pub ratchet_monotonic_improvement: bool,
+    /// True iff both `(ns_per_tok, dual_rail_uj_per_task)` stayed within `+50` bps non-regression.
+    pub ratchet_non_regressing: bool,
+    /// True iff Realms custody checks passed for `realm_exposure`.
+    pub realm_custody_verified: bool,
+    /// Concrete rejection or missing-telemetry reason when `admitted == false`.
+    pub reject_reason: Option<MoiricRatchetRejectReason>,
+}
+
+const fn is_within_ratchet_non_regression_band(incumbent: u64, candidate: u64) -> bool {
+    (candidate as u128) * 10_000 <= (incumbent as u128) * (10_000 + RATCHET_DEADBAND_BPS as u128)
+}
+
+const fn is_strict_ratchet_improvement(incumbent: u64, candidate: u64) -> bool {
+    (candidate as u128) * 10_000 <= (incumbent as u128) * (10_000 - RATCHET_DEADBAND_BPS as u128)
+}
+
+const fn missing_ratchet_telemetry_report(
+    realm_exposure: Option<RealmExposureScope>,
+    realm_custody_verified: bool,
+) -> MoiricRatchetCustodyReport {
+    MoiricRatchetCustodyReport {
+        admitted: false,
+        assessment: Assessment::Indeterminate(Reason::CollectionFailed(
+            CollectionFailure::Unavailable,
+        )),
+        realm_exposure,
+        ratchet_monotonic_improvement: false,
+        ratchet_non_regressing: false,
+        realm_custody_verified,
+        reject_reason: Some(MoiricRatchetRejectReason::MissingTelemetry),
+    }
+}
+
+const fn rejected_ratchet_report(
+    realm_exposure: Option<RealmExposureScope>,
+    ratchet_monotonic_improvement: bool,
+    ratchet_non_regressing: bool,
+    realm_custody_verified: bool,
+    reason: MoiricRatchetRejectReason,
+) -> MoiricRatchetCustodyReport {
+    MoiricRatchetCustodyReport {
+        admitted: false,
+        assessment: Assessment::Variance(Variance::Broken),
+        realm_exposure,
+        ratchet_monotonic_improvement,
+        ratchet_non_regressing,
+        realm_custody_verified,
+        reject_reason: Some(reason),
+    }
+}
+
+/// Pure `#![no_std]` Moiric promotion ratchet and public Realms custody admission guard (ADR 0044).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct MoiricRatchetAndRealmCustody;
+
+impl MoiricRatchetAndRealmCustody {
+    /// Evaluates candidate promotion guardrails (`eval_nll_delta <= 500`, `vram_free_serving_mib >= 500`,
+    /// `vram_idle_parked_mib == 0`, `unpinned_power_verified == true`, and `50` bps monotonic
+    /// improvement or non-regression across `ns_per_tok` and `dual_rail_uj_per_task`) alongside
+    /// public-internet Realms custody invariants (`private_vault_fds_open == 0`,
+    /// `public_db_readonly == true`, `mutation_routes_enabled == false`, and
+    /// `public_to_private_citations == 0`). Missing telemetry returns `Assessment::Indeterminate` (N13).
+    ///
+    /// Complexity: $O(1)$ time, $O(1)$ auxiliary stack space (zero heap allocations).
+    #[must_use]
+    pub fn evaluate(obs: &MoiricRatchetCustodyObservation) -> MoiricRatchetCustodyReport {
+        let Some(exposure) = obs.realm_exposure else {
+            return missing_ratchet_telemetry_report(None, false);
+        };
+
+        if exposure == RealmExposureScope::PublicInternet
+            && let Err(report) = Self::evaluate_public_realm(obs)
+        {
+            return report;
+        }
+
+        let (
+            Some(inc_ns),
+            Some(cand_ns),
+            Some(inc_uj),
+            Some(cand_uj),
+            Some(nll_delta),
+            Some(vram_free),
+            Some(vram_idle),
+            Some(unpinned_ok),
+        ) = (
+            obs.incumbent_ns_per_tok,
+            obs.candidate_ns_per_tok,
+            obs.incumbent_dual_rail_uj_per_task,
+            obs.candidate_dual_rail_uj_per_task,
+            obs.eval_nll_delta_micro_nats,
+            obs.vram_free_serving_mib,
+            obs.vram_idle_parked_mib,
+            obs.unpinned_power_verified,
+        )
+        else {
+            return missing_ratchet_telemetry_report(Some(exposure), true);
+        };
+
+        if !unpinned_ok {
+            return rejected_ratchet_report(
+                Some(exposure),
+                false,
+                false,
+                true,
+                MoiricRatchetRejectReason::UnpinnedPowerUnverified,
+            );
+        }
+        if inc_ns == 0 || cand_ns == 0 || inc_uj == 0 || cand_uj == 0 {
+            return rejected_ratchet_report(
+                Some(exposure),
+                false,
+                false,
+                true,
+                MoiricRatchetRejectReason::NonPositiveSiliconMetric,
+            );
+        }
+
+        let ns_non_regressing = is_within_ratchet_non_regression_band(inc_ns, cand_ns);
+        let uj_non_regressing = is_within_ratchet_non_regression_band(inc_uj, cand_uj);
+        let ratchet_non_regressing = ns_non_regressing && uj_non_regressing;
+        let ratchet_monotonic_improvement = is_strict_ratchet_improvement(inc_ns, cand_ns)
+            || is_strict_ratchet_improvement(inc_uj, cand_uj);
+
+        if nll_delta > RATCHET_MAX_EVAL_NLL_DELTA_MICRO_NATS {
+            return rejected_ratchet_report(
+                Some(exposure),
+                ratchet_monotonic_improvement,
+                ratchet_non_regressing,
+                true,
+                MoiricRatchetRejectReason::EvalNllRegressionExceeded,
+            );
+        }
+        if vram_free < RATCHET_MIN_VRAM_FREE_SERVING_MIB {
+            return rejected_ratchet_report(
+                Some(exposure),
+                ratchet_monotonic_improvement,
+                ratchet_non_regressing,
+                true,
+                MoiricRatchetRejectReason::InsufficientServingVramReserve,
+            );
+        }
+        if vram_idle != 0 {
+            return rejected_ratchet_report(
+                Some(exposure),
+                ratchet_monotonic_improvement,
+                ratchet_non_regressing,
+                true,
+                MoiricRatchetRejectReason::IdleParkedVramNonZero,
+            );
+        }
+        if !ratchet_non_regressing {
+            return rejected_ratchet_report(
+                Some(exposure),
+                ratchet_monotonic_improvement,
+                false,
+                true,
+                MoiricRatchetRejectReason::SiliconMetricRegressed,
+            );
+        }
+
+        MoiricRatchetCustodyReport {
+            admitted: true,
+            assessment: Assessment::Satisfied,
+            realm_exposure: Some(exposure),
+            ratchet_monotonic_improvement,
+            ratchet_non_regressing: true,
+            realm_custody_verified: true,
+            reject_reason: None,
+        }
+    }
+
+    fn evaluate_public_realm(
+        obs: &MoiricRatchetCustodyObservation,
+    ) -> Result<(), MoiricRatchetCustodyReport> {
+        if obs.private_vault_fds_open.is_some_and(|fds| fds > 0) {
+            return Err(rejected_ratchet_report(
+                Some(RealmExposureScope::PublicInternet),
+                false,
+                false,
+                false,
+                MoiricRatchetRejectReason::PrivateVaultFdLeak,
+            ));
+        }
+        if obs.public_db_readonly == Some(false) {
+            return Err(rejected_ratchet_report(
+                Some(RealmExposureScope::PublicInternet),
+                false,
+                false,
+                false,
+                MoiricRatchetRejectReason::PublicDbNotReadOnly,
+            ));
+        }
+        if obs.mutation_routes_enabled == Some(true) {
+            return Err(rejected_ratchet_report(
+                Some(RealmExposureScope::PublicInternet),
+                false,
+                false,
+                false,
+                MoiricRatchetRejectReason::MutationRoutesEnabled,
+            ));
+        }
+        if obs.public_to_private_citations.is_some_and(|c| c > 0) {
+            return Err(rejected_ratchet_report(
+                Some(RealmExposureScope::PublicInternet),
+                false,
+                false,
+                false,
+                MoiricRatchetRejectReason::PublicToPrivateCitationLeak,
+            ));
+        }
+        if obs.private_vault_fds_open.is_none()
+            || obs.public_db_readonly.is_none()
+            || obs.mutation_routes_enabled.is_none()
+            || obs.public_to_private_citations.is_none()
+        {
+            return Err(missing_ratchet_telemetry_report(
+                Some(RealmExposureScope::PublicInternet),
+                false,
+            ));
+        }
+        Ok(())
+    }
+}
