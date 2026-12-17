@@ -1,5 +1,5 @@
-//! Exhaustive 1:1 programmatic application facade for all seventeen active capabilities
-//! in `docs/architecture/capabilities.toml` (ADR 0040, ADR 0041, ADR 0042).
+//! Exhaustive 1:1 programmatic application facade for all eighteen active capabilities
+//! in `docs/architecture/capabilities.toml` (ADR 0040, ADR 0041, ADR 0042, ADR 0043).
 //!
 //! Every entry point delegates directly to its single-owner implementation in
 //! `nomos-core` without redefining any domain type, state machine, or invariant.
@@ -21,7 +21,8 @@ use nomos_core::governor::silicon::{
     EdgeSiliconDecision, EdgeSiliconGovernor, EdgeSiliconSample, HardwareLockoutObservation,
     HardwareLockoutPreflight, HardwareLockoutReport, ManyBodyInterferenceGuard,
     ManyBodyInterferenceObservation, ManyBodyInterferenceReport, MegakernelGuardReport,
-    MegakernelLaunchSpec, MegakernelOccupancyGuard, SiliconGovernor, SiliconGovernorDecision,
+    MegakernelLaunchSpec, MegakernelOccupancyGuard, MeshEndpointAdmission,
+    MeshEndpointAdmissionReport, MeshEndpointObservation, SiliconGovernor, SiliconGovernorDecision,
     SiliconSample, step_edge_silicon_governor, step_silicon_governor,
 };
 use nomos_core::id::{format_uuid_like, request_id};
@@ -366,4 +367,15 @@ pub fn evaluate_three_pipe_expert_admission(
     placement: &ThreePipeExpertPlacement,
 ) -> Result<ThreePipeAdmissionPlan, ThreePipeAdmissionError> {
     admit_three_pipe_experts(budget, placement)
+}
+
+/// Evaluates private encrypted mesh and loopback serving endpoint admission and idle-park
+/// readiness (`mesh-endpoint-admission`, ADR 0043).
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+#[must_use]
+pub fn evaluate_mesh_endpoint_admission(
+    obs: &MeshEndpointObservation,
+) -> MeshEndpointAdmissionReport {
+    MeshEndpointAdmission::evaluate(obs)
 }
