@@ -15,19 +15,24 @@ use nomos_app::driver::JournaledCell;
 use nomos_app::kernel::{
     ActionRecord, Canon, Input, KernelSnapshot, Plan, Policy, RunOutcome, step,
 };
+use nomos_app::nix::converge_generation;
 use nomos_app::offload::CacheProxyService;
 use nomos_canon::artifact::{Profile, Reader, decode};
 use nomos_cloud::CloudAuthConfig;
 use nomos_cloud_gcp::{GcpTokenProvider, GcsObjectStore};
 use nomos_core::assessment::Report;
 use nomos_core::effect::EffectRequest;
+use nomos_core::nix::generation::{GenerationSpec, GenerationState, SwitchAction};
+use nomos_core::nix::store_path::parse_store_path;
 use nomos_core::offload::nar::MAX_PROXY_OBJECT_BYTES;
 use nomos_core::plan::{Generation, PlanId};
 use nomos_core::resource::ResourceKey;
 use nomos_store::EventLog;
 use nomos_store_fs::{FileLog, FsContentStore, Replayed, StateLease, inspect_state};
 use nomos_substrate::Observe;
+use nomos_substrate::nix::GenerationControl;
 use nomos_substrate_linux::LinuxHost;
+use nomos_substrate_linux::nix::LinuxGenerationControl;
 use nomos_substrate_linux::units::Systemd;
 
 use crate::StoreSource;
@@ -49,6 +54,7 @@ const USAGE: &str = "usage: nomos-cell [--state <dir>] <command>
   import      --bundle <dir>
   events
   cache-proxy --bucket <name> [--prefix <pfx>] [--listen <[::1]:7441>] [--max-bytes <u64>]
+  nix-switch  --toplevel <store-path> [--profile <name>] [--action <switch|boot|test|dry-activate>] [--confirm-secs <u64>]
 ";
 
 /// The parsed command line.
@@ -70,6 +76,14 @@ pub struct Args {
     pub listen: String,
     /// `--max-bytes` (for `cache-proxy`, defaults to `MAX_PROXY_OBJECT_BYTES`).
     pub max_bytes: u64,
+    /// `--toplevel` (for `nix-switch`).
+    pub toplevel: Option<String>,
+    /// `--profile` (for `nix-switch`, defaults to `"system"`).
+    pub profile: String,
+    /// `--action` (for `nix-switch`, defaults to `SwitchAction::Switch`).
+    pub action: SwitchAction,
+    /// `--confirm-secs` (for `nix-switch`, defaults to `120`).
+    pub confirm_secs: u64,
 }
 
 /// Parses the arguments after the program's name.
@@ -83,6 +97,10 @@ pub fn parse(args: &[String]) -> Result<Args, String> {
         prefix: String::new(),
         listen: crate::cache_proxy::DEFAULT_CACHE_PROXY_LISTEN.to_owned(),
         max_bytes: MAX_PROXY_OBJECT_BYTES,
+        toplevel: None,
+        profile: "system".to_owned(),
+        action: SwitchAction::Switch,
+        confirm_secs: 120,
     };
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -104,6 +122,24 @@ pub fn parse(args: &[String]) -> Result<Args, String> {
                     .parse::<u64>()
                     .map_err(|_| format!("invalid --max-bytes `{raw}`"))?;
             }
+            "--toplevel" => out.toplevel = Some(value("--toplevel")?),
+            "--profile" => out.profile = value("--profile")?,
+            "--action" => {
+                let raw = value("--action")?;
+                out.action = match raw.as_str() {
+                    "switch" => SwitchAction::Switch,
+                    "boot" => SwitchAction::Boot,
+                    "test" => SwitchAction::Test,
+                    "dry-activate" => SwitchAction::DryActivate,
+                    _ => return Err(format!("invalid --action `{raw}`")),
+                };
+            }
+            "--confirm-secs" => {
+                let raw = value("--confirm-secs")?;
+                out.confirm_secs = raw
+                    .parse::<u64>()
+                    .map_err(|_| format!("invalid --confirm-secs `{raw}`"))?;
+            }
             "-h" | "--help" => return Err(String::new()),
             other if other.starts_with('-') => return Err(format!("unknown option {other}")),
             other if out.command.is_empty() => out.command = other.to_string(),
@@ -124,6 +160,11 @@ pub fn parse(args: &[String]) -> Result<Args, String> {
         "cache-proxy" => {
             if out.bucket.is_none() {
                 return Err("cache-proxy needs --bucket".to_owned());
+            }
+        }
+        "nix-switch" => {
+            if out.toplevel.is_none() {
+                return Err("nix-switch needs --toplevel".to_owned());
             }
         }
         "" => return Err(String::new()),
@@ -151,6 +192,7 @@ pub fn run(args: &[String], out: &mut impl Write, err: &mut impl Write) -> i32 {
         "import" => import(&args, out),
         "events" => events(&args, out, err),
         "cache-proxy" => run_cache_proxy(&args, out),
+        "nix-switch" => nix_switch(&args, out),
         _ => Err("unreachable".into()),
     };
     match result {
@@ -477,6 +519,71 @@ fn run_cache_proxy(args: &Args, out: &mut impl Write) -> Result<i32, String> {
     })
 }
 
+fn nix_switch(args: &Args, out: &mut impl Write) -> Result<i32, String> {
+    let raw = args.toplevel.as_deref().ok_or("--toplevel")?;
+    let toplevel = parse_store_path(raw).map_err(|e| format!("invalid --toplevel `{raw}`: {e}"))?;
+    let mut ctrl = LinuxGenerationControl::new();
+    let observed = ctrl
+        .observe_generation(&args.profile)
+        .map_err(|e| format!("observe generation failed: {e}"))?;
+    let next_gen = observed.active_generation.unwrap_or(0).saturating_add(1);
+    let initial = GenerationState::Idle {
+        active: observed.current_system,
+        active_generation: observed.active_generation,
+    };
+    let spec = GenerationSpec {
+        generation: next_gen,
+        toplevel,
+        profile_name: args.profile.clone(),
+        specialisation: None,
+        action: args.action,
+        confirm_window_ns: args.confirm_secs.saturating_mul(1_000_000_000),
+    };
+    let result = converge_generation(&mut ctrl, &initial, spec)
+        .map_err(|e| format!("nix-switch failed: {e}"))?;
+    match result {
+        GenerationState::Confirmed {
+            active,
+            active_generation,
+        } => {
+            let _ = writeln!(
+                out,
+                "confirmed generation {active_generation}: {}",
+                active.canonical_path()
+            );
+            Ok(0)
+        }
+        GenerationState::AwaitingConfirmation {
+            target,
+            target_generation,
+            ..
+        } => {
+            let _ = writeln!(
+                out,
+                "awaiting-confirmation generation {target_generation}: {}",
+                target.canonical_path()
+            );
+            Ok(0)
+        }
+        GenerationState::RolledBack {
+            active,
+            failed_target,
+            reason,
+            ..
+        } => {
+            let _ = writeln!(
+                out,
+                "rolled-back from {} to {} ({reason:?})",
+                failed_target.canonical_path(),
+                active.canonical_path()
+            );
+            Ok(4)
+        }
+        GenerationState::Idle { .. } => Ok(0),
+        GenerationState::Failed { reason } => Err(format!("nix-switch failed: {reason:?}")),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -502,5 +609,24 @@ mod tests {
         assert!(args(&["frobnicate"]).is_err());
         assert!(args(&["events", "extra"]).is_err());
         assert!(args(&[]).is_err());
+        assert!(
+            args(&["nix-switch"]).is_err(),
+            "nix-switch needs --toplevel"
+        );
+        let ns = args(&[
+            "nix-switch",
+            "--toplevel",
+            "/nix/store/0123456789abcdfghijklmnpqrsvwxyz-nixos-system-test",
+            "--action",
+            "boot",
+            "--confirm-secs",
+            "90",
+        ])
+        .unwrap();
+        assert_eq!(ns.command, "nix-switch");
+        assert_eq!(ns.profile, "system");
+        assert_eq!(ns.action, SwitchAction::Boot);
+        assert_eq!(ns.confirm_secs, 90);
+        assert!(args(&["nix-switch", "--toplevel", "x", "--action", "invalid"]).is_err());
     }
 }
