@@ -27,15 +27,25 @@ in
       example = "fd4e:6f6d:6f73::1";
       description = "Optional peer IPv6 address verified via ICMPv6 ping alongside healthUrl.";
     };
+
+    unixSocket = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "/run/mosoti-web/server.sock";
+      description = "Optional Unix domain socket path passed to curl --unix-socket for healthUrl probes.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
-    # Arm the one-shot post-switch sentinel only during system activation,
+    # Arm the one-shot post-switch sentinel on both reboot and live switch activations,
     # unless a rollback attempt already ran for this boot/switch cycle.
     system.activationScripts.nomosDeadmanArm = lib.stringAfter [ "etc" ] ''
       if [ ! -e ${attemptGuardPath} ]; then
         umask 077
         : > ${sentinelPath}
+        if [ -d /run/systemd/system ]; then
+          ${pkgs.systemd}/bin/systemctl --no-block restart nomos-deadman-rollback.timer >/dev/null 2>&1 || true
+        fi
       fi
     '';
 
@@ -86,7 +96,7 @@ in
             exec "$prev_sys/bin/switch-to-configuration" switch
           }
 
-          if ! ${pkgs.curl}/bin/curl -fsS --max-time 5 ${lib.escapeShellArg cfg.healthUrl} >/dev/null; then
+          if ! ${pkgs.curl}/bin/curl -fsS --max-time 5 ${lib.optionalString (cfg.unixSocket != null) "--unix-socket ${lib.escapeShellArg cfg.unixSocket} "}${lib.escapeShellArg cfg.healthUrl} >/dev/null; then
             rollback_once "healthUrl ${cfg.healthUrl}"
           fi
           ${lib.optionalString (cfg.probePeerIpv6 != null) ''
@@ -107,6 +117,7 @@ in
       wantedBy = [ "timers.target" ];
       timerConfig = {
         OnBootSec = "${toString cfg.graceSeconds}s";
+        OnActiveSec = "${toString cfg.graceSeconds}s";
         Unit = "nomos-deadman-rollback.service";
       };
     };
