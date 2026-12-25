@@ -129,6 +129,9 @@ let
     "--bind"
     "--port"
     "--idle-unload-secs"
+    "--service-mode"
+    "--max-ragged-tokens"
+    "--vram-cap-mib"
   ];
 
   hasForbiddenExtraArg =
@@ -198,6 +201,24 @@ in
       type = lib.types.ints.between 30 3600;
       default = 300;
       description = "Idle model-unload timeout in seconds (30..=3600) forwarded via --idle-unload-secs.";
+    };
+
+    serviceMode = lib.mkOption {
+      type = lib.types.enum [ "turnkey" "ragged-retrieval" ];
+      default = "turnkey";
+      description = "Acumen edge serving mode (turnkey chat or SplitLoom6G4G ragged-retrieval).";
+    };
+
+    maxRaggedTokens = lib.mkOption {
+      type = lib.types.nullOr (lib.types.ints.between 512 32768);
+      default = null;
+      description = "Optional ragged batch token ceiling forwarded via --max-ragged-tokens.";
+    };
+
+    vramCapMib = lib.mkOption {
+      type = lib.types.nullOr (lib.types.ints.between 1024 24576);
+      default = null;
+      description = "Optional static VRAM arena cap in MiB forwarded via --vram-cap-mib.";
     };
 
     nvidiaSmiPath = lib.mkOption {
@@ -282,6 +303,18 @@ in
           ++ lib.optionals (cfg.bearerTokenFile != null) [
             "--bearer-token-credential"
             "acumen_bearer_token"
+          ]
+          ++ lib.optionals (cfg.serviceMode != "turnkey") [
+            "--service-mode"
+            (lib.escapeShellArg cfg.serviceMode)
+          ]
+          ++ lib.optionals (cfg.maxRaggedTokens != null) [
+            "--max-ragged-tokens"
+            (toString cfg.maxRaggedTokens)
+          ]
+          ++ lib.optionals (cfg.vramCapMib != null) [
+            "--vram-cap-mib"
+            (toString cfg.vramCapMib)
           ]
           ++ escapedExtraArgs
         );
