@@ -76,6 +76,18 @@ let
     };
   };
 
+  splitLoomNode2Ok = evalCfg {
+    services.nomos.acumenEdge = {
+      enable = true;
+      package = dummyPkg;
+      bindAddress = "10.77.0.2";
+      bearerTokenFile = "/run/secrets/acumen-bearer-token";
+      serviceMode = "ragged-retrieval";
+      maxRaggedTokens = 8192;
+      vramCapMib = 3584;
+    };
+  };
+
   # Hostile bind addresses (wildcard, LAN, public, malformed IPv6 ULA)
   badBindConfigs = map (
     bindAddress:
@@ -162,10 +174,14 @@ let
     [ "--port=9090" ]
     [ "--idle-unload-secs" "0" ]
     [ "--idle-unload-secs=0" ]
+    [ "--service-mode=ragged-retrieval" ]
+    [ "--max-ragged-tokens=8192" ]
+    [ "--vram-cap-mib=3584" ]
     [ "--q4\nExecStart=/bin/sh" ]
   ];
 
   svc = meshOk.systemd.services.nomos-acumen-edge;
+  node2Svc = splitLoomNode2Ok.systemd.services.nomos-acumen-edge;
   stopPost = builtins.readFile (lib.removePrefix "+" svc.serviceConfig.ExecStopPost);
 in
 assert failedAssertions meshOk == [ ];
@@ -173,6 +189,10 @@ assert failedAssertions ulaOk == [ ];
 assert failedAssertions ulaFull8Ok == [ ];
 assert failedAssertions p2pOk == [ ];
 assert failedAssertions loopbackOk == [ ];
+assert failedAssertions splitLoomNode2Ok == [ ];
+assert lib.hasInfix "--service-mode ragged-retrieval" node2Svc.serviceConfig.ExecStart;
+assert lib.hasInfix "--max-ragged-tokens 8192" node2Svc.serviceConfig.ExecStart;
+assert lib.hasInfix "--vram-cap-mib 3584" node2Svc.serviceConfig.ExecStart;
 assert builtins.all (c: failedAssertions c != [ ]) badBindConfigs;
 assert failedAssertions meshNoTokenBad != [ ];
 assert builtins.all (c: failedAssertions c != [ ]) badTokenFileConfigs;
