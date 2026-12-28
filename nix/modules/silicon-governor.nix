@@ -7,6 +7,7 @@ let
     default_phase = cfg.defaultPhase;
     smu_pm_table_version = cfg.smuPmTableVersion;
     amd_pstate_epp = cfg.amdPstateEpp;
+    epp_enforcement_interval_secs = cfg.eppEnforcementIntervalSecs;
     require_performance_epp = cfg.requirePerformanceEpp;
     min_sm_clock_mhz = cfg.minSmClockMhz;
     max_sm_clock_mhz = cfg.maxSmClockMhz;
@@ -29,6 +30,9 @@ let
 
   amdPstateEppGuardScript = pkgs.writeShellScript "nomos-amd-pstate-epp-guard" ''
     set -euo pipefail
+    if [ -e /run/nomos/epp-lease.lock ]; then
+      exit 0
+    fi
     target="${if cfg.amdPstateEpp != null then cfg.amdPstateEpp else ""}"
     found=0
     for epp_path in /sys/devices/system/cpu/cpufreq/policy*/energy_performance_preference; do
@@ -90,6 +94,17 @@ in
         udev and a boot-time systemd oneshot guard. Pinning "performance" prevents
         Cezanne Infinity Fabric sleep from dropping PCIe H2D bandwidth from
         6.67 GB/s to 4.45 GB/s. Set to null to disable.
+      '';
+    };
+
+    eppEnforcementIntervalSecs = lib.mkOption {
+      type = lib.types.nullOr lib.types.ints.positive;
+      default = 60;
+      description = ''
+        Periodic re-enforcement interval (in seconds) for nomos-amd-pstate-epp-guard
+        to recover "performance" EPP after transient benchmark lease EXIT traps,
+        CPU hotplug, or suspend/resume cycles. Skips silently while
+        /run/nomos/epp-lease.lock is held. Set to null to run once at boot.
       '';
     };
 
@@ -249,9 +264,23 @@ in
       after = [ "systemd-udev-settle.service" ];
       serviceConfig = {
         Type = "oneshot";
-        RemainAfterExit = true;
         Slice = "nomos-silicon-governor.slice";
         ExecStart = amdPstateEppGuardScript;
+      } // lib.optionalAttrs (cfg.eppEnforcementIntervalSecs == null) {
+        RemainAfterExit = true;
+      };
+    };
+
+    systemd.timers.nomos-amd-pstate-epp-guard = lib.mkIf (
+      cfg.amdPstateEpp != null && cfg.eppEnforcementIntervalSecs != null
+    ) {
+      description = "Periodic Nomos AMD P-State EPP Drift Guard";
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "60s";
+        OnUnitActiveSec = "${toString cfg.eppEnforcementIntervalSecs}s";
+        AccuracySec = "5s";
+        Unit = "nomos-amd-pstate-epp-guard.service";
       };
     };
   };
