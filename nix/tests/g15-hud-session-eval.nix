@@ -49,7 +49,8 @@ let
   tty1 = cfg: cfg.systemd.services."kmsconvt@tty1".serviceConfig;
   command = lib.last (tty1 default).ExecStart;
   # Reading the script builds it, which also proves that it is valid shell.
-  script = builtins.readFile (lib.last (lib.splitString " -- " command));
+  scriptOf = cfg: builtins.readFile (lib.last (lib.splitString " -- " (lib.last (tty1 cfg).ExecStart)));
+  script = scriptOf default;
 
   rejected = [
     { user = null; }
@@ -66,12 +67,14 @@ assert failedAssertions default == [ ];
 assert failedAssertions larger == [ ];
 assert builtins.all (extra: failedAssertions (hud extra) != [ ]) rejected;
 assert !(builtins.tryEval (hud { fontSize = 4; }).services.kmscon.config.font-size).success;
+assert !(builtins.tryEval (scriptOf (hud { view = "other"; }))).success;
 
 # tty1 runs the deck as its only process, sized by the terminal.
 assert lib.hasInfix "--vt=%I" command;
 assert lib.hasInfix "--login" command;
 assert lib.hasInfix "\nexec " script;
-assert lib.hasInfix "/bin/fabric --data-dir /var/lib/fabrico11y/collector tui --interactive" script;
+assert lib.hasInfix "/bin/fabric --data-dir /var/lib/fabrico11y/collector flight-deck --interactive" script;
+assert lib.hasInfix "/collector tui --interactive" (scriptOf (hud { view = "planet"; }));
 assert !(lib.hasInfix "--cols" script) && !(lib.hasInfix "--rows" script);
 assert !(lib.hasInfix "--demo" script);
 assert builtins.elem "kmsconvt@tty1.service" default.systemd.targets.getty.wants;
