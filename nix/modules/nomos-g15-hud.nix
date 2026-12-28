@@ -3,6 +3,11 @@
 let
   cfg = config.services.nomos.g15Hud;
 
+  viewCommand = {
+    flight-deck = "flight-deck";
+    planet = "tui";
+  }.${cfg.view};
+
   sessionGroups = [ "users" "video" "inference" ];
 
   isCleanDurablePath =
@@ -24,7 +29,7 @@ let
       ${pkgs.coreutils}/bin/env -i \
       TERM="$TERM" \
       PATH=/run/current-system/sw/bin \
-      ${lib.getExe' cfg.package "fabric"} --data-dir ${lib.escapeShellArg cfg.dataDir} tui --interactive
+      ${lib.getExe' cfg.package "fabric"} --data-dir ${lib.escapeShellArg cfg.dataDir} ${viewCommand} --interactive
   '';
 
   # Keep the flags nixpkgs starts every kmscon terminal with. Only the program
@@ -58,6 +63,12 @@ in
       type = lib.types.str;
       default = "/var/lib/fabrico11y/collector";
       description = "Collector data directory. It is mounted read-only for the deck.";
+    };
+
+    view = lib.mkOption {
+      type = lib.types.enum [ "flight-deck" "planet" ];
+      default = "flight-deck";
+      description = "Screen to open: the appliance flight deck, or the planet home view of fabric tui.";
     };
 
     fontSize = lib.mkOption {
