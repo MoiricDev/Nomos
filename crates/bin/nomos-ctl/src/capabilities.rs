@@ -2936,6 +2936,7 @@ fn execute_observability_plan_store(payload: &Value) -> Result<(Value, u8), CliE
         root,
         &[
             "data_root",
+            "reader_credential_file",
             "detached_persistent_disk",
             "mount_is_tmpfs",
             "quota_bytes",
@@ -2950,6 +2951,10 @@ fn execute_observability_plan_store(payload: &Value) -> Result<(Value, u8), CliE
         "observability plan-store payload",
     )?;
 
+    let data_root = req_str(payload, "data_root")?.to_owned();
+    let default_reader_cred = format!("{data_root}/credentials/reader.tok");
+    let reader_credential_file =
+        opt_str_default(payload, "reader_credential_file", &default_reader_cred)?.to_owned();
     let listen_raw = req_str(payload, "listen_addr")?;
     let listen_addr: IpAddr = listen_raw.parse().map_err(|_| {
         CliError::Usage(format!("invalid IP literal `listen_addr`: `{listen_raw}`"))
@@ -2978,7 +2983,8 @@ fn execute_observability_plan_store(payload: &Value) -> Result<(Value, u8), CliE
     }
 
     let profile = ObservabilityStoreProfile {
-        data_root: req_str(payload, "data_root")?.to_owned(),
+        data_root,
+        reader_credential_file,
         detached_persistent_disk: req_bool(payload, "detached_persistent_disk")?,
         mount_is_tmpfs: opt_bool_default(payload, "mount_is_tmpfs", false)?,
         quota_bytes: req_u64(payload, "quota_bytes")?,
@@ -3003,12 +3009,23 @@ fn execute_observability_plan_store(payload: &Value) -> Result<(Value, u8), CliE
                     })
                 })
                 .collect();
+            let nodes: Vec<Value> = plan
+                .enrolled_origins
+                .iter()
+                .map(|o| {
+                    json!({
+                        "origin": o.origin_id,
+                        "credential_file": o.credential_file,
+                    })
+                })
+                .collect();
             Ok((
                 json!({
                     "ok": true,
                     "canonical_dir": plan.canonical_dir,
                     "projection_dir": plan.projection_dir,
                     "telemetry_dir": plan.telemetry_dir,
+                    "reader_credential_file": plan.reader_credential_file,
                     "listen_endpoint": plan.listen_endpoint,
                     "max_connections": plan.max_connections,
                     "quota_bytes": plan.quota_bytes,
@@ -3016,6 +3033,17 @@ fn execute_observability_plan_store(payload: &Value) -> Result<(Value, u8), CliE
                     "termination_action": plan.termination_action.as_str(),
                     "auto_delete_data_disk": plan.auto_delete_data_disk,
                     "enrolled_origins": enrolled,
+                    "server_config": {
+                        "listen": plan.listen_endpoint,
+                        "storage": plan.canonical_dir,
+                        "projection": plan.projection_dir,
+                        "quota_bytes": plan.quota_bytes,
+                        "projection_quota_bytes": plan.projection_quota_bytes,
+                        "reader_credential_file": plan.reader_credential_file,
+                        "nodes": nodes,
+                        "engine_endpoint": Value::Null,
+                        "max_connections": plan.max_connections,
+                    },
                 }),
                 0,
             ))

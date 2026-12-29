@@ -145,6 +145,17 @@ let
 
   originIds = map (o: o.originId) cfg.enrolledOrigins;
   credentialFiles = map (o: o.credentialFile) cfg.enrolledOrigins;
+  allCredentialFiles = credentialFiles ++ [ cfg.readerCredentialFile ];
+  resolvedFabricBin =
+    if cfg.package != null then
+      lib.getExe' cfg.package "fabric-server"
+    else
+      cfg.executablePath;
+  resolvedSpindleBin =
+    if cfg.spindleSelf.package != null then
+      lib.getExe' cfg.spindleSelf.package "spindle"
+    else
+      cfg.spindleSelf.executablePath;
 
   hasUniqueStrings = xs: builtins.length (lib.unique xs) == builtins.length xs;
 
@@ -165,17 +176,35 @@ let
 
   serverConfigJson = builtins.toJSON {
     listen = listenEndpoint;
-    max_connections = cfg.maxConnections;
+    storage = "${cfg.dataDir}/canonical";
+    projection = "${cfg.dataDir}/projection";
     quota_bytes = cfg.quotaBytes;
     projection_quota_bytes = cfg.projectionQuotaBytes;
-    canonical_dir = "${cfg.dataDir}/canonical";
-    projection_dir = "${cfg.dataDir}/projection";
-    telemetry_dir = "${cfg.dataDir}/telemetry";
-    origins = map (o: {
-      origin_id = o.originId;
+    reader_credential_file = cfg.readerCredentialFile;
+    nodes = map (o: {
+      origin = o.originId;
       credential_file = o.credentialFile;
     }) sortedOrigins;
+    engine_endpoint = cfg.engineEndpoint;
+    max_connections = cfg.maxConnections;
   };
+
+  snapshotScript = pkgs.writeShellScript "nomos-fabrico11y-zstd-snapshot" ''
+    set -euo pipefail
+    SCRATCH_DIR=${lib.escapeShellArg "${cfg.dataDir}/scratch"}
+    ARCHIVE="$SCRATCH_DIR/fabrico11y-snapshot.tar.zst"
+    mkdir -p "$SCRATCH_DIR"
+    ${lib.getExe pkgs.gnutar} --use-compress-program="${lib.getExe pkgs.zstd} -T2 -3" \
+      -cf "$ARCHIVE.tmp" \
+      -C ${lib.escapeShellArg cfg.dataDir} \
+      canonical projection telemetry
+    mv -f "$ARCHIVE.tmp" "$ARCHIVE"
+    if [ -x "${cfg.gcsSnapshotBackup.gcloudPackage}/bin/gcloud" ]; then
+      "${cfg.gcsSnapshotBackup.gcloudPackage}/bin/gcloud" storage cp --quiet \
+        "$ARCHIVE" \
+        ${lib.escapeShellArg "${cfg.gcsSnapshotBackup.gcsDestination}/fabrico11y-latest.tar.zst"}
+    fi
+  '';
 in
 {
   options.services.nomos.fabrico11yCloudStore = {
@@ -187,10 +216,28 @@ in
       description = "Optional package providing the fabric-server binary.";
     };
 
+    executablePath = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Optional clean absolute path to a pre-staged fabric-server binary when package is null.";
+    };
+
     dataDir = lib.mkOption {
       type = lib.types.str;
       default = "/var/lib/fabrico11y";
       description = "Canonical persistent mount directory (/var/lib/fabrico11y) holding canonical, projection, and telemetry subdirectories.";
+    };
+
+    readerCredentialFile = lib.mkOption {
+      type = lib.types.str;
+      default = "/var/lib/fabrico11y/credentials/reader.tok";
+      description = "Canonical absolute path to the 0600 reader credential file outside /nix/store, /tmp, /var/tmp, /dev/shm, and /run/shm.";
+    };
+
+    engineEndpoint = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Optional upstream FabricO11y query/engine endpoint (null for standalone canonical store).";
     };
 
     detachedPersistentDisk = lib.mkOption {
@@ -264,6 +311,56 @@ in
       default = [ ];
       description = "Distinct enrolled Spindle origins (1..=32) with distinct 0600 credential file paths.";
     };
+
+    spindleSelf = {
+      enable = lib.mkEnableOption "Dedicated self-telemetry Spindle agent forwarding into the local FabricO11y store";
+
+      package = lib.mkOption {
+        type = lib.types.nullOr lib.types.package;
+        default = null;
+        description = "Optional package providing the spindle binary.";
+      };
+
+      executablePath = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Optional clean absolute path to a pre-staged spindle binary when package is null.";
+      };
+
+      configFile = lib.mkOption {
+        type = lib.types.str;
+        default = "/var/lib/fabrico11y/spindle-self.json";
+        description = "Clean absolute path to the Spindle self-telemetry configuration JSON.";
+      };
+
+      socketPath = lib.mkOption {
+        type = lib.types.str;
+        default = "/run/fabrico11y/spindle-self.sock";
+        description = "Clean absolute runtime Unix socket path for FABRIC_SELF_TELEMETRY_SOCKET.";
+      };
+    };
+
+    gcsSnapshotBackup = {
+      enable = lib.mkEnableOption "Periodic ZSTD canonical+projection snapshot sync to Google Cloud Storage";
+
+      gcsDestination = lib.mkOption {
+        type = lib.types.str;
+        default = "gs://moiric-offload-cache/fabrico11y-backups";
+        description = "Destination gs:// prefix for periodic ZSTD canonical store backups.";
+      };
+
+      calendar = lib.mkOption {
+        type = lib.types.str;
+        default = "*:0/30";
+        description = "systemd OnCalendar schedule for ZSTD snapshot archival.";
+      };
+
+      gcloudPackage = lib.mkOption {
+        type = lib.types.package;
+        default = pkgs.google-cloud-sdk;
+        description = "Package providing gcloud for gs:// snapshot uploads.";
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -271,6 +368,10 @@ in
       {
         assertion = isSafeCanonicalDataDir cfg.dataDir;
         message = "services.nomos.fabrico11yCloudStore.dataDir (${cfg.dataDir}) must be a clean absolute path under /var/lib/fabrico11y outside /tmp, /var/tmp, /dev/shm, /run/shm, and /nix/store.";
+      }
+      {
+        assertion = isSafeCredentialPath cfg.readerCredentialFile;
+        message = "services.nomos.fabrico11yCloudStore.readerCredentialFile (${cfg.readerCredentialFile}) must be a clean absolute path outside /nix/store, /tmp, /var/tmp, /dev/shm, and /run/shm.";
       }
       {
         assertion = cfg.detachedPersistentDisk && isCleanAbsolutePath cfg.persistentDiskDevice && isPersistentFsType;
@@ -301,8 +402,28 @@ in
         message = "services.nomos.fabrico11yCloudStore.enrolledOrigins requires distinct originId values matching ^[a-zA-Z0-9_-]{1,64}$.";
       }
       {
-        assertion = builtins.all isSafeCredentialPath credentialFiles && hasUniqueStrings credentialFiles;
-        message = "services.nomos.fabrico11yCloudStore.enrolledOrigins requires distinct clean absolute credentialFile paths outside /nix/store, /tmp, /var/tmp, /dev/shm, and /run/shm with zero inline secrets.";
+        assertion = builtins.all isSafeCredentialPath credentialFiles && hasUniqueStrings allCredentialFiles;
+        message = "services.nomos.fabrico11yCloudStore requires distinct clean absolute readerCredentialFile and enrolledOrigins[*].credentialFile paths outside /nix/store, /tmp, /var/tmp, /dev/shm, and /run/shm with zero inline secrets.";
+      }
+      {
+        assertion = cfg.executablePath == null || isSafeCredentialPath cfg.executablePath;
+        message = "services.nomos.fabrico11yCloudStore.executablePath must be a clean non-volatile absolute path when set.";
+      }
+      {
+        assertion =
+          !cfg.spindleSelf.enable
+          || (
+            isSafeCredentialPath cfg.spindleSelf.configFile
+            && isSafeCredentialPath cfg.spindleSelf.socketPath
+            && (cfg.spindleSelf.executablePath == null || isSafeCredentialPath cfg.spindleSelf.executablePath)
+          );
+        message = "services.nomos.fabrico11yCloudStore.spindleSelf requires clean non-volatile configFile, socketPath, and executablePath.";
+      }
+      {
+        assertion =
+          !cfg.gcsSnapshotBackup.enable
+          || lib.hasPrefix "gs://" cfg.gcsSnapshotBackup.gcsDestination;
+        message = "services.nomos.fabrico11yCloudStore.gcsSnapshotBackup.gcsDestination must start with gs://.";
       }
     ];
 
@@ -317,14 +438,26 @@ in
       };
     };
 
+    users.groups.fabrico11y = { };
+    users.users.fabrico11y = {
+      isSystemUser = true;
+      group = "fabrico11y";
+      home = "/var/empty";
+      description = "Nomos FabricO11y canonical store service user";
+    };
+
     environment.etc."nomos/fabrico11y-server.json".text = serverConfigJson;
 
     systemd.tmpfiles.rules = lib.mkIf (isSafeCanonicalDataDir cfg.dataDir) [
-      "d ${cfg.dataDir} 0750 root root -"
-      "d ${cfg.dataDir}/canonical 0750 root root -"
-      "d ${cfg.dataDir}/projection 0750 root root -"
-      "d ${cfg.dataDir}/telemetry 0750 root root -"
-      "d ${cfg.dataDir}/credentials 0700 root root -"
+      "d ${cfg.dataDir} 0700 fabrico11y fabrico11y -"
+      "d ${cfg.dataDir}/canonical 0700 fabrico11y fabrico11y -"
+      "d ${cfg.dataDir}/projection 0700 fabrico11y fabrico11y -"
+      "d ${cfg.dataDir}/telemetry 0700 fabrico11y fabrico11y -"
+      "d ${cfg.dataDir}/collector 0700 fabrico11y fabrico11y -"
+      "d ${cfg.dataDir}/scratch 0700 fabrico11y fabrico11y -"
+      "d ${cfg.dataDir}/backups 0700 fabrico11y fabrico11y -"
+      "d ${cfg.dataDir}/credentials 0700 fabrico11y fabrico11y -"
+      "Z ${cfg.dataDir} - fabrico11y fabrico11y -"
     ];
 
     systemd.slices.nomos-fabrico11y-store = {
@@ -337,7 +470,7 @@ in
       };
     };
 
-    systemd.services.nomos-fabrico11y-store = lib.mkIf (cfg.package != null) {
+    systemd.services.nomos-fabrico11y-store = lib.mkIf (resolvedFabricBin != null) {
       description = "Nomos Iterable Cloud FabricO11y Multi-Session Store";
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
@@ -348,7 +481,10 @@ in
       serviceConfig = {
         Type = "simple";
         Slice = "nomos-fabrico11y-store.slice";
-        DynamicUser = true;
+        User = "fabrico11y";
+        Group = "fabrico11y";
+        UMask = "0077";
+        LimitNOFILE = 65536;
         ProtectSystem = "strict";
         ProtectHome = true;
         PrivateTmp = true;
@@ -358,19 +494,92 @@ in
         RestrictNamespaces = true;
         MemoryMax = "4G";
         TasksMax = 128;
+        Environment = lib.optional cfg.spindleSelf.enable "FABRIC_SELF_TELEMETRY_SOCKET=${cfg.spindleSelf.socketPath}";
         ReadWritePaths = [ cfg.dataDir ];
-        ReadOnlyPaths = credentialFiles;
+        ReadOnlyPaths = map (p: "-${p}") allCredentialFiles;
         InaccessiblePaths = [
           "/tmp"
           "/dev/shm"
         ];
-        ExecStart = lib.concatStringsSep " " [
-          (lib.getExe cfg.package)
-          "--config"
-          "/etc/nomos/fabrico11y-server.json"
-        ];
+        ExecStart = "${resolvedFabricBin} serve /etc/nomos/fabrico11y-server.json";
         Restart = "always";
         RestartSec = "2s";
+      };
+    };
+
+    systemd.services.nomos-fabrico11y-spindle-self =
+      lib.mkIf (cfg.spindleSelf.enable && resolvedSpindleBin != null) {
+        description = "Nomos Self-Telemetry Spindle Forwarder for FabricO11y Store";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "nomos-fabrico11y-store.service" ];
+        wants = [ "nomos-fabrico11y-store.service" ];
+        unitConfig = {
+          RequiresMountsFor = [ cfg.dataDir ];
+          ConditionPathExists = cfg.spindleSelf.configFile;
+        };
+        serviceConfig = {
+          Type = "simple";
+          Slice = "nomos-fabrico11y-store.slice";
+          User = "fabrico11y";
+          Group = "fabrico11y";
+          UMask = "0077";
+          LimitNOFILE = 65536;
+          RuntimeDirectory = "fabrico11y";
+          ProtectSystem = "strict";
+          ProtectHome = true;
+          PrivateTmp = true;
+          PrivateDevices = true;
+          NoNewPrivileges = true;
+          LockPersonality = true;
+          RestrictNamespaces = true;
+          ReadWritePaths = [ "${cfg.dataDir}/telemetry" ];
+          ReadOnlyPaths = [ cfg.spindleSelf.configFile ];
+          InaccessiblePaths = [
+            "/tmp"
+            "/dev/shm"
+          ];
+          ExecStart = "${resolvedSpindleBin} serve ${lib.escapeShellArg cfg.spindleSelf.configFile}";
+          Restart = "always";
+          RestartSec = "2s";
+        };
+      };
+
+    systemd.services.nomos-fabrico11y-zstd-snapshot = lib.mkIf cfg.gcsSnapshotBackup.enable {
+      description = "Nomos FabricO11y Canonical+Projection ZSTD GCS Snapshot";
+      unitConfig = {
+        RequiresMountsFor = [ cfg.dataDir ];
+      };
+      serviceConfig = {
+        Type = "oneshot";
+        Slice = "nomos-fabrico11y-store.slice";
+        User = "fabrico11y";
+        Group = "fabrico11y";
+        PrivateTmp = true;
+        NoNewPrivileges = true;
+        ReadWritePaths = [
+          "${cfg.dataDir}/scratch"
+          "${cfg.dataDir}/backups"
+        ];
+        ReadOnlyPaths = [
+          "${cfg.dataDir}/canonical"
+          "${cfg.dataDir}/projection"
+          "${cfg.dataDir}/telemetry"
+        ];
+        InaccessiblePaths = [
+          "/tmp"
+          "/dev/shm"
+        ];
+        ExecStart = "${snapshotScript}";
+      };
+    };
+
+    systemd.timers.nomos-fabrico11y-zstd-snapshot = lib.mkIf cfg.gcsSnapshotBackup.enable {
+      description = "Periodic ZSTD GCS Snapshot Timer for FabricO11y Canonical Store";
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnCalendar = cfg.gcsSnapshotBackup.calendar;
+        Persistent = true;
+        RandomizedDelaySec = "60s";
       };
     };
   };

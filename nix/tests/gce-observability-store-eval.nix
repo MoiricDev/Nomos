@@ -43,7 +43,12 @@ let
 
   failedAssertions = cfg: builtins.filter (a: !a.assertion) cfg.assertions;
 
-  dummyPkg = nixpkgs.legacyPackages.x86_64-linux.hello;
+  dummyPkg = nixpkgs.legacyPackages.x86_64-linux.runCommand "dummy-fabrico11y" { } ''
+    mkdir -p $out/bin
+    printf '#!/bin/sh\nexit 0\n' > $out/bin/fabric-server
+    printf '#!/bin/sh\nexit 0\n' > $out/bin/spindle
+    chmod +x $out/bin/fabric-server $out/bin/spindle
+  '';
 
   baseOrigins = [
     {
@@ -67,7 +72,13 @@ let
       listenAddress = "127.0.0.1";
       port = 17440;
       maxConnections = 32;
+      readerCredentialFile = "/var/lib/fabrico11y/credentials/reader.tok";
       enrolledOrigins = baseOrigins;
+      spindleSelf = {
+        enable = true;
+        package = dummyPkg;
+      };
+      gcsSnapshotBackup.enable = true;
     };
   };
 
@@ -86,6 +97,7 @@ let
     services.nomos.archetypes.gceObservabilityStore = {
       enable = true;
       fabricPackage = dummyPkg;
+      spindlePackage = dummyPkg;
       listenOnWireguardUla = true;
     };
     services.nomos.mesh.peers = [
@@ -114,6 +126,24 @@ let
     "var/lib/fabrico11y"
     "/var/lib/../tmp/fabrico11y"
     "/opt/fabrico11y"
+  ];
+
+  badReaderCredConfigs = map (
+    readerCredentialFile:
+    evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        inherit readerCredentialFile;
+        enrolledOrigins = baseOrigins;
+      };
+    }
+  ) [
+    "/tmp/reader.tok"
+    "/dev/shm/reader.tok"
+    "/nix/store/0123456789abcdfghijklmnpqrsvwxyz-reader.tok"
+    "credentials/reader.tok"
+    "Bearer inline-reader-secret"
+    "/var/lib/fabrico11y/credentials/blade.tok"
   ];
 
   badMountConfigs = [
@@ -262,7 +292,11 @@ in
 assert failedAssertions validLoopback == [ ];
 assert failedAssertions validUla == [ ];
 assert failedAssertions validArchetype == [ ];
+assert validArchetype.system.stateVersion == "26.11";
+assert lib.hasPrefix "26.11" validArchetype.system.nixos.release;
+assert validArchetype.boot.kernelPackages.kernel.version == "7.3.11";
 assert builtins.all (c: failedAssertions c != [ ]) badDataDirs;
+assert builtins.all (c: failedAssertions c != [ ]) badReaderCredConfigs;
 assert builtins.all (c: failedAssertions c != [ ]) badMountConfigs;
 assert builtins.all (c: failedAssertions c != [ ]) badConnectionAndLifecycle;
 assert builtins.all (c: failedAssertions c != [ ]) badListeners;
@@ -270,15 +304,23 @@ assert builtins.all (c: failedAssertions c != [ ]) badOrigins;
 assert validLoopback.fileSystems."/var/lib/fabrico11y".device == "/dev/disk/by-id/google-fabrico11y-canonical-01";
 assert validLoopback.fileSystems."/var/lib/fabrico11y".fsType == "ext4";
 assert svc.unitConfig.RequiresMountsFor == [ "/var/lib/fabrico11y" ];
+assert svc.serviceConfig.User == "fabrico11y";
+assert svc.serviceConfig.Group == "fabrico11y";
+assert svc.serviceConfig.LimitNOFILE == 65536;
 assert svc.serviceConfig.MemoryMax == "4G";
 assert svc.serviceConfig.TasksMax == 128;
 assert svc.serviceConfig.ProtectSystem == "strict";
 assert svc.serviceConfig.NoNewPrivileges == true;
+assert lib.hasSuffix "/bin/fabric-server serve /etc/nomos/fabrico11y-server.json" svc.serviceConfig.ExecStart;
 assert renderedServerJson.listen == "127.0.0.1:17440";
+assert renderedServerJson.storage == "/var/lib/fabrico11y/canonical";
+assert renderedServerJson.projection == "/var/lib/fabrico11y/projection";
+assert renderedServerJson.quota_bytes == 17179869184;
+assert renderedServerJson.projection_quota_bytes == 17179869184;
+assert renderedServerJson.reader_credential_file == "/var/lib/fabrico11y/credentials/reader.tok";
+assert renderedServerJson.engine_endpoint == null;
 assert renderedServerJson.max_connections == 32;
-assert renderedServerJson.canonical_dir == "/var/lib/fabrico11y/canonical";
-assert renderedServerJson.projection_dir == "/var/lib/fabrico11y/projection";
-assert renderedServerJson.telemetry_dir == "/var/lib/fabrico11y/telemetry";
-assert (builtins.elemAt renderedServerJson.origins 0).origin_id == "blade";
+assert (builtins.elemAt renderedServerJson.nodes 0).origin == "blade";
+assert (builtins.elemAt renderedServerJson.nodes 0).credential_file == "/var/lib/fabrico11y/credentials/blade.tok";
 assert builtins.length validArchetype.services.nomos.fabrico11yCloudStore.enrolledOrigins == 7;
 true
