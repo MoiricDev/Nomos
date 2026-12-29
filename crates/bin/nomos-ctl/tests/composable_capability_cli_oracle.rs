@@ -2529,6 +2529,33 @@ fn observability_plan_store_and_verify_barrier_cli_enforces_contracts() {
     assert_eq!(plan_ok["auto_delete_data_disk"], false);
     assert_eq!(plan_ok["enrolled_origins"][0]["origin_id"], "blade");
     assert_eq!(plan_ok["enrolled_origins"][1]["origin_id"], "g15-01");
+    assert_eq!(
+        plan_ok["reader_credential_file"],
+        "/var/lib/fabrico11y/credentials/reader.tok"
+    );
+    assert_eq!(
+        plan_ok["server_config"]["listen"],
+        "[fd4e:6f6d:6f73::11]:17440"
+    );
+    assert_eq!(
+        plan_ok["server_config"]["storage"],
+        "/var/lib/fabrico11y/canonical"
+    );
+    assert_eq!(
+        plan_ok["server_config"]["projection"],
+        "/var/lib/fabrico11y/projection"
+    );
+    assert_eq!(
+        plan_ok["server_config"]["reader_credential_file"],
+        "/var/lib/fabrico11y/credentials/reader.tok"
+    );
+    assert!(plan_ok["server_config"]["engine_endpoint"].is_null());
+    assert_eq!(plan_ok["server_config"]["max_connections"], 32);
+    assert_eq!(plan_ok["server_config"]["nodes"][0]["origin"], "blade");
+    assert_eq!(
+        plan_ok["server_config"]["nodes"][0]["credential_file"],
+        "/etc/nomos/spindle/blade.tok"
+    );
 
     // Domain rejection on wildcard 0.0.0.0 -> exit 3, 0 B stderr.
     let mut bad_listen = valid_store.clone();

@@ -800,6 +800,7 @@ fn observability_evidence_barrier_and_store_plan_facade_enforces_invariants() {
     // 20. observability-evidence-barrier
     let profile = ObservabilityStoreProfile {
         data_root: "/var/lib/fabrico11y".to_owned(),
+        reader_credential_file: "/var/lib/fabrico11y/credentials/reader.tok".to_owned(),
         detached_persistent_disk: true,
         mount_is_tmpfs: false,
         quota_bytes: 17_179_869_184,
