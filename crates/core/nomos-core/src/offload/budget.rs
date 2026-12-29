@@ -173,15 +173,18 @@ pub const COLAB_CU_RESERVE_FLOOR_MILLICCU: u64 = 50_000;
 /// Cumulative Colab Compute Unit program cap in milliccu (`1,000.000 CU = 1_000_000 milliccu`).
 pub const COLAB_CU_PROGRAM_CAP_MILLICCU: u64 = 1_000_000;
 
-/// Computes worst-case Colab Compute Unit reservation in milliccu using ceiling division (`O(1)`).
-pub const fn worst_case_colab_milliccu(burn_rate_milliccu_per_hour: u64, max_minutes: u32) -> u64 {
-    let prod = (burn_rate_milliccu_per_hour as u128).saturating_mul(max_minutes as u128);
-    let ceil_div = (prod.saturating_add(59)) / 60;
-    if ceil_div > u64::MAX as u128 {
+const fn saturate_u128_to_u64(val: u128) -> u64 {
+    if (val >> 64) != 0 {
         u64::MAX
     } else {
-        ceil_div as u64
+        val as u64
     }
+}
+
+/// Computes worst-case Colab Compute Unit reservation in milliccu using ceiling division (`O(1)`).
+pub const fn worst_case_colab_milliccu(burn_rate_milliccu_per_hour: u64, max_minutes: u32) -> u64 {
+    let prod = (burn_rate_milliccu_per_hour as u128) * (max_minutes as u128);
+    saturate_u128_to_u64(prod.div_ceil(60))
 }
 
 /// Integer milliccu (`1 CU = 1_000 milliccu`) admission policy for ephemeral Colab GPU/TPU leases.
@@ -327,13 +330,8 @@ pub const fn admit_colab_cu_lease(
         + (requested_milliccu as u128);
     let cap = policy.program_cap_milliccu as u128;
     if projected_program > cap {
-        let clamped = if projected_program > u64::MAX as u128 {
-            u64::MAX
-        } else {
-            projected_program as u64
-        };
         return ColabCuAdmissionDecision::Reject(ColabCuRejectReason::ProgramCapExceeded {
-            projected_program_milliccu: clamped,
+            projected_program_milliccu: saturate_u128_to_u64(projected_program),
             program_cap_milliccu: policy.program_cap_milliccu,
         });
     }
