@@ -295,6 +295,8 @@ assert failedAssertions validArchetype == [ ];
 assert validArchetype.system.stateVersion == "26.11";
 assert lib.hasPrefix "26.11" validArchetype.system.nixos.release;
 assert validArchetype.boot.kernelPackages.kernel.version == "7.3.11";
+assert builtins.elem "sd_mod" validArchetype.boot.initrd.availableKernelModules;
+assert builtins.elem "virtio_scsi" validArchetype.boot.initrd.availableKernelModules;
 assert builtins.all (c: failedAssertions c != [ ]) badDataDirs;
 assert builtins.all (c: failedAssertions c != [ ]) badReaderCredConfigs;
 assert builtins.all (c: failedAssertions c != [ ]) badMountConfigs;

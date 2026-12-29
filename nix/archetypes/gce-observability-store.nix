@@ -160,6 +160,12 @@ in
   config = lib.mkIf cfg.enable {
     system.stateVersion = lib.mkDefault "26.11";
     boot.kernelPackages = lib.mkDefault (pkgs.linuxPackagesFor linux_7_3_11);
+    boot.initrd.availableKernelModules = [
+      "nvme"
+      "sd_mod"
+      "virtio_pci"
+      "virtio_scsi"
+    ];
     services.userborn.enable = lib.mkDefault true;
     nix.daemon.enable = lib.mkDefault false;
 
