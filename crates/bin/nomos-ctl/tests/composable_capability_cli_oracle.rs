@@ -2610,4 +2610,22 @@ fn observability_plan_store_and_verify_barrier_cli_enforces_contracts() {
         Some(unknown_key.to_string().as_bytes()),
     );
     assert_eq!(bad_usage.status.code(), Some(2));
+
+    // GCE VIRTIO_SCSI Stage-1 boot reproducibility contract: `nomos-fabrico11y-01` initrd
+    // MUST bundle `"sd_mod"` alongside `"virtio_scsi"` so `/dev/sd*` persistent disks enumerate.
+    let flake_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../flake.nix");
+    let flake_raw = fs::read_to_string(&flake_path).expect("read workspace flake.nix");
+    let (_, after_host) = flake_raw
+        .split_once("nomos-fabrico11y-01 =")
+        .expect("nomos-fabrico11y-01 nixosConfiguration present");
+    let (_, after_initrd) = after_host
+        .split_once("boot.initrd.availableKernelModules = [")
+        .expect("nomos-fabrico11y-01 boot.initrd.availableKernelModules list present");
+    let (initrd_list, _) = after_initrd
+        .split_once("];")
+        .expect("closed availableKernelModules list");
+    assert!(
+        initrd_list.contains("\"virtio_scsi\"") && initrd_list.contains("\"sd_mod\""),
+        "nomos-fabrico11y-01 initrd must include both `virtio_scsi` and `sd_mod`; got:\n{initrd_list}"
+    );
 }
