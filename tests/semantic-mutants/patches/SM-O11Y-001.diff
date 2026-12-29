@@ -1,0 +1,12 @@
+diff --git a/crates/core/nomos-core/src/observability_store.rs b/crates/core/nomos-core/src/observability_store.rs
+--- a/crates/core/nomos-core/src/observability_store.rs
++++ b/crates/core/nomos-core/src/observability_store.rs
+@@ -122,7 +122,7 @@ pub const fn verify_evidence_barrier(
+     if obs.required_record_id == 0 {
+         return rejected_barrier_verdict(obs, EvidenceBarrierRejectReason::ZeroRequiredRecordId);
+     }
+-    if obs.observed_gaps > 0 {
++    if obs.observed_gaps > 1 {
+         return rejected_barrier_verdict(obs, EvidenceBarrierRejectReason::ObservedGapsPresent);
+     }
+     if obs.truncated {

@@ -7,8 +7,9 @@ use nomos_app::capabilities::{
     check_gguf_v3_alignment, compare_clock_stamps, compute_retry_delay, derive_mesh_ula,
     derive_request_id, evaluate_budget_admission, evaluate_cold_slab_admission,
     evaluate_dataplane_fs, evaluate_many_body_interference, evaluate_megakernel_occupancy,
-    evaluate_mesh_endpoint_admission, evaluate_moiric_ratchet_custody, evaluate_silicon_preflight,
-    evaluate_sovereign_seam, evaluate_three_pipe_expert_admission, schedule_halda_edge,
+    evaluate_mesh_endpoint_admission, evaluate_moiric_ratchet_custody,
+    evaluate_observability_evidence_barrier, evaluate_silicon_preflight, evaluate_sovereign_seam,
+    evaluate_three_pipe_expert_admission, plan_cloud_observability_store, schedule_halda_edge,
     schedule_halda_three_tier, step_machine, step_offload_machine, validate_store_path,
 };
 use nomos_core::assessment::{Assessment, MetadataField, Reason, Variance};
@@ -40,6 +41,10 @@ use nomos_core::governor::silicon::{
 use nomos_core::lease::Lease;
 use nomos_core::mesh::address::MESH_ULA_CIDR;
 use nomos_core::nix::store_path::StorePathError;
+use nomos_core::observability_store::{
+    EvidenceBarrierObservation, EvidenceBarrierRejectReason, ObservabilityStoreProfile,
+    ObservabilityStoreRejectReason, SpindleOriginSpec, SpotTerminationAction,
+};
 use nomos_core::observation::CollectionFailure;
 use nomos_core::offload::budget::{BudgetDecision, BudgetRejectReason, BudgetSnapshot};
 use nomos_core::offload::fsm::{
@@ -787,5 +792,70 @@ fn moiric_ratchet_and_realm_custody_facade_enforces_invariants() {
     assert_eq!(
         missing.reject_reason,
         Some(MoiricRatchetRejectReason::MissingTelemetry)
+    );
+}
+
+#[test]
+fn observability_evidence_barrier_and_store_plan_facade_enforces_invariants() {
+    // 20. observability-evidence-barrier
+    let profile = ObservabilityStoreProfile {
+        data_root: "/var/lib/fabrico11y".to_owned(),
+        detached_persistent_disk: true,
+        mount_is_tmpfs: false,
+        quota_bytes: 17_179_869_184,
+        projection_quota_bytes: 17_179_869_184,
+        listen_addr: IpAddr::V4(Ipv4Addr::LOCALHOST),
+        listen_port: 17_440,
+        max_connections: 32,
+        termination_action: SpotTerminationAction::Stop,
+        auto_delete_data_disk: false,
+        origins: vec![SpindleOriginSpec {
+            origin_id: "blade".to_owned(),
+            credential_file: "/etc/nomos/spindle/blade.tok".to_owned(),
+        }],
+    };
+    let plan = plan_cloud_observability_store(&profile).expect("store plan");
+    assert_eq!(plan.canonical_dir, "/var/lib/fabrico11y/canonical");
+    assert_eq!(plan.listen_endpoint, "127.0.0.1:17440");
+
+    let bad_store = plan_cloud_observability_store(&ObservabilityStoreProfile {
+        data_root: "/tmp/fabrico11y".to_owned(),
+        ..profile
+    });
+    assert_eq!(
+        bad_store,
+        Err(ObservabilityStoreRejectReason::VolatileDataRoot)
+    );
+
+    let ok_barrier = evaluate_observability_evidence_barrier(&EvidenceBarrierObservation {
+        authority_match: true,
+        origin_enrolled: true,
+        observed_gaps: 0,
+        truncated: false,
+        required_record_id: 25,
+        canonical_frontier: 25,
+        projection_frontier: 30,
+    });
+    assert!(ok_barrier.checkable);
+    assert_eq!(ok_barrier.assessment, Assessment::Satisfied);
+    assert_eq!(ok_barrier.reject_reason, None);
+
+    let gap_barrier = evaluate_observability_evidence_barrier(&EvidenceBarrierObservation {
+        authority_match: true,
+        origin_enrolled: true,
+        observed_gaps: 1,
+        truncated: false,
+        required_record_id: 25,
+        canonical_frontier: 25,
+        projection_frontier: 30,
+    });
+    assert!(!gap_barrier.checkable);
+    assert_eq!(
+        gap_barrier.assessment,
+        Assessment::Variance(Variance::Broken)
+    );
+    assert_eq!(
+        gap_barrier.reject_reason,
+        Some(EvidenceBarrierRejectReason::ObservedGapsPresent)
     );
 }
