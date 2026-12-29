@@ -289,3 +289,20 @@ forbid_redefinition = [
 semantic_mutants = [
     "SM-GOVERNOR-008",
 ]
+
+[capabilities.observability-evidence-barrier]
+owner = "nomos-core::observability_store::CanonicalEvidenceBarrier"
+layer = "core"
+status = "active"
+api_surface = "nomos-app::capabilities::evaluate_observability_evidence_barrier"
+cli_command = "nomos-ctl observability"
+consumers = ["nomos-app", "nomos-ctl"]
+forbid_redefinition = [
+    "pub struct ObservabilityStoreProfile",
+    "pub struct SpindleEnrollmentPlan",
+    "pub struct CanonicalEvidenceBarrier",
+    "pub fn verify_evidence_barrier",
+]
+semantic_mutants = [
+    "SM-O11Y-001",
+]
