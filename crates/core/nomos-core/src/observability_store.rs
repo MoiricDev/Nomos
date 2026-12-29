@@ -217,6 +217,8 @@ pub struct SpindleOriginSpec {
 pub struct ObservabilityStoreProfile {
     /// Canonical persistent mount point (`/var/lib/fabrico11y` or child).
     pub data_root: String,
+    /// Canonical absolute path to the `0600` reader credential file.
+    pub reader_credential_file: String,
     /// True iff `data_root` is backed by a detached persistent disk.
     pub detached_persistent_disk: bool,
     /// True iff `data_root` is mounted on `tmpfs` / `ramfs` (must be `false`).
@@ -248,6 +250,8 @@ pub struct SpindleEnrollmentPlan {
     pub projection_dir: String,
     /// Validated self-telemetry directory (`<data_root>/telemetry`).
     pub telemetry_dir: String,
+    /// Validated `0600` reader credential file path.
+    pub reader_credential_file: String,
     /// Formatted TCP socket endpoint (`127.0.0.1:17440` or `[fd4e:6f6d:6f73::11]:17440`).
     pub listen_endpoint: String,
     /// Admitted concurrent `Spindle` session ceiling (`1..=32`).
@@ -299,6 +303,10 @@ pub enum ObservabilityStoreRejectReason {
     TooManyOrigins,
     /// Origin identifier is empty, exceeds `64` bytes, or contains characters outside `[a-zA-Z0-9_-]`.
     InvalidOriginId,
+    /// Reader credential file path is relative, unclean, or carries inline secret characters.
+    InvalidReaderCredentialPath,
+    /// Reader credential file path resides under `/tmp`, `/var/tmp`, `/dev/shm`, `/run/shm`, or `/nix/store`.
+    VolatileReaderCredentialPath,
     /// Credential file path is relative, unclean, or carries inline secret characters.
     InvalidCredentialPath,
     /// Credential file path resides under `/tmp`, `/var/tmp`, `/dev/shm`, `/run/shm`, or `/nix/store`.
@@ -330,6 +338,8 @@ impl ObservabilityStoreRejectReason {
             Self::EmptyOriginSet => "empty_origin_set",
             Self::TooManyOrigins => "too_many_origins",
             Self::InvalidOriginId => "invalid_origin_id",
+            Self::InvalidReaderCredentialPath => "invalid_reader_credential_path",
+            Self::VolatileReaderCredentialPath => "volatile_reader_credential_path",
             Self::InvalidCredentialPath => "invalid_credential_path",
             Self::VolatileCredentialPath => "volatile_credential_path",
             Self::DuplicateOriginId => "duplicate_origin_id",
@@ -402,6 +412,12 @@ pub fn plan_observability_store(
     if !is_under_or_equal(&profile.data_root, FABRICO11Y_CANONICAL_BASE_DIR) {
         return Err(ObservabilityStoreRejectReason::NonCanonicalDataRoot);
     }
+    if !is_clean_absolute_path(&profile.reader_credential_file) {
+        return Err(ObservabilityStoreRejectReason::InvalidReaderCredentialPath);
+    }
+    if is_ephemeral_or_store_path(&profile.reader_credential_file) {
+        return Err(ObservabilityStoreRejectReason::VolatileReaderCredentialPath);
+    }
     if profile.mount_is_tmpfs {
         return Err(ObservabilityStoreRejectReason::TmpfsMountForbidden);
     }
@@ -441,6 +457,7 @@ pub fn plan_observability_store(
 
     let mut seen_origins = BTreeSet::new();
     let mut seen_creds = BTreeSet::new();
+    seen_creds.insert(profile.reader_credential_file.as_str());
     for origin in &profile.origins {
         if !is_valid_origin_id(&origin.origin_id) {
             return Err(ObservabilityStoreRejectReason::InvalidOriginId);
@@ -471,6 +488,7 @@ pub fn plan_observability_store(
         canonical_dir: format!("{}/canonical", profile.data_root),
         projection_dir: format!("{}/projection", profile.data_root),
         telemetry_dir: format!("{}/telemetry", profile.data_root),
+        reader_credential_file: profile.reader_credential_file.clone(),
         listen_endpoint,
         max_connections: profile.max_connections,
         quota_bytes: profile.quota_bytes,

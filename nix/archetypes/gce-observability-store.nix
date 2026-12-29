@@ -1,7 +1,8 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   cfg = config.services.nomos.archetypes.gceObservabilityStore;
+  linux_7_3_11 = import ../lib/linux-7-3-11.nix { inherit pkgs; };
 in
 {
   imports = [
@@ -9,7 +10,7 @@ in
   ];
 
   options.services.nomos.archetypes.gceObservabilityStore = {
-    enable = lib.mkEnableOption "Nomos NixOS 26.11 iterable GCE Spot FabricO11y canonical observability store appliance archetype";
+    enable = lib.mkEnableOption "Nomos NixOS 26.11 + Linux 7.3.11 iterable GCE Spot FabricO11y canonical observability store appliance archetype";
 
     ulaAddress = lib.mkOption {
       type = lib.types.str;
@@ -26,7 +27,7 @@ in
     sshPort = lib.mkOption {
       type = lib.types.port;
       default = 22;
-      description = "TCP port for hardened OpenSSH listening solely on ulaAddress over wg-nomos.";
+      description = "TCP port for hardened OpenSSH.";
     };
 
     listenOnWireguardUla = lib.mkOption {
@@ -59,6 +60,12 @@ in
       description = "Materialized projection store quota in bytes.";
     };
 
+    readerCredentialFile = lib.mkOption {
+      type = lib.types.str;
+      default = "/var/lib/fabrico11y/credentials/reader.tok";
+      description = "Canonical 0600 reader credential file path.";
+    };
+
     persistentDiskDevice = lib.mkOption {
       type = lib.types.str;
       default = "/dev/disk/by-id/google-fabrico11y-canonical-01";
@@ -69,6 +76,30 @@ in
       type = lib.types.nullOr lib.types.package;
       default = null;
       description = "Optional package providing fabric-server.";
+    };
+
+    spindlePackage = lib.mkOption {
+      type = lib.types.nullOr lib.types.package;
+      default = null;
+      description = "Optional package providing spindle for local self-telemetry.";
+    };
+
+    enableSpindleSelf = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Enable dedicated self-telemetry Spindle agent service.";
+    };
+
+    enableGcsSnapshotBackup = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Enable periodic ZSTD canonical+projection GCS snapshot timer.";
+    };
+
+    gcsSnapshotDestination = lib.mkOption {
+      type = lib.types.str;
+      default = "gs://moiric-offload-cache/fabrico11y-backups";
+      description = "GCS destination prefix for periodic ZSTD snapshots.";
     };
 
     enrolledOrigins = lib.mkOption {
@@ -128,7 +159,7 @@ in
 
   config = lib.mkIf cfg.enable {
     system.stateVersion = lib.mkDefault "26.11";
-    system.etc.overlay.enable = lib.mkDefault true;
+    boot.kernelPackages = lib.mkDefault (pkgs.linuxPackagesFor linux_7_3_11);
     services.userborn.enable = lib.mkDefault true;
     nix.daemon.enable = lib.mkDefault false;
 
@@ -172,6 +203,7 @@ in
       enable = lib.mkDefault true;
       package = lib.mkIf (cfg.fabricPackage != null) (lib.mkDefault cfg.fabricPackage);
       dataDir = lib.mkDefault "/var/lib/fabrico11y";
+      readerCredentialFile = lib.mkDefault cfg.readerCredentialFile;
       detachedPersistentDisk = lib.mkDefault true;
       managePersistentMount = lib.mkDefault true;
       persistentDiskDevice = lib.mkDefault cfg.persistentDiskDevice;
@@ -184,6 +216,14 @@ in
       spotTerminationAction = lib.mkDefault "STOP";
       autoDeleteDataDisk = lib.mkDefault false;
       enrolledOrigins = lib.mkDefault cfg.enrolledOrigins;
+      spindleSelf = {
+        enable = lib.mkDefault cfg.enableSpindleSelf;
+        package = lib.mkIf (cfg.spindlePackage != null) (lib.mkDefault cfg.spindlePackage);
+      };
+      gcsSnapshotBackup = {
+        enable = lib.mkDefault cfg.enableGcsSnapshotBackup;
+        gcsDestination = lib.mkDefault cfg.gcsSnapshotDestination;
+      };
     };
   };
 }
