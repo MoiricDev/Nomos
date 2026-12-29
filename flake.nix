@@ -129,6 +129,7 @@
                 "gve"
                 "gvnic"
                 "nvme"
+                "sd_mod"
                 "virtio_pci"
                 "virtio_scsi"
                 "virtio_net"
