@@ -144,3 +144,73 @@ fn colab_cu_enforces_50k_milliccu_reserve_floor_and_1m_milliccu_program_cap() {
         })
     );
 }
+
+#[test]
+fn colab_cu_saturates_u64_max_boundaries_in_burn_rate_and_program_cap() {
+    // Exact u64::MAX ceiling boundary (`ceil_div == u64::MAX - 1`, `== u64::MAX`, and `> u64::MAX`).
+    assert_eq!(worst_case_colab_milliccu(1, 1), 1);
+    assert_eq!(worst_case_colab_milliccu(0, 60), 0);
+    assert_eq!(worst_case_colab_milliccu(u64::MAX - 1, 60), u64::MAX - 1);
+    assert_eq!(worst_case_colab_milliccu(u64::MAX, 60), u64::MAX);
+    assert_eq!(worst_case_colab_milliccu(u64::MAX, 61), u64::MAX);
+    assert_eq!(worst_case_colab_milliccu(u64::MAX, u32::MAX), u64::MAX);
+
+    // Reach ProgramCapExceeded directly with `projected_program > u64::MAX` (zero reserve floor)
+    // as well as `projected_program == u64::MAX`.
+    let zero_floor_policy = ColabCuBudgetPolicy {
+        max_active_slots: 1,
+        reserve_floor_milliccu: 0,
+        program_cap_milliccu: 1_000_000,
+    };
+    let snap = ColabCuLedgerSnapshot {
+        available_balance_milliccu: u64::MAX,
+        program_spent_milliccu: 900_000,
+        reserved_milliccu: 0,
+        active_slots: 0,
+        suspect_unreaped_count: 0,
+    };
+    assert_eq!(
+        admit_colab_cu_lease(&zero_floor_policy, &snap, u64::MAX - 900_000),
+        ColabCuAdmissionDecision::Reject(ColabCuRejectReason::ProgramCapExceeded {
+            projected_program_milliccu: u64::MAX,
+            program_cap_milliccu: 1_000_000,
+        })
+    );
+    assert_eq!(
+        admit_colab_cu_lease(&zero_floor_policy, &snap, u64::MAX),
+        ColabCuAdmissionDecision::Reject(ColabCuRejectReason::ProgramCapExceeded {
+            projected_program_milliccu: u64::MAX,
+            program_cap_milliccu: 1_000_000,
+        })
+    );
+
+    // Verify stable machine-readable rejection reason strings across all variants.
+    assert_eq!(
+        ColabCuRejectReason::ZeroReservation.as_str(),
+        "colab reservation must be >= 1 milliccu"
+    );
+    assert_eq!(
+        ColabCuRejectReason::ActiveSlotLimitReached {
+            active_slots: 1,
+            max_active_slots: 1,
+        }
+        .as_str(),
+        "active Colab runtime slot limit reached"
+    );
+    assert_eq!(
+        ColabCuRejectReason::ReserveFloorBreached {
+            projected_balance_milliccu: 0,
+            reserve_floor_milliccu: 50_000,
+        }
+        .as_str(),
+        "breaches 50.000 CU reserve floor"
+    );
+    assert_eq!(
+        ColabCuRejectReason::ProgramCapExceeded {
+            projected_program_milliccu: 1_000_001,
+            program_cap_milliccu: 1_000_000,
+        }
+        .as_str(),
+        "exceeds 1000.000 CU cumulative program cap"
+    );
+}
