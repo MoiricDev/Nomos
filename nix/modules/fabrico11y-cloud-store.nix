@@ -193,7 +193,21 @@ let
     set -euo pipefail
     SCRATCH_DIR=${lib.escapeShellArg "${cfg.dataDir}/scratch"}
     ARCHIVE="$SCRATCH_DIR/fabrico11y-snapshot.tar.zst"
-    mkdir -p "$SCRATCH_DIR"
+    STAMP_FILE="$SCRATCH_DIR/last-uploaded.sha256"
+    mkdir -p "$SCRATCH_DIR" "$SCRATCH_DIR/gcloud-config"
+    CURRENT_STAMP="$(
+      ${pkgs.findutils}/bin/find \
+        ${lib.escapeShellArg "${cfg.dataDir}/canonical"} \
+        ${lib.escapeShellArg "${cfg.dataDir}/projection"} \
+        ${lib.escapeShellArg "${cfg.dataDir}/telemetry"} \
+        -maxdepth 2 -printf '%P:%s:%T@\n' 2>/dev/null \
+      | ${pkgs.coreutils}/bin/sort \
+      | ${pkgs.coreutils}/bin/sha256sum \
+      | ${pkgs.coreutils}/bin/cut -d' ' -f1
+    )"
+    if [ -f "$STAMP_FILE" ] && [ "$(${pkgs.coreutils}/bin/cat "$STAMP_FILE")" = "$CURRENT_STAMP" ]; then
+      exit 0
+    fi
     ${lib.getExe pkgs.gnutar} --use-compress-program="${lib.getExe pkgs.zstd} -T2 -3" \
       -cf "$ARCHIVE.tmp" \
       -C ${lib.escapeShellArg cfg.dataDir} \
@@ -203,6 +217,8 @@ let
       "${cfg.gcsSnapshotBackup.gcloudPackage}/bin/gcloud" storage cp --quiet \
         "$ARCHIVE" \
         ${lib.escapeShellArg "${cfg.gcsSnapshotBackup.gcsDestination}/fabrico11y-latest.tar.zst"}
+      printf '%s\n' "$CURRENT_STAMP" > "$STAMP_FILE.tmp"
+      mv -f "$STAMP_FILE.tmp" "$STAMP_FILE"
     fi
   '';
 in
@@ -282,6 +298,12 @@ in
       description = "Concurrent Spindle session limit (1..=32).";
     };
 
+    memoryMax = lib.mkOption {
+      type = lib.types.str;
+      default = "4G";
+      description = "Systemd MemoryMax cgroup ceiling for nomos-fabrico11y-store.service (e.g. 1536M on 2 GiB e2-small Spot or 4G on 8 GiB e2-standard-2).";
+    };
+
     quotaBytes = lib.mkOption {
       type = lib.types.int;
       default = 17179869184;
@@ -337,6 +359,12 @@ in
         type = lib.types.str;
         default = "/run/fabrico11y/spindle-self.sock";
         description = "Clean absolute runtime Unix socket path for FABRIC_SELF_TELEMETRY_SOCKET.";
+      };
+
+      originIds = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        description = "Enrolled Spindle origin IDs excluded from receiver self-telemetry to prevent recursive feedback (exported as FABRIC_SELF_TELEMETRY_ORIGINS).";
       };
     };
 
@@ -416,8 +444,9 @@ in
             isSafeCredentialPath cfg.spindleSelf.configFile
             && isSafeCredentialPath cfg.spindleSelf.socketPath
             && (cfg.spindleSelf.executablePath == null || isSafeCredentialPath cfg.spindleSelf.executablePath)
+            && builtins.all (id: builtins.elem id originIds) cfg.spindleSelf.originIds
           );
-        message = "services.nomos.fabrico11yCloudStore.spindleSelf requires clean non-volatile configFile, socketPath, and executablePath.";
+        message = "services.nomos.fabrico11yCloudStore.spindleSelf requires clean non-volatile configFile, socketPath, executablePath, and originIds enrolled in enrolledOrigins.";
       }
       {
         assertion =
@@ -492,9 +521,12 @@ in
         NoNewPrivileges = true;
         LockPersonality = true;
         RestrictNamespaces = true;
-        MemoryMax = "4G";
+        MemoryMax = cfg.memoryMax;
         TasksMax = 128;
-        Environment = lib.optional cfg.spindleSelf.enable "FABRIC_SELF_TELEMETRY_SOCKET=${cfg.spindleSelf.socketPath}";
+        Environment =
+          lib.optional cfg.spindleSelf.enable "FABRIC_SELF_TELEMETRY_SOCKET=${cfg.spindleSelf.socketPath}"
+          ++ lib.optional (cfg.spindleSelf.enable && cfg.spindleSelf.originIds != [ ])
+            "FABRIC_SELF_TELEMETRY_ORIGINS=${lib.concatStringsSep "," cfg.spindleSelf.originIds}";
         ReadWritePaths = [ cfg.dataDir ];
         ReadOnlyPaths = map (p: "-${p}") allCredentialFiles;
         InaccessiblePaths = [
@@ -556,6 +588,11 @@ in
         Group = "fabrico11y";
         PrivateTmp = true;
         NoNewPrivileges = true;
+        Environment = [
+          "HOME=${cfg.dataDir}/scratch"
+          "TMPDIR=${cfg.dataDir}/scratch"
+          "CLOUDSDK_CONFIG=${cfg.dataDir}/scratch/gcloud-config"
+        ];
         ReadWritePaths = [
           "${cfg.dataDir}/scratch"
           "${cfg.dataDir}/backups"
