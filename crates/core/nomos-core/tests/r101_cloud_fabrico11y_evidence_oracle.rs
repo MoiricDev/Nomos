@@ -17,6 +17,7 @@ use nomos_core::observability_store::{
 fn base_store_profile() -> ObservabilityStoreProfile {
     ObservabilityStoreProfile {
         data_root: FABRICO11Y_CANONICAL_BASE_DIR.to_owned(),
+        reader_credential_file: "/var/lib/fabrico11y/credentials/reader.tok".to_owned(),
         detached_persistent_disk: true,
         mount_is_tmpfs: false,
         quota_bytes: 17_179_869_184,
@@ -70,6 +71,7 @@ fn observability_store_profile_and_spindle_enrollment_plan_oracle() {
             canonical_dir: "/var/lib/fabrico11y/canonical".to_owned(),
             projection_dir: "/var/lib/fabrico11y/projection".to_owned(),
             telemetry_dir: "/var/lib/fabrico11y/telemetry".to_owned(),
+            reader_credential_file: "/var/lib/fabrico11y/credentials/reader.tok".to_owned(),
             listen_endpoint: "127.0.0.1:17440".to_owned(),
             max_connections: 32,
             quota_bytes: 17_179_869_184,
@@ -401,6 +403,51 @@ fn observability_store_profile_and_spindle_enrollment_plan_oracle() {
         }),
         Err(ObservabilityStoreRejectReason::DuplicateCredentialPath)
     );
+    assert_eq!(
+        plan_observability_store(&ObservabilityStoreProfile {
+            reader_credential_file: "/etc/nomos/reader-collide.tok".to_owned(),
+            origins: vec![SpindleOriginSpec {
+                origin_id: "blade".to_owned(),
+                credential_file: "/etc/nomos/reader-collide.tok".to_owned(),
+            }],
+            ..base_store_profile()
+        }),
+        Err(ObservabilityStoreRejectReason::DuplicateCredentialPath)
+    );
+
+    for bad_reader_cred in [
+        "",
+        "/",
+        "credentials/reader.tok",
+        "/var/lib/../reader.tok",
+        "Bearer inline-reader-secret",
+    ] {
+        assert_eq!(
+            plan_observability_store(&ObservabilityStoreProfile {
+                reader_credential_file: bad_reader_cred.to_owned(),
+                ..base_store_profile()
+            }),
+            Err(ObservabilityStoreRejectReason::InvalidReaderCredentialPath),
+            "expected InvalidReaderCredentialPath for `{bad_reader_cred}`"
+        );
+    }
+
+    for volatile_reader_cred in [
+        "/tmp/reader.tok",
+        "/var/tmp/reader.tok",
+        "/dev/shm/reader.tok",
+        "/run/shm/reader.tok",
+        "/nix/store/0123456789abcdef-reader.tok",
+    ] {
+        assert_eq!(
+            plan_observability_store(&ObservabilityStoreProfile {
+                reader_credential_file: volatile_reader_cred.to_owned(),
+                ..base_store_profile()
+            }),
+            Err(ObservabilityStoreRejectReason::VolatileReaderCredentialPath),
+            "expected VolatileReaderCredentialPath for `{volatile_reader_cred}`"
+        );
+    }
 
     // 10. Every reject reason exposes stable kebab/snake `.as_str()` and `Display`.
     let all_store_reasons = [
@@ -467,6 +514,14 @@ fn observability_store_profile_and_spindle_enrollment_plan_oracle() {
         (
             ObservabilityStoreRejectReason::InvalidOriginId,
             "invalid_origin_id",
+        ),
+        (
+            ObservabilityStoreRejectReason::InvalidReaderCredentialPath,
+            "invalid_reader_credential_path",
+        ),
+        (
+            ObservabilityStoreRejectReason::VolatileReaderCredentialPath,
+            "volatile_reader_credential_path",
         ),
         (
             ObservabilityStoreRejectReason::InvalidCredentialPath,
