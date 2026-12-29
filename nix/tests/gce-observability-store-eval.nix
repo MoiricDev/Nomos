@@ -1,0 +1,284 @@
+{ nixpkgs }:
+
+let
+  lib = nixpkgs.lib;
+  storeModule = import ../modules/fabrico11y-cloud-store.nix;
+  archetypeModule = import ../archetypes/gce-observability-store.nix;
+
+  evalStoreCfg =
+    extra:
+    (lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        storeModule
+        {
+          system.stateVersion = "26.11";
+          fileSystems."/" = {
+            device = "/dev/disk/by-label/nixos";
+            fsType = "ext4";
+          };
+          boot.loader.grub.enable = false;
+        }
+        extra
+      ];
+    }).config;
+
+  evalArchetypeCfg =
+    extra:
+    (lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        archetypeModule
+        {
+          networking.hostName = "nomos-fabrico11y-01";
+          fileSystems."/" = {
+            device = "/dev/disk/by-label/nixos";
+            fsType = "ext4";
+          };
+          boot.loader.grub.enable = false;
+        }
+        extra
+      ];
+    }).config;
+
+  failedAssertions = cfg: builtins.filter (a: !a.assertion) cfg.assertions;
+
+  dummyPkg = nixpkgs.legacyPackages.x86_64-linux.hello;
+
+  baseOrigins = [
+    {
+      originId = "g15-01";
+      credentialFile = "/var/lib/fabrico11y/credentials/g15-01.tok";
+    }
+    {
+      originId = "blade";
+      credentialFile = "/var/lib/fabrico11y/credentials/blade.tok";
+    }
+    {
+      originId = "colab-moirai";
+      credentialFile = "/var/lib/fabrico11y/credentials/colab-moirai.tok";
+    }
+  ];
+
+  validLoopback = evalStoreCfg {
+    services.nomos.fabrico11yCloudStore = {
+      enable = true;
+      package = dummyPkg;
+      listenAddress = "127.0.0.1";
+      port = 17440;
+      maxConnections = 32;
+      enrolledOrigins = baseOrigins;
+    };
+  };
+
+  validUla = evalStoreCfg {
+    services.nomos.fabrico11yCloudStore = {
+      enable = true;
+      package = dummyPkg;
+      listenAddress = "fd4e:6f6d:6f73:1::11";
+      port = 17440;
+      maxConnections = 16;
+      enrolledOrigins = baseOrigins;
+    };
+  };
+
+  validArchetype = evalArchetypeCfg {
+    services.nomos.archetypes.gceObservabilityStore = {
+      enable = true;
+      fabricPackage = dummyPkg;
+      listenOnWireguardUla = true;
+    };
+    services.nomos.mesh.peers = [
+      {
+        publicKey = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=";
+        allowedIPs = [ "fd4e:6f6d:6f73::1/128" ];
+      }
+    ];
+  };
+
+  badDataDirs = map (
+    dataDir:
+    evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        inherit dataDir;
+        enrolledOrigins = baseOrigins;
+      };
+    }
+  ) [
+    "/tmp/fabrico11y"
+    "/var/tmp/fabrico11y"
+    "/dev/shm/fabrico11y"
+    "/run/shm/fabrico11y"
+    "/nix/store/0123456789abcdfghijklmnpqrsvwxyz-fabrico11y"
+    "var/lib/fabrico11y"
+    "/var/lib/../tmp/fabrico11y"
+    "/opt/fabrico11y"
+  ];
+
+  badMountConfigs = [
+    (evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        persistentDiskFsType = "tmpfs";
+        enrolledOrigins = baseOrigins;
+      };
+    })
+    (evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        detachedPersistentDisk = false;
+        enrolledOrigins = baseOrigins;
+      };
+    })
+    (evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        quotaBytes = 0;
+        enrolledOrigins = baseOrigins;
+      };
+    })
+    (evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        projectionQuotaBytes = 0;
+        enrolledOrigins = baseOrigins;
+      };
+    })
+  ];
+
+  badConnectionAndLifecycle = [
+    (evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        maxConnections = 0;
+        enrolledOrigins = baseOrigins;
+      };
+    })
+    (evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        maxConnections = 33;
+        enrolledOrigins = baseOrigins;
+      };
+    })
+    (evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        spotTerminationAction = "DELETE";
+        enrolledOrigins = baseOrigins;
+      };
+    })
+    (evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        autoDeleteDataDisk = true;
+        enrolledOrigins = baseOrigins;
+      };
+    })
+  ];
+
+  badListeners = map (
+    listenAddress:
+    evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        inherit listenAddress;
+        enrolledOrigins = baseOrigins;
+      };
+    }
+  ) [
+    "0.0.0.0"
+    "::"
+    "203.0.113.10"
+    "fd00::1"
+    "fd4e:6f6d:6f74::1"
+  ];
+
+  badOrigins = [
+    (evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        enrolledOrigins = [ ];
+      };
+    })
+    (evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        enrolledOrigins = [
+          {
+            originId = "blade";
+            credentialFile = "/etc/nomos/a.tok";
+          }
+          {
+            originId = "blade";
+            credentialFile = "/etc/nomos/b.tok";
+          }
+        ];
+      };
+    })
+    (evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        enrolledOrigins = [
+          {
+            originId = "blade";
+            credentialFile = "/etc/nomos/shared.tok";
+          }
+          {
+            originId = "g15-01";
+            credentialFile = "/etc/nomos/shared.tok";
+          }
+        ];
+      };
+    })
+    (evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        enrolledOrigins = [
+          {
+            originId = "blade";
+            credentialFile = "/tmp/blade.tok";
+          }
+        ];
+      };
+    })
+    (evalStoreCfg {
+      services.nomos.fabrico11yCloudStore = {
+        enable = true;
+        enrolledOrigins = [
+          {
+            originId = "blade";
+            credentialFile = "Bearer inline-secret-token";
+          }
+        ];
+      };
+    })
+  ];
+
+  svc = validLoopback.systemd.services.nomos-fabrico11y-store;
+  renderedServerJson = builtins.fromJSON validLoopback.environment.etc."nomos/fabrico11y-server.json".text;
+in
+assert failedAssertions validLoopback == [ ];
+assert failedAssertions validUla == [ ];
+assert failedAssertions validArchetype == [ ];
+assert builtins.all (c: failedAssertions c != [ ]) badDataDirs;
+assert builtins.all (c: failedAssertions c != [ ]) badMountConfigs;
+assert builtins.all (c: failedAssertions c != [ ]) badConnectionAndLifecycle;
+assert builtins.all (c: failedAssertions c != [ ]) badListeners;
+assert builtins.all (c: failedAssertions c != [ ]) badOrigins;
+assert validLoopback.fileSystems."/var/lib/fabrico11y".device == "/dev/disk/by-id/google-fabrico11y-canonical-01";
+assert validLoopback.fileSystems."/var/lib/fabrico11y".fsType == "ext4";
+assert svc.unitConfig.RequiresMountsFor == [ "/var/lib/fabrico11y" ];
+assert svc.serviceConfig.MemoryMax == "4G";
+assert svc.serviceConfig.TasksMax == 128;
+assert svc.serviceConfig.ProtectSystem == "strict";
+assert svc.serviceConfig.NoNewPrivileges == true;
+assert renderedServerJson.listen == "127.0.0.1:17440";
+assert renderedServerJson.max_connections == 32;
+assert renderedServerJson.canonical_dir == "/var/lib/fabrico11y/canonical";
+assert renderedServerJson.projection_dir == "/var/lib/fabrico11y/projection";
+assert renderedServerJson.telemetry_dir == "/var/lib/fabrico11y/telemetry";
+assert (builtins.elemAt renderedServerJson.origins 0).origin_id == "blade";
+assert builtins.length validArchetype.services.nomos.fabrico11yCloudStore.enrolledOrigins == 7;
+true

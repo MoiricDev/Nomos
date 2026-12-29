@@ -25,8 +25,10 @@
         silicon-governor = import ./nix/modules/silicon-governor.nix;
         acumen-edge-service = import ./nix/modules/acumen-edge-service.nix;
         realms-public-reader = import ./nix/modules/realms-public-reader.nix;
+        fabrico11y-cloud-store = import ./nix/modules/fabrico11y-cloud-store.nix;
         archetype-gce-hub = import ./nix/archetypes/gce-hub.nix;
         archetype-edge-gpu-cell = import ./nix/archetypes/edge-gpu-cell.nix;
+        archetype-gce-observability-store = import ./nix/archetypes/gce-observability-store.nix;
 
         default = {
           imports = [
@@ -42,6 +44,7 @@
             silicon-governor
             acumen-edge-service
             realms-public-reader
+            fabrico11y-cloud-store
           ];
         };
       };
@@ -123,6 +126,9 @@
       checks.x86_64-linux = {
         mesh-two-node = import ./nix/tests/mesh-two-node.nix { inherit pkgs; };
         generation-rollback = import ./nix/tests/generation-rollback.nix { inherit pkgs; };
+        gce-observability-store-eval =
+          assert import ./nix/tests/gce-observability-store-eval.nix { inherit nixpkgs; };
+          pkgs.runCommand "gce-observability-store-eval" { } "touch $out";
       };
 
       devShells = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system:
