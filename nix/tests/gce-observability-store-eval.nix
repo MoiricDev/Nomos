@@ -77,6 +77,7 @@ let
       spindleSelf = {
         enable = true;
         package = dummyPkg;
+        originIds = [ "blade" ];
       };
       gcsSnapshotBackup.enable = true;
     };
@@ -310,6 +311,8 @@ assert svc.serviceConfig.User == "fabrico11y";
 assert svc.serviceConfig.Group == "fabrico11y";
 assert svc.serviceConfig.LimitNOFILE == 65536;
 assert svc.serviceConfig.MemoryMax == "4G";
+assert builtins.elem "FABRIC_SELF_TELEMETRY_ORIGINS=blade" svc.serviceConfig.Environment;
+assert builtins.elem "CLOUDSDK_CONFIG=/var/lib/fabrico11y/scratch/gcloud-config" validLoopback.systemd.services.nomos-fabrico11y-zstd-snapshot.serviceConfig.Environment;
 assert svc.serviceConfig.TasksMax == 128;
 assert svc.serviceConfig.ProtectSystem == "strict";
 assert svc.serviceConfig.NoNewPrivileges == true;
