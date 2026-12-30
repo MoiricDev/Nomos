@@ -2,7 +2,6 @@
 
 let
   cfg = config.services.nomos.archetypes.gceObservabilityStore;
-  linux_7_3_11 = import ../lib/linux-7-3-11.nix { inherit pkgs; };
 in
 {
   imports = [
@@ -159,7 +158,6 @@ in
 
   config = lib.mkIf cfg.enable {
     system.stateVersion = lib.mkDefault "26.11";
-    boot.kernelPackages = lib.mkDefault (pkgs.linuxPackagesFor linux_7_3_11);
     boot.initrd.availableKernelModules = [
       "nvme"
       "sd_mod"
@@ -167,6 +165,7 @@ in
       "virtio_scsi"
     ];
     services.userborn.enable = lib.mkDefault true;
+    # Single-user immutable appliance posture (not a Nix 2.35 daemonless mode).
     nix.daemon.enable = lib.mkDefault false;
 
     services.journald.settings.Journal = {
@@ -191,6 +190,12 @@ in
     };
 
     services.nomos.ipv6.enable = lib.mkDefault true;
+    services.nomos.kernelLtsTuning = {
+      enable = lib.mkDefault true;
+      zram.algorithm = lib.mkDefault "zstd";
+      zram.memoryPercent = lib.mkDefault 50;
+      enableMultiVmKsm = lib.mkDefault false;
+    };
 
     services.nomos.secrets = {
       enable = lib.mkDefault true;

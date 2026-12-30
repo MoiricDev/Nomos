@@ -306,6 +306,96 @@ assert builtins.all (c: failedAssertions c != [ ]) badListeners;
 assert builtins.all (c: failedAssertions c != [ ]) badOrigins;
 assert validLoopback.fileSystems."/var/lib/fabrico11y".device == "/dev/disk/by-id/google-fabrico11y-canonical-01";
 assert validLoopback.fileSystems."/var/lib/fabrico11y".fsType == "ext4";
+assert builtins.elem "lazytime" validLoopback.fileSystems."/var/lib/fabrico11y".options;
+assert builtins.elem "noatime" validLoopback.fileSystems."/var/lib/fabrico11y".options;
+assert validArchetype.services.nomos.kernelLtsTuning.enable == true;
+assert validArchetype.zramSwap.enable == true;
+assert validArchetype.boot.kernel.sysctl."vm.page-cluster" == 0;
+assert validArchetype.hardware.ksm.enable == false;
+assert validLoopback.systemd.services.nomos-fabrico11y-zstd-snapshot.serviceConfig.CPUWeight == 50;
+assert validLoopback.systemd.services.nomos-fabrico11y-zstd-snapshot.serviceConfig.CPUSchedulingPolicy == "idle";
+assert validLoopback.systemd.services.nomos-fabrico11y-zstd-snapshot.serviceConfig.IOSchedulingClass == "idle";
+assert (
+  failedAssertions (
+    evalArchetypeCfg {
+      services.nomos.archetypes.gceObservabilityStore.enable = true;
+      fileSystems."/var/lib/fabrico11y".options = lib.mkForce [ "data=journal" ];
+    }
+  )
+) != [ ];
+assert (
+  failedAssertions (
+    evalArchetypeCfg {
+      services.nomos.archetypes.gceObservabilityStore.enable = true;
+      services.nomos.inferenceDataplane.enable = true;
+      services.nomos.kernelLtsTuning.enableArchivalBtrfsDiagnostics = true;
+    }
+  )
+) != [ ];
+assert (
+  failedAssertions (
+    evalArchetypeCfg {
+      services.nomos.archetypes.gceObservabilityStore.enable = true;
+      services.nomos.kernelLtsTuning.schedExt.enable = true;
+      services.nomos.deadmanRollback.enable = false;
+    }
+  )
+) != [ ];
+assert (
+  failedAssertions (
+    evalArchetypeCfg {
+      services.nomos.archetypes.gceObservabilityStore.enable = true;
+      services.nomos.inferenceDataplane = {
+        enable = true;
+        dataplaneMountPath = "/var/lib/nomos/dataplane";
+      };
+      fileSystems."/var/lib/nomos/dataplane" = {
+        device = "/dev/nvme1n1";
+        fsType = "ext4";
+        options = [ "data=journal" ];
+      };
+    }
+  )
+) != [ ];
+assert (
+  (builtins.fromJSON (
+    evalArchetypeCfg {
+      services.nomos.archetypes.gceObservabilityStore.enable = true;
+      services.nomos.inferenceDataplane = {
+        enable = true;
+        nvmeDeviceClass = "gce-pd-nvme";
+      };
+    }
+  ).environment.etc."nomos/inference-dataplane.json".text).iopoll_allowed == false
+);
+assert (
+  (builtins.fromJSON (
+    evalArchetypeCfg {
+      services.nomos.archetypes.gceObservabilityStore.enable = true;
+      services.nomos.inferenceDataplane = {
+        enable = true;
+        nvmeDeviceClass = "gce-local-ssd";
+      };
+    }
+  ).environment.etc."nomos/inference-dataplane.json".text).iopoll_allowed == true
+);
+assert lib.hasInfix "nvme_card-pd" (
+  evalArchetypeCfg {
+    services.nomos.archetypes.gceObservabilityStore.enable = true;
+    services.nomos.inferenceDataplane.enable = true;
+  }
+).services.udev.extraRules;
+assert (
+  evalArchetypeCfg {
+    services.nomos.archetypes.gceObservabilityStore.enable = true;
+    services.nomos.binaryCache = {
+      enable = true;
+      substituters = [ "http://[::1]:7441" ];
+      trustedPublicKeys = [ "nomos-cache-1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" ];
+    };
+  }
+).nix.settings.http3 == true;
+assert validArchetype.networking.wireguard.interfaces.wg-nomos.mtu == 1340;
 assert svc.unitConfig.RequiresMountsFor == [ "/var/lib/fabrico11y" ];
 assert svc.serviceConfig.User == "fabrico11y";
 assert svc.serviceConfig.Group == "fabrico11y";

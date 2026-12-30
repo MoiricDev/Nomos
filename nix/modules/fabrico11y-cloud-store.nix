@@ -450,9 +450,17 @@ in
       }
       {
         assertion =
-          !cfg.gcsSnapshotBackup.enable
+          !(cfg.gcsSnapshotBackup.enable)
           || lib.hasPrefix "gs://" cfg.gcsSnapshotBackup.gcsDestination;
         message = "services.nomos.fabrico11yCloudStore.gcsSnapshotBackup.gcsDestination must start with gs://.";
+      }
+      {
+        assertion =
+          !(
+            (config.fileSystems ? ${cfg.dataDir})
+            && builtins.elem "data=journal" (config.fileSystems.${cfg.dataDir}.options or [ ])
+          );
+        message = "services.nomos.fabrico11yCloudStore rejects deprecated ext4 data=journal mount option on ${cfg.dataDir}.";
       }
     ];
 
@@ -462,6 +470,7 @@ in
         fsType = cfg.persistentDiskFsType;
         options = [
           "noatime"
+          "lazytime"
           "nofail"
         ];
       };
@@ -586,6 +595,9 @@ in
         Slice = "nomos-fabrico11y-store.slice";
         User = "fabrico11y";
         Group = "fabrico11y";
+        CPUWeight = 50;
+        CPUSchedulingPolicy = "idle";
+        IOSchedulingClass = "idle";
         PrivateTmp = true;
         NoNewPrivileges = true;
         Environment = [

@@ -26,6 +26,12 @@ in
       default = null;
       description = "Optional runtime path to a netrc credential file for private binary cache access.";
     };
+
+    enableHttp3 = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Enable Nix 2.35 HTTP/3 (QUIC) binary cache fetching (nix.settings.http3).";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -43,6 +49,7 @@ in
     nix.settings = {
       substituters = cfg.substituters;
       trusted-public-keys = cfg.trustedPublicKeys;
+      http3 = cfg.enableHttp3;
     } // lib.optionalAttrs (cfg.netrcFile != null) {
       netrc-file = toString cfg.netrcFile;
     };
