@@ -3,8 +3,8 @@
 use nomos_ctl::observability_live::{
     MAX_FABRIC_COLLECTION_LEN, chunk_payload_into_fabric_fields, deterministic_run_uuid,
     execute_observability_ingest_spindle, execute_observability_verify_live,
-    extract_required_record_id, normalize_cloud_endpoint, validate_spindle_socket_path,
-    verify_adapter_record_reply,
+    extract_required_record_id, format_canonical_evidence_uri, format_spindle_source_uri,
+    normalize_cloud_endpoint, validate_spindle_socket_path, verify_adapter_record_reply,
 };
 use serde_json::{Value, json};
 
@@ -154,4 +154,21 @@ fn cli_handlers_reject_forbidden_socket_producer_and_local_17440() {
     }))
     .expect("structured reject");
     assert_eq!(code, 3);
+}
+
+#[test]
+fn dual_custody_uris_separate_per_origin_source_from_global_canonical_id() {
+    let origin = "spindle-d8af92882f7b0658c994d6f20a08f2bc";
+    assert_eq!(
+        format_spindle_source_uri(origin, 847),
+        "fabrico11y://origin/spindle-d8af92882f7b0658c994d6f20a08f2bc/source/847"
+    );
+    assert_eq!(
+        format_canonical_evidence_uri(1451),
+        "fabrico11y://canonical/1451"
+    );
+    assert_ne!(
+        format_spindle_source_uri(origin, 847),
+        format_canonical_evidence_uri(847)
+    );
 }
