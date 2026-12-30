@@ -175,6 +175,16 @@ pub enum CapabilityCommand {
         /// JSON input source (`"-"` for `stdin` or path).
         input: String,
     },
+    /// Chunk, scrub, and ingest JSON receipts into a live `Spindle` socket via `fabric-adapter`.
+    ObservabilityIngestSpindle {
+        /// JSON input source (`"-"` for `stdin` or path).
+        input: String,
+    },
+    /// Query live cloud `FabricO11y` frontiers/gaps and gate on `CanonicalEvidenceBarrier`.
+    ObservabilityVerifyLive {
+        /// JSON input source (`"-"` for `stdin` or path).
+        input: String,
+    },
 }
 
 fn require_input(io: &IoOptions, usage: &str) -> Result<String, CliError> {
@@ -354,6 +364,16 @@ pub fn parse_capability_subcommand(
             let io = parse_io_only(rest, "observability verify-barrier")?;
             let input = require_input(&io, "observability verify-barrier")?;
             Ok((CapabilityCommand::ObservabilityVerifyBarrier { input }, io))
+        }
+        ("observability", "ingest-spindle") => {
+            let io = parse_io_only(rest, "observability ingest-spindle")?;
+            let input = require_input(&io, "observability ingest-spindle")?;
+            Ok((CapabilityCommand::ObservabilityIngestSpindle { input }, io))
+        }
+        ("observability", "verify-live") => {
+            let io = parse_io_only(rest, "observability verify-live")?;
+            let input = require_input(&io, "observability verify-live")?;
+            Ok((CapabilityCommand::ObservabilityVerifyLive { input }, io))
         }
         _ => Err(CliError::Usage(format!(
             "unknown subcommand `{group} {action}`"
@@ -2231,6 +2251,14 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
         CapabilityCommand::ObservabilityVerifyBarrier { input } => {
             let payload = read_input_json(input)?;
             execute_observability_verify_barrier(&payload)
+        }
+        CapabilityCommand::ObservabilityIngestSpindle { input } => {
+            let payload = read_input_json(input)?;
+            crate::observability_live::execute_observability_ingest_spindle(&payload)
+        }
+        CapabilityCommand::ObservabilityVerifyLive { input } => {
+            let payload = read_input_json(input)?;
+            crate::observability_live::execute_observability_verify_live(&payload)
         }
     }
 }
