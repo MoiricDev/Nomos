@@ -30,6 +30,14 @@ fn uncached_rwf_dontcache_roundtrip_and_unaligned_length() {
         .open(&path)
         .expect("open writer");
     preallocate_extents(&writer, 0, payload.len() as u64).expect("preallocate extents");
+    #[cfg(all(target_os = "linux", not(target_os = "android")))]
+    {
+        use std::os::unix::fs::MetadataExt;
+        assert!(
+            writer.metadata().expect("meta").blocks() > 0,
+            "fallocate(KEEP_SIZE) must allocate blocks for non-zero length"
+        );
+    }
     let _used_dontcache_w = write_all_dontcache(&mut writer, 0, &payload).expect("write dontcache");
     writer.sync_all().expect("sync writer");
     drop(writer);
@@ -55,6 +63,15 @@ fn uncached_empty_write_and_read_are_clean_noops() {
         .open(&path)
         .expect("open empty writer");
     preallocate_extents(&writer, 0, 0).expect("zero preallocate");
+    #[cfg(all(target_os = "linux", not(target_os = "android")))]
+    {
+        use std::os::unix::fs::MetadataExt;
+        assert_eq!(
+            writer.metadata().expect("meta").blocks(),
+            0,
+            "zero-length preallocate must not allocate blocks"
+        );
+    }
     write_all_dontcache(&mut writer, 0, &[]).expect("empty write");
     drop(writer);
 
