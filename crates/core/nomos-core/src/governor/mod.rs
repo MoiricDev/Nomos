@@ -4,9 +4,17 @@
 //! runway regression, Gradient2 / Little's Law dynamic concurrency caps over
 //! `[ClassBudget; 4]`, and sustained-pressure cooldown refreshing.
 
+pub mod edge_homeostasis;
 mod math;
 pub mod silicon;
 pub mod types;
+
+pub use edge_homeostasis::{
+    G15_BATTERY_COAST_MIN_EXIT_Q16, G15_L2_ORGAN_RING_MAX_BYTES, G15_L3_WORKING_SET_MAX_BYTES,
+    G15_MAX_DDR4_STREAMERS, G15_MAX_T0_VRAM_MIB, G15_THERMAL_DAMP_ENTER_Q16,
+    WholeMachineLeaseObservation, WholeMachineLeaseRejectReason, WholeMachineLeaseReport,
+    evaluate_whole_machine_lease,
+};
 
 use math::{
     HoltWinters, classify_pressure, estimate_runway_secs, ewma_step, gradient2_scale_bps,
