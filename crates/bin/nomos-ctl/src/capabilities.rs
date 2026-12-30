@@ -165,6 +165,11 @@ pub enum CapabilityCommand {
         /// JSON input source (`"-"` for `stdin` or path).
         input: String,
     },
+    /// Admit a whole-machine `g15-01` L3/UMC/L2/homeostasis execution lease.
+    SiliconCheckWholeMachineLease {
+        /// JSON input source (`"-"` for `stdin` or path).
+        input: String,
+    },
     /// Validate and plan a Google Cloud iterable `FabricO11y` observability store and `Spindle` enrollment.
     ObservabilityPlanStore {
         /// JSON input source (`"-"` for `stdin` or path).
@@ -352,6 +357,14 @@ pub fn parse_capability_subcommand(
             let input = require_input(&io, "silicon admit-ratchet-promotion")?;
             Ok((
                 CapabilityCommand::SiliconAdmitRatchetPromotion { input },
+                io,
+            ))
+        }
+        ("silicon", "check-whole-machine-lease") => {
+            let io = parse_io_only(rest, "silicon check-whole-machine-lease")?;
+            let input = require_input(&io, "silicon check-whole-machine-lease")?;
+            Ok((
+                CapabilityCommand::SiliconCheckWholeMachineLease { input },
                 io,
             ))
         }
@@ -2240,6 +2253,10 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
             let payload = read_input_json(input)?;
             execute_silicon_admit_ratchet_promotion(&payload)
         }
+        CapabilityCommand::SiliconCheckWholeMachineLease { input } => {
+            let payload = read_input_json(input)?;
+            execute_silicon_check_whole_machine_lease(&payload)
+        }
         CapabilityCommand::DataplaneAdmitThreePipe { input } => {
             let payload = read_input_json(input)?;
             execute_dataplane_admit_three_pipe(&payload)
@@ -2841,6 +2858,44 @@ fn execute_silicon_admit_ratchet_promotion(payload: &Value) -> Result<(Value, u8
             "reject_reason": reject_reason,
         }),
         exit_code,
+    ))
+}
+
+fn execute_silicon_check_whole_machine_lease(payload: &Value) -> Result<(Value, u8), CliError> {
+    let root = expect_json_object(payload, "silicon check-whole-machine-lease payload")?;
+    reject_unknown_keys(
+        root,
+        &[
+            "l3_working_set_bytes",
+            "ddr4_streamer_count",
+            "l2_organ_ring_bytes",
+            "t0_vram_mib",
+            "battery_coast_exit_q16",
+            "ram_buffer_spindle",
+            "battery_coast_idle_nvme_write_bps",
+        ],
+        "silicon check-whole-machine-lease payload",
+    )?;
+    let obs = nomos_core::governor::WholeMachineLeaseObservation {
+        l3_working_set_bytes: req_u64(payload, "l3_working_set_bytes")?,
+        ddr4_streamer_count: u8::try_from(req_u64(payload, "ddr4_streamer_count")?)
+            .map_err(|_| CliError::Usage("ddr4_streamer_count out of u8 range".to_owned()))?,
+        l2_organ_ring_bytes: req_u64(payload, "l2_organ_ring_bytes")?,
+        t0_vram_mib: u32::try_from(req_u64(payload, "t0_vram_mib")?)
+            .map_err(|_| CliError::Usage("t0_vram_mib out of u32 range".to_owned()))?,
+        battery_coast_exit_q16: u32::try_from(req_u64(payload, "battery_coast_exit_q16")?)
+            .map_err(|_| CliError::Usage("battery_coast_exit_q16 out of u32 range".to_owned()))?,
+        ram_buffer_spindle: req_bool(payload, "ram_buffer_spindle")?,
+        battery_coast_idle_nvme_write_bps: req_u64(payload, "battery_coast_idle_nvme_write_bps")?,
+    };
+    let report = nomos_core::governor::evaluate_whole_machine_lease(&obs);
+    Ok((
+        json!({
+            "ok": report.admitted,
+            "admitted": report.admitted,
+            "reject_reason": report.reject_reason.map(|r| r.as_str()),
+        }),
+        if report.admitted { 0 } else { 3 },
     ))
 }
 

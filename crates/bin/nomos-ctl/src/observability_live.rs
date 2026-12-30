@@ -49,6 +49,22 @@ pub fn validate_spindle_socket_path(socket: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// Formats a per-origin Spindle local sequence URI (`fabrico11y://origin/<origin>/source/<seq>`).
+///
+/// Complexity: $O(L)$ time and $O(L)$ auxiliary space in `origin.len()`.
+#[must_use]
+pub fn format_spindle_source_uri(origin: &str, source_id: u64) -> String {
+    format!("fabrico11y://origin/{origin}/source/{source_id}")
+}
+
+/// Formats a global canonical `FabricO11y` evidence URI (`fabrico11y://canonical/<canonical_id>`).
+///
+/// Complexity: $O(1)$ time and $O(1)$ auxiliary space.
+#[must_use]
+pub fn format_canonical_evidence_uri(canonical_id: u64) -> String {
+    format!("fabrico11y://canonical/{canonical_id}")
+}
+
 /// Validates that a `FabricO11y` query endpoint never targets the local host server (`:17440`).
 ///
 /// Complexity: $O(L)$ time and $O(1)$ auxiliary space in endpoint length $L$.
@@ -796,6 +812,8 @@ pub fn execute_observability_verify_live(payload: &Value) -> Result<(Value, u8),
         "required_record_id": verdict.required_record_id,
         "canonical_frontier": verdict.canonical_frontier,
         "projection_frontier": verdict.projection_frontier,
+        "spindle_source_uri": format_spindle_source_uri(origin, verdict.required_record_id),
+        "canonical_evidence_uri": format_canonical_evidence_uri(verdict.projection_frontier),
         "checkable": verdict.checkable,
         "reject_reason": verdict.reject_reason.map(|r| r.as_str()),
     });
