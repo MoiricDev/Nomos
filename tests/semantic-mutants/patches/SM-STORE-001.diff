@@ -1,10 +1,10 @@
 diff --git a/crates/adapters/nomos-store-fs/src/lib.rs b/crates/adapters/nomos-store-fs/src/lib.rs
 --- a/crates/adapters/nomos-store-fs/src/lib.rs
 +++ b/crates/adapters/nomos-store-fs/src/lib.rs
-@@ -215,7 +215,7 @@ impl ContentStore for FsContentStore {
-             .map_err(|e| ContentError::Io(e.to_string()))?;
+@@ -216,7 +216,7 @@ impl ContentStore for FsContentStore {
          let mut bytes = Vec::new();
-         File::from(fd).read_to_end(&mut bytes).map_err(io)?;
+         let mut file = File::from(fd);
+         io_uncached::read_all_dontcache(&mut file, &mut bytes).map_err(io)?;
 -        if digest_of(&bytes) == *digest {
 +        if digest_of(&bytes) == *digest || !bytes.is_empty() {
              Ok(Some(bytes))
