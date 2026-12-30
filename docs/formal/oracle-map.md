@@ -28,6 +28,7 @@ Each row is a test the [semantic-mutant corpus](../../tests/semantic-mutants/REA
 | `assessment::tests::a_failed_observation_is_indeterminate` | N13 | SM-ASSESS-001 | `crates/core/nomos-core/src/assessment.rs` | its pin |
 | `assessment::tests::a_matching_observation_is_satisfied_whatever_its_age` | N3 | SM-ASSESS-003 | `crates/core/nomos-core/src/assessment.rs` | its pin |
 | `assessment::tests::indeterminate_assessments_do_not_reach_the_plan` | N13 | SM-ASSESS-002 | `crates/core/nomos-core/src/assessment.rs` | its pin |
+| `canonical_evidence_barrier_enforces_frontier_and_custody_gate_oracle` | N12 | SM-O11Y-001 | `crates/core/nomos-core/tests/r101_cloud_fabrico11y_evidence_oracle.rs` | its path |
 | `cold_slab_sgntmoe_skill_engram_admission_oracle` | N12 | SM-DATAPLANE-015 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
 | `dataplane_filesystem_truth_table_oracle` | N13 | SM-DATAPLANE-002 | `crates/core/nomos-core/tests/dataplane_oracle.rs` | its path |
 | `edge_silicon_governor_fabric_clock_and_sched_fifo_oracle` | N12 | SM-GOVERNOR-005 | `crates/core/nomos-core/tests/halda_and_silicon_governor_oracle.rs` | its path |
