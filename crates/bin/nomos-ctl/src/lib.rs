@@ -6,6 +6,7 @@
 pub mod capabilities;
 pub mod io;
 pub mod mesh;
+pub mod observability_live;
 
 use std::fmt;
 use std::path::PathBuf;
