@@ -139,7 +139,7 @@ where
     let items: Vec<String> = args.into_iter().map(Into::into).collect();
     let Some(sub) = items.first().map(String::as_str) else {
         return Err(CliError::Usage(
-            "expected subcommand: capabilities | profiles | budget | burst | audit | mesh | machine | clock | lease | retry | request-id | nix | dataplane | seam | halda | silicon"
+            "expected subcommand: capabilities | profiles | budget | burst | audit | mesh | machine | clock | lease | retry | request-id | nix | dataplane | seam | halda | silicon | observability"
                 .to_owned(),
         ));
     };
@@ -177,7 +177,7 @@ where
         "audit" => parse_audit_args(&items[1..]),
         "mesh" => Ok(Command::Mesh(mesh::parse_mesh_args(&items[1..])?)),
         "machine" | "clock" | "lease" | "retry" | "request-id" | "nix" | "dataplane" | "seam"
-        | "halda" | "silicon" => {
+        | "halda" | "silicon" | "observability" => {
             let (command, io) = capabilities::parse_capability_subcommand(sub, &items[1..])?;
             Ok(Command::Capability { command, io })
         }

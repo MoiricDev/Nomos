@@ -26,8 +26,10 @@
         acumen-edge-service = import ./nix/modules/acumen-edge-service.nix;
         nomos-g15-hud = import ./nix/modules/nomos-g15-hud.nix;
         realms-public-reader = import ./nix/modules/realms-public-reader.nix;
+        fabrico11y-cloud-store = import ./nix/modules/fabrico11y-cloud-store.nix;
         archetype-gce-hub = import ./nix/archetypes/gce-hub.nix;
         archetype-edge-gpu-cell = import ./nix/archetypes/edge-gpu-cell.nix;
+        archetype-gce-observability-store = import ./nix/archetypes/gce-observability-store.nix;
 
         default = {
           imports = [
@@ -44,6 +46,7 @@
             acumen-edge-service
             nomos-g15-hud
             realms-public-reader
+            fabrico11y-cloud-store
           ];
         };
       };
@@ -113,6 +116,84 @@
             }
           ];
         };
+
+        nomos-fabrico11y-01 = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          modules = [
+            "${nixpkgs}/nixos/modules/virtualisation/google-compute-image.nix"
+            self.nixosModules.archetype-gce-observability-store
+            {
+              networking.hostName = "nomos-fabrico11y-01";
+              networking.extraHosts = "fd20:ce::254 metadata.google.internal metadata\n";
+              networking.useDHCP = nixpkgs.lib.mkDefault true;
+              virtualisation.googleComputeImage.efi = true;
+              boot.initrd.availableKernelModules = [
+                "gve"
+                "gvnic"
+                "nvme"
+                "sd_mod"
+                "virtio_pci"
+                "virtio_scsi"
+                "virtio_net"
+              ];
+              boot.kernelModules = [ "gve" ];
+
+              services.nomos.archetypes.gceObservabilityStore = {
+                enable = true;
+                readerCredentialFile = "/var/lib/fabrico11y/credentials/fabric-reader.token";
+                enableSpindleSelf = true;
+                enableGcsSnapshotBackup = true;
+                gcsSnapshotDestination = "gs://moiric-offload-cache/fabrico11y-backups";
+                enrolledOrigins = [
+                  {
+                    originId = "spindle-d8af92882f7b0658c994d6f20a08f2bc";
+                    credentialFile = "/var/lib/fabrico11y/credentials/blade.token";
+                  }
+                  {
+                    originId = "spindle-24aa5d6d19236cbfccb52c00df338c9c";
+                    credentialFile = "/var/lib/fabrico11y/credentials/blade-host.token";
+                  }
+                  {
+                    originId = "spindle-f9304ac820ad672c3cb971420d6e9559";
+                    credentialFile = "/var/lib/fabrico11y/credentials/g15-01.token";
+                  }
+                  {
+                    originId = "spindle-300397a7d3844d3a21f5f2ebbab60faf";
+                    credentialFile = "/var/lib/fabrico11y/credentials/colab-moirai.token";
+                  }
+                  {
+                    originId = "spindle-eccbdb2bc168da65a4869a70b66da807";
+                    credentialFile = "/var/lib/fabrico11y/credentials/gcp-spot.token";
+                  }
+                  {
+                    originId = "spindle-1978a7c8f1ca05bdb54e72fc7ed0e859";
+                    credentialFile = "/var/lib/fabrico11y/credentials/do-01.token";
+                  }
+                  {
+                    originId = "spindle-12e9140d3ee3649628a1b203a5a08a53";
+                    credentialFile = "/var/lib/fabrico11y/credentials/do-02.token";
+                  }
+                  {
+                    originId = "spindle-3ef3536eaa71fc67e2c06e316533a174";
+                    credentialFile = "/var/lib/fabrico11y/credentials/cloud-self-telemetry.token";
+                  }
+                ];
+              };
+
+              services.nomos.fabrico11yCloudStore = {
+                executablePath = "/var/lib/fabrico11y/bin/fabric-server";
+                spindleSelf.executablePath = "/var/lib/fabrico11y/bin/spindle";
+              };
+
+              # Allow GCE IPV6_ONLY VPC SSH + high-concurrency local tunnel ingress on eth0 port 22.
+              services.nomos.mesh.enable = false;
+              services.nomos.ipv6.allowedTcpPorts = [ 22 ];
+              services.openssh.listenAddresses = nixpkgs.lib.mkForce [ ];
+              services.openssh.settings.PermitRootLogin = "no";
+              services.openssh.settings.MaxSessions = 64;
+            }
+          ];
+        };
       };
 
       packages.x86_64-linux = nomosPackages // {
@@ -125,6 +206,9 @@
       checks.x86_64-linux = {
         mesh-two-node = import ./nix/tests/mesh-two-node.nix { inherit pkgs; };
         generation-rollback = import ./nix/tests/generation-rollback.nix { inherit pkgs; };
+        gce-observability-store-eval =
+          assert import ./nix/tests/gce-observability-store-eval.nix { inherit nixpkgs; };
+          pkgs.runCommand "gce-observability-store-eval" { } "touch $out";
       };
 
       devShells = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system:

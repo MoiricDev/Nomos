@@ -21,14 +21,27 @@ let
         || m.mountPoint == normalizedMountPath
         || lib.hasPrefix "${m.mountPoint}/" normalizedMountPath;
 
-      matches = builtins.filter isPrefixOfMount fsList;
+      matches = builtins.filter isPrefixOfMount (
+        lib.mapAttrsToList (mountPoint: fs: {
+          mountPoint = if mountPoint == "/" then "/" else lib.removeSuffix "/" mountPoint;
+          fsType = fs.fsType or "";
+          options = fs.options or [ ];
+        }) config.fileSystems
+      );
     in
     lib.sort (a: b: builtins.stringLength a.mountPoint > builtins.stringLength b.mountPoint) matches;
 
   backingMount = if matchingMounts == [ ] then null else builtins.head matchingMounts;
 
   nvmeBaseRule = ''
+    # Linux 7.3 blk-mq defaults NVMe queue/scheduler to "none".
     ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", ATTR{queue/add_random}="0", ATTR{queue/read_ahead_kb}="${toString cfg.nvmeReadAheadKb}"
+  '';
+
+  gcePdTimeoutRule = ''
+    # Virtualized GCE Persistent Disk / Hyperdisk NVMe (nvme_card-pd) requires
+    # long io_timeout and must not use IORING_SETUP_IOPOLL busy-polling.
+    ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", ATTRS{model}=="nvme_card-pd", ATTR{queue/io_timeout}="4294967295"
   '';
 
   nvmeSchedulerRule = lib.optionalString cfg.nvmeSchedulerNone ''
@@ -42,6 +55,7 @@ let
   udevRules = lib.concatStringsSep "\n" (
     lib.filter (rule: rule != "") [
       (lib.removeSuffix "\n" nvmeBaseRule)
+      (lib.removeSuffix "\n" gcePdTimeoutRule)
       (lib.removeSuffix "\n" nvmeSchedulerRule)
       (lib.removeSuffix "\n" ngCharRule)
     ]
@@ -129,6 +143,12 @@ in
       default = "ext4";
       description = "Expected non-CoW dataplane storage backend (ext4, xfs, or raw-namespace); btrfs is rejected by ADR 0034.";
     };
+
+    nvmeDeviceClass = lib.mkOption {
+      type = lib.types.enum [ "physical-nvme" "gce-local-ssd" "gce-pd-nvme" "virtio-scsi" ];
+      default = "physical-nvme";
+      description = "NVMe/block transport class governing whether io_uring IOPOLL is permitted (forbidden on nvme_card-pd and virtio-scsi).";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -136,6 +156,12 @@ in
       {
         assertion = cfg.expectedFilesystemType != "btrfs";
         message = "services.nomos.inferenceDataplane.expectedFilesystemType rejects btrfs (ADR 0034).";
+      }
+      {
+        assertion =
+          backingMount == null
+          || !(builtins.elem "data=journal" (backingMount.options or [ ]));
+        message = "services.nomos.inferenceDataplane rejects deprecated ext4 data=journal mount option (disables delayed allocation and O_DIRECT; slated for removal Jan 2028).";
       }
       {
         assertion =
@@ -203,10 +229,24 @@ in
         MemoryAccounting = true;
         IOAccounting = true;
         TasksAccounting = true;
+        CPUWeight = 1000;
       } // lib.optionalAttrs (cfg.cpuAffinity != null) {
         AllowedCPUs = cfg.cpuAffinity;
       };
     };
+
+    environment.etc."nomos/inference-dataplane.json".text =
+      builtins.toJSON {
+        dataplane_mount_path = cfg.dataplaneMountPath;
+        expected_filesystem_type = cfg.expectedFilesystemType;
+        nvme_device_class = cfg.nvmeDeviceClass;
+        iopoll_allowed = builtins.elem cfg.nvmeDeviceClass [
+          "physical-nvme"
+          "gce-local-ssd"
+        ];
+        rwf_dontcache_enabled = true;
+      }
+      + "\n";
 
     systemd.services.nomos-inference-hugepages = lib.mkIf (cfg.hugepages2MiB > 0) {
       description = "Nomos Compacted Static 2 MiB Hugepage Reservation";

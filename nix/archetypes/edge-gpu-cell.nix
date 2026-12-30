@@ -123,6 +123,13 @@ in
       enable = lib.mkDefault true;
     };
 
+    services.nomos.kernelLtsTuning = {
+      enable = lib.mkDefault true;
+      zram.algorithm = lib.mkDefault "zstd";
+      zram.memoryPercent = lib.mkDefault 50;
+      enableMultiVmKsm = lib.mkDefault false;
+    };
+
     specialisation = lib.mkIf cfg.enableDriverLabSpecialisation {
       gpu-driver-lab.configuration = {
         system.nixos.tags = [ "gpu-driver-lab" ];

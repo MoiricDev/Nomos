@@ -1090,3 +1090,13 @@ crate = "nomos-core"
 patch = "patches/SM-GOVERNOR-008.diff"
 test = "moiric_ratchet_and_realm_custody_oracle"
 status = "active"
+
+[[mutant]]
+id = "SM-O11Y-001"
+property = "N12"
+threat = "CanonicalEvidenceBarrier certifies an experiment claim when one canonical Spindle sequence gap was observed instead of requiring zero observed gaps"
+wrong_behavior = "verify_evidence_barrier checks obs.observed_gaps > 1 instead of obs.observed_gaps > 0"
+crate = "nomos-core"
+patch = "patches/SM-O11Y-001.diff"
+test = "canonical_evidence_barrier_enforces_frontier_and_custody_gate_oracle"
+status = "active"

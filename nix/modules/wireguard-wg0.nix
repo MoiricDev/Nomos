@@ -70,6 +70,12 @@ in
       default = [ ];
       description = "Caller-supplied pure-IPv6 WireGuard peers.";
     };
+
+    enableUdpGroGso = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Enable UDP GSO/GRO offload on the WireGuard interface to exploit Linux 7.3 larger TCP segment aggregation in UDP tunnels while preserving outerPmtu - 80 clamping.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -92,6 +98,9 @@ in
       listenPort = cfg.listenPort;
       mtu = derivedMtu;
       privateKeyFile = toString cfg.privateKeyFile;
+      postSetup = lib.mkIf cfg.enableUdpGroGso ''
+        ${pkgs.ethtool}/bin/ethtool -K ${cfg.interfaceName} tx-udp-segmentation on gro on || true
+      '';
       peers = map (p: {
         inherit (p) publicKey allowedIPs persistentKeepalive;
       } // lib.optionalAttrs (p.endpoint != null) {
@@ -99,6 +108,6 @@ in
       }) cfg.peers;
     };
 
-    environment.systemPackages = [ pkgs.wireguard-tools ];
+    environment.systemPackages = [ pkgs.wireguard-tools ] ++ lib.optional cfg.enableUdpGroGso pkgs.ethtool;
   };
 }

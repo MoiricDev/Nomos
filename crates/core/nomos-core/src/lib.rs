@@ -56,6 +56,7 @@ pub mod lease;
 pub mod machine;
 pub mod mesh;
 pub mod nix;
+pub mod observability_store;
 pub mod observation;
 pub mod offload;
 pub mod plan;

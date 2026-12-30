@@ -52,6 +52,7 @@ in
     system.stateVersion = lib.mkDefault "26.11";
     system.etc.overlay.enable = lib.mkDefault true;
     services.userborn.enable = lib.mkDefault true;
+    # Single-user immutable appliance posture (not a Nix 2.35 daemonless mode).
     nix.daemon.enable = lib.mkDefault false;
 
     services.journald.settings.Journal = {
@@ -77,6 +78,10 @@ in
     };
 
     services.nomos.ipv6.enable = lib.mkDefault true;
+    services.nomos.kernelLtsTuning = {
+      enable = lib.mkDefault true;
+      enableMultiVmKsm = lib.mkDefault false;
+    };
 
     services.nomos.secrets = {
       enable = lib.mkDefault true;

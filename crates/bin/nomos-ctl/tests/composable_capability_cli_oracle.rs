@@ -141,13 +141,13 @@ fn parse_registry_active_capabilities() -> BTreeMap<String, (String, String, Str
 #[test]
 fn capabilities_manifest_matches_all_twelve_active_registry_entries() {
     let expected = parse_registry_active_capabilities();
-    assert_eq!(expected.len(), 19);
+    assert_eq!(expected.len(), 20);
 
     let json_manifest = run_ctl_json(&["capabilities", "--format", "json"], None, 0);
     let caps = json_manifest["capabilities"]
         .as_array()
         .expect("capabilities array");
-    assert_eq!(caps.len(), 19);
+    assert_eq!(caps.len(), 20);
 
     let mut reported = BTreeMap::new();
     for entry in caps {
@@ -171,18 +171,18 @@ fn capabilities_manifest_matches_all_twelve_active_registry_entries() {
     let piped_default = run_ctl_json(&["capabilities"], None, 0);
     assert_eq!(piped_default, json_manifest);
 
-    // NDJSON mode emits exactly 19 JSON lines.
+    // NDJSON mode emits exactly 20 JSON lines.
     let ndjson_out = run_ctl_raw(&["capabilities", "--format", "ndjson"], None);
     assert_eq!(ndjson_out.status.code(), Some(0));
     let ndjson_text = String::from_utf8(ndjson_out.stdout).expect("utf8");
     let lines: Vec<&str> = ndjson_text.lines().collect();
-    assert_eq!(lines.len(), 19);
+    assert_eq!(lines.len(), 20);
     for line in lines {
         let row: Value = serde_json::from_str(line).expect("valid ndjson row");
         assert!(expected.contains_key(row["id"].as_str().expect("row id")));
     }
 
-    // Text mode emits human-readable capability summaries including ADR 0041, ADR 0043, and ADR 0044 surfaces.
+    // Text mode emits human-readable capability summaries including ADR 0041, ADR 0043, ADR 0044, and observability surfaces.
     let text_out = run_ctl_raw(&["capabilities", "--format", "text"], None);
     assert_eq!(text_out.status.code(), Some(0));
     let text_body = String::from_utf8(text_out.stdout).expect("utf8");
@@ -193,6 +193,7 @@ fn capabilities_manifest_matches_all_twelve_active_registry_entries() {
     assert!(text_body.contains("edge-silicon-governor"));
     assert!(text_body.contains("mesh-endpoint-admission"));
     assert!(text_body.contains("moiric-ratchet-and-realm-custody"));
+    assert!(text_body.contains("observability-evidence-barrier"));
 }
 
 #[test]
@@ -2487,4 +2488,144 @@ fn adr0044_moiric_ratchet_and_realm_custody_cli_pipeline_enforces_invariants() {
     let _ = fs::remove_dir_all(&dir);
     assert_eq!(fifo_out.status.code(), Some(1));
     assert!(fifo_out.stdout.is_empty());
+}
+
+#[test]
+fn observability_plan_store_and_verify_barrier_cli_enforces_contracts() {
+    let valid_store = json!({
+        "data_root": "/var/lib/fabrico11y",
+        "detached_persistent_disk": true,
+        "mount_is_tmpfs": false,
+        "quota_bytes": 17_179_869_184u64,
+        "projection_quota_bytes": 17_179_869_184u64,
+        "listen_addr": "fd4e:6f6d:6f73::11",
+        "listen_port": 17_440,
+        "max_connections": 32,
+        "termination_action": "STOP",
+        "auto_delete_data_disk": false,
+        "origins": [
+            {
+                "origin_id": "g15-01",
+                "credential_file": "/etc/nomos/spindle/g15-01.tok"
+            },
+            {
+                "origin_id": "blade",
+                "credential_file": "/etc/nomos/spindle/blade.tok"
+            }
+        ]
+    });
+    let plan_ok = run_ctl_json(
+        &["observability", "plan-store", "--input", "-"],
+        Some(&valid_store),
+        0,
+    );
+    assert_eq!(plan_ok["ok"], true);
+    assert_eq!(plan_ok["canonical_dir"], "/var/lib/fabrico11y/canonical");
+    assert_eq!(plan_ok["projection_dir"], "/var/lib/fabrico11y/projection");
+    assert_eq!(plan_ok["telemetry_dir"], "/var/lib/fabrico11y/telemetry");
+    assert_eq!(plan_ok["listen_endpoint"], "[fd4e:6f6d:6f73::11]:17440");
+    assert_eq!(plan_ok["max_connections"], 32);
+    assert_eq!(plan_ok["termination_action"], "STOP");
+    assert_eq!(plan_ok["auto_delete_data_disk"], false);
+    assert_eq!(plan_ok["enrolled_origins"][0]["origin_id"], "blade");
+    assert_eq!(plan_ok["enrolled_origins"][1]["origin_id"], "g15-01");
+    assert_eq!(
+        plan_ok["reader_credential_file"],
+        "/var/lib/fabrico11y/credentials/reader.tok"
+    );
+    assert_eq!(
+        plan_ok["server_config"]["listen"],
+        "[fd4e:6f6d:6f73::11]:17440"
+    );
+    assert_eq!(
+        plan_ok["server_config"]["storage"],
+        "/var/lib/fabrico11y/canonical"
+    );
+    assert_eq!(
+        plan_ok["server_config"]["projection"],
+        "/var/lib/fabrico11y/projection"
+    );
+    assert_eq!(
+        plan_ok["server_config"]["reader_credential_file"],
+        "/var/lib/fabrico11y/credentials/reader.tok"
+    );
+    assert!(plan_ok["server_config"]["engine_endpoint"].is_null());
+    assert_eq!(plan_ok["server_config"]["max_connections"], 32);
+    assert_eq!(plan_ok["server_config"]["nodes"][0]["origin"], "blade");
+    assert_eq!(
+        plan_ok["server_config"]["nodes"][0]["credential_file"],
+        "/etc/nomos/spindle/blade.tok"
+    );
+
+    // Domain rejection on wildcard 0.0.0.0 -> exit 3, 0 B stderr.
+    let mut bad_listen = valid_store.clone();
+    bad_listen["listen_addr"] = json!("0.0.0.0");
+    let plan_rej = run_ctl_json(
+        &["observability", "plan-store", "--input", "-"],
+        Some(&bad_listen),
+        3,
+    );
+    assert_eq!(plan_rej["ok"], false);
+    assert_eq!(plan_rej["reject_reason"], "unapproved_listen_address");
+
+    // Verify-barrier happy path -> exit 0.
+    let valid_barrier = json!({
+        "authority_match": true,
+        "origin_enrolled": true,
+        "observed_gaps": 0,
+        "truncated": false,
+        "required_record_id": 104,
+        "canonical_frontier": 108,
+        "projection_frontier": 108
+    });
+    let barrier_ok = run_ctl_json(
+        &["observability", "verify-barrier", "--input", "-"],
+        Some(&valid_barrier),
+        0,
+    );
+    assert_eq!(barrier_ok["ok"], true);
+    assert_eq!(barrier_ok["checkable"], true);
+    assert_eq!(barrier_ok["assessment"], "satisfied");
+    assert!(barrier_ok["reject_reason"].is_null());
+
+    // Verify-barrier fail-closed rejections -> exit 3, 0 B stderr.
+    let mut behind_proj = valid_barrier.clone();
+    behind_proj["projection_frontier"] = json!(107);
+    let barrier_rej = run_ctl_json(
+        &["observability", "verify-barrier", "--input", "-"],
+        Some(&behind_proj),
+        3,
+    );
+    assert_eq!(barrier_rej["ok"], false);
+    assert_eq!(barrier_rej["checkable"], false);
+    assert_eq!(barrier_rej["assessment"], "variance");
+    assert_eq!(barrier_rej["variance"], "broken");
+    assert_eq!(barrier_rej["reject_reason"], "projection_behind_canonical");
+
+    // Unknown field -> exit 2 usage error.
+    let mut unknown_key = valid_barrier;
+    unknown_key["unexpected"] = json!(true);
+    let bad_usage = run_ctl_raw(
+        &["observability", "verify-barrier", "--input", "-"],
+        Some(unknown_key.to_string().as_bytes()),
+    );
+    assert_eq!(bad_usage.status.code(), Some(2));
+
+    // GCE VIRTIO_SCSI Stage-1 boot reproducibility contract: `nomos-fabrico11y-01` initrd
+    // MUST bundle `"sd_mod"` alongside `"virtio_scsi"` so `/dev/sd*` persistent disks enumerate.
+    let flake_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../flake.nix");
+    let flake_raw = fs::read_to_string(&flake_path).expect("read workspace flake.nix");
+    let (_, after_host) = flake_raw
+        .split_once("nomos-fabrico11y-01 =")
+        .expect("nomos-fabrico11y-01 nixosConfiguration present");
+    let (_, after_initrd) = after_host
+        .split_once("boot.initrd.availableKernelModules = [")
+        .expect("nomos-fabrico11y-01 boot.initrd.availableKernelModules list present");
+    let (initrd_list, _) = after_initrd
+        .split_once("];")
+        .expect("closed availableKernelModules list");
+    assert!(
+        initrd_list.contains("\"virtio_scsi\"") && initrd_list.contains("\"sd_mod\""),
+        "nomos-fabrico11y-01 initrd must include both `virtio_scsi` and `sd_mod`; got:\n{initrd_list}"
+    );
 }

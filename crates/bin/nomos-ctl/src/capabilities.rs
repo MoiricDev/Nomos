@@ -7,8 +7,9 @@ use nomos_app::capabilities::{
     check_gguf_v3_alignment, compare_clock_stamps, compute_retry_delay, derive_request_id,
     evaluate_budget_admission, evaluate_cold_slab_admission, evaluate_dataplane_fs,
     evaluate_many_body_interference, evaluate_megakernel_occupancy,
-    evaluate_mesh_endpoint_admission, evaluate_moiric_ratchet_custody, evaluate_silicon_preflight,
-    evaluate_sovereign_seam, evaluate_three_pipe_expert_admission, schedule_halda_edge,
+    evaluate_mesh_endpoint_admission, evaluate_moiric_ratchet_custody,
+    evaluate_observability_evidence_barrier, evaluate_silicon_preflight, evaluate_sovereign_seam,
+    evaluate_three_pipe_expert_admission, plan_cloud_observability_store, schedule_halda_edge,
     schedule_halda_three_tier, step_offload_machine, validate_store_path,
 };
 use nomos_core::assessment::{Assessment, Reason, Variance};
@@ -34,6 +35,9 @@ use nomos_core::governor::silicon::{
     SiliconHealthSignal, SiliconHealthStatus, SiliconPhase, SiliconSample, TensorPrecisionMode,
 };
 use nomos_core::lease::Lease;
+use nomos_core::observability_store::{
+    EvidenceBarrierObservation, ObservabilityStoreProfile, SpindleOriginSpec, SpotTerminationAction,
+};
 use nomos_core::offload::budget::{BudgetDecision, BudgetSnapshot};
 use nomos_core::offload::fsm::{
     ClockReading, Event, Lease as FsmLease, OffloadInput, OffloadState, State,
@@ -158,6 +162,16 @@ pub enum CapabilityCommand {
     },
     /// Admit a Moiric candidate promotion and public-internet Realms custody observation (ADR 0044).
     SiliconAdmitRatchetPromotion {
+        /// JSON input source (`"-"` for `stdin` or path).
+        input: String,
+    },
+    /// Validate and plan a Google Cloud iterable `FabricO11y` observability store and `Spindle` enrollment.
+    ObservabilityPlanStore {
+        /// JSON input source (`"-"` for `stdin` or path).
+        input: String,
+    },
+    /// Evaluate fail-closed `CanonicalEvidenceBarrier` experiment claim checkability.
+    ObservabilityVerifyBarrier {
         /// JSON input source (`"-"` for `stdin` or path).
         input: String,
     },
@@ -330,6 +344,16 @@ pub fn parse_capability_subcommand(
                 CapabilityCommand::SiliconAdmitRatchetPromotion { input },
                 io,
             ))
+        }
+        ("observability", "plan-store") => {
+            let io = parse_io_only(rest, "observability plan-store")?;
+            let input = require_input(&io, "observability plan-store")?;
+            Ok((CapabilityCommand::ObservabilityPlanStore { input }, io))
+        }
+        ("observability", "verify-barrier") => {
+            let io = parse_io_only(rest, "observability verify-barrier")?;
+            let input = require_input(&io, "observability verify-barrier")?;
+            Ok((CapabilityCommand::ObservabilityVerifyBarrier { input }, io))
         }
         _ => Err(CliError::Usage(format!(
             "unknown subcommand `{group} {action}`"
@@ -829,6 +853,14 @@ fn capabilities_manifest_json() -> Value {
                 "api_surface": "nomos-app::capabilities::validate_store_path",
                 "cli_command": "nomos-ctl nix parse-store-path",
                 "complexity": "O(n) time, O(n) space"
+            },
+            {
+                "id": "observability-evidence-barrier",
+                "owner": "nomos-core::observability_store::CanonicalEvidenceBarrier",
+                "layer": "core",
+                "api_surface": "nomos-app::capabilities::evaluate_observability_evidence_barrier",
+                "cli_command": "nomos-ctl observability",
+                "complexity": "O(M log M) store plan over M<=32 origins / O(1) barrier, O(M) space"
             },
             {
                 "id": "request-id",
@@ -2192,6 +2224,14 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
             let payload = read_input_json(input)?;
             execute_dataplane_admit_three_pipe(&payload)
         }
+        CapabilityCommand::ObservabilityPlanStore { input } => {
+            let payload = read_input_json(input)?;
+            execute_observability_plan_store(&payload)
+        }
+        CapabilityCommand::ObservabilityVerifyBarrier { input } => {
+            let payload = read_input_json(input)?;
+            execute_observability_verify_barrier(&payload)
+        }
     }
 }
 
@@ -2887,6 +2927,191 @@ fn execute_dataplane_admit_three_pipe(payload: &Value) -> Result<(Value, u8), Cl
             }),
             3,
         )),
+    }
+}
+
+fn execute_observability_plan_store(payload: &Value) -> Result<(Value, u8), CliError> {
+    let root = expect_json_object(payload, "observability plan-store payload")?;
+    reject_unknown_keys(
+        root,
+        &[
+            "data_root",
+            "reader_credential_file",
+            "detached_persistent_disk",
+            "mount_is_tmpfs",
+            "quota_bytes",
+            "projection_quota_bytes",
+            "listen_addr",
+            "listen_port",
+            "max_connections",
+            "termination_action",
+            "auto_delete_data_disk",
+            "origins",
+        ],
+        "observability plan-store payload",
+    )?;
+
+    let data_root = req_str(payload, "data_root")?.to_owned();
+    let default_reader_cred = format!("{data_root}/credentials/reader.tok");
+    let reader_credential_file =
+        opt_str_default(payload, "reader_credential_file", &default_reader_cred)?.to_owned();
+    let listen_raw = req_str(payload, "listen_addr")?;
+    let listen_addr: IpAddr = listen_raw.parse().map_err(|_| {
+        CliError::Usage(format!("invalid IP literal `listen_addr`: `{listen_raw}`"))
+    })?;
+    let termination_action = match req_str(payload, "termination_action")? {
+        "STOP" | "stop" => SpotTerminationAction::Stop,
+        "DELETE" | "delete" => SpotTerminationAction::Delete,
+        other => {
+            return Err(CliError::Usage(format!(
+                "invalid `termination_action` `{other}` (expected STOP|DELETE)"
+            )));
+        }
+    };
+    let raw_origins = payload
+        .get("origins")
+        .and_then(Value::as_array)
+        .ok_or_else(|| CliError::Usage("missing `origins` array".to_owned()))?;
+    let mut origins = Vec::with_capacity(raw_origins.len());
+    for item in raw_origins {
+        let map = expect_json_object(item, "origin entry")?;
+        reject_unknown_keys(map, &["origin_id", "credential_file"], "origin entry")?;
+        origins.push(SpindleOriginSpec {
+            origin_id: req_str(item, "origin_id")?.to_owned(),
+            credential_file: req_str(item, "credential_file")?.to_owned(),
+        });
+    }
+
+    let profile = ObservabilityStoreProfile {
+        data_root,
+        reader_credential_file,
+        detached_persistent_disk: req_bool(payload, "detached_persistent_disk")?,
+        mount_is_tmpfs: opt_bool_default(payload, "mount_is_tmpfs", false)?,
+        quota_bytes: req_u64(payload, "quota_bytes")?,
+        projection_quota_bytes: req_u64(payload, "projection_quota_bytes")?,
+        listen_addr,
+        listen_port: req_u16(payload, "listen_port")?,
+        max_connections: req_u16(payload, "max_connections")?,
+        termination_action,
+        auto_delete_data_disk: req_bool(payload, "auto_delete_data_disk")?,
+        origins,
+    };
+
+    match plan_cloud_observability_store(&profile) {
+        Ok(plan) => {
+            let enrolled: Vec<Value> = plan
+                .enrolled_origins
+                .iter()
+                .map(|o| {
+                    json!({
+                        "origin_id": o.origin_id,
+                        "credential_file": o.credential_file,
+                    })
+                })
+                .collect();
+            let nodes: Vec<Value> = plan
+                .enrolled_origins
+                .iter()
+                .map(|o| {
+                    json!({
+                        "origin": o.origin_id,
+                        "credential_file": o.credential_file,
+                    })
+                })
+                .collect();
+            Ok((
+                json!({
+                    "ok": true,
+                    "canonical_dir": plan.canonical_dir,
+                    "projection_dir": plan.projection_dir,
+                    "telemetry_dir": plan.telemetry_dir,
+                    "reader_credential_file": plan.reader_credential_file,
+                    "listen_endpoint": plan.listen_endpoint,
+                    "max_connections": plan.max_connections,
+                    "quota_bytes": plan.quota_bytes,
+                    "projection_quota_bytes": plan.projection_quota_bytes,
+                    "termination_action": plan.termination_action.as_str(),
+                    "auto_delete_data_disk": plan.auto_delete_data_disk,
+                    "enrolled_origins": enrolled,
+                    "server_config": {
+                        "listen": plan.listen_endpoint,
+                        "storage": plan.canonical_dir,
+                        "projection": plan.projection_dir,
+                        "quota_bytes": plan.quota_bytes,
+                        "projection_quota_bytes": plan.projection_quota_bytes,
+                        "reader_credential_file": plan.reader_credential_file,
+                        "nodes": nodes,
+                        "engine_endpoint": Value::Null,
+                        "max_connections": plan.max_connections,
+                    },
+                }),
+                0,
+            ))
+        }
+        Err(reason) => Ok((
+            json!({
+                "ok": false,
+                "reject_reason": reason.as_str(),
+                "error": reason.to_string(),
+            }),
+            3,
+        )),
+    }
+}
+
+fn execute_observability_verify_barrier(payload: &Value) -> Result<(Value, u8), CliError> {
+    let root = expect_json_object(payload, "observability verify-barrier payload")?;
+    reject_unknown_keys(
+        root,
+        &[
+            "authority_match",
+            "origin_enrolled",
+            "observed_gaps",
+            "truncated",
+            "required_record_id",
+            "canonical_frontier",
+            "projection_frontier",
+        ],
+        "observability verify-barrier payload",
+    )?;
+    let obs = EvidenceBarrierObservation {
+        authority_match: req_bool(payload, "authority_match")?,
+        origin_enrolled: req_bool(payload, "origin_enrolled")?,
+        observed_gaps: req_u64(payload, "observed_gaps")?,
+        truncated: req_bool(payload, "truncated")?,
+        required_record_id: req_u64(payload, "required_record_id")?,
+        canonical_frontier: req_u64(payload, "canonical_frontier")?,
+        projection_frontier: req_u64(payload, "projection_frontier")?,
+    };
+    let verdict = evaluate_observability_evidence_barrier(&obs);
+    if verdict.checkable {
+        Ok((
+            json!({
+                "ok": true,
+                "checkable": true,
+                "assessment": "satisfied",
+                "reject_reason": Value::Null,
+                "required_record_id": verdict.required_record_id,
+                "canonical_frontier": verdict.canonical_frontier,
+                "projection_frontier": verdict.projection_frontier,
+            }),
+            0,
+        ))
+    } else {
+        let code = verdict.reject_reason.map(|r| r.as_str());
+        Ok((
+            json!({
+                "ok": false,
+                "checkable": false,
+                "assessment": "variance",
+                "variance": "broken",
+                "reject_reason": code,
+                "required_record_id": verdict.required_record_id,
+                "canonical_frontier": verdict.canonical_frontier,
+                "projection_frontier": verdict.projection_frontier,
+            }),
+            3,
+        ))
     }
 }
 

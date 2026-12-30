@@ -31,6 +31,11 @@ use nomos_core::lease::Lease;
 use nomos_core::machine::{Machine, MachineDecision};
 use nomos_core::mesh::address::{MESH_ULA_CIDR, derive_node_ipv6, format_ipv6};
 use nomos_core::nix::store_path::{StorePathBasename, StorePathError};
+use nomos_core::observability_store::{
+    CanonicalEvidenceBarrier, EvidenceBarrierObservation, EvidenceBarrierVerdict,
+    ObservabilityStoreProfile, ObservabilityStoreRejectReason, SpindleEnrollmentPlan,
+    plan_observability_store,
+};
 use nomos_core::offload::budget::{BudgetDecision, BudgetSnapshot, evaluate_admission};
 use nomos_core::offload::fsm::{OffloadEffect, OffloadInput, OffloadMachine, OffloadState};
 use nomos_core::resource::Digest;
@@ -390,4 +395,25 @@ pub fn evaluate_moiric_ratchet_custody(
     obs: &MoiricRatchetCustodyObservation,
 ) -> MoiricRatchetCustodyReport {
     MoiricRatchetAndRealmCustody::evaluate(obs)
+}
+
+/// Validates and plans a declarative Google Cloud iterable `FabricO11y` observability store
+/// and multi-origin `Spindle` enrollment (`observability-evidence-barrier`).
+///
+/// Complexity: $O(M \log M)$ time over $M \le 32$ enrolled origins, $O(M)$ auxiliary space.
+pub fn plan_cloud_observability_store(
+    profile: &ObservabilityStoreProfile,
+) -> Result<SpindleEnrollmentPlan, ObservabilityStoreRejectReason> {
+    plan_observability_store(profile)
+}
+
+/// Evaluates the fail-closed `CanonicalEvidenceBarrier` experiment claim checkability gate
+/// (`observability-evidence-barrier`).
+///
+/// Complexity: $O(1)$ time, $O(1)$ auxiliary space.
+#[must_use]
+pub fn evaluate_observability_evidence_barrier(
+    obs: &EvidenceBarrierObservation,
+) -> EvidenceBarrierVerdict {
+    CanonicalEvidenceBarrier::verify(obs)
 }

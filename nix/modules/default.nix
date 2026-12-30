@@ -13,5 +13,7 @@
     ./acumen-edge-service.nix
     ./nomos-g15-hud.nix
     ./realms-public-reader.nix
+    ./fabrico11y-cloud-store.nix
+    ./kernel-lts-tuning.nix
   ];
 }

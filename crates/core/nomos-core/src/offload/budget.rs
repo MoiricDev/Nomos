@@ -165,3 +165,180 @@ pub fn evaluate_admission(
         remaining_soft_headroom_uusd: remaining_soft,
     }
 }
+
+/// Default single-runtime concurrency ceiling (`N_max = 1`) for ephemeral Colab leases.
+pub const COLAB_CU_MAX_ACTIVE_SLOTS: u32 = 1;
+/// Mandatory Colab Compute Unit reserve floor in milliccu (`50.000 CU = 50_000 milliccu`).
+pub const COLAB_CU_RESERVE_FLOOR_MILLICCU: u64 = 50_000;
+/// Cumulative Colab Compute Unit program cap in milliccu (`1,000.000 CU = 1_000_000 milliccu`).
+pub const COLAB_CU_PROGRAM_CAP_MILLICCU: u64 = 1_000_000;
+
+const fn saturate_u128_to_u64(val: u128) -> u64 {
+    if (val >> 64) != 0 {
+        u64::MAX
+    } else {
+        val as u64
+    }
+}
+
+/// Computes worst-case Colab Compute Unit reservation in milliccu using ceiling division (`O(1)`).
+pub const fn worst_case_colab_milliccu(burn_rate_milliccu_per_hour: u64, max_minutes: u32) -> u64 {
+    let prod = (burn_rate_milliccu_per_hour as u128) * (max_minutes as u128);
+    saturate_u128_to_u64(prod.div_ceil(60))
+}
+
+/// Integer milliccu (`1 CU = 1_000 milliccu`) admission policy for ephemeral Colab GPU/TPU leases.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ColabCuBudgetPolicy {
+    /// Maximum concurrent active Colab runtime leases (`N_max`, default `1`).
+    pub max_active_slots: u32,
+    /// Minimum remaining account balance in milliccu preserved after reservation (`50_000`).
+    pub reserve_floor_milliccu: u64,
+    /// Maximum cumulative program spend + reservation ceiling in milliccu (`1_000_000`).
+    pub program_cap_milliccu: u64,
+}
+
+impl ColabCuBudgetPolicy {
+    /// Constructs the canonical conservative Colab CU admission policy (`N_max = 1`, `50k` floor, `1M` cap).
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            max_active_slots: COLAB_CU_MAX_ACTIVE_SLOTS,
+            reserve_floor_milliccu: COLAB_CU_RESERVE_FLOOR_MILLICCU,
+            program_cap_milliccu: COLAB_CU_PROGRAM_CAP_MILLICCU,
+        }
+    }
+}
+
+impl Default for ColabCuBudgetPolicy {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// Point-in-time Colab Compute Unit ledger snapshot supplied to [`admit_colab_cu_lease`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ColabCuLedgerSnapshot {
+    /// Available Colab account balance observed prior to admission in milliccu.
+    pub available_balance_milliccu: u64,
+    /// Cumulative Colab CU already spent across the program in milliccu.
+    pub program_spent_milliccu: u64,
+    /// Colab CU currently reserved by active leases in milliccu.
+    pub reserved_milliccu: u64,
+    /// Count of currently active Colab runtime slots.
+    pub active_slots: u32,
+    /// Count of unresolved jobs in `SuspectUnreaped`; non-zero forces fail-closed rejection.
+    pub suspect_unreaped_count: u64,
+}
+
+/// Reason a Colab Compute Unit lease admission request was rejected.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ColabCuRejectReason {
+    /// One or more jobs are in `SuspectUnreaped`; gate fails closed until reconciled.
+    SuspectUnreaped,
+    /// Request asks for `0` milliccu.
+    ZeroReservation,
+    /// Active runtime slot count reached `max_active_slots` (`N_max`).
+    ActiveSlotLimitReached {
+        /// Currently active runtime slots.
+        active_slots: u32,
+        /// Configured slot cap (`N_max`).
+        max_active_slots: u32,
+    },
+    /// Reservation would drop account balance below `reserve_floor_milliccu`.
+    ReserveFloorBreached {
+        /// Projected post-lease account balance in milliccu.
+        projected_balance_milliccu: u64,
+        /// Configured reserve floor in milliccu.
+        reserve_floor_milliccu: u64,
+    },
+    /// Cumulative program spend + reservation would exceed `program_cap_milliccu`.
+    ProgramCapExceeded {
+        /// Projected cumulative program commitment in milliccu.
+        projected_program_milliccu: u64,
+        /// Configured program cap in milliccu.
+        program_cap_milliccu: u64,
+    },
+}
+
+impl ColabCuRejectReason {
+    /// Returns a stable machine-readable description of the rejection reason.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::SuspectUnreaped => "fail-closed: unresolved SuspectUnreaped Colab runtime exists",
+            Self::ZeroReservation => "colab reservation must be >= 1 milliccu",
+            Self::ActiveSlotLimitReached { .. } => "active Colab runtime slot limit reached",
+            Self::ReserveFloorBreached { .. } => "breaches 50.000 CU reserve floor",
+            Self::ProgramCapExceeded { .. } => "exceeds 1000.000 CU cumulative program cap",
+        }
+    }
+}
+
+/// Outcome of [`admit_colab_cu_lease`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ColabCuAdmissionDecision {
+    /// Lease is admitted with post-reservation headroom diagnostics.
+    Admit {
+        /// Admitted worst-case reservation in milliccu.
+        reserved_milliccu: u64,
+        /// Remaining spendable balance above `reserve_floor_milliccu` in milliccu.
+        remaining_above_floor_milliccu: u64,
+        /// Remaining cumulative program budget below `program_cap_milliccu` in milliccu.
+        remaining_program_headroom_milliccu: u64,
+    },
+    /// Lease is rejected for the given reason.
+    Reject(ColabCuRejectReason),
+}
+
+/// Evaluates fail-closed Colab Compute Unit lease admission in overflow-safe integer milliccu (`O(1)`).
+#[must_use]
+pub const fn admit_colab_cu_lease(
+    policy: &ColabCuBudgetPolicy,
+    snap: &ColabCuLedgerSnapshot,
+    requested_milliccu: u64,
+) -> ColabCuAdmissionDecision {
+    if snap.suspect_unreaped_count > 0 {
+        return ColabCuAdmissionDecision::Reject(ColabCuRejectReason::SuspectUnreaped);
+    }
+    if requested_milliccu == 0 {
+        return ColabCuAdmissionDecision::Reject(ColabCuRejectReason::ZeroReservation);
+    }
+    if snap.active_slots >= policy.max_active_slots {
+        return ColabCuAdmissionDecision::Reject(ColabCuRejectReason::ActiveSlotLimitReached {
+            active_slots: snap.active_slots,
+            max_active_slots: policy.max_active_slots,
+        });
+    }
+
+    let balance = snap.available_balance_milliccu as u128;
+    let committed_balance = (snap.reserved_milliccu as u128) + (requested_milliccu as u128);
+    let required_balance = committed_balance + (policy.reserve_floor_milliccu as u128);
+    if balance < required_balance {
+        let projected_balance = snap
+            .available_balance_milliccu
+            .saturating_sub(snap.reserved_milliccu)
+            .saturating_sub(requested_milliccu);
+        return ColabCuAdmissionDecision::Reject(ColabCuRejectReason::ReserveFloorBreached {
+            projected_balance_milliccu: projected_balance,
+            reserve_floor_milliccu: policy.reserve_floor_milliccu,
+        });
+    }
+
+    let projected_program = (snap.program_spent_milliccu as u128)
+        + (snap.reserved_milliccu as u128)
+        + (requested_milliccu as u128);
+    let cap = policy.program_cap_milliccu as u128;
+    if projected_program > cap {
+        return ColabCuAdmissionDecision::Reject(ColabCuRejectReason::ProgramCapExceeded {
+            projected_program_milliccu: saturate_u128_to_u64(projected_program),
+            program_cap_milliccu: policy.program_cap_milliccu,
+        });
+    }
+
+    ColabCuAdmissionDecision::Admit {
+        reserved_milliccu: requested_milliccu,
+        remaining_above_floor_milliccu: (balance - required_balance) as u64,
+        remaining_program_headroom_milliccu: (cap - projected_program) as u64,
+    }
+}

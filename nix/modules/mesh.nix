@@ -66,6 +66,12 @@ in
       description = "UDP port opened in the firewall for WireGuard transport.";
     };
 
+    enableUdpGroGso = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Enable UDP GSO/GRO offload on wg-nomos to leverage Linux 7.3 larger TCP segment aggregation inside UDP tunnels.";
+    };
+
     privateKeyFile = lib.mkOption {
       type = lib.types.path;
       default = "/run/credentials/wg-nomos/private.key";
@@ -186,6 +192,9 @@ in
       listenPort = cfg.listenPort;
       mtu = derivedMtu;
       privateKeyFile = toString cfg.privateKeyFile;
+      postSetup = lib.mkIf cfg.enableUdpGroGso ''
+        ${pkgs.ethtool}/bin/ethtool -K ${cfg.interfaceName} tx-udp-segmentation on gro on || true
+      '';
       peers = map (p: {
         inherit (p) publicKey allowedIPs persistentKeepalive;
       } // lib.optionalAttrs (p.endpoint != null) {
@@ -253,6 +262,6 @@ in
         + "\n";
     };
 
-    environment.systemPackages = [ pkgs.wireguard-tools ];
+    environment.systemPackages = [ pkgs.wireguard-tools ] ++ lib.optional cfg.enableUdpGroGso pkgs.ethtool;
   };
 }
