@@ -22,6 +22,7 @@
 //! object under it is trusted only if it is private to the Cell's user
 //! (cell-commands.md, State Directory).
 
+pub mod io_uncached;
 mod log;
 #[cfg(test)]
 mod scratch;
@@ -31,7 +32,6 @@ pub use log::{FileLog, Inspection, LogError, Recovery, Replayed};
 pub use state::{StateError, StateLease, inspect as inspect_state};
 
 use std::fs::File;
-use std::io::{Read, Write};
 use std::os::fd::{AsFd, OwnedFd};
 use std::path::Path;
 
@@ -181,10 +181,10 @@ impl ContentStore for FsContentStore {
         )
         .map_err(io)?;
         let mut file = File::from(fd);
-        let written = file
-            .write_all(bytes)
+        let written = io_uncached::preallocate_extents(&file, 0, bytes.len() as u64)
+            .and_then(|()| io_uncached::write_all_dontcache(&mut file, 0, bytes))
             .map_err(io)
-            .and_then(|()| rustix::fs::fsync(file.as_fd()).map_err(io));
+            .and_then(|_| rustix::fs::fsync(file.as_fd()).map_err(io));
         drop(file);
         let done = written.and_then(|()| {
             rustix::fs::renameat(dir.as_fd(), temp.as_str(), dir.as_fd(), name.as_str()).map_err(io)
@@ -214,7 +214,8 @@ impl ContentStore for FsContentStore {
         state::check(&fd, Path::new(&blob), state::Kind::File)
             .map_err(|e| ContentError::Io(e.to_string()))?;
         let mut bytes = Vec::new();
-        File::from(fd).read_to_end(&mut bytes).map_err(io)?;
+        let mut file = File::from(fd);
+        io_uncached::read_all_dontcache(&mut file, &mut bytes).map_err(io)?;
         if digest_of(&bytes) == *digest {
             Ok(Some(bytes))
         } else {

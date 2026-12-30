@@ -318,10 +318,10 @@ impl<E: Record + Clone> EventLog<E> for FileLog<E> {
         }
         let encoded: Vec<Vec<u8>> = batch.iter().map(Record::encode).collect();
         let bytes = record(&encoded);
-        let written = self
-            .file
-            .write_all(&bytes)
-            .and_then(|()| self.file.sync_data());
+        let written =
+            crate::io_uncached::preallocate_extents(&self.file, self.length, bytes.len() as u64)
+                .and_then(|()| self.file.write_all(&bytes))
+                .and_then(|()| self.file.sync_data());
         match written {
             Ok(()) => {
                 self.length += bytes.len() as u64;
