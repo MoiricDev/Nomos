@@ -24,6 +24,7 @@
         nomos-sovereign-seam = import ./nix/modules/nomos-sovereign-seam.nix;
         silicon-governor = import ./nix/modules/silicon-governor.nix;
         acumen-edge-service = import ./nix/modules/acumen-edge-service.nix;
+        nomos-g15-hud = import ./nix/modules/nomos-g15-hud.nix;
         realms-public-reader = import ./nix/modules/realms-public-reader.nix;
         fabrico11y-cloud-store = import ./nix/modules/fabrico11y-cloud-store.nix;
         archetype-gce-hub = import ./nix/archetypes/gce-hub.nix;
@@ -43,6 +44,7 @@
             nomos-sovereign-seam
             silicon-governor
             acumen-edge-service
+            nomos-g15-hud
             realms-public-reader
             fabrico11y-cloud-store
           ];

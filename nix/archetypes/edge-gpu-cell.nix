@@ -70,6 +70,12 @@ in
       default = false;
       description = "Enable the phase-aware Silicon Governor host module (ADR 0039).";
     };
+
+    enableG15Hud = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Show the live FabricO11y flight deck on tty1. Also set services.nomos.g15Hud.package and .user.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -110,6 +116,10 @@ in
     };
 
     services.nomos.siliconGovernor = lib.mkIf cfg.enableSiliconGovernor {
+      enable = lib.mkDefault true;
+    };
+
+    services.nomos.g15Hud = lib.mkIf cfg.enableG15Hud {
       enable = lib.mkDefault true;
     };
 
