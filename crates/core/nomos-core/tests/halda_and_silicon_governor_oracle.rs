@@ -61,6 +61,19 @@ fn fedora_blade_node(ram_gib: u64, rtt_us: u32, psi_some_bps: u16) -> HaldaNodeS
     }
 }
 
+fn wg_nomos_peer_node(ram_gib: u64, rtt_us: u32, psi_some_bps: u16) -> HaldaNodeSpec {
+    HaldaNodeSpec {
+        node_id: 3,
+        ram_budget_bytes: ram_gib * 1024 * HALDA_MIB_BYTES,
+        link_kind: HaldaLinkKind::WireGuardOverlay,
+        rtt_us,
+        bandwidth_mb_per_s: 120,
+        psi_some_bps,
+        psi_yield_threshold_bps: 2_500,
+        compute_us_per_mib: 110,
+    }
+}
+
 fn layer(idx: u16, mib: u64, activation_bytes: u32) -> HaldaLayerSpec {
     HaldaLayerSpec {
         layer_idx: idx,
@@ -103,6 +116,13 @@ fn halda_psi_yield_daily_driver_safety_oracle() {
     assert_eq!(allocs[1].layer_count, 0);
     assert_eq!(allocs[1].assigned_bytes, 0);
     assert!(allocs[1].psi_yielded);
+
+    // wg-nomos WireGuardOverlay nodes above max_stage_rtt_us are RTT-excluded.
+    let wg_nodes = [g15_node(4, 200), wg_nomos_peer_node(8, 2_500, 100)];
+    let wg_plan = plan_halda_placement(&wg_nodes, &layers_fit_local, config)
+        .expect("wg-nomos peer RTT-excluded while g15-01 serves locally");
+    assert_eq!(wg_plan.rtt_excluded_nodes, 1);
+    assert!(wg_plan.active_allocations()[1].rtt_excluded);
 
     // One bps below threshold (2499) keeps fedora-blade eligible and absorbs overflow past g15-01.
     let nodes_below = [g15_node(1, 100), fedora_blade_node(6, 250, 2_499)];
@@ -2035,7 +2055,9 @@ fn many_body_silicon_interference_guard_oracle() {
 
 fn valid_private_mesh_endpoint_obs() -> MeshEndpointObservation {
     MeshEndpointObservation {
-        bind_address: Some(IpAddr::V4(Ipv4Addr::new(100, 64, 0, 1))),
+        bind_address: Some(IpAddr::V6(
+            "fd4e:6f6d:6f73:1::2".parse().expect("valid wg-nomos ula"),
+        )),
         credential_mode_octal: Some(MESH_CREDENTIAL_MODE_READ_ONLY),
         token_entropy_bytes: Some(MESH_MIN_TOKEN_ENTROPY_BYTES),
         token_passed_via_cli_argv: Some(false),
@@ -2070,10 +2092,6 @@ fn mesh_endpoint_admission_and_idle_park_oracle() {
         assert_eq!(classify_bind_address(loopback), BindAddressClass::Loopback);
     }
     for private_mesh in [
-        IpAddr::V4(Ipv4Addr::new(100, 64, 0, 0)),
-        IpAddr::V4(Ipv4Addr::new(100, 64, 0, 1)),
-        IpAddr::V4(Ipv4Addr::new(100, 100, 100, 100)),
-        IpAddr::V4(Ipv4Addr::new(100, 127, 255, 255)),
         IpAddr::V4(Ipv4Addr::new(10, 77, 0, 0)),
         IpAddr::V4(Ipv4Addr::new(10, 77, 0, 1)),
         IpAddr::V4(Ipv4Addr::new(10, 77, 0, 255)),
@@ -2091,6 +2109,10 @@ fn mesh_endpoint_admission_and_idle_park_oracle() {
         IpAddr::V4(Ipv4Addr::new(126, 255, 255, 255)),
         IpAddr::V4(Ipv4Addr::new(128, 0, 0, 0)),
         IpAddr::V4(Ipv4Addr::new(100, 63, 255, 255)),
+        IpAddr::V4(Ipv4Addr::new(100, 64, 0, 0)),
+        IpAddr::V4(Ipv4Addr::new(100, 64, 0, 1)),
+        IpAddr::V4(Ipv4Addr::new(100, 100, 100, 100)),
+        IpAddr::V4(Ipv4Addr::new(100, 127, 255, 255)),
         IpAddr::V4(Ipv4Addr::new(100, 128, 0, 0)),
         IpAddr::V4(Ipv4Addr::new(99, 64, 0, 1)),
         IpAddr::V4(Ipv4Addr::new(101, 64, 0, 1)),
@@ -2151,12 +2173,14 @@ fn mesh_endpoint_admission_and_idle_park_oracle() {
         }
     }
 
-    // 3. Unapproved LAN / public unicast ALWAYS return Assessment::Variance(Variance::Broken).
+    // 3. Unapproved LAN / CGNAT / public unicast ALWAYS return Assessment::Variance(Variance::Broken).
     for unapproved in [
         IpAddr::V4(Ipv4Addr::new(192, 168, 1, 10)),
         IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8)),
         IpAddr::V4(Ipv4Addr::new(10, 77, 1, 1)),
         IpAddr::V4(Ipv4Addr::new(100, 63, 255, 255)),
+        IpAddr::V4(Ipv4Addr::new(100, 64, 0, 1)),
+        IpAddr::V4(Ipv4Addr::new(100, 127, 255, 254)),
         IpAddr::V6("2001:db8::1".parse().expect("valid 2001")),
     ] {
         let rep = MeshEndpointAdmission::evaluate(&MeshEndpointObservation {
@@ -2305,11 +2329,9 @@ fn mesh_endpoint_admission_and_idle_park_oracle() {
         Some(MeshEndpointRejectReason::TokenInCliArgvForbidden)
     );
 
-    // 5. Private encrypted mesh: admitted across 100.64.0.0/10, fc00::/7, and 10.77.0.0/24
+    // 5. Private encrypted mesh: admitted strictly across wg-nomos WireGuard ULA (fc00::/7) and 10.77.0.0/24
     //    for both 0o400 and 0o600, entropy >= 32, cli_argv == false, idle in 30..=3600, vram >= 256.
     for addr in [
-        IpAddr::V4(Ipv4Addr::new(100, 64, 0, 1)),
-        IpAddr::V4(Ipv4Addr::new(100, 127, 255, 254)),
         IpAddr::V4(Ipv4Addr::new(10, 77, 0, 2)),
         IpAddr::V6("fc00::1".parse().expect("valid fc00")),
         IpAddr::V6("fd4e:6f6d:6f73:1::2".parse().expect("valid ula")),

@@ -1,7 +1,7 @@
 diff --git a/crates/core/nomos-core/src/dataplane/seam.rs b/crates/core/nomos-core/src/dataplane/seam.rs
 --- a/crates/core/nomos-core/src/dataplane/seam.rs
 +++ b/crates/core/nomos-core/src/dataplane/seam.rs
-@@ -160,8 +160,6 @@ impl SeamWiringPlan {
+@@ -164,8 +164,6 @@ impl SeamWiringPlan {
  fn is_valid_runtime_socket_path(path: &str) -> bool {
      path.starts_with('/')
          && path.len() >= 2

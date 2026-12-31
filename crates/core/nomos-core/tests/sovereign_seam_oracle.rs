@@ -83,6 +83,7 @@ fn sovereign_seam_indeterminate_probe_and_dependency_order_oracle() {
         SovereignServiceRole::Spindle,
         SovereignServiceRole::Acumen,
         SovereignServiceRole::HexCore,
+        SovereignServiceRole::Milieu,
     ] {
         let probe_spindle = if failed_role == SovereignServiceRole::Spindle {
             SocketProbeStatus::ProbeFailed
@@ -95,6 +96,11 @@ fn sovereign_seam_indeterminate_probe_and_dependency_order_oracle() {
             SocketProbeStatus::Reachable
         };
         let probe_hexcore = if failed_role == SovereignServiceRole::HexCore {
+            SocketProbeStatus::ProbeFailed
+        } else {
+            SocketProbeStatus::Reachable
+        };
+        let probe_milieu = if failed_role == SovereignServiceRole::Milieu {
             SocketProbeStatus::ProbeFailed
         } else {
             SocketProbeStatus::Reachable
@@ -118,6 +124,12 @@ fn sovereign_seam_indeterminate_probe_and_dependency_order_oracle() {
                 None,
                 probe_hexcore,
             ),
+            ep(
+                SovereignServiceRole::Milieu,
+                "/run/milieu/gateway.sock",
+                Some("127.0.0.1:7420"),
+                probe_milieu,
+            ),
         ];
         assert_eq!(
             assess_sovereign_service_seam(&endpoints),
@@ -133,9 +145,15 @@ fn sovereign_seam_indeterminate_probe_and_dependency_order_oracle() {
         assert!(!format!("{probe_err}").is_empty());
     }
 
-    // Reversed input [HexCore, Acumen, Spindle] all Absent -> strict canonical order
-    // [ProvisionSpindle, ProvisionAcumen, WireHexCore].
+    // Reversed input [Milieu, HexCore, Acumen, Spindle] all Absent -> strict canonical order
+    // [ProvisionSpindle, ProvisionAcumen, WireHexCore, WireMilieu].
     let reversed_all_absent = [
+        ep(
+            SovereignServiceRole::Milieu,
+            "/run/milieu/gateway.sock",
+            Some("127.0.0.1:7420"),
+            SocketProbeStatus::Absent,
+        ),
         ep(
             SovereignServiceRole::HexCore,
             "/run/hexcore/hexcore.sock",
@@ -158,7 +176,7 @@ fn sovereign_seam_indeterminate_probe_and_dependency_order_oracle() {
     assert_eq!(
         assess_sovereign_service_seam(&reversed_all_absent),
         SovereignSeamAssessment::Variance(SeamVarianceReason::EndpointAbsent(
-            SovereignServiceRole::HexCore,
+            SovereignServiceRole::Milieu,
         ))
     );
     let full_plan = plan_sovereign_seam_wiring(&reversed_all_absent).unwrap();
@@ -168,13 +186,20 @@ fn sovereign_seam_indeterminate_probe_and_dependency_order_oracle() {
             SeamActionKind::ProvisionSpindle,
             SeamActionKind::ProvisionAcumen,
             SeamActionKind::WireHexCore,
+            SeamActionKind::WireMilieu,
         ]
     );
-    assert_eq!(full_plan.len(), 3);
+    assert_eq!(full_plan.len(), 4);
     assert!(!full_plan.is_empty());
 
-    // Partial absent subsets in reversed order still emit canonical Spindle -> Acumen -> HexCore.
+    // Partial absent subsets in reversed order still emit canonical Spindle -> Acumen -> HexCore -> Milieu.
     let subset_spindle_hexcore = [
+        ep(
+            SovereignServiceRole::Milieu,
+            "/run/milieu/gateway.sock",
+            Some("[::1]:7420"),
+            SocketProbeStatus::Absent,
+        ),
         ep(
             SovereignServiceRole::HexCore,
             "/run/hexcore/hexcore.sock",
@@ -200,9 +225,10 @@ fn sovereign_seam_indeterminate_probe_and_dependency_order_oracle() {
         &[
             SeamActionKind::ProvisionSpindle,
             SeamActionKind::WireHexCore,
+            SeamActionKind::WireMilieu,
         ]
     );
-    assert_eq!(subset_plan.len(), 2);
+    assert_eq!(subset_plan.len(), 3);
     assert!(!subset_plan.is_empty());
 
     let single_acumen_absent = [
@@ -242,6 +268,12 @@ fn sovereign_seam_indeterminate_probe_and_dependency_order_oracle() {
             SovereignServiceRole::HexCore,
             "/run/hexcore/hexcore.sock",
             None,
+            SocketProbeStatus::Reachable,
+        ),
+        ep(
+            SovereignServiceRole::Milieu,
+            "/run/milieu/gateway.sock",
+            Some("127.0.0.1:7420"),
             SocketProbeStatus::Reachable,
         ),
     ];

@@ -286,19 +286,31 @@ fn halda_plan_three_tier_accepts_native_and_signet_topology_stdin() {
     assert_eq!(rejected["ok"], false);
     assert_eq!(rejected["error_code"], "engram_not_tier2_only");
 
-    // Multi-node Halda-DP placement via stdin.
+    // Multi-node Halda-DP placement via stdin (including wg-nomos wireguard_overlay; rejects tailscale_overlay).
     let edge_req = json!({
         "max_stage_rtt_us": 1500,
-        "nodes": [{
-            "node_id": 1,
-            "ram_budget_bytes": 4096 * mib,
-            "link_kind": "local_pcie",
-            "rtt_us": 10,
-            "bandwidth_mb_per_s": 6000,
-            "psi_some_bps": 100,
-            "psi_yield_threshold_bps": 2000,
-            "compute_us_per_mib": 50
-        }],
+        "nodes": [
+            {
+                "node_id": 1,
+                "ram_budget_bytes": 4096 * mib,
+                "link_kind": "local_pcie",
+                "rtt_us": 10,
+                "bandwidth_mb_per_s": 6000,
+                "psi_some_bps": 100,
+                "psi_yield_threshold_bps": 2000,
+                "compute_us_per_mib": 50
+            },
+            {
+                "node_id": 2,
+                "ram_budget_bytes": 4096 * mib,
+                "link_kind": "wireguard_overlay",
+                "rtt_us": 800,
+                "bandwidth_mb_per_s": 250,
+                "psi_some_bps": 100,
+                "psi_yield_threshold_bps": 2000,
+                "compute_us_per_mib": 90
+            }
+        ],
         "layers": [{
             "layer_idx": 0,
             "weight_bytes": 256 * mib,
@@ -308,6 +320,19 @@ fn halda_plan_three_tier_accepts_native_and_signet_topology_stdin() {
     let edge_res = run_ctl_json(&["halda", "plan", "--input", "-"], Some(&edge_req), 0);
     assert_eq!(edge_res["ok"], true);
     assert_eq!(edge_res["total_layers_placed"], 1);
+
+    let mut legacy_ts_req = edge_req.clone();
+    legacy_ts_req["nodes"][1]["link_kind"] = json!("tailscale_overlay");
+    assert_eq!(
+        run_ctl_raw(
+            &["halda", "plan", "--input", "-"],
+            Some(legacy_ts_req.to_string().as_bytes()),
+        )
+        .status
+        .code(),
+        Some(2),
+        "legacy tailscale_overlay link_kind must be rejected with usage exit 2"
+    );
 }
 
 #[test]
@@ -559,11 +584,22 @@ fn lease_clock_retry_budget_request_id_mesh_nix_dataplane_seam_and_machine_pipel
     );
     assert_eq!(dp_bad["assessment"], "variance");
 
-    // sovereign-service-seam: absent -> wiring plan (exit 0), /tmp -> boundary violation (exit 3).
+    // sovereign-service-seam: absent -> canonical Spindle -> Acumen -> HexCore -> Milieu plan (exit 0), /tmp -> boundary violation (exit 3).
     let seam_plan = run_ctl_json(
         &["seam", "plan", "--input", "-"],
         Some(&json!({
             "endpoints": [
+                {
+                    "role": "milieu",
+                    "socket_path": "/run/milieu/gateway.sock",
+                    "dev_ingress_addr": "127.0.0.1:7420",
+                    "probe": "absent"
+                },
+                {
+                    "role": "hexcore",
+                    "socket_path": "/run/hexcore/daemon.sock",
+                    "probe": "absent"
+                },
                 {
                     "role": "spindle",
                     "socket_path": "/run/nomos/spindle.sock",
@@ -580,7 +616,10 @@ fn lease_clock_retry_budget_request_id_mesh_nix_dataplane_seam_and_machine_pipel
         0,
     );
     assert_eq!(seam_plan["ok"], true);
-    assert_eq!(seam_plan["actions"], json!(["ProvisionSpindle"]));
+    assert_eq!(
+        seam_plan["actions"],
+        json!(["ProvisionSpindle", "WireHexCore", "WireMilieu"])
+    );
 
     let seam_bad = run_ctl_json(
         &["seam", "plan", "--input", "-"],
@@ -1961,9 +2000,9 @@ fn carbon_audit_regression_dangling_flags_canonical_uints_neg_zero_and_strict_co
 
 #[test]
 fn adr0043_mesh_endpoint_admission_cli_pipeline_enforces_invariants() {
-    // 1. Admitted private encrypted mesh endpoints (Tailscale CGNAT, WireGuard ULA, 10.77.0.0/24).
+    // 1. Admitted private encrypted mesh endpoints (wg-nomos WireGuard ULA fc00::/7 and 10.77.0.0/24).
     let mesh_ok_in = json!({
-        "bind_address": "100.64.0.1",
+        "bind_address": "fd4e:6f6d:6f73:1::1",
         "credential_mode_octal": "0400",
         "token_entropy_bytes": 32,
         "token_passed_via_cli_argv": false,
@@ -2043,6 +2082,11 @@ fn adr0043_mesh_endpoint_admission_cli_pipeline_enforces_invariants() {
         ("::", "wildcard", "wildcard_bind_forbidden"),
         (
             "192.168.1.50",
+            "unapproved_exposure",
+            "unapproved_bind_exposure",
+        ),
+        (
+            "100.64.0.1",
             "unapproved_exposure",
             "unapproved_bind_exposure",
         ),
@@ -2168,13 +2212,13 @@ fn adr0043_mesh_endpoint_admission_cli_pipeline_enforces_invariants() {
         r#"[]"#,
         r#"{"bind_address":"not-an-ip","idle_unload_secs":300,"vram_free_mib":256}"#,
         r#"{"bind_address":"127.0.0.1:8080","idle_unload_secs":300,"vram_free_mib":256}"#,
-        r#"{"bind_address":"100.64.0.1","credential_mode_octal":"0800","token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
-        r#"{"bind_address":"100.64.0.1","credential_mode_octal":"0x400","token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
-        r#"{"bind_address":"100.64.0.1","credential_mode_octal":4096,"token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
-        r#"{"bind_address":"100.64.0.1","credential_mode_octal":true,"token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
-        r#"{"bind_address":"100.64.0.1","credential_mode_octal":"0400","token_entropy_bytes":-0,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
-        r#"{"bind_address":"100.64.0.1","credential_mode_octal":"0400","token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":-1e-400,"vram_free_mib":256}"#,
-        r#"{"bind_address":"100.64.0.1","credential_mode_octal":"0400","token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":-1e-60,"vram_free_mib":256}"#,
+        r#"{"bind_address":"fd4e:6f6d:6f73:1::1","credential_mode_octal":"0800","token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
+        r#"{"bind_address":"fd4e:6f6d:6f73:1::1","credential_mode_octal":"0x400","token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
+        r#"{"bind_address":"fd4e:6f6d:6f73:1::1","credential_mode_octal":4096,"token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
+        r#"{"bind_address":"fd4e:6f6d:6f73:1::1","credential_mode_octal":true,"token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
+        r#"{"bind_address":"fd4e:6f6d:6f73:1::1","credential_mode_octal":"0400","token_entropy_bytes":-0,"token_passed_via_cli_argv":false,"idle_unload_secs":300,"vram_free_mib":256}"#,
+        r#"{"bind_address":"fd4e:6f6d:6f73:1::1","credential_mode_octal":"0400","token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":-1e-400,"vram_free_mib":256}"#,
+        r#"{"bind_address":"fd4e:6f6d:6f73:1::1","credential_mode_octal":"0400","token_entropy_bytes":32,"token_passed_via_cli_argv":false,"idle_unload_secs":-1e-60,"vram_free_mib":256}"#,
         r#"{"bind_address":"0.0.0.0","bind_address":"127.0.0.1","idle_unload_secs":300,"vram_free_mib":256}"#,
         r#"{"bind_address":"127.0.0.1","idle_unload_secs":300,"vram_free_mib":256,"unknown_key":1}"#,
         r#"{"bind_address":"127.0.0.1","token_passed_via_cli_argv":"false","idle_unload_secs":300,"vram_free_mib":256}"#,
