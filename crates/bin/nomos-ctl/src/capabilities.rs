@@ -1307,7 +1307,7 @@ fn execute_halda_edge(payload: &Value) -> Result<(Value, u8), CliError> {
         let link_kind = match req_str(n, "link_kind")? {
             "local_pcie" => HaldaLinkKind::LocalPcie,
             "lan_25gbe" => HaldaLinkKind::Lan25GbE,
-            "tailscale_overlay" => HaldaLinkKind::TailscaleOverlay,
+            "wireguard_overlay" => HaldaLinkKind::WireGuardOverlay,
             other => return Err(CliError::Usage(format!("invalid link_kind `{other}`"))),
         };
         nodes.push(HaldaNodeSpec {
@@ -2135,6 +2135,7 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
                     "spindle" => SovereignServiceRole::Spindle,
                     "acumen" => SovereignServiceRole::Acumen,
                     "hexcore" => SovereignServiceRole::HexCore,
+                    "milieu" => SovereignServiceRole::Milieu,
                     other => return Err(CliError::Usage(format!("invalid role `{other}`"))),
                 };
                 let probe = match req_str(ep, "probe")? {
@@ -2174,6 +2175,7 @@ pub fn execute_capability(cmd: &CapabilityCommand) -> Result<(Value, u8), CliErr
                             SeamActionKind::ProvisionSpindle => "ProvisionSpindle",
                             SeamActionKind::ProvisionAcumen => "ProvisionAcumen",
                             SeamActionKind::WireHexCore => "WireHexCore",
+                            SeamActionKind::WireMilieu => "WireMilieu",
                         })
                         .collect();
                     Ok((

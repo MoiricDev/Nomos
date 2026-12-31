@@ -204,6 +204,12 @@
       checks.x86_64-linux = {
         mesh-two-node = import ./nix/tests/mesh-two-node.nix { inherit pkgs; };
         generation-rollback = import ./nix/tests/generation-rollback.nix { inherit pkgs; };
+        acumen-edge-service-eval =
+          assert import ./nix/tests/acumen-edge-service-eval.nix { inherit nixpkgs; };
+          pkgs.runCommand "acumen-edge-service-eval" { } "touch $out";
+        sovereign-seam-eval =
+          assert import ./nix/tests/sovereign-seam-eval.nix { inherit nixpkgs; };
+          pkgs.runCommand "sovereign-seam-eval" { } "touch $out";
         gce-observability-store-eval =
           assert import ./nix/tests/gce-observability-store-eval.nix { inherit nixpkgs; };
           pkgs.runCommand "gce-observability-store-eval" { } "touch $out";

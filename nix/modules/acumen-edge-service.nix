@@ -71,18 +71,9 @@ let
     isValidIpv6Ula cfg.bindAddress
     || (
       v4 != null
-      && (
-        (
-          builtins.elemAt v4 0 == 100
-          && builtins.elemAt v4 1 >= 64
-          && builtins.elemAt v4 1 <= 127
-        )
-        || (
-          builtins.elemAt v4 0 == 10
-          && builtins.elemAt v4 1 == 77
-          && builtins.elemAt v4 2 == 0
-        )
-      )
+      && builtins.elemAt v4 0 == 10
+      && builtins.elemAt v4 1 == 77
+      && builtins.elemAt v4 2 == 0
     );
 
   isIpv6Bind = lib.hasInfix ":" cfg.bindAddress;
@@ -174,9 +165,9 @@ in
       default = "127.0.0.1";
       description = ''
         Listener IPv4 or IPv6 bind address. Must be loopback (127.0.0.0/8 or ::1)
-        or an approved private encrypted mesh address (100.64.0.0/10, fc00::/7, or
-        10.77.0.0/24). Wildcard (0.0.0.0, ::) and unapproved LAN or public addresses
-        fail NixOS evaluation.
+        or an approved wg-nomos private encrypted mesh address (fc00::/7 or
+        10.77.0.0/24). Wildcard (0.0.0.0, ::), CGNAT (100.64.0.0/10), and unapproved
+        LAN or public addresses fail NixOS evaluation.
       '';
     };
 
@@ -244,7 +235,7 @@ in
     assertions = [
       {
         assertion = isLoopbackBind || isPrivateMeshBind;
-        message = "services.nomos.acumenEdge.bindAddress (${cfg.bindAddress}) must be loopback (127.0.0.0/8, ::1) or RFC 4291 private encrypted mesh (100.64.0.0/10, fc00::/7, 10.77.0.0/24); wildcard and unapproved LAN/public binds are forbidden (ADR 0043).";
+        message = "services.nomos.acumenEdge.bindAddress (${cfg.bindAddress}) must be loopback (127.0.0.0/8, ::1) or wg-nomos RFC 4291 private encrypted mesh (fc00::/7, 10.77.0.0/24); wildcard, CGNAT (100.64.0.0/10), and unapproved LAN/public binds are forbidden (ADR 0043, ADR 0045).";
       }
       {
         assertion = !isPrivateMeshBind || (cfg.bearerTokenFile != null);

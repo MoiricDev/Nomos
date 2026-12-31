@@ -1118,7 +1118,7 @@ pub const MESH_MIN_VRAM_FREE_MIB: u32 = 256;
 pub enum BindAddressClass {
     /// Loopback-only listener (`127.0.0.0/8` or `::1`).
     Loopback,
-    /// Private encrypted mesh listener (`100.64.0.0/10`, `fc00::/7`, or `10.77.0.0/24`).
+    /// Private encrypted mesh listener (`fc00::/7` or `10.77.0.0/24`).
     PrivateEncryptedMesh,
     /// Unbounded wildcard listener (`0.0.0.0` or `::`); always rejected as `Variance::Broken`.
     Wildcard,
@@ -1188,7 +1188,7 @@ pub struct MeshEndpointAdmissionReport {
 }
 
 /// Classifies an IPv4 or IPv6 listener bind address into loopback, private encrypted mesh
-/// (`100.64.0.0/10`, `fc00::/7`, or `10.77.0.0/24`), wildcard, or unapproved exposure (ADR 0043).
+/// (`fc00::/7` or `10.77.0.0/24`), wildcard, or unapproved exposure (ADR 0043, ADR 0045).
 ///
 /// Complexity: $O(1)$ time, $O(1)$ auxiliary stack space (zero heap allocations).
 #[must_use]
@@ -1201,7 +1201,7 @@ pub const fn classify_bind_address(addr: IpAddr) -> BindAddressClass {
                 BindAddressClass::Loopback
             } else {
                 let [a, b, c, _] = v4.octets();
-                if (a == 100 && matches!(b, 64..=127)) || (a == 10 && b == 77 && c == 0) {
+                if a == 10 && b == 77 && c == 0 {
                     BindAddressClass::PrivateEncryptedMesh
                 } else {
                     BindAddressClass::UnapprovedExposure

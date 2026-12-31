@@ -26,8 +26,8 @@ pub enum HaldaLinkKind {
     LocalPcie,
     /// Direct 2.5-Gigabit Ethernet LAN link (for example `g15-01 <-> fedora-blade`).
     Lan25GbE,
-    /// Overlay mesh transport (WireGuard / Tailscale).
-    TailscaleOverlay,
+    /// Encrypted kernel-WireGuard (`wg-nomos`) overlay mesh transport (`fd4e:6f6d:6f73::/48`).
+    WireGuardOverlay,
 }
 
 /// Resource, transport, and daily-driver PSI specification for one edge node.

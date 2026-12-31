@@ -14,6 +14,8 @@ pub enum SovereignServiceRole {
     Acumen = 1,
     /// Hexagonal core control-plane client (`nomos-hexcore`).
     HexCore = 2,
+    /// Stateless loopback operator gateway (`nomos-milieu-gateway`).
+    Milieu = 3,
 }
 
 impl SovereignServiceRole {
@@ -90,6 +92,8 @@ pub enum SeamActionKind {
     ProvisionAcumen,
     /// Wire `nomos-hexcore` to Spindle and Acumen sockets.
     WireHexCore,
+    /// Wire `nomos-milieu-gateway` downstream of Spindle and HexCore sockets.
+    WireMilieu,
 }
 
 /// Error returned when a seam wiring plan cannot be produced.
@@ -113,7 +117,7 @@ impl fmt::Display for SeamPlanError {
 /// Fixed-capacity deterministic wiring plan for absent Sovereign Service endpoints.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SeamWiringPlan {
-    actions: [SeamActionKind; 3],
+    actions: [SeamActionKind; 4],
     len: usize,
 }
 
@@ -123,7 +127,7 @@ impl SeamWiringPlan {
     #[must_use]
     pub const fn empty() -> Self {
         Self {
-            actions: [SeamActionKind::ProvisionSpindle; 3],
+            actions: [SeamActionKind::ProvisionSpindle; 4],
             len: 0,
         }
     }
@@ -188,7 +192,7 @@ pub fn assess_sovereign_service_seam(
     if endpoints.len() > MAX_SEAM_ENDPOINTS {
         return SovereignSeamAssessment::Variance(SeamVarianceReason::InvalidEndpointCount);
     }
-    let mut seen = [false; 3];
+    let mut seen = [false; 4];
     let mut first_indeterminate: Option<SeamIndeterminateReason> = None;
     let mut first_static_variance: Option<SeamVarianceReason> = None;
     let mut first_absent: Option<SovereignServiceRole> = None;
@@ -247,7 +251,7 @@ pub fn plan_sovereign_seam_wiring(
         SovereignSeamAssessment::Satisfied => Ok(SeamWiringPlan::empty()),
         SovereignSeamAssessment::Indeterminate(reason) => Err(SeamPlanError::Indeterminate(reason)),
         SovereignSeamAssessment::Variance(SeamVarianceReason::EndpointAbsent(_)) => {
-            let mut absent = [false; 3];
+            let mut absent = [false; 4];
             for ep in endpoints {
                 if ep.probe == SocketProbeStatus::Absent {
                     absent[ep.role.index()] = true;
@@ -262,6 +266,9 @@ pub fn plan_sovereign_seam_wiring(
             }
             if absent[SovereignServiceRole::HexCore.index()] {
                 plan.push(SeamActionKind::WireHexCore);
+            }
+            if absent[SovereignServiceRole::Milieu.index()] {
+                plan.push(SeamActionKind::WireMilieu);
             }
             Ok(plan)
         }
