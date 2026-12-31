@@ -40,13 +40,14 @@
 | [0035](0035-moe-expert-tiering-and-crossover.md) | Three-tier Mixture-of-Experts placement and split-compute crossover | Accepted |
 | [0036](0036-moe-pin-manifest-lookahead-and-cold-skip.md) | Variable-size MoE pin manifests, look-ahead prefetching, and cold-expert skipping | Accepted |
 | [0037](0037-moe-mixed-precision-knapsack-and-io-budget.md) | Mixed-precision MoE residency knapsack, cold-skip policy variants, and I/O-budgeted look-ahead admission | Accepted |
-| [0038](0038-sovereign-service-and-observability-seam.md) | Sovereign service and observability seam (`Spindle`, `Acumen`, and `HexCore`) | Accepted |
-| [0039](0039-halda-placement-silicon-governor-and-debloat.md) | Halda-DP edge placement, phase-aware silicon governor, and tooling debloat | Accepted |
+| [0038](0038-sovereign-service-and-observability-seam.md) | Sovereign service and observability seam (`Spindle`, `Acumen`, and `HexCore`) | Accepted; amended by [0045](0045-wg-nomos-tailscale-retirement-and-milieu-seam.md) |
+| [0039](0039-halda-placement-silicon-governor-and-debloat.md) | Halda-DP edge placement, phase-aware silicon governor, and tooling debloat | Accepted; amended by [0045](0045-wg-nomos-tailscale-retirement-and-milieu-seam.md) |
 | [0040](0040-no-std-ports-and-composable-capability-cli.md) | Pure `#![no_std]` domain ports and composable capability surfaces | Accepted |
 | [0041](0041-post-von-neumann-silicon-governor-and-cold-slab-admission.md) | Post-Von-Neumann silicon governor, persistent megakernel guard, and cold-slab admission | Accepted |
 | [0042](0042-many-body-silicon-interference-and-three-pipe-admission.md) | Many-body silicon interference guard and three-pipe expert admission | Accepted |
-| [0043](0043-authenticated-private-mesh-serving-and-idle-park.md) | Authenticated private-mesh serving admission and idle-park service | Accepted |
+| [0043](0043-authenticated-private-mesh-serving-and-idle-park.md) | Authenticated private-mesh serving admission and idle-park service | Accepted; amended by [0045](0045-wg-nomos-tailscale-retirement-and-milieu-seam.md) |
 | [0044](0044-moiric-ratchet-and-realm-custody.md) | Moiric promotion ratchet and public Realms custody | Accepted |
+| [0045](0045-wg-nomos-tailscale-retirement-and-milieu-seam.md) | WireGuard overlay cutover and Milieu sovereign seam | Accepted |
 
 A new ADR takes the next number and uses the same layout: Status, Date, Context, Decision, Consequences.
 
