@@ -30,7 +30,7 @@ let
     services.nomos.acumenEdge = {
       enable = true;
       package = dummyPkg;
-      bindAddress = "100.64.0.1";
+      bindAddress = "fd4e:6f6d:6f73:1::1";
       bearerTokenFile = "/run/secrets/acumen-bearer-token";
       idleUnloadSecs = 300;
       extraArgs = [ "--q4" ];
@@ -102,6 +102,8 @@ let
     "0.0.0.0"
     "::"
     "192.168.1.10"
+    "100.64.0.1"
+    "100.127.255.254"
     "8.8.8.8"
     "fd00:1"
     "fd00:123456789::1"
@@ -115,7 +117,7 @@ let
   meshNoTokenBad = evalCfg {
     services.nomos.acumenEdge = {
       enable = true;
-      bindAddress = "100.64.0.1";
+      bindAddress = "fd4e:6f6d:6f73:1::1";
     };
   };
 
@@ -125,7 +127,7 @@ let
     evalCfg {
       services.nomos.acumenEdge = {
         enable = true;
-        bindAddress = "100.64.0.1";
+        bindAddress = "fd4e:6f6d:6f73:1::1";
         inherit bearerTokenFile;
       };
     }

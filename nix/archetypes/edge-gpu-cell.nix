@@ -62,7 +62,7 @@ in
     enableSovereignSeam = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Enable the sovereign Spindle/Acumen/HexCore service and observability seam.";
+      description = "Enable the sovereign Spindle/Acumen/HexCore/Milieu service and observability seam.";
     };
 
     enableSiliconGovernor = lib.mkOption {
