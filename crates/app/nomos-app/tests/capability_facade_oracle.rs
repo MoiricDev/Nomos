@@ -252,6 +252,12 @@ fn mesh_nix_dataplane_seam_halda_and_silicon_facades_enforce_domain_invariants()
     // 10. sovereign-service-seam
     let seam_report = evaluate_sovereign_seam(&[
         SeamEndpointObservation {
+            role: SovereignServiceRole::Milieu,
+            socket_path: "/run/milieu/gateway.sock",
+            dev_ingress_addr: Some("127.0.0.1:7420"),
+            probe: SocketProbeStatus::Absent,
+        },
+        SeamEndpointObservation {
             role: SovereignServiceRole::Spindle,
             socket_path: "/run/nomos/spindle.sock",
             dev_ingress_addr: Some("127.0.0.1:9100"),
@@ -267,12 +273,12 @@ fn mesh_nix_dataplane_seam_halda_and_silicon_facades_enforce_domain_invariants()
     assert_eq!(
         seam_report.assessment,
         SovereignSeamAssessment::Variance(SeamVarianceReason::EndpointAbsent(
-            SovereignServiceRole::Spindle
+            SovereignServiceRole::Milieu
         ))
     );
     assert_eq!(
         seam_report.wiring_plan.expect("wiring plan").as_slice(),
-        &[SeamActionKind::ProvisionSpindle]
+        &[SeamActionKind::ProvisionSpindle, SeamActionKind::WireMilieu]
     );
     let bad_seam = evaluate_sovereign_seam(&[
         SeamEndpointObservation {
@@ -636,9 +642,11 @@ fn many_body_interference_and_three_pipe_admission_facades_enforce_invariants() 
 
 #[test]
 fn mesh_endpoint_admission_facade_enforces_invariants() {
-    // 18. mesh-endpoint-admission (ADR 0043)
+    // 18. mesh-endpoint-admission (ADR 0043, ADR 0045)
     let mesh_ok = evaluate_mesh_endpoint_admission(&MeshEndpointObservation {
-        bind_address: Some(IpAddr::V4(Ipv4Addr::new(100, 64, 0, 1))),
+        bind_address: Some(IpAddr::V6(
+            "fd4e:6f6d:6f73:1::2".parse().expect("valid wg-nomos ula"),
+        )),
         credential_mode_octal: Some(MESH_CREDENTIAL_MODE_READ_ONLY),
         token_entropy_bytes: Some(MESH_MIN_TOKEN_ENTROPY_BYTES),
         token_passed_via_cli_argv: Some(false),
@@ -657,6 +665,26 @@ fn mesh_endpoint_admission_facade_enforces_invariants() {
     assert!(mesh_ok.idle_unload_valid);
     assert!(mesh_ok.vram_ready);
     assert_eq!(mesh_ok.reject_reason, None);
+
+    let cgnat_rej = evaluate_mesh_endpoint_admission(&MeshEndpointObservation {
+        bind_address: Some(IpAddr::V4(Ipv4Addr::new(100, 64, 0, 1))),
+        credential_mode_octal: Some(MESH_CREDENTIAL_MODE_READ_ONLY),
+        token_entropy_bytes: Some(MESH_MIN_TOKEN_ENTROPY_BYTES),
+        token_passed_via_cli_argv: Some(false),
+        idle_unload_secs: Some(300),
+        vram_free_mib: Some(MESH_MIN_VRAM_FREE_MIB),
+        parked_vram_used_mib: None,
+    });
+    assert!(!cgnat_rej.admitted);
+    assert_eq!(cgnat_rej.assessment, Assessment::Variance(Variance::Broken));
+    assert_eq!(
+        cgnat_rej.address_class,
+        Some(BindAddressClass::UnapprovedExposure)
+    );
+    assert_eq!(
+        cgnat_rej.reject_reason,
+        Some(MeshEndpointRejectReason::UnapprovedBindExposure)
+    );
 
     let loopback_parked = evaluate_mesh_endpoint_admission(&MeshEndpointObservation {
         bind_address: Some(IpAddr::V6(Ipv6Addr::LOCALHOST)),

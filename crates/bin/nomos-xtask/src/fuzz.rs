@@ -1766,7 +1766,7 @@ fn harness_three_pipe_admission(input: &[u8], cover: &mut CoverLedger) -> Result
 }
 
 fn harness_mesh_endpoint_admission(input: &[u8], cover: &mut CoverLedger) -> Result<(), String> {
-    let bind_address = match input.first().copied().unwrap_or(3) % 9 {
+    let bind_address = match input.first().copied().unwrap_or(4) % 9 {
         0 => None,
         1 => Some(IpAddr::V4(Ipv4Addr::LOCALHOST)),
         2 => Some(IpAddr::V6(Ipv6Addr::LOCALHOST)),
